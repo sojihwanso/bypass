@@ -2,7 +2,7 @@
 import { SCENARIOS, freeSetup, createLog, evaluate } from './scenarios.js';
 import { loadLand, pointInLand } from './coast.js';
 import { REGIONS, pickStart, routeClear, makeRoute } from './place.js';
-import { makeTraffic, LEVELS } from './traffic.js';
+import { makeTraffic, fillMerchants, LEVELS } from './traffic.js';
 import { rollWeather, rollCurrent, createWeatherRun, WX_CAP } from './weather.js';
 import { S, saveSettings } from './state.js';
 import { makeProj, velXY } from './geo.js';
@@ -92,16 +92,16 @@ async function prepare(scn, o) {
   }
   const L2 = await loadLand(around(def.own.lat, def.own.lon), o.fetchText), P = makeProj(def.own.lat, def.own.lon);
   const onLand = (lat, lon) => L2.ok && pointInLand(L2.rings, lat, lon);
-  let bg = makeTraffic({ level: o.level ?? S.sim.level, own: { ...def.own, kn: def.own.kn ?? 14 }, rnd }).filter((g) => !L2.ok || routeClear(L2.rings, g.lat, g.lon, g.hdg, g.kn, 60, 0.3, cur)); // 주변 배도 1시간 동안 육지로 가지 않는 배만
-  let fishArea = null, fishTg = [];
-  if ((o.level ?? S.sim.level) === 'fish') { // 어선 다수: 시나리오 상대선 30분 항적을 피해 어장(부이 줄 + 어선)을 깔고, 상선은 어망으로 가지 않는 배만
+  const lvl0 = o.level ?? S.sim.level, ownK = { ...def.own, kn: def.own.kn ?? 14 }, landOkG = (g) => !L2.ok || routeClear(L2.rings, g.lat, g.lon, g.hdg, g.kn, 60, 0.3, cur); // 주변 배도 1시간 동안 육지로 가지 않는 배만
+  let bg, fishArea = null, fishTg = [];
+  if (lvl0 === 'fish') { // 어선 다수: 시나리오 상대선 30분 항적을 피해 어장(부이 줄 + 어선)을 깔고, 상선은 어망으로 가지 않는 배만(모자라면 다시 뽑아 medium 수를 채움)
     const avoid = def.targets.filter((g) => !String(g.id).startsWith('bg')).map((g) => { const Q = makeProj(g.lat, g.lon), v = velXY(g.hdg, g.kn), h = 0.5; return { a: { lat: g.lat, lon: g.lon }, b: { lat: Q.lat(v.vy * h), lon: Q.lon(v.vx * h) } }; });
     const fy = makeFishery({ own: def.own, rnd, avoid, landOk: (lat, lon) => !onLand(lat, lon) }), lines = netLines(fy.buoys);
-    bg = bg.filter((g) => routeClearOfNets(lines, g.lat, g.lon, g.hdg, g.kn, 60, 0.3));
+    bg = fillMerchants({ level: lvl0, own: ownK, rnd, ok: (g) => landOkG(g) && routeClearOfNets(lines, g.lat, g.lon, g.hdg, g.kn, 60, 0.3) });
     fishArea = fy.area; fishTg = [...fy.buoys, ...fy.boats];
-  }
+  } else bg = makeTraffic({ level: lvl0, own: ownK, rnd }).filter(landOkG);
   const wxOn = S.sim.weatherOn || scn.fixedWeather;
-  const lvl = o.level ?? S.sim.level, weather = wxOn ? rollWeather(rnd, scn.fixedWeather ? def.weather : null, def.own, WX_CAP[lvl] || WX_CAP.hard) : { kind: 'clear', fog: false, visNM: 10, sea: 1, windFrom: Math.round(rnd() * 360), windMs: 3, rain: [], ducting: false, interference: false };
+  const lvl = lvl0, weather = wxOn ? rollWeather(rnd, scn.fixedWeather ? def.weather : null, def.own, WX_CAP[lvl] || WX_CAP.hard) : { kind: 'clear', fog: false, visNM: 10, sea: 1, windFrom: Math.round(rnd() * 360), windMs: 3, rain: [], ducting: false, interference: false };
   weather.current = def.weather && def.weather.current ? { ...def.weather.current } : cur;
   // 변침점 3~5개: 첫 구간은 시나리오 시간 동안 가는 거리 + 2 NM 이상(조우가 첫 구간에서 일어나게)
   const kn0 = def.own.kn ?? 14, route = makeRoute({ lat: def.own.lat, lon: def.own.lon, hdg: def.own.hdg, rnd, rings: L2.ok ? L2.rings : null, firstNM: (kn0 * (scn.durationMin || 30)) / 60 + 2 });

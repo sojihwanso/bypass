@@ -61,6 +61,16 @@ export function makeTraffic({ level, own, rnd, minutes = 30 }) {
   return out;
 }
 
+/* 상선을 makeTraffic 첫 묶음 수만큼 채움: ok(g)=false(육지·어망 경로)인 배는 버리고, 모자라면 새 묶음(같은 rnd)을 최대 maxExtra번 더 뽑음. id·MMSI는 이어서 새로 매김.
+   Fill merchants up to the first batch's count, redrawing rejected ones (bounded). */
+export function fillMerchants({ level, own, rnd, ok = () => true, minutes = 30, maxExtra = 5 }) {
+  const first = makeTraffic({ level, own, rnd, minutes }), want = first.length, out = [];
+  for (let b = 0, batch = first; b <= maxExtra && out.length < want; b++, batch = b <= maxExtra ? makeTraffic({ level, own, rnd, minutes }) : []) {
+    for (const g of batch) { if (out.length >= want) break; if (!ok(g)) continue; const i = out.length; out.push({ ...g, id: 'bg' + i, name: g.ais ? 'VESSEL ' + (100 + i) : '', mmsi: g.ais ? 441000000 + i : null }); }
+  }
+  return out;
+}
+
 /* 주변 배(bg*)의 회피: 자선과 CPA < 1.0 NM(15분 안, 8 NM 안)이면 우현으로 돌려 CPA ≥ 1.2 NM 되는 가장 작은 각을 고름.
    원래 침로(base)로 계속 다시 계산하므로, 지나가고 나면(CPA 충분·멀어짐) 저절로 원래 침로로 돌아감. 10초마다 부름 */
 /* 물(대수) 기준으로 계산: 조류는 모든 배를 똑같이 밀어 상대 운동에 영향이 없으므로, 자선도 선수 방위·대수 속력(HDG·STW), 상대선도 HDG·속력으로 */
