@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지를 찾을 수 없어요 · BYPASS</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FFF8EE;color:#16181D;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+main{max-width:420px;padding:32px;text-align:center}
+h1{font-size:22px;margin:0 0 8px}
+p{margin:0 0 20px;color:#5A534C}
+a.btn{display:inline-block;padding:12px 20px;border-radius:12px;background:#EE6A1F;color:#fff;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>페이지를 찾을 수 없어요</h1>
+<p id="msg">주소가 중간에 끊겼거나 바뀌었을 수 있어요.</p>
+<a class="btn" id="go" href="/community/#showcase">결과물 목록 보기</a>
+</main>
+<script>
+// 결과물 주소(/apps/...)가 잘못됐으면 잠깐 안내하고 결과물 목록으로 보낸다
+if (/^\/(apps|tools|wiki)\//.test(location.pathname)) {
+  document.getElementById('msg').textContent = '주소가 중간에 끊긴 것 같아요. 결과물 목록으로 이동합니다…';
+  setTimeout(function(){ location.replace('/community/#showcase'); }, 1500);
+} else {
+  var a = document.getElementById('go'); a.href = '/'; a.textContent = 'BYPASS 처음으로';
+}
+</script>
+</body>
+</html>
