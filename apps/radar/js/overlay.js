@@ -104,7 +104,7 @@ function drawAis(g, p, a, V, k, up, col, M) {
   if (a.status === 'lost') { g.beginPath(); g.moveTo(-8, -8); g.lineTo(8, 8); g.moveTo(8, -8); g.lineTo(-8, 8); g.stroke(); }
   else if (a.status !== 'sleep') { g.beginPath(); g.moveTo(0, -11); g.lineTo(0, -20); g.stroke(); }
   g.restore();
-  if (a.status !== 'sleep' && a.status !== 'lost') { const vc = M.vecRel ? a.relVec : { course: a.cog, speed: a.sog }; g.setLineDash([5, 3]); vec(g, p, vc.course, vc.speed, M.vecMin, k, up); g.setLineDash([]); }
+  if (a.status !== 'sleep' && a.status !== 'lost' && !a.gear) { const vc = M.vecRel ? a.relVec : { course: a.cog, speed: a.sog }; g.setLineDash([5, 3]); vec(g, p, vc.course, vc.speed, M.vecMin, k, up); g.setLineDash([]); }
   if (a.selected) { g.beginPath(); g.rect(p.x - 14, p.y - 14, 28, 28); g.stroke(); }
   if (a.letter) { g.font = 'bold 12px "IBM Plex Mono", monospace'; g.fillText(a.letter, p.x - 24, p.y - 12); g.font = '10px "IBM Plex Mono", monospace'; }
   g.lineWidth = 1;

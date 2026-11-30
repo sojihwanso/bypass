@@ -22,6 +22,7 @@ import { initHelp } from './help.js';
 import { COL, piColor } from './overlay.js';
 import { createWeatherRun, stepWeather, windDrift, speedLoss, weatherLabel, currentLabel, WX_CAP, rollWeather, rollCurrent } from './weather.js';
 import { refillTraffic, steerTraffic, trafficRing } from './traffic.js';
+import { fisheryTick, netLines, segHitsNet, routeClearOfNets } from './fishery.js';
 import { routeClear } from './place.js';
 import { mergePortLand, decodePortCoast } from './portland.js';
 import { BUSAN_COAST } from './ports/busan-coast.js';
@@ -52,7 +53,7 @@ const SPEEDS = [1, 2, 4, 8, 16, 32], MARKS = MARK_TYPES.map((t) => t.id);
 let markA = null, markPrev = null, saveT = null; // 선 마크: 첫 점·지금 커서
 let lastClick = null, eduKey = '', eduSaved = null;
 let markShape = 0, tgtSort = 'rng', tgtTimer = null;
-let wxRun = null, wxPend = [], wxN = 0, trafAcc = 0, steerAcc = 0;
+let wxRun = null, wxPend = [], wxN = 0, trafAcc = 0, steerAcc = 0, netAcc = 0, netPrev = null, netFoulT = null;
 
 /* ---------- UI ---------- */
 const actions = {};
@@ -78,7 +79,7 @@ export function startWorld(def) {
   eduKey = ''; // 다른 세계가 시작되면 교육 단계는 자기 화면을 다시 만듦
   if (pmSave) pmOff(); // 새 세계(시나리오·교육·이어 하기)는 PM을 끄고 원래 설정으로, OFF CENTER는 아래에서 새로 비움
   tracker = createTracker({ max: 100 }); ais = createAIS(); alerts = createAlerts(realNow, () => W.t); tools = createTools(); route = createRoute(); if (def.route && def.route.length) { route.add(def.own.lat, def.own.lon); for (const w of def.route) route.add(w.lat, w.lon); route.next = Math.min(route.wpts.length - 1, Math.max(1, def.routeNext ?? 1)); route.start = true; } // 이어 하기면 지난 변침점부터 trails.reset(V.rangeNM, S.disp.trails.mode);
-  W.userMarks = (def.userMarks || []).map((m) => ({ ...m })); trafAcc = 0; steerAcc = 0; selected = []; tmOff = { x: 0, y: 0 }; ruler = null; rulerA = null; uiMode = null; azZones = []; piOn = false; speed = 1; offCenter = null; prevScan = new Array(N_BRG); prevRaw = null; ppi.clear();
+  W.userMarks = (def.userMarks || []).map((m) => ({ ...m })); trafAcc = 0; steerAcc = 0; netAcc = 0; netPrev = null; netFoulT = null; selected = []; tmOff = { x: 0, y: 0 }; ruler = null; rulerA = null; uiMode = null; azZones = []; piOn = false; speed = 1; offCenter = null; prevScan = new Array(N_BRG); prevRaw = null; ppi.clear();
   scene = buildScene({ own: ownScene(), targets: W.targets, weather: W.weather, aids: W.aids, band: S.ctrl.band, pulse: S.ctrl.pulse, seed: (Math.random() * 1e6) | 0, fine: def.landFine || null });
   trialSet = { course: own.hdg, speed: own.stw };
   const bb = { lat0: def.own.lat - 0.6, lat1: def.own.lat + 0.6, lon0: def.own.lon - 0.75, lon1: def.own.lon + 0.75 };
@@ -109,10 +110,14 @@ function rerollWeather() {
 function applyWeatherOn() { saveSettings(); if (S.sim.weatherOn) rerollWeather(); if (wxRun) wxRun.enabled = S.sim.weatherOn; if (!S.sim.weatherOn && W && !W.weather.fixed) { Object.assign(W.weather, { kind: 'clear', fog: false, sea: 1, windMs: 3, rain: [], ducting: false, current: { set: 0, drift: 0 } }); syncSceneWeather(); } }
 function syncSceneWeather() { if (scene) Object.assign(scene.weather, W.weather); }
 /* 물표 목록(TGT LIST): TT·AIS 전부, 정렬, 위험은 빨강, 줄 누르면 선택. 열려 있는 동안 1초마다 갱신 */
+const netOf = (id) => +(/^net(\d+)-/.exec(id) || [0, 0])[1];
 function tgtRows() {
   const o = W.own, ov = velXY(o.cog, o.sog), rows = [], f1 = (v, d = 1) => (v === null || v === undefined || !isFinite(v) ? '-' : v.toFixed(d));
   for (const g of tracker.targets()) { const r = relOf(g.x, g.y), tr = g.state === 'track'; rows.push({ id: g.id, name: 'TT ' + g.no + (g.assoc ? ' · AIS' : ''), brg: r.brg, rng: r.rng, crs: tr ? g.course : null, spd: tr ? g.speed : null, cpa: tr ? g.cpa : null, tcpa: tr ? g.tcpa : null, ais: !!g.assoc, danger: g.danger, state: g.state }); }
-  for (const a of ais.list()) if (a.x !== undefined && a.status !== 'lost') rows.push({ id: 'A:' + a.id, name: a.name || String(a.mmsi || a.id), brg: a.brg, rng: a.rng, crs: a.cog, spd: a.sog, cpa: a.cpa, tcpa: a.tcpa, ais: true, danger: a.status === 'danger', state: a.status });
+  const nets = new Map(); // 어망 부이는 줄마다 한 행으로 묶음(가장 가까운 부이 기준)
+  for (const a of ais.list()) if (a.gear && a.x !== undefined) { const n = nets.get(a.net ?? netOf(a.id)); if (!n) nets.set(a.net ?? netOf(a.id), { k: 1, near: a }); else { n.k++; if (a.rng < n.near.rng) n.near = a; } }
+  for (const [net, n] of nets) rows.push({ id: 'N:' + net, pick: 'A:' + n.near.id, name: lang() === 'en' ? `NET ${net} (${n.k} buoys)` : `NET ${net} (부이 ${n.k})`, brg: n.near.brg, rng: n.near.rng, crs: null, spd: null, cpa: null, tcpa: null, ais: true, danger: false, state: 'sleep' });
+  for (const a of ais.list()) if (!a.gear && a.x !== undefined && a.status !== 'lost') rows.push({ id: 'A:' + a.id, name: a.name || String(a.mmsi || a.id), brg: a.brg, rng: a.rng, crs: a.cog, spd: a.sog, cpa: a.cpa, tcpa: a.tcpa, ais: true, danger: a.status === 'danger', state: a.status });
   const key = { rng: (x) => x.rng, cpa: (x) => (x.cpa ?? 1e9), tcpa: (x) => (x.tcpa === null || x.tcpa === undefined || x.tcpa < 0 ? 1e9 : x.tcpa) }[tgtSort];
   rows.sort((a, b) => key(a) - key(b));
   return { rows, f1 };
@@ -120,7 +125,7 @@ function tgtRows() {
 function openTgtList() {
   if (!W) return; const en = lang() === 'en', { rows, f1 } = tgtRows(), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const th = (k, ko, e) => `<button type="button" class="btn${tgtSort === k ? ' on' : ''}" data-act="tgtSort" data-sort="${k}">${en ? e : ko}</button>`;
-  const body = rows.map((x) => `<tr class="${x.danger ? 'danger' : ''}${selected.includes(x.id) ? ' sel' : ''}" data-act="tgtSel" data-id="${esc(x.id)}" tabindex="0" aria-selected="${selected.includes(x.id)}"><td>${esc(x.name)}</td><td>${f1(x.brg)}°</td><td>${f1(x.rng, 2)}</td><td>${x.crs === null ? '-' : f1(x.crs) + '°'}</td><td>${f1(x.spd)}</td><td>${f1(x.cpa, 2)}</td><td>${x.tcpa === null || x.tcpa === undefined ? '-' : f1(x.tcpa)}</td><td>${x.ais ? '●' : '—'}</td></tr>`).join('') || `<tr><td colspan="8">${en ? 'No targets' : '물표가 없어요'}</td></tr>`;
+  const body = rows.map((x) => `<tr class="${x.danger ? 'danger' : ''}${selected.includes(x.pick || x.id) ? ' sel' : ''}" data-act="tgtSel" data-id="${esc(x.id)}" tabindex="0" aria-selected="${selected.includes(x.pick || x.id)}"><td>${esc(x.name)}</td><td>${f1(x.brg)}°</td><td>${f1(x.rng, 2)}</td><td>${x.crs === null ? '-' : f1(x.crs) + '°'}</td><td>${f1(x.spd)}</td><td>${f1(x.cpa, 2)}</td><td>${x.tcpa === null || x.tcpa === undefined ? '-' : f1(x.tcpa)}</td><td>${x.ais ? '●' : '—'}</td></tr>`).join('') || `<tr><td colspan="8">${en ? 'No targets' : '물표가 없어요'}</td></tr>`;
   /* 이미 열려 있으면 표 내용·정렬 표시만 바꿈(1초마다 통째로 다시 그리면 정렬 단추 초점이 사라짐) */
   const g = document.getElementById('genDlg'), tb = g && g.open && g.querySelector('.tgl tbody');
   if (tb) { if (tb._h !== body) { const ae = document.activeElement, fid = ae && ae.closest && ae.closest('.tgl tbody') && ae.dataset.id; tb._h = body; tb.innerHTML = body; if (fid) { const r = tb.querySelector(`tr[data-id="${CSS.escape(fid)}"]`); if (r) r.focus({ preventScroll: true }); } } /* 1초마다 다시 그려도 키보드로 고른 줄의 초점 유지 */ g.querySelectorAll('[data-sort]').forEach((b) => b.classList.toggle('on', b.dataset.sort === tgtSort)); return; }
@@ -143,16 +148,35 @@ function landSteer() {
     const cur = W.weather.current; if (routeClear(W.land.rings, g.lat, g.lon, g.want.hdg, kn, min, 0.3, cur)) continue;
     for (const d of [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) { const h = wrap360(g.want.hdg + d); if (routeClear(W.land.rings, g.lat, g.lon, h, kn, min * 1.5, 0.3, cur)) { g.want.hdg = h; g.base = { hdg: h, kn: (g.base && g.base.kn) || g.want.kn }; break; /* 자선 회피로 줄인 속력이 기준으로 굳지 않게 원래 속력 유지 */ } } }
 }
+/* 주변 상선(bg) 어망 피하기: 앞 2 NM(0.3 NM 여유)에 어망이 있으면 landSteer와 같은 각도 순서로 비켜 감. 자선 회피 base도 새 침로로 */
+function netSteer() {
+  const lines = netLines(W.targets); if (!lines.length) return;
+  for (const g of W.targets) { if (!String(g.id).startsWith('bg') || !g.want) continue; const kn = Math.max(g.want.kn, 4), min = (2 / kn) * 60;
+    if (routeClearOfNets(lines, g.lat, g.lon, g.want.hdg, kn, min, 0.3)) continue;
+    for (const d of [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) { const h = wrap360(g.want.hdg + d); if (routeClearOfNets(lines, g.lat, g.lon, h, kn, min * 1.5, 0.3)) { g.want.hdg = h; g.base = { hdg: h, kn: (g.base && g.base.kn) || g.want.kn }; break; } } }
+}
+/* 자유 항해(시나리오 아님)에서 자선이 어망을 가로지르면 NET FOUL 경보. 1초(시뮬 시간)마다 직전 표본→지금 선분으로 판정, 30초 동안 걸림이 없으면 해제 */
+function netFoulTick(run) {
+  if (!W.def.fishArea || inScn()) { netPrev = null; return; }
+  netAcc += run; if (netAcc < 1) return; netAcc = 0;
+  const o = W.own, cur = { lat: o.lat, lon: o.lon }, lines = netLines(W.targets), n = lines.length ? segHitsNet(netPrev || cur, cur, lines) : null;
+  netPrev = cur;
+  if (n != null) { netFoulT = W.t; alerts.raise('netfoul', 'A', lang() === 'en' ? 'NET FOUL' : 'NET FOUL — 어망에 걸렸어요'); }
+  else if (netFoulT !== null && W.t - netFoulT >= 30) { netFoulT = null; alerts.resolve('netfoul'); }
+}
 function trafficTick(run) {
   if (portSt && W.def.portId) { for (const e of portTick(W, portSt, run)) ais.addMessage({ from: lang() === 'en' ? 'Busan VTS' : '부산VTS', text: vtsText(e.key, W.def.mode, lang() === 'en', e.shipName), t: W.t }); return; } /* 히든 시나리오: 정해진 교통만(무작위 보충·회피 없음) */
   const lv = W.def.traffic && W.def.traffic.level; if (!lv || lv === 'none') return;
-  steerAcc += run; if (steerAcc >= 10) { steerAcc = 0; steerTraffic(W.own, W.targets); landSteer(); } // 주변 배는 10초마다 자선 회피·육지 피하기 판단
+  const fish = lv === 'fish' && !!W.def.fishArea;
+  steerAcc += run; if (steerAcc >= 10) { steerAcc = 0; steerTraffic(W.own, W.targets); landSteer(); if (fish) { fisheryTick(W.targets, W.def.fishArea, rnd, 10); netSteer(); } } // 주변 배는 10초마다 자선 회피·육지 피하기 판단(어선 다수는 어선 움직임·어망 피하기도)
+  netFoulTick(run);
   trafAcc += run; if (trafAcc < 60) return; trafAcc = 0;
   const o = W.own, Po = makeProj(o.lat, o.lon), own = { lat: o.lat, lon: o.lon, hdg: o.hdg, kn: o.stw }; // 물 기준(조류는 모든 배에 같아 상대 운동과 무관)
   const ring = trafficRing(S.disp.rangeNM * (S.disp.motion === 'TM' || offCenter ? 1.75 : 1)); // 지금 화면에 보이는 반경 밖에서만 생기고 지워짐
-  W.targets = W.targets.filter((g) => { if (!String(g.id).startsWith('bg')) return true; const x = Po.x(g.lon), y = Po.y(g.lat), v = velXY(g.cog, g.sog), ov = velXY(o.cog, o.sog); return Math.hypot(x, y) < ring.dDrop || x * (v.vx - ov.vx) + y * (v.vy - ov.vy) < 0; });
+  W.targets = W.targets.filter((g) => { if (fish && (g.kind === 'fishing' || g.kind === 'gear')) return Math.hypot(Po.x(g.lon), Po.y(g.lat)) <= 25; /* 어선·부이는 25 NM 밖이면 지움 */ if (!String(g.id).startsWith('bg')) return true; const x = Po.x(g.lon), y = Po.y(g.lat), v = velXY(g.cog, g.sog), ov = velXY(o.cog, o.sog); return Math.hypot(x, y) < ring.dDrop || x * (v.vx - ov.vx) + y * (v.vy - ov.vy) < 0; });
   const onLand = (lat, lon) => W.land.ok && pointInLand(W.land.rings, lat, lon);
-  const clear = (g) => !W.land.ok || routeClear(W.land.rings, g.lat, g.lon, g.hdg, g.kn, 60, 0.3, W.weather.current); // 새 배는 1시간 동안 육지로 가지 않는 길만
+  const nl = fish ? netLines(W.targets) : null; // 어망 줄(refill 한 번에 한 번만 계산)
+  const clear = (g) => (!W.land.ok || routeClear(W.land.rings, g.lat, g.lon, g.hdg, g.kn, 60, 0.3, W.weather.current)) && (!nl || routeClearOfNets(nl, g.lat, g.lon, g.hdg, g.kn, 60, 0.3)); // 새 배는 1시간 동안 육지·어망으로 가지 않는 길만
   W.trafSeq = W.trafSeq || 1 + W.targets.reduce((m, g) => Math.max(m, /^bg\d+$/.test(g.id) ? +g.id.slice(2) : 0), 0);
   const add = refillTraffic({ level: lv, own, targets: W.targets, rnd, seq: W.trafSeq, clear, ring });
   W.trafSeq += add.length; for (const g of add) W.targets.push(createTarget(g));
@@ -225,7 +249,8 @@ function onScan() {
   const o = W.own, ov = velXY(o.cog, o.sog), own = { ...ownXY(), ...ov };
   tracker.setLimits(S.tt.cpa, S.tt.tcpa, S.tt.cpaOn); tracker.setPastInterval(S.tt.pastInt);
   const dets = S.ctrl.tx ? detect(scene, S.ctrl, rnd) : [];
-  tracker.update(dets, own, W.t);
+  const gearXY = W.def.fishArea ? W.targets.filter((g) => g.kind === 'gear').map((g) => ({ x: P.x(g.lon), y: P.y(g.lat) })) : null;
+  tracker.update(dets, own, W.t, gearXY && gearXY.length ? (x, y) => gearXY.some((q) => Math.hypot(q.x - x, q.y - y) < 0.1) : null); // 자동 포착은 어망 부이를 건너뜀
   ais.setLimits(S.tt.cpa, S.tt.tcpa, S.tt.cpaOn, { on: S.ais.cpaAutoOn, rng: S.ais.cpaAutoRng });
   ais.update(W.targets, { lat: o.lat, lon: o.lon, sog: o.sog, cog: o.cog }, W.t);
   ais.associate(tracker.targets(), { rng: 0.1, spd: 2, crs: 15 }, (la, lo) => ({ x: P.x(lo), y: P.y(la) }));
@@ -406,7 +431,7 @@ Object.assign(actions, {
   pi: () => { piOn = !piOn; if (piOn) tools.pi.brg = Math.round(W.own.hdg); },
   az: () => { if (azZones.length) { azZones = []; tracker.setZones([]); } else uiMode = 'az1'; },
   mark: () => { if (uiMode === 'mark') markShape = (markShape + 1) % MARKS.length; uiMode = 'mark'; markA = null; },
-  tgtList: () => openTgtList(), tgtSort: (el) => { tgtSort = el.dataset.sort; openTgtList(); }, tgtSel: (el) => { select(el.dataset.id); openTgtList(); },
+  tgtList: () => openTgtList(), tgtSort: (el) => { tgtSort = el.dataset.sort; openTgtList(); }, tgtSel: (el) => { const id = el.dataset.id, r = id.startsWith('N:') ? tgtRows().rows.find((x) => x.id === id) : null; select(r ? r.pick : id); openTgtList(); },
   pause: () => { paused = !paused; }, speed: () => ui.speedPop(SPEEDS, speed), spd: (el) => { setSpeed(+el.dataset.spd); ui.speedPop(null); },
   faster: () => setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed) + 1)]), slower: () => setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(speed) - 1)]),
   wx: () => { S.sim.weatherOn = !S.sim.weatherOn; applyWeatherOn(); },

@@ -14,7 +14,7 @@ export function createTracker({ max = 100 } = {}) {
     seq++; const g = { id: 'T' + seq, no: seq, x, y, vx: 0, vy: 0, fvx: 0, fvy: 0, meas: [], k: 0, t0: t, lastT: t, miss: 0, state: 'acq', auto: !!auto, past: [], lastPast: -1e9, course: 0, speed: 0, cpa: null, tcpa: null, bcr: null, bct: null, danger: false, ref: false };
     list.push(g); return g.id;
   }
-  function update(dets, own, t) {
+  function update(dets, own, t, skipAuto) {
     if (t <= lastUpd) return; // 일시정지 중 같은 시각의 스캔은 무시(dt=0이면 필터 속도가 튐)
     lastUpd = t;
     const abs = dets.map((d) => ({ x: own.x + d.x, y: own.y + d.y, rel: d, used: false }));
@@ -52,6 +52,7 @@ export function createTracker({ max = 100 } = {}) {
         if (d.used) continue;
         const r = brgRng(0, 0, d.rel.x, d.rel.y);
         if (!zones.some((z) => z && inZone(z, r))) continue;
+        if (skipAuto && skipAuto(d.x, d.y)) continue; // 어망 부이 자리는 자동 포착하지 않음
         const prev = cand.find((c) => Math.hypot(c.x - d.x, c.y - d.y) < GATE);
         if (prev && prev.t < t) { const id = make(d.x, d.y, t, true); if (id) { const g = list.find((q) => q.id === id); g.k = 1; } }
         else next.push({ x: d.x, y: d.y, t });

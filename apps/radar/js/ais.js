@@ -39,8 +39,8 @@ export function createAIS() {
       if (!g.ais) continue;
       const x = P.x(g.lon), y = P.y(g.lat); if (Math.hypot(x, y) > AIS_RANGE_NM) continue;
       let a = map.get(g.id);
-      if (!a) { a = { id: g.id, mmsi: g.mmsi ?? 440000000 + map.size + 1, name: g.name || g.id, cls: g.cls || 'A', status: 'sleep', reports: 0, lastRep: -1e9, past: [], navStatus: g.nav || 'underway', assoc: null }; Object.assign(a, aisStatic(g, a)); map.set(g.id, a); }
-      if (t - a.lastRep >= reportInterval(g.sog ?? g.kn, g.rot || 0, a.cls, a.navStatus) - 1e-9) {
+      if (!a) { a = { id: g.id, mmsi: g.mmsi ?? 440000000 + map.size + 1, name: g.name || g.id, cls: g.cls || 'A', status: 'sleep', reports: 0, lastRep: -1e9, past: [], navStatus: g.nav || 'underway', assoc: null, gear: g.kind === 'gear', net: g.net }; Object.assign(a, aisStatic(g, a)); map.set(g.id, a); }
+      if (t - a.lastRep >= (a.gear ? 180 : reportInterval(g.sog ?? g.kn, g.rot || 0, a.cls, a.navStatus)) - 1e-9) {
         a.lat = g.lat; a.lon = g.lon; a.cog = g.cog ?? g.hdg; a.sog = g.sog ?? g.kn; a.hdg = g.hdg; a.rot = g.rot || 0; a.lastRep = t; a.reports++;
         if (!a.past.length || t - a.past[a.past.length - 1].t >= 60) { a.past.push({ lat: g.lat, lon: g.lon, t }); if (a.past.length > 10) a.past.shift(); }
         if (a.status === 'lost') a.status = a.before === 'sleep' || !a.before ? 'sleep' : 'active'; // 분실 전에 활성이었으면 다시 활성(경보 대상 유지)
@@ -48,6 +48,8 @@ export function createAIS() {
     }
     for (const a of map.values()) {
       if (a.lastRep < -1e8) continue;
+      if (a.gear) { // 어망 부이: 위치만 알림(보고 180 s 고정). 위험·자동 활성·분실 없이 늘 휴면
+        a.status = 'sleep'; a.x = P.x(a.lon); a.y = P.y(a.lat); a.cpa = null; a.tcpa = null; const bg = brgRng(0, 0, a.x, a.y); a.brg = bg.brg; a.rng = bg.rng; continue; }
       const iv = reportInterval(a.sog, a.rot, a.cls, a.navStatus);
       if (t - a.lastRep > Math.max(20, 3.5 * iv)) { // 분실: 마지막 보고 위치에 머물고(자선 기준 좌표만 다시 계산), 5분 지나면 지움
         if (t - a.lastRep > Math.max(20, 3.5 * iv) + 300) { map.delete(a.id); continue; }
@@ -70,14 +72,14 @@ export function createAIS() {
   }
   return {
     update, list, setLimits(cpa, tcpa, on = true, auto = null) { lim = { cpa, tcpa, on, auto }; },
-    activate(id) { const a = map.get(id); if (a && a.status === 'sleep') a.status = 'active'; },
+    activate(id) { const a = map.get(id); if (a && !a.gear && a.status === 'sleep') a.status = 'active'; },
     sleep(id) { const a = map.get(id); if (a && a.status === 'active') a.status = 'sleep'; },
     sleepAll() { for (const a of map.values()) if (a.status === 'active') a.status = 'sleep'; },
     /* tts: {id,x,y,course,speed,state}, toXY(lat,lon) → TT와 같은 좌표계 */
     associate(tts, crit = { rng: 0.05, spd: 2, crs: 15 }, toXY) {
       for (const a of map.values()) a.assoc = null; for (const g of tts) g.assoc = null;
       for (const a of map.values()) {
-        if (a.status === 'lost' || a.lat === undefined) continue;
+        if (a.gear || a.status === 'lost' || a.lat === undefined) continue;
         const p = toXY(a.lat, a.lon);
         const g = tts.find((q) => q.state !== 'lost' && !q.assoc && Math.hypot(q.x - p.x, q.y - p.y) <= crit.rng && Math.abs(q.speed - a.sog) <= crit.spd && (a.sog < 1 || Math.abs(angDiff(q.course, a.cog)) <= crit.crs));
         if (g) { a.assoc = g.id; g.assoc = a.id; }
