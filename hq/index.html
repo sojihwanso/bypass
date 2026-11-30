@@ -4177,7 +4177,7 @@
       if (r.thumb_url) { const im = el('img'); im.src = r.thumb_url; im.alt = ''; im.loading = 'lazy'; pic.append(im); } else pic.append(document.createTextNode('그림 없음'));
       pic.addEventListener('click', () => { scPicFor = r; $('#sc-pic-file').click(); });
       const body = el('div', 'sc-body');
-      const t = el('a', 'sc-title'); t.href = `/community/#p-${r.id}`; t.target = '_blank'; t.rel = 'noopener';
+      const t = el('a', 'sc-title'); t.href = `/community/?p=${r.id}`; t.target = '_blank'; t.rel = 'noopener';
       t.append(el('span', null, r.title));
       if (r.pin_rank) t.append(el('span', 'flag flag-feat', `추천 ${pins.indexOf(r) + 1}`));
       if (r.hidden) t.append(el('span', 'flag flag-hidden', '숨김'));
@@ -4464,7 +4464,7 @@
     cmBox(bdList, bdRows.length ? '조건에 맞는 글이 없습니다.' : '아직 올라온 글이 없습니다.', rows.map((r) => {
       const row = el('div', `sc-row${r.hidden ? ' is-hidden' : ''}`);
       const body = el('div', 'sc-body');
-      const t = el('a', 'sc-title'); t.href = `/community/#p-${r.id}`; t.target = '_blank'; t.rel = 'noopener';
+      const t = el('a', 'sc-title'); t.href = `/community/?p=${r.id}`; t.target = '_blank'; t.rel = 'noopener';
       t.append(el('span', null, r.title)); if (r.hidden) t.append(el('span', 'flag flag-hidden', '숨김'));
       body.append(t);
       if (r.body) body.append(el('div', 'cm-snip', r.body));
@@ -4521,7 +4521,7 @@
       const body = el('div', 'sc-body');
       body.append(el('div', 'cm-cbody', r.body));
       const meta = el('div', 'sc-meta');
-      const on = el('a', 'cm-on', (r.posts || {}).title || '(지워진 글)'); on.href = `/community/#p-${r.post_id}`; on.target = '_blank'; on.rel = 'noopener';
+      const on = el('a', 'cm-on', (r.posts || {}).title || '(지워진 글)'); on.href = `/community/?p=${r.post_id}`; on.target = '_blank'; on.rel = 'noopener';
       meta.append(document.createTextNode(`${r.author_name || '회원'} · ${cmDate(r.created_at)} · ${k(r) === 'showcase' ? '결과물' : '게시판'} `), on);
       if ((r.posts || {}).hidden) meta.append(el('span', 'flag flag-hidden', '숨긴 글'));
       body.append(meta);

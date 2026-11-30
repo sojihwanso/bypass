@@ -15,6 +15,32 @@
   const GO = '<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   const NEXT = encodeURIComponent('/community/');
   const LOGIN = `/login/?next=${NEXT}`, JOIN = '/join/';
+  // 글 링크로 들어온 손님은 로그인하면 바로 그 글로 (/community/?p=번호)
+  const loginTo = (id) => `/login/?next=${encodeURIComponent(`/community/?p=${id}`)}`;
+
+  /* ----- 글 주소: /community/?p=59 (예전 #p-59 도 열림. 회원 화면과 같은 규칙) ----- */
+  const postHref = (id) => `?p=${id}`;
+  function routeKey() {
+    let h = '';
+    try { h = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (x) { h = location.hash.replace(/^#/, ''); }
+    if (h) return h;
+    const p = new URLSearchParams(location.search).get('p');
+    return p && /^\d{1,12}$/.test(p) ? `p-${p}` : '';
+  }
+  function tidyUrl(key) {
+    const sp = new URLSearchParams(location.search), m = /^p-(\d+)$/.exec(key);
+    if (m) sp.set('p', m[1]); else sp.delete('p');
+    const qs = sp.toString(), want = location.pathname + (qs ? `?${qs}` : '') + (m ? '' : location.hash);
+    if (want !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', want);
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (x) { /* 아래 예전 방식 */ }
+    const ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; }
+    ta.remove();
+    return ok;
+  }
 
   /* ----- 도움 함수 (회원 화면과 같은 모양) ----- */
   const hash = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
@@ -117,7 +143,7 @@
   }
   function card(r) {
     const c = el('div', 'card sc');
-    const a = el('a', 'card-a'); a.href = `#p-${r.id}`;
+    const a = el('a', 'card-a'); a.href = postHref(r.id);
     a.setAttribute('aria-label', `${r.title} · ${r.category} · ${r.author_name || '회원'}`);
     const body = el('div', 'card-b');
     const h = el('h3'); h.append(el('span', 'ct', r.title), svgEl(`<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`)); h.title = r.title;
@@ -134,7 +160,7 @@
     if (u) { const o = el('a', 'open', '열기'); o.href = u; o.target = '_blank'; o.rel = 'noopener'; o.setAttribute('aria-label', `${r.title} 바로 열기 (새 창)`); c.append(o); }
     return c;
   }
-  const loginRow = () => { const d = el('div', 'row'); const a = el('a', 'btn btn-soft btn-sm', '로그인'); a.href = LOGIN; const b = el('a', 'btn btn-dark btn-sm', '가입하기'); b.href = JOIN; d.append(a, b); return d; };
+  const loginRow = (to) => { const d = el('div', 'row'); const a = el('a', 'btn btn-soft btn-sm', '로그인'); a.href = to || LOGIN; const b = el('a', 'btn btn-dark btn-sm', '가입하기'); b.href = JOIN; d.append(a, b); return d; };
   const stateP = (t) => el('p', 'state', t);
 
   /* ----- 둘러보기 (손님용 대시보드) ----- */
@@ -184,7 +210,7 @@
       newBox.replaceChildren(...(latest.length ? latest.map(card) : [stateP('아직 올라온 결과물이 없어요.')]));
       const pop = rows.filter((r) => r.likes > 0).sort((a, b) => b.likes - a.likes || String(b.created_at).localeCompare(String(a.created_at))).slice(0, 4);
       popBox.replaceChildren(...(pop.length ? pop.map((r) => {
-        const a = el('a', 'wg-row'); a.href = `#p-${r.id}`;
+        const a = el('a', 'wg-row'); a.href = postHref(r.id);
         const th = el('span', 'wg-th');
         if (r.thumb_url) { const im = el('img'); im.src = r.thumb_url; im.alt = ''; im.loading = 'lazy'; th.append(im); }
         else { const c = artOf(r.category); th.style.background = c.bg; th.style.color = c.fg; th.textContent = r.title.slice(0, 4); }
@@ -258,7 +284,8 @@
     const art = el('article', 'panel art');
     if (!rows) { art.append(stateP('불러오는 중…')); sPost.replaceChildren(back, art); return; }
     if (!r) {
-      const box = el('div', 'g-lockbox'); box.append(el('b', null, '볼 수 없는 글이에요'), el('p', null, '회원만 볼 수 있는 글이거나 지워진 결과물이에요.'), loginRow());
+      // 게시판 글·숨긴 글은 손님에게 안 보여서 '지워진 글'과 구별할 수 없다 → 로그인 안내 (로그인하면 그 글로 바로 감)
+      const box = el('div', 'g-lockbox'); box.append(el('b', null, '볼 수 없는 글이에요'), el('p', null, '회원만 볼 수 있는 글이거나 지워진 결과물이에요.'), loginRow(loginTo(id)));
       art.append(box); sPost.replaceChildren(back, art); document.title = 'BYPASS 커뮤니티'; return;
     }
     document.title = `${r.title} | BYPASS`;
@@ -271,11 +298,20 @@
     const acts = el('div', 'd-acts');
     const u = safeUrl(r.url);
     if (u) { const o = el('a', 'btn btn-dark', '열어 보기 '); o.href = u; if (/^https:/i.test(u)) { o.target = '_blank'; o.rel = 'noopener'; } o.append(svgEl(GO)); acts.append(o); }
-    const lk = el('a', 'btn btn-soft like'); lk.href = LOGIN; lk.title = '로그인하면 좋아요를 누를 수 있어요'; lk.append(svgEl(HEART.replace('i sm', 'i')), el('span', null, String(r.likes || 0)));
-    acts.append(lk);
+    const lk = el('a', 'btn btn-soft like'); lk.href = loginTo(r.id); lk.title = '로그인하면 좋아요를 누를 수 있어요'; lk.append(svgEl(HEART.replace('i sm', 'i')), el('span', null, String(r.likes || 0)));
+    const cp = el('button', 'btn btn-soft'); cp.type = 'button'; cp.setAttribute('aria-label', '이 글 링크 복사');
+    cp.append(svgEl('<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'), el('span', null, '링크 복사'));
+    const live = el('span', 'sr'); live.setAttribute('role', 'status');
+    cp.addEventListener('click', async () => {
+      const u = `${location.origin}/community/?p=${r.id}`, ok = await copyText(u);
+      cp.lastChild.textContent = ok ? '복사했어요' : '복사 못 함'; live.textContent = ok ? '링크를 복사했어요' : '복사하지 못했어요';
+      if (!ok) cp.title = u;
+      setTimeout(() => { cp.lastChild.textContent = '링크 복사'; }, 2000);
+    });
+    acts.append(lk, cp, live);
     art.append(acts);
     const cs = el('section', 'panel art-c'); const lb = el('div', 'g-lockbox');
-    lb.append(el('b', null, '댓글은 회원만 볼 수 있어요'), el('p', null, '로그인하면 댓글을 읽고 남길 수 있어요.'), loginRow());
+    lb.append(el('b', null, '댓글은 회원만 볼 수 있어요'), el('p', null, '로그인하면 댓글을 읽고 남길 수 있어요.'), loginRow(loginTo(r.id)));
     cs.append(lb);
     sPost.replaceChildren(back, art, cs);
   }
@@ -290,19 +326,35 @@
   }
 
   /* ----- 화면 전환 ----- */
+  let navHref = null;
   function route() {
-    const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+    const h = routeKey();
+    tidyUrl(h);
+    navHref = location.href;
     let v = 'home', m;
     if ((m = h.match(/^p-(\d+)$/))) { v = 'post'; paintPost(m[1]); }
     else if (h === 'showcase' || h.startsWith('showcase/')) { v = 'showcase'; const c = h.split('/')[1]; cat = c || '전체'; paintShow(); }
     else if (/^(board|meeting|me|write|edit|notice|search)/.test(h)) { v = 'lock'; paintLock(h.startsWith('meeting') ? '회의실' : h.startsWith('board') || h.startsWith('notice') ? '게시판' : '이 기능'); }
-    else { v = 'home'; paintHome(); if (h && h !== 'home') history.replaceState(null, '', '#home'); document.title = 'BYPASS 커뮤니티 둘러보기'; }
+    else { v = 'home'; paintHome(); if (h && h !== 'home') { history.replaceState(null, '', `${location.pathname}#home`); navHref = location.href; } document.title = 'BYPASS 커뮤니티 둘러보기'; }
     Object.entries(V).forEach(([k, s]) => { s.hidden = k !== v; });
     document.body.dataset.v = v === 'post' ? 'post' : v;   // 둘러보기·결과물은 회원 화면처럼 회색 바탕
     $$('[data-tab]').forEach((a) => { const on = a.dataset.tab === (v === 'post' ? 'showcase' : v === 'lock' ? 'board' : v); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
   }
-  addEventListener('hashchange', route);
+  // #화면 이동은 hashchange, ?p= 글 이동·뒤로 가기는 popstate. 둘이 함께 와도 한 번만 그린다
+  const onNav = () => { if (location.href !== navHref) route(); };
+  addEventListener('hashchange', onNav);
+  addEventListener('popstate', onNav);
+  // 글 링크(?p=번호)는 페이지를 새로 불러오지 않고 화면 안에서 연다
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="?p="]');
+    if (!a || a.target) return;
+    e.preventDefault();
+    const u = location.pathname + a.getAttribute('href');
+    if (u !== location.pathname + location.search + location.hash) history.pushState(null, '', u);
+    onNav();
+  });
   route();
   if (!sb) { loadErr = { message: 'no client' }; rows = []; route(); return; }
   try { await load(); } catch (e) { loadErr = e; rows = []; }
