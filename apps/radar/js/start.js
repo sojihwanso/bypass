@@ -5,7 +5,8 @@ import { REGIONS, pickStart, routeClear, makeRoute } from './place.js';
 import { makeTraffic, LEVELS } from './traffic.js';
 import { rollWeather, rollCurrent, createWeatherRun, WX_CAP } from './weather.js';
 import { S, saveSettings } from './state.js';
-import { makeProj } from './geo.js';
+import { makeProj, velXY } from './geo.js';
+import { makeFishery, netLines, routeClearOfNets } from './fishery.js';
 import { t, tl, lang } from './i18n.js';
 import { PORTS, portDef, createPortLog, evaluatePort, PORT_PASS_NM } from './port.js';
 import { applyPreset } from './menu.js';
@@ -34,7 +35,7 @@ export async function openStart(o = {}) {
   const html = `<div class="start">
     <p class="lead">${en ? 'Pick a collision-avoidance scenario. The radar starts in STANDBY: switch it on and wait for the warm-up.' : '충돌 회피 시나리오를 고르세요. 레이더는 대기(STBY)로 시작해요. 송신을 켜고 예열을 기다리세요.'}</p>
     <button type="button" class="edu-card" data-start="edu"><img src="../ecdis/edu/dodo_explain.webp" alt="" width="56" height="56"><span><b>${en ? 'Training course with Dodo (Korean)' : '도도와 함께하는 교육 과정'}</b><small>${en ? 'Five short courses, step by step.' : '처음이라면 여기부터! 레이더 켜기부터 충돌 회피까지 5과정 53단계를 하나씩 따라 해요.'}</small></span></button>
-    <div class="lvl" role="group" aria-label="${en ? 'Difficulty' : '난이도'}"><b>${en ? 'Difficulty (surrounding traffic)' : '난이도(주변 교통량)'}</b>${[...LEVELS, ...(S.sim.level === 'vhard' ? ['vhard'] : [])].map((l) => `<button type="button" class="btn${S.sim.level === l ? ' on' : ''}" aria-pressed="${S.sim.level === l}" data-level="${l}">${LVL[l][en ? 1 : 0]}</button>`).join('')}<span class="small">${en ? 'Harder = more ships, and more of them without AIS.' : '어려울수록 배가 많고, AIS 없는 배도 많아져요.'}</span></div>
+    <div class="lvl" role="group" aria-label="${en ? 'Difficulty' : '난이도'}"><b>${en ? 'Difficulty (surrounding traffic)' : '난이도(주변 교통량)'}</b>${[...LEVELS, ...(S.sim.level === 'vhard' ? ['vhard'] : [])].map((l) => `<button type="button" class="btn${S.sim.level === l ? ' on' : ''}" aria-pressed="${S.sim.level === l}" data-level="${l}">${LVL[l][en ? 1 : 0]}</button>`).join('')}<span class="small">${en ? 'Harder = more ships, and more of them without AIS. Fishing fleet: a fishing ground with nets, plus medium traffic.' : '어려울수록 배가 많고, AIS 없는 배도 많아져요. 어선 다수: 어선·어망이 깔린 어장 + 상선 중간'}</span></div>
     <div class="scards">${SCENARIOS.map(card).join('')}</div>
     <div class="free"><b>${en ? 'Free navigation' : '자유 항해'}</b>
       <label>${en ? 'Ships' : '선박 수'} <select id="fN">${[0, 2, 4, 6, 8].map((v) => `<option${v === 4 ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -69,7 +70,7 @@ export async function openStart(o = {}) {
 
 export function startScenario(id, o = {}) { const s = SCENARIOS.find((x) => x.id === id); return runScenario(s, o); }
 
-const LVL = { none: ['없음', 'None'], easy: ['쉬움', 'Easy'], medium: ['중간', 'Medium'], hard: ['어려움', 'Hard'], vhard: ['매우 어려움', 'Very hard'] };
+const LVL = { none: ['없음', 'None'], easy: ['쉬움', 'Easy'], medium: ['중간', 'Medium'], hard: ['어려움', 'Hard'], vhard: ['매우 어려움', 'Very hard'], fish: ['어선 다수', 'Fishing fleet'] };
 const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 const around = (lat, lon) => ({ lat0: lat - 0.6, lat1: lat + 0.6, lon0: lon - 0.75, lon1: lon + 0.75 });
 /* 무작위 해역·침로 배치 + 난이도 교통량 + 날씨. o.place=false면 원래 위치, o.level로 난이도 덮어쓰기, o.seed로 재현 */
@@ -91,13 +92,20 @@ async function prepare(scn, o) {
   }
   const L2 = await loadLand(around(def.own.lat, def.own.lon), o.fetchText), P = makeProj(def.own.lat, def.own.lon);
   const onLand = (lat, lon) => L2.ok && pointInLand(L2.rings, lat, lon);
-  const bg = makeTraffic({ level: o.level ?? S.sim.level, own: { ...def.own, kn: def.own.kn ?? 14 }, rnd }).filter((g) => !L2.ok || routeClear(L2.rings, g.lat, g.lon, g.hdg, g.kn, 60, 0.3, cur)); // 주변 배도 1시간 동안 육지로 가지 않는 배만
+  let bg = makeTraffic({ level: o.level ?? S.sim.level, own: { ...def.own, kn: def.own.kn ?? 14 }, rnd }).filter((g) => !L2.ok || routeClear(L2.rings, g.lat, g.lon, g.hdg, g.kn, 60, 0.3, cur)); // 주변 배도 1시간 동안 육지로 가지 않는 배만
+  let fishArea = null, fishTg = [];
+  if ((o.level ?? S.sim.level) === 'fish') { // 어선 다수: 시나리오 상대선 30분 항적을 피해 어장(부이 줄 + 어선)을 깔고, 상선은 어망으로 가지 않는 배만
+    const avoid = def.targets.filter((g) => !String(g.id).startsWith('bg')).map((g) => { const Q = makeProj(g.lat, g.lon), v = velXY(g.hdg, g.kn), h = 0.5; return { a: { lat: g.lat, lon: g.lon }, b: { lat: Q.lat(v.vy * h), lon: Q.lon(v.vx * h) } }; });
+    const fy = makeFishery({ own: def.own, rnd, avoid, landOk: (lat, lon) => !onLand(lat, lon) }), lines = netLines(fy.buoys);
+    bg = bg.filter((g) => routeClearOfNets(lines, g.lat, g.lon, g.hdg, g.kn, 60, 0.3));
+    fishArea = fy.area; fishTg = [...fy.buoys, ...fy.boats];
+  }
   const wxOn = S.sim.weatherOn || scn.fixedWeather;
   const lvl = o.level ?? S.sim.level, weather = wxOn ? rollWeather(rnd, scn.fixedWeather ? def.weather : null, def.own, WX_CAP[lvl] || WX_CAP.hard) : { kind: 'clear', fog: false, visNM: 10, sea: 1, windFrom: Math.round(rnd() * 360), windMs: 3, rain: [], ducting: false, interference: false };
   weather.current = def.weather && def.weather.current ? { ...def.weather.current } : cur;
   // 변침점 3~5개: 첫 구간은 시나리오 시간 동안 가는 거리 + 2 NM 이상(조우가 첫 구간에서 일어나게)
   const kn0 = def.own.kn ?? 14, route = makeRoute({ lat: def.own.lat, lon: def.own.lon, hdg: def.own.hdg, rnd, rings: L2.ok ? L2.rings : null, firstNM: (kn0 * (scn.durationMin || 30)) / 60 + 2 });
-  return { def: { ...def, targets: [...def.targets, ...bg] }, weather, region, rnd, level: o.level ?? S.sim.level, route };
+  return { def: { ...def, targets: [...def.targets, ...bg, ...fishTg] }, fishArea, weather, region, rnd, level: o.level ?? S.sim.level, route };
 }
 
 /* 교육 과정 중에 연 시나리오는 이어 하기 저장·시나리오 기록을 건드리지 않음 */
@@ -116,7 +124,7 @@ async function runScenario1(scn, o = {}, my = startGen, w0 = window.Radar.world)
   const def = pr.def; R.setPaused(false);
   const where = pr.region ? ` · ${tl(pr.region)}` : '';
   const nm = (L) => (o.free ? (L === 'en' ? 'Free navigation' : '자유 항해') : scn.portId ? scn[L] : `${scn.id} · ${scn[L]}`) + (pr.region ? ` · ${pr.region[L] ?? pr.region.ko}` : ''); /* 헤더 이름: 언어를 바꾸면 따라 바뀜 */
-  R.startWorld({ name: (o.free ? (en ? 'Free navigation' : '자유 항해') : scn.portId ? tl(scn) : `${scn.id} · ${tl(scn)}`) + where, nameL: { ko: nm('ko'), en: nm('en') }, own: def.own, targets: def.targets, weather: pr.weather, aids: def.aids, marks: def.marks || [], needsCoast: !!scn.needsCoast || !!scn.portId, traffic: { level: pr.level }, route: pr.route, save: !eduOn() && scn.save !== false, scnId: o.free ? null : scn.id, portId: def.portId, mode: def.mode, seed: def.seed, coastOverride: def.coastOverride, landFine: def.landFine, iala: def.iala });
+  R.startWorld({ name: (o.free ? (en ? 'Free navigation' : '자유 항해') : scn.portId ? tl(scn) : `${scn.id} · ${tl(scn)}`) + where, nameL: { ko: nm('ko'), en: nm('en') }, own: def.own, targets: def.targets, weather: pr.weather, aids: def.aids, marks: def.marks || [], needsCoast: !!scn.needsCoast || !!scn.portId, traffic: { level: pr.level }, route: pr.route, save: !eduOn() && scn.save !== false, scnId: o.free ? null : scn.id, portId: def.portId, mode: def.mode, seed: def.seed, coastOverride: def.coastOverride, landFine: def.landFine, iala: def.iala, fishArea: pr.fishArea });
   lastStarted = R.world; // 앞서 시작된 우리 시나리오는 '다른 세계'로 치지 않음
   R.setWeatherRun(createWeatherRun({ rnd: pr.rnd, enabled: S.sim.weatherOn, cap: WX_CAP[pr.level] || WX_CAP.hard }));
   if (scn.portId) { applyPreset(S, 'HARBOR'); R.setRange(1.5); } /* 히든 시나리오: 맞춤 영상 HARBOR(GAIN 55) → 아래에서 GAIN 0으로 */
