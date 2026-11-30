@@ -31,7 +31,7 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <style>
 /* BYPASS 커뮤니티 = 로그인한 회원의 첫 화면이자 회원 공간 (예전 '공사장'의 기능을 모두 옮겨 왔다)
-   화면: #home 홈 · #showcase 결과물 · #board 게시판 · #meeting 회의실(크루원) · #me 내 정보 · #search 찾기 · #p-번호 글 페이지 · #write/showcase·#write/board 쓰기 · #edit-번호 고치기 · #n-번호 공지
+   화면: #home 홈 · #showcase 결과물 · #board 게시판 · #meeting 회의실(크루원) · #me 내 정보 · #search 찾기 · ?p=번호 글 페이지(예전 #p-번호 주소도 열림) · #write/showcase·#write/board 쓰기 · #edit-번호 고치기 · #n-번호 공지
    데이터: supabase/022_community.sql (posts · post_comments · post_likes · post_feed) · 033 (대댓글 parent_id · 프로필 사진 member_avatars) · 034 (첨부 파일 post_files) + 공지·제보·회의 안건·자료실·처리 현황·지름길 */
 /* ===== 바탕 값: 글자색 3단계 · 머리카락선 · 그림자 2겹 · 움직임 곡선 ===== */
 :root {
@@ -1179,7 +1179,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     </div>
   </section>
 
-  <!-- ===== 글 · 결과물 페이지 (#p-번호) ===== -->
+  <!-- ===== 글 · 결과물 페이지 (?p=번호) ===== -->
   <section class="view page" data-view="post" aria-labelledby="d-title" hidden>
     <a class="crumb" href="#board" data-back data-d-back><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>게시판</span></a>
     <article class="panel art">
@@ -1194,6 +1194,10 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
         <button type="button" class="btn btn-soft like" aria-pressed="false" data-d-like>
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
           <span data-d-likes>0</span>
+        </button>
+        <button type="button" class="btn btn-soft" data-d-copy aria-label="이 글 링크 복사">
+          <svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          링크 복사
         </button>
         <div class="right">
           <button type="button" class="btn btn-soft" data-d-hide hidden>숨기기</button>
@@ -1330,7 +1334,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
   // 로그인 안 한 손님: 결과물 둘러보기 화면 (community/guest.js, supabase/034_guest_showcase.sql)
   if (!session) {
     document.documentElement.classList.add('guest');
-    const g = document.createElement('script'); g.src = '/community/guest.js?v=1'; document.body.append(g);
+    const g = document.createElement('script'); g.src = '/community/guest.js?v=2'; document.body.append(g);
     return;
   }
   document.documentElement.classList.remove('guest');
@@ -1530,7 +1534,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     box.hidden = newDotOff || !s.length;
     if (box.hidden) return;
     $('[data-new-list]').replaceChildren(...s.map((r) => {
-      const a = el('a', 'ns-item'); a.href = `#p-${r.id}`;
+      const a = el('a', 'ns-item'); a.href = postHref(r.id);
       const art = artOf(r.category), th = el('span', 'ns-th', (r.title || '?').trim().slice(0, 1));
       th.style.background = art.bg; th.style.color = art.fg; th.setAttribute('aria-hidden', 'true');
       if (r.thumb_url) { const im = el('img'); im.src = r.thumb_url; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; th.append(im); }
@@ -1575,18 +1579,46 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
   let arrivedFrom = null;
   try { history.scrollRestoration = 'manual'; } catch (x) { /* 스크롤 자리는 직접 기억한다 */ }
   const isListHash = (h) => h != null && !/^(p-|n-|edit-|write\/)/.test(h) && VIEWS.includes((h || 'home').split('/')[0]);
+  /* 글 주소는 /community/?p=59 (메신저·에브리타임이 '-'·'#' 앞에서 링크를 끊지 않게).
+     화면 안에서는 'p-59' 라는 이름으로 다루고, 예전에 퍼진 #p-59 주소도 그대로 열린다 */
+  function postHref(id) { return `?p=${id}`; }
+  function shareUrl(id) { return `${location.origin}/community/?p=${id}`; }
+  function keyHref(k) { const m = /^p-(\d+)$/.exec(k || ''); return m ? postHref(m[1]) : `#${k}`; }
+  function routeKey() {
+    let h = '';
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (x) { h = location.hash.slice(1); }
+    if (h) return h;
+    const p = new URLSearchParams(location.search).get('p');
+    return p && /^\d{1,12}$/.test(p) ? `p-${p}` : '';
+  }
+  // 주소 창을 한 모양으로: 글이면 /community/?p=59 (# 없음), 다른 화면이면 ?p= 를 떼고 #화면
+  function tidyUrl(key) {
+    const sp = new URLSearchParams(location.search), m = /^p-(\d+)$/.exec(key);
+    if (m) sp.set('p', m[1]); else sp.delete('p');
+    const qs = sp.toString(), want = location.pathname + (qs ? `?${qs}` : '') + (m ? '' : location.hash);
+    if (want !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', want);
+  }
+  // 화면 안에서 옮겨 가기 (페이지를 새로 불러오지 않음). href = '?p=59' 또는 '#board'
+  function go(href, replace) {
+    const u = location.pathname + href;
+    if (u !== location.pathname + location.search + location.hash) history[replace ? 'replaceState' : 'pushState'](null, '', u);
+    onNav();
+  }
   function setBack(link, fallbackHash) {
     const from = arrivedFrom != null && (isListHash(arrivedFrom) || arrivedFrom === fallbackHash) ? arrivedFrom : null;
     const target = from != null ? from : fallbackHash;
-    link.href = `#${target}`;
+    link.href = keyHref(target);
     link.dataset.viaBack = from != null ? '1' : '';
     const v = (target || 'home').split('/')[0];
     link.querySelector('span').textContent = /^p-/.test(v) ? '글로 돌아가기' : v === 'home' ? '홈' : TITLES[v] || '홈';
   }
   $$('[data-back]').forEach((a) => a.addEventListener('click', (e) => { if (a.dataset.viaBack) { e.preventDefault(); history.back(); } }));
+  let navKey = null, navHref = null;   // 마지막으로 그린 화면 · 주소
   function route(boot) {
-    const h = decodeURIComponent(location.hash.slice(1));
+    const h = routeKey();
     if (!leaveWriteOk(h)) return;
+    tidyUrl(h);
+    navKey = h; navHref = location.href;
     let m;
     if ((m = h.match(/^p-(\d+)$/))) { openDetail(m[1], boot); return; }
     if ((m = h.match(/^n-(\d+)$/))) { openNotice(m[1], boot); return; }
@@ -1601,10 +1633,21 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     }
     show(v || 'home', boot);
   }
-  window.addEventListener('hashchange', (e) => {
-    const old = (e.oldURL || '').split('#')[1];
-    arrivedFrom = old === undefined ? '' : decodeURIComponent(old);
+  // #화면 이동은 hashchange, ?p= 글 이동·뒤로 가기는 popstate. 둘이 함께 와도 한 번만 그린다
+  function onNav() {
+    if (location.href === navHref) return;
+    arrivedFrom = navKey == null ? '' : navKey;
     route(false);
+  }
+  window.addEventListener('hashchange', onNav);
+  window.addEventListener('popstate', onNav);
+  // 글 링크(?p=번호)는 누르면 화면 안에서 연다. 새 탭·길게 눌러 복사는 브라우저 그대로
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="?p="]');
+    if (!a || a.target) return;
+    e.preventDefault();
+    go(a.getAttribute('href'));
   });
 
   /* ===== 결과물 · 게시판 데이터 ===== */
@@ -1633,8 +1676,8 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     const old = Date.now() - 14 * 86400000;
     Object.keys(readMap).forEach((k) => { if (readMap[k] < old) delete readMap[k]; });
     try { localStorage.setItem(READ_LS, JSON.stringify(readMap)); } catch (x) { /* 기억 못 함 */ }
-    $$(`a[href="#p-${id}"] .fresh`).forEach((d) => d.remove());
-    $$(`.ns-item[href="#p-${id}"]`).forEach((a) => a.remove());
+    $$(`a[href="${postHref(id)}"] .fresh`).forEach((d) => d.remove());
+    $$(`.ns-item[href="${postHref(id)}"]`).forEach((a) => a.remove());
     if (!$('.ns-item')) $('[data-new-strip]').hidden = true;
     if (Array.isArray(home.showcase)) paintNewDot(home.showcase.filter(isNew).length);
     paintNewsN();
@@ -1678,7 +1721,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
   /* ----- 그리기 ----- */
   function card(r) {
     const c = el('div', 'card sc');
-    const b = el('a', 'card-a'); b.href = `#p-${r.id}`;
+    const b = el('a', 'card-a'); b.href = postHref(r.id);
     b.setAttribute('aria-label', `${r.title} · ${r.category} · ${r.author_name || '회원'}`);
     b.append(thumbBox(r), cardBody(r));
     c.append(b, favBtn(r));
@@ -1718,7 +1761,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
   const waiting = (r) => r.kind === 'post' && r.category === '질문' && !r.comments;
   function postRow(r) {
     const li = el('li');
-    const b = el('a', 'post-row'); b.href = `#p-${r.id}`;
+    const b = el('a', 'post-row'); b.href = postHref(r.id);
     const main = el('span', 'pr-main'), line = el('span', 'pr-line');
     // 하루 안에 올라온 글은 주황 점 하나
     if (isNew(r) || (r.author !== user.id && !isRead(r) && Date.now() - Date.parse(r.created_at) < 86400000)) { const d = el('span', 'fresh'); d.setAttribute('aria-label', '새 글'); line.append(d); }
@@ -2076,7 +2119,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
       if (location.hash !== `#edit-${id}`) return;
       r = data; if (r) byId.set(r.id, r);
     }
-    if (!r || r.author !== user.id) { toast(r ? '내가 쓴 글만 고칠 수 있습니다.' : '지워졌거나 볼 수 없는 글입니다.'); location.replace(r ? `#p-${id}` : '#home'); return; }
+    if (!r || r.author !== user.id) { toast(r ? '내가 쓴 글만 고칠 수 있습니다.' : '지워졌거나 볼 수 없는 글입니다.'); go(r ? postHref(id) : '#home', true); return; }
     openWrite(r.kind, r, boot);
   }
   function openWrite(kind, post, boot) {
@@ -2125,12 +2168,12 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     if (wSwitching) { wSwitching = false; return true; }
     if (view !== 'write' || !wDirty || h === wHash) return true;
     if (confirm('쓰던 내용이 저장되지 않았습니다. 이 페이지를 나갈까요?')) { wDirty = false; return true; }
-    history.pushState(null, '', `#${wHash}`);
+    history.pushState(null, '', `${location.pathname}#${wHash}`);
     return false;
   }
   // 메뉴·링크를 눌러 나갈 때는 이동하기 전에 묻는다 (브라우저 뒤로 가기는 위 leaveWriteOk 가 받는다)
   document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const a = e.target.closest && e.target.closest('a[href^="#"], a[href^="?p="]');
     if (!a || view !== 'write' || !wDirty || a.dataset.viaBack || e.defaultPrevented) return;
     if (decodeURIComponent(a.getAttribute('href').slice(1)) === wHash) return;
     if (confirm('쓰던 내용이 저장되지 않았습니다. 이 페이지를 나갈까요?')) wDirty = false; else e.preventDefault();
@@ -2158,7 +2201,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     e.preventDefault(); q.focus();
   });
   window.addEventListener('beforeunload', (e) => { if (view === 'write' && wDirty) { e.preventDefault(); e.returnValue = ''; } });
-  $('[data-w-cancel]').addEventListener('click', () => { const b = $('[data-w-back]'); if (b.dataset.viaBack) history.back(); else location.hash = b.getAttribute('href'); });
+  $('[data-w-cancel]').addEventListener('click', () => { const b = $('[data-w-back]'); if (b.dataset.viaBack) history.back(); else go(b.getAttribute('href')); });
   function paintCats() {
     const list = wKind === 'showcase' ? [...new Set([...pickableCats(), ...(wCat && SHOW_KINDS.includes(wCat) ? [wCat] : [])])] : POST_CATS;
     const hint = $('[data-w-cat-hint]'), cc = wKind === 'showcase' && catOf(wCat);
@@ -2290,7 +2333,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
       let fileFails = [];
       if (wFiles.add.length || wFiles.drop.length) { B.setBusy(go, false); B.setBusy(go, true, '파일 올리는 중…'); fileFails = await saveFiles(newId); }
       // 다 쓰면 그 글 페이지로. 글 페이지에서 '고치기'로 왔으면 뒤로 돌아가 쓰기 페이지를 기록에 남기지 않는다
-      if (wEdit && arrivedFrom === `p-${newId}`) history.back(); else location.replace(`#p-${newId}`);
+      if (wEdit && arrivedFrom === `p-${newId}`) history.back(); else go(postHref(newId), true);
       if (fileFails.length) toast(`글은 저장했지만 ${fileFails.join(', ')} 파일은 올리거나 빼지 못했습니다. 고치기에서 다시 해 주세요.`);
       else toast(slug ? '올렸습니다. 페이지는 1~몇 분 뒤 열립니다.' : wEdit ? '고쳤습니다.' : s ? '결과물을 올렸습니다.' : '글을 올렸습니다.');
       refreshAll(wKind); loadUpload();
@@ -2317,6 +2360,13 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
       $('[data-d-hero]').hidden = true; $('[data-d-acts]').hidden = true; $('[data-d-csec]').hidden = true;
       const { data, error } = await sb.from('post_feed').select('*').eq('id', id).maybeSingle();
       if (seq !== dSeq) return;
+      // 공유 링크로 들어왔는데 글이 없거나 지워졌으면: 커뮤니티 첫 화면을 그대로 보여 준다
+      if (boot && !error && !data && navKey === `p-${id}`) {
+        history.replaceState(null, '', location.pathname);
+        route(true);
+        toast('지워졌거나 볼 수 없는 글이라 첫 화면을 보여 드려요.');
+        return;
+      }
       if (error || !data) {
         $('[data-d-kick]').textContent = 'NOT FOUND';
         $('[data-d-title]').textContent = '글을 찾을 수 없습니다';
@@ -2509,6 +2559,20 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     bump(1); loadComments(id, dSeq);
   });
   $('#c-in').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('[data-c-form]').requestSubmit(); } });
+  // 링크 복사: 늘 /community/?p=번호 (주소에 -·#·한글 없음 → 메신저·에브리타임에서 끝까지 링크로 잡힘)
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (x) { /* 아래 예전 방식 */ }
+    const ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  $('[data-d-copy]').addEventListener('click', async () => {
+    if (!cur) return;
+    const u = shareUrl(cur.id);
+    toast(await copyText(u) ? '링크를 복사했어요.' : `복사하지 못했어요. 주소: ${u}`);
+  });
   let liking = false;
   $('[data-d-like]').addEventListener('click', async () => {
     if (!cur || liking || cur.hidden) return;
@@ -2890,7 +2954,8 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     const cw = params.get('crew');
     if (cw) $('[data-welcome] p').append(cw === '1' ? ' 크루 합류 신청도 접수됐어요. 운영진이 보고 연락드릴게요.' : ' 다만 합류 신청은 보내지 못했어요. 아래 바닥글의 크루 합류 신청에서 다시 내 주세요.');
     $('[data-welcome-close]').addEventListener('click', () => { $('[data-welcome]').hidden = true; });
-    history.replaceState(null, '', location.pathname + location.hash);
+    const p0 = params.get('p');   // 글 링크로 가입·로그인한 경우 그 글 번호는 남긴다
+    history.replaceState(null, '', location.pathname + (p0 && /^\d{1,12}$/.test(p0) ? `?p=${p0}` : '') + location.hash);
   }
   // 예전 준공 현황 주소(/routes/?q=…)로 들어오면 그 말로 바로 찾는다
   const q0 = (params.get('q') || '').slice(0, 60);
@@ -3610,7 +3675,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     paintNewsN();
     if (!items.length) { box.replaceChildren(el('p', 'state', '최근 2주 동안 새 소식이 없어요.')); return; }
     box.replaceChildren(...items.slice(0, 5).map((x) => {
-      const a = el('a', 'wg-row'); a.href = `#p-${x.r.post_id}`; a.dataset.k = x.key;
+      const a = el('a', 'wg-row'); a.href = postHref(x.r.post_id); a.dataset.k = x.key;
       const t = el('span', 't');
       if (x.kind === 'c' || x.kind === 'r') {
         const ini = faceEl('wg-ini', x.r.author, x.r.author_name);
@@ -3712,7 +3777,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     remember(data);
     const g = el('div', 'fav-grid');
     dbPrefs.favs.map((id) => data.find((r) => r.id === id)).filter(Boolean).forEach((r) => {
-      const a = el('a'); a.href = r.url || `#p-${r.id}`; if (r.url) { a.target = '_blank'; a.rel = 'noopener'; }
+      const a = el('a'); a.href = r.url || postHref(r.id); if (r.url) { a.target = '_blank'; a.rel = 'noopener'; }
       a.append(thumbBox(r), el('b', null, r.title)); g.append(a);
     });
     box.replaceChildren(g);
