@@ -6,6 +6,7 @@ import { createShip, createTarget, stepShip, stepTarget, TELEGRAPH } from './sim
 import { steerTraffic } from './traffic.js';
 import { pointInLand } from './coast.js';
 import { windDrift, speedLoss } from './weather.js';
+import { netLines, segHitsNet } from './fishery.js';
 
 export const PASS_NM = 0.3;
 /* 충돌 회피 시나리오(S1~S5) 중: 자선과 시나리오 상대선은 같은 흐름(조류 + 자선 선수 방위 기준 바람 표류), 속력 손실 없음 —
@@ -77,16 +78,17 @@ export function freeSetup({ lat = 33.5, lon = 124.6, nTargets = 4, sea = 2, rain
 
 /* 기록: 1초마다 표본 */
 export function createLog(scn, init = null) {
-  const isBg = (g) => String(g.id).startsWith('bg'), I = init || {}, min = { ...(I.min || {}) };
-  let port = I.port ?? 0, cum = I.cum ?? 0, prevH = I.prevH ?? null, stbdMax = I.stbdMax ?? 0, portBack = I.portBack ?? false, crossT = I.crossT ?? null, bgMin = I.bgMin ?? null, collisionBg = I.collisionBg ?? null, collision = !!I.collision, grounding = !!I.grounding, first = I.first ?? null, own0 = I.own0 ?? null, t0Act = I.t0Act ?? null, nearM = { ...(I.near || {}) };
+  const isBg = (g) => /^(bg|fv|net)/.test(String(g.id)), I = init || {}, min = { ...(I.min || {}) }, level = scn.level ?? I.level ?? null;
+  let port = I.port ?? 0, cum = I.cum ?? 0, prevH = I.prevH ?? null, stbdMax = I.stbdMax ?? 0, portBack = I.portBack ?? false, crossT = I.crossT ?? null, bgMin = I.bgMin ?? null, collisionBg = I.collisionBg ?? null, collision = !!I.collision, grounding = !!I.grounding, first = I.first ?? null, prevOwn = I.prevOwn ?? null, netFoul = I.netFoul ?? null, own0 = I.own0 ?? null, t0Act = I.t0Act ?? null, nearM = { ...(I.near || {}) };
   return {
-    dump() { return JSON.parse(JSON.stringify({ port, cum, prevH, stbdMax, portBack, crossT, min, bgMin, collisionBg, collision, grounding, first, own0, t0Act, near: nearM })); }, // 이어 하기 저장용
+    dump() { return JSON.parse(JSON.stringify({ port, cum, prevH, stbdMax, portBack, crossT, min, bgMin, collisionBg, collision, grounding, first, own0, t0Act, near: nearM, prevOwn, netFoul, level })); }, // 이어 하기 저장용
     sample(w) {
       const o = w.own, P = makeProj(o.lat, o.lon), ov = velXY(o.cog ?? o.hdg, o.sog ?? o.stw);
       if (!own0) own0 = { hdg: o.hdg, tele: o.tele };
       let near = null, meeting = false;
       for (const g of w.targets) {
         const x = P.x(g.lon), y = P.y(g.lat), d = Math.hypot(x, y);
+        if (g.kind === 'gear' || String(g.id).startsWith('net')) continue; // 어망 부이: 점 충돌 없음(걸림은 선으로만), 지표에서 뺌
         if (d <= COLLIDE_NM) { collision = true; if (isBg(g)) collisionBg = g.name || g.id; }
         if (isBg(g)) { if (!bgMin || d < bgMin.nm) bgMin = { id: g.id, name: g.name || '', nm: d, t: w.t }; continue; }
         nearM[g.id] = nearTrack(nearM[g.id], d, w.t);
@@ -95,6 +97,8 @@ export function createLog(scn, init = null) {
         if (c.tcpa >= 0 && (!near || c.cpa < near.cpa)) near = { id: g.id, cpa: c.cpa, tcpa: c.tcpa, rng: d };
         if (c.tcpa >= 0 && d < 8 && Math.abs(angDiff(g.hdg ?? 0, o.hdg)) > 45) meeting = true; // 마주치거나 횡단하며 다가오는 배(같은 방향으로 추월당하는 배는 빼서, 추월만 남았을 때 좌현 추월을 탓하지 않음)
       }
+      if (!netFoul) { const lines = netLines(w.targets); if (lines.length) { const a = prevOwn || { lat: o.lat, lon: o.lon }, n = segHitsNet(a, { lat: o.lat, lon: o.lon }, lines); if (n != null) netFoul = { net: n, t: w.t }; } }
+      prevOwn = { lat: o.lat, lon: o.lon };
       if (w.land && w.land.rings && w.land.rings.length && pointInLand(w.land.rings, o.lat, o.lon)) grounding = true;
       if (!first && (Math.abs(angDiff(o.hdg, own0.hdg)) > 5 || o.tele !== own0.tele)) { first = { t: w.t, tcpa: near ? near.tcpa : null, rng: near ? near.rng : null, dHdg: 0, dSpd: 0 }; t0Act = { hdg: o.hdg, stw: o.stw, t: w.t, hdg0: own0.hdg, stw0: o.stw }; }
       // 처음 침로에서 돈 각을 표본마다 누적(우현 +, 좌현 −): ±180°로 접히지 않아 우현으로 한 바퀴 돌아도 좌현으로 보지 않음
@@ -103,22 +107,24 @@ export function createLog(scn, init = null) {
       if (meeting && cum < port) { port = cum; portBack = cum >= -30 && (portBack || (crossT !== null && w.t - crossT <= 300)); } // '지나침'은 되돌아온 지 5분 안(타를 풀어도 한동안 계속 돎), 30° 이내만(그 밖은 진짜 좌현 변침) // 상대선이 다가오는 동안 좌현으로 가장 많이 돈 각, 그 전에 우현으로 피했는지(되돌아오다 지나침)
       if (first && w.t - t0Act.t <= 300) { const dh = cum; if (Math.abs(dh) > Math.abs(first.dHdg)) first.dHdg = dh; first.dSpd = o.stw - (scnKn(scn) ?? o.stw); }
     },
-    result() { const m = Object.values(min).sort((a, b) => a.nm - b.nm)[0] || null; const nr = Object.values(nearM).reduce((a, x) => ({ n: a.n + x.n, sec: a.sec + x.sec }), { n: 0, sec: 0 }); return { minRange: m, byId: { ...min }, near03: nr, portMax: port, portBack, bgMin, collisionBg, collision, grounding, firstAction: first, scn }; },
+    result() { const m = Object.values(min).sort((a, b) => a.nm - b.nm)[0] || null; const nr = Object.values(nearM).reduce((a, x) => ({ n: a.n + x.n, sec: a.sec + x.sec }), { n: 0, sec: 0 }); return { minRange: m, byId: { ...min }, near03: nr, portMax: port, portBack, bgMin, collisionBg, collision, grounding, netFoul, level, firstAction: first, scn }; },
   };
 }
 const scnKn = (scn) => (scn && scn.own ? TELEGRAPH[scn.own.tele]?.kn : null);
 
 /* 평가: 합격 여부 + 해설(한국어/영어) */
 export function evaluate(r) {
-  const pass = !r.collision && !r.grounding;
+  const pass = !r.collision && !r.grounding && !r.netFoul;
   const s = r.scn || {}, notes = [];
   const fa = r.firstAction;
   if (r.collision && r.collisionBg) notes.push({ ko: '주변 배와 충돌했어요. 주변 배는 자선을 피하려고 하지만, 가까이 오는 배는 모두 레이더로 지켜봐야 해요.', en: 'Collision with a surrounding ship. They try to keep clear, but every approaching ship still needs watching.' });
   else if (r.bgMin && r.bgMin.nm < PASS_NM) notes.push({ ko: `참고: 주변 배와 ${r.bgMin.nm.toFixed(2)} NM까지 가까워졌어요. 합격 판정에는 넣지 않지만, 실제 바다라면 너무 가까운 거리예요.`, en: `Note: a surrounding ship came within ${r.bgMin.nm.toFixed(2)} NM. Not graded, but far too close at sea.` });
   if (r.collision) notes.push({ ko: '충돌했어요. 상대선의 방위가 거의 변하지 않으면(같은 방위·거리 감소) 충돌 위험이 있어요(제7조).', en: 'Collision. A steady bearing with decreasing range means risk of collision (Rule 7).' });
   if (r.grounding) notes.push({ ko: '좌초했어요. 피항할 때도 주변 수심과 육지를 같이 봐야 해요.', en: 'Grounded. Check the surrounding land and depths when manoeuvring.' });
+  if (r.netFoul) notes.push({ ko: `어망에 걸렸어요(NET ${r.netFoul.net}). 어망 부이 줄은 AIS 삼각형이 일자로 이어진 모양이에요. 줄 끝을 돌아가거나 줄 사이 넓은 곳으로 지나가세요. 실제로는 추진기에 그물이 감겨 조종 불능이 될 수 있어요.`, en: `Fouled a fishing net (NET ${r.netFoul.net}). A net line shows as AIS triangles in a straight row. Go around the end of the line or through a wide gap. At sea the net can wrap the propeller and leave you without control.` });
   if (r.near03 && r.near03.n) { const ms = `${Math.floor(r.near03.sec / 60)}:${String(Math.round(r.near03.sec % 60)).padStart(2, '0')}`; notes.push({ ko: `참고: 상대선이 0.3 NM 안으로 ${r.near03.n}번, 모두 ${ms} 들어왔어요. 합격 판정에는 넣지 않지만 실제 바다라면 가까운 거리예요.`, en: `Note: scenario ships came within 0.3 NM ${r.near03.n} time(s), ${ms} in total. Not graded, but close at sea.` }); }
-  const W = (ko, en) => notes.push({ ko, en, warn: true }), main = s.targets && s.targets[0] && r.byId && r.byId[s.targets[0].id], portDeg = Math.min(fa ? fa.dHdg : 0, r.portMax ?? 0), back = !!r.portBack && (fa ? fa.dHdg >= -5 : true), toPort = portDeg < -5 && !back;
+  const W = (ko, en) => { if (r.level !== 'fish') notes.push({ ko, en, warn: true }); }, // 어선 다수: 좌현 변침 등 규칙 주의는 끔(어망·어선을 피하느라 돌아야 하므로)
+     main = s.targets && s.targets[0] && r.byId && r.byId[s.targets[0].id], portDeg = Math.min(fa ? fa.dHdg : 0, r.portMax ?? 0), back = !!r.portBack && (fa ? fa.dHdg >= -5 : true), toPort = portDeg < -5 && !back;
   /* 우현으로 피했다가 손으로 되돌아오며 처음 침로를 좌현으로 지나친 경우: 실제로 좌현으로 돈 것이라 지적하되, 문구를 구분 */
   if (back && portDeg < -5 && s.rule && s.rule !== '-') W(`규칙 주의: 되돌아올 때 처음 침로를 좌현으로 ${Math.round(-portDeg)}° 지나쳤어요. 상대선이 아직 다가오는 중이면 좌현 변침이 돼요. 타를 일찍 풀거나 오토파일럿(AUTO)으로 침로를 맞추세요.`, `Rule check: returning to course you overshot ${Math.round(-portDeg)}° to port of your original heading while the other vessel was still approaching. Ease the rudder earlier or use AUTO to steady on course.`);
   if (s.rule === '14' && toPort) W('규칙 주의(제14조): 마주치는 상태에서 좌현으로 변침했어요. 상대선도 우현으로 돌면 오히려 마주 보게 돼요. 우현으로 변침하세요.', 'Rule check (Rule 14): you altered to port in a head-on situation. If the other ship alters to starboard you close again. Alter to starboard.');

@@ -139,10 +139,10 @@ async function runScenario1(scn, o = {}, my = startGen, w0 = window.Radar.world)
 /* 브리핑(시작할 때, 헤더의 시나리오 이름을 눌러 다시 볼 때). 열려 있는 동안 정지 */
 function showBrief(scn) {
   if (scn.portId) return showPortBrief(scn);
-  const R = window.Radar, en = lang() === 'en', again = !!(R.world && R.world.t > 1), was = again && R.isPaused();
+  const R = window.Radar, en = lang() === 'en', again = !!(R.world && R.world.t > 1), was = again && R.isPaused(), fishLv = !!(R.world && R.world.def.traffic && R.world.def.traffic.level === 'fish');
   {
     R.setPaused(true);
-    const d = ownDlg('briefDlg', `${scn.id} · ${tl(scn)}`, `<p class="rule-chip">COLREG ${scn.rule}</p><p>${esc(tl(scn.brief))}</p><p class="small">${en ? 'Pass: no collision (within 0.03 NM) and no grounding during the 30-minute scenario. The closest distance and how often and how long scenario ships came within 0.3 NM are shown in the result but not graded. Surrounding traffic keeps clear of you on its own.' : '합격: 30분 동안 충돌(0.03 NM 이내)·좌초가 없으면 돼요. 가장 가까운 거리와 상대선이 0.3 NM 안에 들어온 횟수·시간은 결과에 보여 주지만 합격 판정에는 넣지 않아요. 주변 배(난이도)는 자선을 알아서 피해요.'}</p>`, `<button class="btn pri" type="button" data-go="1">${again ? (en ? 'Continue' : '계속') : en ? 'Start' : '시작'}</button>`);
+    const d = ownDlg('briefDlg', `${scn.id} · ${tl(scn)}`, `<p class="rule-chip">COLREG ${scn.rule}</p><p>${esc(tl(scn.brief))}</p><p class="small">${en ? 'Pass: no collision (within 0.03 NM) and no grounding during the 30-minute scenario. The closest distance and how often and how long scenario ships came within 0.3 NM are shown in the result but not graded. Surrounding traffic keeps clear of you on its own.' : '합격: 30분 동안 충돌(0.03 NM 이내)·좌초가 없으면 돼요. 가장 가까운 거리와 상대선이 0.3 NM 안에 들어온 횟수·시간은 결과에 보여 주지만 합격 판정에는 넣지 않아요. 주변 배(난이도)는 자선을 알아서 피해요.'}${fishLv ? (en ? ' In Fishing fleet, fouling a net also fails.' : ' 어선 다수에서는 어망에 걸려도 불합격이에요.') : ''}</p>`, `<button class="btn pri" type="button" data-go="1">${again ? (en ? 'Continue' : '계속') : en ? 'Start' : '시작'}</button>`);
     d.onclick = (e) => { if (e.target.closest('[data-go]') || e.target.closest('[data-x]')) d.close(); };
     d.onclose = () => R.setPaused(was); // 다시 볼 때 미리 일시정지해 두었으면 그대로
   }
@@ -150,11 +150,11 @@ function showBrief(scn) {
 
 /* 기록·평가를 붙임(새로 시작할 때, 이어 하기로 돌아올 때 init = 저장된 기록) */
 function attachEval(def, init = null) {
-  const R = window.Radar, log = createLog(def, init); curLog = log; let lastS = -1;
+  const R = window.Radar, lv = R.world && R.world.def.traffic && R.world.def.traffic.level, log = createLog({ ...def, level: lv }, init); curLog = log; let lastS = -1;
   R.setLog((w) => { if (w.t - lastS >= 1) { lastS = w.t; log.sample(w); } }, () => log.dump());
   R.setScenarioTick((w) => {
     if (lastResult) return; const r = log.result();
-    if (r.collision || r.grounding || w.t >= def.durationMin * 60) finish(evaluate(r)); /* 30분까지 진행(상대선이 지나가도 일찍 끝내지 않음, 사용자 결정) */
+    if (r.collision || r.grounding || r.netFoul || w.t >= def.durationMin * 60) finish(evaluate(r)); /* 30분까지 진행(상대선이 지나가도 일찍 끝내지 않음, 사용자 결정) */
   });
 }
 /* 이전 항해 이어 하기: 시나리오 도중이었으면 평가를 이어서 붙임 */
@@ -178,7 +178,7 @@ function finish(r) {
     ${r.bgMin ? `<dt>${en ? 'Closest surrounding ship (not graded)' : '주변 배와 가장 가까이(참고)'}</dt><dd>${r.bgMin.nm.toFixed(2)} NM · ${esc(r.bgMin.name || (en ? 'no AIS' : 'AIS 없는 배'))} · ${mmss(r.bgMin.t)}</dd>` : ''}
     <dt>${en ? 'First action' : '첫 조치'}</dt><dd>${fa ? `${mmss(fa.t)} · TCPA ${fa.tcpa != null ? fa.tcpa.toFixed(1) + ' min' : '-'} · ${fa.rng != null ? fa.rng.toFixed(2) + ' NM' : ''} · ${fa.dHdg >= 0 ? (en ? 'stbd ' : '우현 ') : en ? 'port ' : '좌현 '}${Math.abs(fa.dHdg).toFixed(0)}°${fa.dSpd < -0.5 ? ` · ${fa.dSpd.toFixed(1)} kn` : ''}` : en ? 'none' : '없음'}</dd>
     <dt>${en ? 'Within 0.3 NM (not graded)' : '0.3 NM 안 접근(참고)'}</dt><dd>${r.near03 && r.near03.n ? `${r.near03.n}${en ? ' time(s)' : '회'} · ${en ? 'total ' : '총 '}${mmss(r.near03.sec)}` : en ? 'none' : '없음'}</dd>
-    <dt>${en ? 'Collision / grounding' : '충돌 / 좌초'}</dt><dd>${r.collision ? (en ? 'collision' : '충돌') : '-'} / ${r.grounding ? (en ? 'grounded' : '좌초') : '-'}</dd></dl>
+    <dt>${en ? 'Collision / grounding / net' : '충돌 / 좌초 / 어망'}</dt><dd>${r.collision ? (en ? 'collision' : '충돌') : '-'} / ${r.grounding ? (en ? 'grounded' : '좌초') : '-'} / ${r.netFoul ? `NET ${r.netFoul.net}` : '-'}</dd></dl>
     <ul class="notes">${r.notes.map((n) => `<li${n.warn ? ' class="warn"' : ''}>${esc(tl(n))}</li>`).join('')}</ul></div>`;
   const d = ownDlg('resDlg', en ? 'Result' : '결과', html, `<button class="btn" type="button" data-r="again">${en ? 'Try again' : '다시 하기'}</button><button class="btn" type="button" data-r="menu">${en ? 'Scenarios' : '시나리오 목록'}</button><button class="btn pri" type="button" data-r="cont">${en ? 'Keep sailing' : '계속 항해'}</button>`);
   let next = null;
