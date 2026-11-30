@@ -57,8 +57,8 @@ export function stepShip(s, dt, env = { set: 0, drift: 0 }) {
 }
 
 /* 타선: legs[i].t(초)가 되면 hdg·kn 목표를 바꾸고 최대 30°/min으로 선회 */
-export function createTarget({ id, lat, lon, hdg, kn, L = 150, rcs = null, hAnt = 20, h = null, ais = true, legs = [], behavior = 'scripted', name = '', mmsi = null, cls = 'A' }) {
-  return { id, lat, lon, hdg: wrap360(hdg), kn, L, rcs, hAnt, h: h ?? Math.max(3, L / 10), ais, legs: [...legs].sort((a, b) => a.t - b.t), behavior, name, mmsi, cls, want: { hdg: wrap360(hdg), kn }, sog: kn, cog: wrap360(hdg), rot: 0 };
+export function createTarget({ id, lat, lon, hdg, kn, L = 150, rcs = null, hAnt = 20, h = null, ais = true, legs = [], behavior = 'scripted', name = '', mmsi = null, cls = 'A', kind, net, seq, nav, shipType, home }) {
+  return { id, lat, lon, hdg: wrap360(hdg), kn, L, rcs, hAnt, h: h ?? Math.max(3, L / 10), ais, legs: [...legs].sort((a, b) => a.t - b.t), behavior, name, mmsi, cls, want: { hdg: wrap360(hdg), kn }, sog: kn, cog: wrap360(hdg), rot: 0, ...(kind !== undefined && { kind }), ...(net !== undefined && { net }), ...(seq !== undefined && { seq }), ...(nav !== undefined && { nav }), ...(shipType !== undefined && { shipType }), ...(home !== undefined && { home }) };
 }
 /* cur = 조류 {set, drift}: 모든 배가 같이 밀리므로(자선도) 상대 운동은 그대로, 대지 침로·속력(COG·SOG)만 바뀜 */
 export function stepTarget(g, dt, tNow, cur = null) {

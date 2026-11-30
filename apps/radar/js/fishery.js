@@ -75,9 +75,82 @@ export function makeNets({ own, rnd, avoid = [], landOk = () => true }) {
   lines.forEach((pts, i) => {
     const n = i + 1;
     pts.forEach((p, i2) => {
-      const k = i2 + 1, mmsi = '98' + String(Math.floor(rnd() * 1e7)).padStart(7, '0');
+      const k = i2 + 1, mmsi = '98' + String(n * 1000 + k).padStart(7, '0'); // net·seq로 결정(유일)
       out.push({ id: `net${n}-${k}`, kind: 'gear', net: n, seq: k, ais: true, cls: 'B', nav: 'gear', shipType: 'FISHING GEAR', name: `NET ${n}-${String(k).padStart(2, '0')}`, mmsi, lat: P.lat(p.y), lon: P.lon(p.x), hdg: 0, kn: 0, L: 2, rcs: 0.5, h: 1, legs: [] });
     });
   });
   return out;
+}
+
+const FV_NAMES = ['DAEJIN', 'HAENAM', 'SEOGWI', 'JINDO', 'WANDO', 'GEOMUN', 'CHUJA', 'HUKSAN', 'SINAN', 'YEONGGWANG'];
+
+/* 어장 영역 좌표: 중심 기준 along(자선 침로 방향)·across(우현 방향) NM */
+const areaFrame = (a) => {
+  const Q = makeProj(a.lat, a.lon), h = a.hdg * D2R, s = Math.sin(h), c = Math.cos(h);
+  return {
+    Q,
+    ac: (p) => { const x = Q.x(p.lon), y = Q.y(p.lat); return { al: x * s + y * c, ac: x * c - y * s }; },
+    ll: (al, ac) => { const x = al * s + ac * c, y = al * c - ac * s; return { lat: Q.lat(y), lon: Q.lon(x) }; },
+  };
+};
+
+/* 어선 무리 + 어망. 어망이 하나도 안 놓이면 어선은 모두 home 없이 영역을 떠돈다.
+   Fishing fleet + nets. With no nets, all boats just scatter over the ground. */
+export function makeFishery({ own, rnd, avoid = [], landOk = () => true }) {
+  const buoys = makeNets({ own, rnd, avoid, landOk });
+  const P = makeProj(own.lat, own.lon), h = own.hdg * D2R;
+  const ctr = { lat: P.lat(6 * Math.cos(h)), lon: P.lon(6 * Math.sin(h)) };
+  const area = { lat: ctr.lat, lon: ctr.lon, hdg: own.hdg, w: 10, h: 8 };
+  const F = areaFrame(area), U = (a, b) => a + (b - a) * rnd();
+  const inside = (p) => { const q = F.ac(p); return Math.abs(q.ac) <= area.w / 2 && Math.abs(q.al) <= area.h / 2; };
+  const lines = netLines(buoys).map((l) => l.pts.map((p) => ({ x: P.x(p.lon), y: P.y(p.lat) })));
+  const nBoat = 100 + Math.floor(rnd() * 31);
+  const nAis = Math.round(nBoat * 0.5), nHome = lines.length ? Math.round(nBoat * 0.6) : 0;
+  const shuf = (n, k) => { const a = Array.from({ length: n }, (_, i) => i < k); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const aisF = shuf(nBoat, nAis), homeF = shuf(nBoat, nHome);
+  const mm0 = Math.floor(rnd() * 1e6), boats = [];
+  const scatter = () => { for (let tr = 0; tr < 50; tr++) { const p = F.ll(U(-area.h / 2, area.h / 2), U(-area.w / 2, area.w / 2)); if (landOk(p.lat, p.lon)) return p; } return F.ll(0, 0); };
+  const pickHome = () => {
+    for (let tr = 0; tr < 60; tr++) {
+      const ln = lines[Math.floor(rnd() * lines.length)], b = ln[Math.floor(rnd() * ln.length)], d = U(0.2, 1), th = U(0, 2 * Math.PI);
+      const x = b.x + d * Math.sin(th), y = b.y + d * Math.cos(th), p = { lat: P.lat(y), lon: P.lon(x) };
+      const dl = Math.min(...lines.map((q) => { let m = Infinity; for (let i = 0; i < q.length - 1; i++) m = Math.min(m, ptSeg({ x, y }, q[i], q[i + 1])); return m; }));
+      if (dl >= 0.2 && dl <= 1 && inside(p) && landOk(p.lat, p.lon)) return p;
+    }
+    return null;
+  };
+  for (let i = 0; i < nBoat; i++) {
+    const ais = aisF[i], home = homeF[i] ? pickHome() : null; // 홈 못 구하면 떠돌이
+    let pos = home;
+    if (home) { // 어망 근처에서 시작 (home에서 0~0.4 NM)
+      for (let tr = 0; tr < 10 && pos === home; tr++) { const d = U(0, 0.4), th = U(0, 2 * Math.PI), Hp = makeProj(home.lat, home.lon), p = { lat: Hp.lat(d * Math.cos(th)), lon: Hp.lon(d * Math.sin(th)) }; if (inside(p) && landOk(p.lat, p.lon)) pos = p; }
+    } else pos = scatter();
+    boats.push({
+      id: `fv${i}`, kind: 'fishing', ais, cls: 'B', nav: 'fishing', shipType: 'FISHING',
+      name: ais ? `${FV_NAMES[Math.floor(rnd() * FV_NAMES.length)]} ${1 + Math.floor(rnd() * 99)}` : '',
+      mmsi: ais ? '440' + String((mm0 + i * 7919) % 1e6).padStart(6, '0') : null,
+      L: U(12, 30), rcs: ais ? null : U(3, 8), h: 3, lat: pos.lat, lon: pos.lon,
+      hdg: U(0, 360), kn: home ? U(0, 3) : U(2, 6), home: home ? { lat: home.lat, lon: home.lon } : null, legs: [],
+    });
+  }
+  return { buoys, boats, area };
+}
+
+/* 10초마다: 어선별 1~3분 주기로 침로 30~90° 변경·속력 재선택. home에서 1 NM 넘게 벗어나거나 영역 밖이면 안쪽으로.
+   Per-boat timer g.nextTurn (초). Uses only the given rnd. */
+export function fisheryTick(targets, area, rnd, dtSec) {
+  const F = areaFrame(area), U = (a, b) => a + (b - a) * rnd();
+  for (const g of targets) {
+    if (g.kind !== 'fishing' || !g.want) continue;
+    if (g.nextTurn === undefined) g.nextTurn = U(60, 180);
+    g.nextTurn -= dtSec;
+    const q = F.ac(g), out = Math.abs(q.ac) > area.w / 2 || Math.abs(q.al) > area.h / 2;
+    let back = false;
+    if (out) { const Hp = makeProj(g.lat, g.lon); g.want.hdg = wrap360(Math.atan2(Hp.x(area.lon), Hp.y(area.lat)) * R2D); back = true; }
+    else if (g.home) { const Hp = makeProj(g.lat, g.lon), dx = Hp.x(g.home.lon), dy = Hp.y(g.home.lat); if (Math.hypot(dx, dy) > 1) { g.want.hdg = wrap360(Math.atan2(dx, dy) * R2D); back = true; } }
+    if (g.nextTurn <= 0) {
+      g.nextTurn = U(60, 180);
+      if (!back) { g.want.hdg = wrap360(g.want.hdg + (rnd() < 0.5 ? -1 : 1) * U(30, 90)); g.want.kn = g.home ? U(0, 3) : U(2, 6); }
+    }
+  }
 }
