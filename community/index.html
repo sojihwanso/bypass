@@ -1599,7 +1599,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     if (want !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', want);
   }
   // 화면 안에서 옮겨 가기 (페이지를 새로 불러오지 않음). href = '?p=59' 또는 '#board'
-  function go(href, replace) {
+  function navTo(href, replace) {
     const u = location.pathname + href;
     if (u !== location.pathname + location.search + location.hash) history[replace ? 'replaceState' : 'pushState'](null, '', u);
     onNav();
@@ -1647,7 +1647,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     const a = e.target.closest && e.target.closest('a[href^="?p="]');
     if (!a || a.target) return;
     e.preventDefault();
-    go(a.getAttribute('href'));
+    navTo(a.getAttribute('href'));
   });
 
   /* ===== 결과물 · 게시판 데이터 ===== */
@@ -2119,7 +2119,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
       if (location.hash !== `#edit-${id}`) return;
       r = data; if (r) byId.set(r.id, r);
     }
-    if (!r || r.author !== user.id) { toast(r ? '내가 쓴 글만 고칠 수 있습니다.' : '지워졌거나 볼 수 없는 글입니다.'); go(r ? postHref(id) : '#home', true); return; }
+    if (!r || r.author !== user.id) { toast(r ? '내가 쓴 글만 고칠 수 있습니다.' : '지워졌거나 볼 수 없는 글입니다.'); navTo(r ? postHref(id) : '#home', true); return; }
     openWrite(r.kind, r, boot);
   }
   function openWrite(kind, post, boot) {
@@ -2201,7 +2201,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
     e.preventDefault(); q.focus();
   });
   window.addEventListener('beforeunload', (e) => { if (view === 'write' && wDirty) { e.preventDefault(); e.returnValue = ''; } });
-  $('[data-w-cancel]').addEventListener('click', () => { const b = $('[data-w-back]'); if (b.dataset.viaBack) history.back(); else go(b.getAttribute('href')); });
+  $('[data-w-cancel]').addEventListener('click', () => { const b = $('[data-w-back]'); if (b.dataset.viaBack) history.back(); else navTo(b.getAttribute('href')); });
   function paintCats() {
     const list = wKind === 'showcase' ? [...new Set([...pickableCats(), ...(wCat && SHOW_KINDS.includes(wCat) ? [wCat] : [])])] : POST_CATS;
     const hint = $('[data-w-cat-hint]'), cc = wKind === 'showcase' && catOf(wCat);
@@ -2333,7 +2333,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
       let fileFails = [];
       if (wFiles.add.length || wFiles.drop.length) { B.setBusy(go, false); B.setBusy(go, true, '파일 올리는 중…'); fileFails = await saveFiles(newId); }
       // 다 쓰면 그 글 페이지로. 글 페이지에서 '고치기'로 왔으면 뒤로 돌아가 쓰기 페이지를 기록에 남기지 않는다
-      if (wEdit && arrivedFrom === `p-${newId}`) history.back(); else go(postHref(newId), true);
+      if (wEdit && arrivedFrom === `p-${newId}`) history.back(); else navTo(postHref(newId), true);
       if (fileFails.length) toast(`글은 저장했지만 ${fileFails.join(', ')} 파일은 올리거나 빼지 못했습니다. 고치기에서 다시 해 주세요.`);
       else toast(slug ? '올렸습니다. 페이지는 1~몇 분 뒤 열립니다.' : wEdit ? '고쳤습니다.' : s ? '결과물을 올렸습니다.' : '글을 올렸습니다.');
       refreshAll(wKind); loadUpload();
