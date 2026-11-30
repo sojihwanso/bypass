@@ -48,8 +48,10 @@ export function createAIS() {
     }
     for (const a of map.values()) {
       if (a.lastRep < -1e8) continue;
-      if (a.gear) { // 어망 부이: 위치만 알림(보고 180 s 고정). 위험·자동 활성·분실 없이 늘 휴면
-        a.status = 'sleep'; a.x = P.x(a.lon); a.y = P.y(a.lat); a.cpa = null; a.tcpa = null; const bg = brgRng(0, 0, a.x, a.y); a.brg = bg.brg; a.rng = bg.rng; continue; }
+      if (a.gear) { // 어망 부이: 위치만 알림(보고 180 s 고정, 그 사이는 추측 항법). 위험·자동 활성·분실 없이 늘 휴면
+        if (t - a.lastRep > 3.5 * 180 + 300) { map.delete(a.id); continue; } // 수신권 밖으로 나가 보고가 끊긴 부이는 지움
+        const gdt = (t - a.lastRep) / 3600, gv = velXY(a.cog, a.sog);
+        a.status = 'sleep'; a.x = P.x(a.lon) + gv.vx * gdt; a.y = P.y(a.lat) + gv.vy * gdt; a.cpa = null; a.tcpa = null; const bg = brgRng(0, 0, a.x, a.y); a.brg = bg.brg; a.rng = bg.rng; continue; }
       const iv = reportInterval(a.sog, a.rot, a.cls, a.navStatus);
       if (t - a.lastRep > Math.max(20, 3.5 * iv)) { // 분실: 마지막 보고 위치에 머물고(자선 기준 좌표만 다시 계산), 5분 지나면 지움
         if (t - a.lastRep > Math.max(20, 3.5 * iv) + 300) { map.delete(a.id); continue; }

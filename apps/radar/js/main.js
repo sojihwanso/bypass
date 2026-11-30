@@ -94,7 +94,7 @@ function setSpeed(n) { if (SPEEDS.includes(n)) speed = n; }
 /* 배에 미치는 바깥 힘: 조류 + (날씨 켬 또는 시나리오 고정 날씨일 때) 바람 표류·높은 파도 속력 손실 */
 /* 상대선이 받는 흐름: 조류 + 그 배 침로에 따른 바람 표류(자선과 같은 계산). 날씨가 꺼져 있으면 조류만 */
 const inScn = () => !!(W.def.scnId && /^S\d/.test(W.def.scnId)); /* 충돌 회피 시나리오 진행 중(끝나면 scnId = null) */
-function tgtEnv(g) { const wxOn = !!(S.sim.weatherOn || W.weather.fixed); if (inScn() && !String(g.id).startsWith('bg')) return scenarioEnv(W.weather, W.own.hdg, wxOn); const e = worldEnv(W.weather, g.hdg, wxOn); return { set: e.set, drift: e.drift }; }
+function tgtEnv(g) { const wxOn = !!(S.sim.weatherOn || W.weather.fixed); if (inScn() && !/^(bg|fv|net)/.test(String(g.id))) return scenarioEnv(W.weather, W.own.hdg, wxOn); const e = worldEnv(W.weather, g.hdg, wxOn); return { set: e.set, drift: e.drift }; }
 function shipEnv() { const wxOn = !!(S.sim.weatherOn || W.weather.fixed); return inScn() ? scenarioEnv(W.weather, W.own.hdg, wxOn) : worldEnv(W.weather, W.own.hdg, wxOn, true); }
 
 /* 날씨 변화 켬/끔(헤더·메뉴 공통): 끄면 시나리오 고정 날씨가 아닌 한 바로 잔잔하게 */
@@ -103,7 +103,7 @@ function rerollWeather() {
   if (!W || W.weather.fixed) return; const lvl = (W.def.traffic && W.def.traffic.level) || S.sim.level, cap = WX_CAP[lvl] || WX_CAP.hard, own = { lat: W.own.lat, lon: W.own.lon, hdg: W.own.hdg }; let w = null;
   for (let i = 0; i < 8; i++) { w = rollWeather(Math.random, null, own, cap); if (!(w.kind === 'clear' && !w.fog) && w.kind !== W.weather.kind) break; }
   /* 새 조류로 시나리오 상대선(주변 배 bg는 스스로 피함)이 30분 안에 육지로 밀리면 다른 조류를, 끝내 없으면 조류 0 */
-  if (W.land.ok) { const o = W.own, ownOk0 = o.stw <= 0.5 || !routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, { set: 0, drift: 0 }), ok = (c) => (ownOk0 || routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, c)) && W.targets.every((g) => String(g.id).startsWith('bg') || routeClear(W.land.rings, g.lat, g.lon, g.hdg, g.kn ?? 0, 30, 0.2, c)); // 자선도 30분 안에 육지로 밀리지 않게
+  if (W.land.ok) { const o = W.own, ownOk0 = o.stw <= 0.5 || !routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, { set: 0, drift: 0 }), ok = (c) => (ownOk0 || routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, c)) && W.targets.every((g) => /^(bg|fv|net)/.test(String(g.id)) || routeClear(W.land.rings, g.lat, g.lon, g.hdg, g.kn ?? 0, 30, 0.2, c)); // 자선도 30분 안에 육지로 밀리지 않게
     if (!ok(w.current)) { let c = null; for (let i = 0; i < 12 && !c; i++) { const t = rollCurrent(Math.random); if (ok(t)) c = t; } w.current = c || { set: 0, drift: 0 }; } }
   Object.assign(W.weather, w); syncSceneWeather(); wxRun = createWeatherRun({ rnd: Math.random, enabled: true, cap });
 }
@@ -159,7 +159,7 @@ function netSteer() {
 function netFoulTick(run) {
   if (!W.def.fishArea || inScn()) { netPrev = null; return; }
   netAcc += run; if (netAcc < 1) return; netAcc = 0;
-  const o = W.own, cur = { lat: o.lat, lon: o.lon }, lines = netLines(W.targets), n = lines.length ? segHitsNet(netPrev || cur, cur, lines) : null;
+  const o = W.own, cur = { lat: o.lat, lon: o.lon }, lines = netLines(W.targets), n = lines.length && netPrev ? segHitsNet(netPrev, cur, lines) : null; /* 이어 가기 직후 첫 표본은 비교 대상이 없어 건너뜀 */
   netPrev = cur;
   if (n != null) { netFoulT = W.t; alerts.raise('netfoul', 'A', lang() === 'en' ? 'NET FOUL' : 'NET FOUL — 어망에 걸렸어요'); }
   else if (netFoulT !== null && W.t - netFoulT >= 30) { netFoulT = null; alerts.resolve('netfoul'); }

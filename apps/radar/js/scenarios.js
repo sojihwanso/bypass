@@ -79,9 +79,9 @@ export function freeSetup({ lat = 33.5, lon = 124.6, nTargets = 4, sea = 2, rain
 /* 기록: 1초마다 표본 */
 export function createLog(scn, init = null) {
   const isBg = (g) => /^(bg|fv|net)/.test(String(g.id)), I = init || {}, min = { ...(I.min || {}) }, level = scn.level ?? I.level ?? null;
-  let port = I.port ?? 0, cum = I.cum ?? 0, prevH = I.prevH ?? null, stbdMax = I.stbdMax ?? 0, portBack = I.portBack ?? false, crossT = I.crossT ?? null, bgMin = I.bgMin ?? null, collisionBg = I.collisionBg ?? null, collision = !!I.collision, grounding = !!I.grounding, first = I.first ?? null, prevOwn = I.prevOwn ?? null, netFoul = I.netFoul ?? null, own0 = I.own0 ?? null, t0Act = I.t0Act ?? null, nearM = { ...(I.near || {}) };
+  let port = I.port ?? 0, cum = I.cum ?? 0, prevH = I.prevH ?? null, stbdMax = I.stbdMax ?? 0, portBack = I.portBack ?? false, crossT = I.crossT ?? null, bgMin = I.bgMin ?? null, collisionBg = I.collisionBg ?? null, collisionFv = !!I.collisionFv, collision = !!I.collision, grounding = !!I.grounding, first = I.first ?? null, prevOwn = I.prevOwn ?? null, netFoul = I.netFoul ?? null, own0 = I.own0 ?? null, t0Act = I.t0Act ?? null, nearM = { ...(I.near || {}) };
   return {
-    dump() { return JSON.parse(JSON.stringify({ port, cum, prevH, stbdMax, portBack, crossT, min, bgMin, collisionBg, collision, grounding, first, own0, t0Act, near: nearM, prevOwn, netFoul, level })); }, // 이어 하기 저장용
+    dump() { return JSON.parse(JSON.stringify({ port, cum, prevH, stbdMax, portBack, crossT, min, bgMin, collisionBg, collisionFv, collision, grounding, first, own0, t0Act, near: nearM, prevOwn, netFoul, level })); }, // 이어 하기 저장용
     sample(w) {
       const o = w.own, P = makeProj(o.lat, o.lon), ov = velXY(o.cog ?? o.hdg, o.sog ?? o.stw);
       if (!own0) own0 = { hdg: o.hdg, tele: o.tele };
@@ -89,7 +89,7 @@ export function createLog(scn, init = null) {
       for (const g of w.targets) {
         const x = P.x(g.lon), y = P.y(g.lat), d = Math.hypot(x, y);
         if (g.kind === 'gear' || String(g.id).startsWith('net')) continue; // 어망 부이: 점 충돌 없음(걸림은 선으로만), 지표에서 뺌
-        if (d <= COLLIDE_NM) { collision = true; if (isBg(g)) collisionBg = g.name || g.id; }
+        if (d <= COLLIDE_NM) { collision = true; if (isBg(g)) { collisionBg = g.name || g.id; if (String(g.id).startsWith('fv')) collisionFv = true; } }
         if (isBg(g)) { if (!bgMin || d < bgMin.nm) bgMin = { id: g.id, name: g.name || '', nm: d, t: w.t }; continue; }
         nearM[g.id] = nearTrack(nearM[g.id], d, w.t);
         if (!min[g.id] || d < min[g.id].nm) min[g.id] = { id: g.id, nm: d, t: w.t, ahead: Math.abs(angDiff(wrap360(Math.atan2(-x, -y) * 180 / Math.PI), g.hdg ?? 0)) < 90 }; // ahead: 최근접 때 자선이 상대선 정횡 앞(선수 쪽)
@@ -107,7 +107,7 @@ export function createLog(scn, init = null) {
       if (meeting && cum < port) { port = cum; portBack = cum >= -30 && (portBack || (crossT !== null && w.t - crossT <= 300)); } // '지나침'은 되돌아온 지 5분 안(타를 풀어도 한동안 계속 돎), 30° 이내만(그 밖은 진짜 좌현 변침) // 상대선이 다가오는 동안 좌현으로 가장 많이 돈 각, 그 전에 우현으로 피했는지(되돌아오다 지나침)
       if (first && w.t - t0Act.t <= 300) { const dh = cum; if (Math.abs(dh) > Math.abs(first.dHdg)) first.dHdg = dh; first.dSpd = o.stw - (scnKn(scn) ?? o.stw); }
     },
-    result() { const m = Object.values(min).sort((a, b) => a.nm - b.nm)[0] || null; const nr = Object.values(nearM).reduce((a, x) => ({ n: a.n + x.n, sec: a.sec + x.sec }), { n: 0, sec: 0 }); return { minRange: m, byId: { ...min }, near03: nr, portMax: port, portBack, bgMin, collisionBg, collision, grounding, netFoul, level, firstAction: first, scn }; },
+    result() { const m = Object.values(min).sort((a, b) => a.nm - b.nm)[0] || null; const nr = Object.values(nearM).reduce((a, x) => ({ n: a.n + x.n, sec: a.sec + x.sec }), { n: 0, sec: 0 }); return { minRange: m, byId: { ...min }, near03: nr, portMax: port, portBack, bgMin, collisionBg, collisionFv, collision, grounding, netFoul, level, firstAction: first, scn }; },
   };
 }
 const scnKn = (scn) => (scn && scn.own ? TELEGRAPH[scn.own.tele]?.kn : null);
@@ -117,7 +117,8 @@ export function evaluate(r) {
   const pass = !r.collision && !r.grounding && !r.netFoul;
   const s = r.scn || {}, notes = [];
   const fa = r.firstAction;
-  if (r.collision && r.collisionBg) notes.push({ ko: '주변 배와 충돌했어요. 주변 배는 자선을 피하려고 하지만, 가까이 오는 배는 모두 레이더로 지켜봐야 해요.', en: 'Collision with a surrounding ship. They try to keep clear, but every approaching ship still needs watching.' });
+  if (r.collision && r.collisionBg && r.collisionFv) notes.push({ ko: '조업 중인 어선과 충돌했어요. 어선은 자선을 피하지 않으니, 어선 무리 근처에서는 일찍 크게 피하고 속력을 줄이세요.', en: 'Collision with a fishing boat. Fishing boats do not keep clear of you, so give the fleet a wide berth early and slow down.' });
+  else if (r.collision && r.collisionBg) notes.push({ ko: '주변 배와 충돌했어요. 주변 배는 자선을 피하려고 하지만, 가까이 오는 배는 모두 레이더로 지켜봐야 해요.', en: 'Collision with a surrounding ship. They try to keep clear, but every approaching ship still needs watching.' });
   else if (r.bgMin && r.bgMin.nm < PASS_NM) notes.push({ ko: `참고: 주변 배와 ${r.bgMin.nm.toFixed(2)} NM까지 가까워졌어요. 합격 판정에는 넣지 않지만, 실제 바다라면 너무 가까운 거리예요.`, en: `Note: a surrounding ship came within ${r.bgMin.nm.toFixed(2)} NM. Not graded, but far too close at sea.` });
   if (r.collision) notes.push({ ko: '충돌했어요. 상대선의 방위가 거의 변하지 않으면(같은 방위·거리 감소) 충돌 위험이 있어요(제7조).', en: 'Collision. A steady bearing with decreasing range means risk of collision (Rule 7).' });
   if (r.grounding) notes.push({ ko: '좌초했어요. 피항할 때도 주변 수심과 육지를 같이 봐야 해요.', en: 'Grounded. Check the surrounding land and depths when manoeuvring.' });
