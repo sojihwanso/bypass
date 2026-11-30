@@ -215,23 +215,48 @@ const setMode=m=>{mode=m;$('tA').setAttribute('aria-pressed',m==='A');$('tB').se
 $('tA').addEventListener('click',()=>setMode('A'));$('tB').addEventListener('click',()=>setMode('B'));
 $('clear').addEventListener('click',()=>{const old=[...sel];sel.clear();render();toast('모두 비웠어요',()=>{old.forEach(i=>sel.add(i));render()})});
 $('copy').addEventListener('click',async()=>{const L=[...sel].map(i=>D[i]).sort((a,b)=>ord(a)-ord(b));const t='2026-2 기말고사\n'+L.map(x=>`${x.d} ${x.p}교시 ${span(x.p,x.p)}  ${x.n}${x.room?' ('+x.room+')':''}`).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch(err){toast('복사가 막혔어요')}});
-function linesFrom(items){
+function rowsFrom(items){
  const rows=[];
  for(const it of items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];
   let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,it:[]};rows.push(r)}r.it.push({x,w:it.width,s:it.str})}
  rows.sort((a,b)=>b.y-a.y);
- return rows.map(r=>{r.it.sort((a,b)=>a.x-b.x);let s='',end=null;for(const t of r.it){if(end!==null&&t.x-end>2)s+=' ';s+=t.s;end=t.x+t.w}return s.replace(/\s+/g,' ').trim()});
+ for(const r of rows){r.it.sort((a,b)=>a.x-b.x);let s='',end=null;for(const t of r.it){if(end!==null&&t.x-end>2)s+=' ';s+=t.s;end=t.x+t.w}r.text=s.replace(/\s+/g,' ').trim()}
+ return rows;
 }
-function parseRows(lines){
- const ds=[...depts].sort((a,b)=>b.length-a.length),out=[];
- for(const L of lines){for(const d of ds){const k=L.indexOf(d+' ');if(k<0)continue;
-  const m=L.slice(k+d.length+1).match(/^(.+?) ([1-6]) ([A-Z]) (\d+)/);if(m)out.push({dept:d,n:m[1].trim(),g:m[2],c:m[3]});break}}
- return out;
+function parseRows(rows,depts){
+ const ds=[...depts].sort((a,b)=>b.length-a.length);
+ const HEAD=/교과구분|교과목명|동일과목|재이수|학\s*점\s*계|신\s*청|확인합니다|출력일|수강신청확인원|학년도|학기/;
+ const A=[];
+ rows.forEach((r,i)=>{
+  for(const d of ds){const k=r.text.indexOf(d+' ');if(k<0)continue;
+   const m=r.text.slice(k+d.length+1).match(/^(?:(.+?) )?([1-6]) ([A-Z]) (\d+)/);if(!m)continue;
+   // name column bounds from item geometry
+   let x0=null,x1=null;
+   for(const t of r.it){if(x0===null){if(t.s.includes(d)){x0=t.x+t.w}continue}
+    if(t.s.trim()===m[2]||t.s.trim().startsWith(m[2]+' ')){x1=t.x;break}}
+   A.push({i,y:r.y,dept:d,n:(m[1]||'').trim(),g:m[2],c:m[3],x0,x1,pre:[],post:[]});break}
+ });
+ if(!A.length)return[];
+ const gaps=A.slice(1).map((a,k)=>A[k].y-a.y).filter(v=>v>0).sort((a,b)=>a-b);
+ const lim=(gaps.length?gaps[0]:30)*0.75;
+ const isA=new Set(A.map(a=>a.i));
+ rows.forEach((r,i)=>{
+  if(isA.has(i)||HEAD.test(r.text)||ds.some(d=>r.text.includes(d)))return;
+  let best=null,bd=1e9;for(const a of A){const dd=Math.abs(a.y-r.y);if(dd<bd){bd=dd;best=a}}
+  if(!best||bd>lim)return;
+  let s;
+  if(best.x0!=null&&best.x1!=null)s=r.it.filter(t=>t.x>=best.x0-4&&t.x<best.x1-4).map(t=>t.s).join('');
+  else s=r.text;
+  s=s.replace(/\s+/g,'');if(!s)return;
+  (r.y>best.y?best.pre:best.post).push(s);
+ });
+ return A.map(a=>({dept:a.dept,g:a.g,c:a.c,n:(a.pre.join('')+a.n+a.post.join('')).replace(/\s+/g,'')})).filter(a=>a.n);
 }
 function report(rows){
  const ok=[],no=[];sel.clear();
  for(const r of rows){
-  const hit=D.filter(x=>x.dept===r.dept&&x.g===r.g&&x.c===r.c&&nz(x.n)===nz(r.n));
+  let hit=D.filter(x=>x.dept===r.dept&&x.g===r.g&&x.c===r.c&&nz(x.n)===nz(r.n));
+  if(!hit.length&&nz(r.n).length>=4){const a=nz(r.n);const cand=D.filter(x=>x.dept===r.dept&&x.g===r.g&&x.c===r.c&&(nz(x.n).startsWith(a)||a.startsWith(nz(x.n)))&&nz(x.n).length>=4);if(new Set(cand.map(x=>x.n)).size===1)hit=cand}
   if(hit.length){hit.forEach(x=>sel.add(x.i));ok.push(r)}else no.push({r,alt:D.filter(x=>nz(x.n)===nz(r.n))});
  }
  $('rep').innerHTML=`<h3><span class="ok">${ok.length}과목</span>을 시간표에 담았어요</h3><small style="color:var(--sub);font-size:14px">수강신청 ${rows.length}과목 중</small>`+
@@ -247,8 +272,7 @@ async function readPdf(file){
  try{
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  let lines=[];for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();lines.push(...linesFrom(tc.items))}
-  const rows=parseRows(lines);
+  const rows=[];for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();rows.push(...parseRows(rowsFrom(tc.items),depts))}
   if(!rows.length){$('rep').hidden=false;$('rep').innerHTML='<h3>과목을 찾지 못했어요</h3><small style="color:var(--sub);font-size:14px">수강신청확인원 PDF가 맞는지 확인해 주세요. 사진으로 스캔한 PDF는 읽을 수 없어요.</small>';return}
   report(rows);toast(`${rows.length}과목을 읽었어요`);
  }catch(e){toast('PDF를 읽지 못했어요')}
