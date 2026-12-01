@@ -11,7 +11,7 @@ import { t, tl, lang } from './i18n.js';
 import { PORTS, portDef, createPortLog, evaluatePort, PORT_PASS_NM } from './port.js';
 import { applyPreset } from './menu.js';
 import { sgDef } from './sg.js';
-import { createSgLog, evaluateSg } from '../../shared/sgstrait.js';
+import { createSgLog, evaluateSg, ownRoute } from '../../shared/sgstrait.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mmss = (s) => `${String((s / 60) | 0).padStart(2, '0')}:${String((s % 60) | 0).padStart(2, '0')}`;
@@ -62,7 +62,7 @@ export async function openStart(o = {}) {
     const c = e.target.closest('[data-scn]'); if (c && !c.disabled) { dlg.close(); startScenario(c.dataset.scn); return; }
     const b = e.target.closest('[data-start]'); if (!b) { starting = false; return; }
     if (b.dataset.start === 'edu') { dlg.close(); R.setPaused(false); window.Tutor && window.Tutor.menu(); return; }
-    if (b.dataset.start === 'sg') { dlg.close(); startSg(sgLevel()); return; } /* 싱가포르 해협 통항(교육은 startSg가 끝냄) */
+    if (b.dataset.start === 'sg') { const sd = sgSeedIn(dlg.querySelector('#sgSeed')); dlg.close(); startSg(sgLevel(), sd == null ? {} : { seed: sd }); return; } /* 싱가포르 해협 통항(교육은 startSg가 끝냄). 시드 칸이 비면 무작위 */
     if (b.dataset.start === 'resume') { dlg.close(); resumeVoyage(); R.setPaused(false); return; } // 시작 화면이 걸어 둔 일시정지를 풂(자동 저장도 다시 돎)
     const scn = freeSetup({ lat: 33.5, lon: 124.6, nTargets: +dlg.querySelector('#fN').value, sea: 2, rain: false, seed: +dlg.querySelector('#fSeed').value || 1 });
     dlg.close(); runScenario(scn, { free: true, skipBrief: true });
@@ -86,7 +86,7 @@ async function prepare(scn, o) {
     return { def: scn, weather, region: null, rnd, level: scn.level, route: [] };
   }
   if (scn.sgId) /* 싱가포르 해협: 정해진 위치·침로, 맑음·조류 0, 무작위 교통 없음(교통은 sg.js 일정표) */
-    return { def: scn, weather: { ...scn.weather, current: { set: 0, drift: 0 } }, region: null, rnd, level: scn.level, route: [] };
+    return { def: scn, weather: { ...scn.weather, current: { set: 0, drift: 0 } }, region: null, rnd, level: scn.level, route: ownRoute().map((w) => ({ lat: w.lat, lon: w.lon })) }; /* 계획 항로(ECDIS와 같은 WPT): 맵·WPT 정보 */
   let def = scn, region = null;
   const wxOn0 = S.sim.weatherOn || scn.fixedWeather, cur = scn.weather && scn.weather.current ? { ...scn.weather.current } : wxOn0 ? rollCurrent(rnd) : { set: 0, drift: 0 }; // 조류를 먼저 정해 항로 확인에 넣음
   if (o.place !== false && !scn.needsCoast) {
@@ -262,12 +262,14 @@ const SG_LV = ['normal', 'hard'], SG_LV_KEY = 'radar-sg-level';
 const SG_LVN = { normal: ['보통', 'Normal'], hard: ['어려움', 'Hard'] };
 function sgLevel() { try { const v = localStorage.getItem(SG_LV_KEY); return SG_LV.includes(v) ? v : 'normal'; } catch (e) { return 'normal'; } }
 function setSgLevel(v) { try { localStorage.setItem(SG_LV_KEY, SG_LV.includes(v) ? v : 'normal'); } catch (e) {} }
+/* 시드 칸: 비면 null(무작위), 아니면 0~999999999 정수(ECDIS와 같은 범위) */
+function sgSeedIn(el) { const v = el ? String(el.value).trim() : ''; return v === '' ? null : Math.max(0, Math.min(999999999, Math.round(+v) || 0)); }
 const SG_ATTR = () => (lang() === 'en' ? 'Singapore Strait coastline & traffic lanes: © OpenStreetMap contributors (ODbL). Sector limits: MPA VTIS. Training layout, not for navigation.' : '싱가포르 해협 해안선·통항로: © OpenStreetMap contributors (ODbL). Sector 경계: MPA VTIS. 훈련용이며 항해용이 아님.');
 function sgCardHtml(en, recs) {
   const lv = sgLevel(), r = recs.SG, LVn = (l) => (SG_LVN[l] || SG_LVN.normal)[en ? 1 : 0];
   const rec = r ? `<span class="rec ${r.pass ? 'ok' : 'ng'}">${r.pass ? (en ? '✓ PASS' : '✓ 합격') : en ? '✗ not passed' : '✗ 불합격'} · ${r.nm != null ? r.nm.toFixed(2) + ' NM' : '-'} · ${esc(LVn(r.lv))}</span>` : '';
   return `<div class="sgbox"><button type="button" class="scard" data-start="sg"><span class="sid">SG</span><b>${en ? 'Congested waters: Singapore Strait transit' : '혼잡해역 통항: 싱가포르 해협'}</b><span class="rule">COLREG 10 · IALA A</span><span class="sb">${en ? 'Westbound through the traffic separation scheme from 5 NM before Sector 9 to the western limit of Sector 7, among dozens of ships, ferries and small craft.' : 'Sector 9 진입 5 NM 전부터 Sector 7 서쪽 경계까지 통항 분리 방식(TSS)을 따라 서쪽으로. 상선·페리·소형선 수십 척 사이를 지나가요.'}</span>${rec}</button>
-    <div class="lvl" role="group" aria-label="${en ? 'Singapore difficulty' : '싱가포르 난이도'}"><b>${en ? 'Difficulty' : '난이도'}</b>${SG_LV.map((l) => `<button type="button" class="btn${lv === l ? ' on' : ''}" aria-pressed="${lv === l}" data-sglv="${l}">${LVn(l)}</button>`).join('')}</div></div>`;
+    <div class="lvl" role="group" aria-label="${en ? 'Singapore difficulty' : '싱가포르 난이도'}"><b>${en ? 'Difficulty' : '난이도'}</b>${SG_LV.map((l) => `<button type="button" class="btn${lv === l ? ' on' : ''}" aria-pressed="${lv === l}" data-sglv="${l}">${LVn(l)}</button>`).join('')}<label class="sgseed">${en ? 'Seed' : '시드'} <input type="number" id="sgSeed" min="0" max="999999999" step="1" inputmode="numeric" placeholder="${en ? 'blank = random' : '비우면 무작위'}" style="width:130px"></label><span class="small">${en ? 'The same seed gives the same traffic as the ECDIS simulator.' : '같은 시드면 ECDIS 시뮬레이터와 같은 교통이 나와요.'}</span></div></div>`;
 }
 export function startSg(level = sgLevel(), o = {}) {
   const tu = window.Tutor; if (tu && tu.stop) tu.stop(); /* 교육(과정 목록만 열린 경우 포함)을 끝내고 시작 */
@@ -277,11 +279,11 @@ export function startSg(level = sgLevel(), o = {}) {
 function showSgBrief(def) {
   const R = window.Radar, en = lang() === 'en', again = !!(R.world && R.world.t > 1), was = again && R.isPaused(); R.setPaused(true);
   const hard = def.level === 'hard';
-  const body = `<p class="rule-chip">COLREG 10 · IALA A · ${esc((SG_LVN[def.level] || SG_LVN.normal)[en ? 1 : 0])}</p>
+  const body = `<p class="rule-chip">COLREG 10 · IALA A · ${esc((SG_LVN[def.level] || SG_LVN.normal)[en ? 1 : 0])} · ${en ? 'Seed' : '시드'} ${def.seed}</p>
     <p>${en ? 'Leg: start 5 NM before entering Sector 9 and follow the westbound lane through Sectors 9, 8 and 7. The run ends when you cross the western limit of Sector 7 (Tg Piai – P. Karimun Kecil).' : '구간: Sector 9 진입 5 NM 전에서 출발해 서행 통항로를 따라 Sector 9 → 8 → 7을 지나요. Sector 7 서쪽 경계(Tg Piai – P. Karimun Kecil)를 넘으면 끝이에요.'}</p>
-    <p>${en ? 'Grading: a collision (within ' + COLLIDE_NM + ' NM), grounding, or sailing against the lane flow for more than 30 s fails. Separation-zone entries and approaches within 0.5 NM are recorded only.' : '판정: 충돌(' + COLLIDE_NM + ' NM 이내)·좌초·통항로 역방향 30초 초과는 불합격이에요. 분리대 진입과 0.5 NM 안 접근은 결과에 기록만 해요.'}</p>
+    <p>${en ? 'Grading: a collision (within ' + COLLIDE_NM + ' NM), grounding, or sailing against the lane flow for more than 30 s fails. A round turn inside a lane can count as wrong-way. Separation-zone entries and approaches within 0.5 NM are recorded only.' : '판정: 충돌(' + COLLIDE_NM + ' NM 이내)·좌초·통항로 역방향 30초 초과는 불합격이에요. 통항로 안에서 원 선회(360°)를 하면 역방향으로 판정될 수 있어요. 분리대 진입과 0.5 NM 안 접근은 결과에 기록만 해요.'}</p>
     <p>${hard ? (en ? 'No merchant ship gives way to you.' : '모든 상선이 피하지 않아요.') : en ? 'Some ships may not follow the rules.' : '일부 선박은 항법을 지키지 않을 수 있어요.'} ${en ? 'Small fishing boats and craft do not give way. Ferries and tugs cross the lanes.' : '소형 어선·보트는 피하지 않아요. 페리·예인선이 통항로를 가로질러요.'}</p>
-    <p class="small">${en ? 'Clear weather and no current; weather changes are off in this mode. The radar map (MAP: CHANNEL) shows the lanes, separation zones and Sector limits.' : '맑음·조류 없음이고, 이 모드에서는 날씨 변화가 꺼져요. 레이더 맵(메뉴 「맵: 항로」)에 통항로·분리대·Sector 경계가 나와요.'}</p><p class="small attr">${esc(SG_ATTR())}</p>`;
+    <p class="small">${en ? 'Clear weather and no current; weather changes are off in this mode. The radar map (MAP: CHANNEL) shows the lanes, separation zones, Sector limits and your planned route (WPT). The same seed gives the same traffic as the ECDIS simulator.' : '맑음·조류 없음이고, 이 모드에서는 날씨 변화가 꺼져요. 레이더 맵(메뉴 「맵: 항로」)에 통항로·분리대·Sector 경계와 계획 항로(WPT)가 나와요. 같은 시드면 ECDIS 시뮬레이터와 같은 교통이에요.'}</p><p class="small attr">${esc(SG_ATTR())}</p>`;
   const d = ownDlg('briefDlg', tl(def), body, `<button class="btn pri" type="button" data-go="1">${again ? (en ? 'Continue' : '계속') : en ? 'Start' : '시작'}</button>`);
   d.onclick = (e) => { if (e.target.closest('[data-go]') || e.target.closest('[data-x]')) d.close(); };
   d.onclose = () => R.setPaused(was);
@@ -302,11 +304,11 @@ function finishSg(r) {
   R.setScenarioTick(null); R.setLog(null); R.setPaused(true); if (R.world) R.world.def.scnId = null;
   const g = r.minWith && R.world && R.world.targets.find((x) => x.id === r.minWith), who = g ? g.name || (en ? 'no AIS' : 'AIS 없는 배') : null;
   const half = (v) => { const p = String(v).split(' / '); return p.length === 2 ? p[en ? 1 : 0] : String(v); };
-  const rows = ev.rows.slice(1).map(([ko, enL, v]) => `<dt>${esc(en ? enL : ko)}</dt><dd>${esc(half(who && r.minWith ? String(v).replace(r.minWith, who) : v))}</dd>`).join('');
+  const rows = ev.rows.slice(1).map(([ko, enL, v]) => `<dt>${esc(en ? enL : ko)}</dt><dd>${esc(half(who && r.minWith ? String(v).replace(r.minWith, who) : v))}</dd>`).join('') + (def && def.seed != null ? `<dt>${en ? 'Seed' : '시드'}</dt><dd>${esc(String(def.seed))}</dd>` : ''); /* 같은 시드면 ECDIS와 같은 교통, 다시 하기도 같은 시드 */
   const html = `<div class="result ${ev.pass ? 'ok' : 'ng'}"><b class="verdict">${ev.pass ? (en ? 'PASS' : '합격') : en ? 'NOT PASSED' : '불합격'}</b>
     <p>${esc(en ? ev.reasonEn : ev.reasonKo)}</p><dl class="kv">${rows}</dl><p class="small attr">${esc(SG_ATTR())}</p></div>`;
   const d = ownDlg('resDlg', en ? 'Result' : '결과', html, `<button class="btn" type="button" data-r="again">${en ? 'Try again' : '다시 하기'}</button><button class="btn pri" type="button" data-r="menu">${en ? 'Start screen' : '시작 화면'}</button>`);
   let next = null;
-  d.onclose = () => { if (next === 'again') startSg(def.level); else if (next === 'menu') openStart({ was: false }); else R.setPaused(false); next = null; };
+  d.onclose = () => { if (next === 'again') startSg(def.level, { seed: def.seed }); else if (next === 'menu') openStart({ was: false }); else R.setPaused(false); next = null; }; /* 다시 하기 = 같은 시드·같은 난이도(R13) */
   d.onclick = (e) => { if (e.target.closest('[data-x]')) { d.close(); return; } const b = e.target.closest('[data-r]'); if (!b) return; next = b.dataset.r; d.close(); };
 }

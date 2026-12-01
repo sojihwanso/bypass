@@ -497,3 +497,5 @@ kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--rule);border
 @media (prefers-reduced-motion:reduce){.egg-card{animation:none}}
 .sgbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);display:grid;gap:8px}
 .sgbox .lvl{margin:0}
+.sgbox .sgseed{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:13px}
+.sgbox .sgseed input{border:1px solid var(--rule);background:var(--paper);color:inherit;border-radius:5px;padding:2px 6px;max-width:40vw}

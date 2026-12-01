@@ -169,7 +169,7 @@ export function sgMapGeo() {
       { a: sc.s9East[0], b: sc.s9East[1], label: 'SECTOR 9', at: west(sc.s9East, 1.5) },
       { a: sc.s89[0], b: sc.s89[1], label: 'SECTOR 8', at: west(sc.s89, 1.5) },
       { a: sc.s78[0], b: sc.s78[1], label: 'SECTOR 7', at: west(sc.s78, 1.5) },
-      { a: sc.s7West[0], b: sc.s7West[1], label: '', at: null },
+      { a: sc.s7West[0], b: sc.s7West[1], label: 'SECTOR 7 WEST LIMIT · END', at: west(sc.s7West, -1.5) }, /* 끝 선: 이름은 동쪽(섹터 7 안) */
     ],
   };
 }
