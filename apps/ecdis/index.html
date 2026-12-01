@@ -1103,6 +1103,7 @@ const rint=(R,a,b)=>a+Math.floor(R()*(b-a+1));
 const rnd=(R,a,b)=>a+R()*(b-a);
 const mkCur=(set,drift)=>({set,drift,vx:drift*Math.sin(set*D2R),vy:drift*Math.cos(set*D2R)});
 /* 조류 보정 선수 방위(CTS): 대수 속력 kn로 대지 침로 cog를 지키려면 어디로 향하나(공용 sgstrait.ctsFor와 같은 식) */
+const gndOf=(h,kn,c)=>{const vx=kn*Math.sin(h*D2R)+(c?c.vx:0),vy=kn*Math.cos(h*D2R)+(c?c.vy:0);return{cog:norm360(Math.atan2(vx,vy)*R2D),sog:Math.hypot(vx,vy)}};
 const ctsH=(cog,kn,c)=>{if(!c||!(c.drift>0)||!(kn>.5))return cog;const cr=c.drift*Math.sin((c.set-cog)*D2R);return norm360(cog-Math.asin(clamp(cr/kn,-.7,.7))*R2D)};
 
 const KO_SYL=[["가","Ga"],["거","Geo"],["고","Go"],["구","Gu"],["나","Na"],["노","No"],["대","Dae"],["도","Do"],["마","Ma"],["매","Mae"],["모","Mo"],["미","Mi"],["백","Baek"],["부","Bu"],["사","Sa"],["상","Sang"],["서","Seo"],["소","So"],["송","Song"],["안","An"],["양","Yang"],["어","Eo"],["연","Yeon"],["오","O"],["용","Yong"],["우","U"],["월","Wol"],["장","Jang"],["죽","Juk"],["진","Jin"],["청","Cheong"],["초","Cho"],["태","Tae"],["팔","Pal"],["풍","Pung"],["하","Ha"],["학","Hak"],["해","Hae"],["형","Hyeong"],["홍","Hong"],["화","Hwa"],["흑","Heuk"],["금","Geum"],["은","Eun"],["솔","Sol"],["범","Beom"]];
@@ -2316,7 +2317,9 @@ function spawnEncounter(R,Tr){
     if(rg<2.6||rg>16)continue;
     if(!waterOK(x,y,type==="fishing"?12:18,.4))continue;
     if(!pathClear(x,y,crs,sp*T+.8))continue;
-    const t=addTarget(R,{type,kind:R()<.1?"TT":"AIS",x,y,cog:crs,sog:sp,beh:"transit"});t.enc=true;S.traffic.spawned++;return t}
+    const t=addTarget(R,{type,kind:R()<.1?"TT":"AIS",x,y,cog:crs,sog:sp,beh:"transit"});t.enc=true;S.traffic.spawned++;
+    /* 설계는 대지 속도(tv) 기준 → 물 위 속도 = tv − 조류로 시작해야 설계한 CPA대로 옴(want = 대지 침로 crs는 CTS로 유지) */
+    const c=S.cur,wx=tv[0]-(c?c.vx:0),wy=tv[1]-(c?c.vy:0);t.stw=Math.hypot(wx,wy);if(t.stw>.1)t.hdg=norm360(Math.atan2(wx,wy)*R2D);t.cog=crs;t.sog=sp;return t}
   return null;
 }
 const LVL_ORDER=["none","easy","medium","hard"];
@@ -2794,7 +2797,7 @@ function stepTarget(t,dt){
   t.chk-=dt;
   if(t.chk<=0){t.chk=t.beh==="lane"?3+R()*2:10+R()*10;
     if(t.beh==="transit"){if(!pathClear(t.x,t.y,t.want,Math.max(1.5,t.sog*.12))){const c=clearCourse(t.x,t.y,t.want+(R()<.5?30:-30));if(c!=null)t.want=c}}
-    else if(t.beh==="fish"){t.want=norm360(t.want+rnd(R,-40,40));t.stw=clamp(t.stw+rnd(R,-1,1),1.5,7);if(!pathClear(t.x,t.y,t.want,.6)){const c=clearCourse(t.x,t.y,t.want+180);if(c!=null)t.want=c}}
+    else if(t.beh==="fish"){t.want=norm360(t.want+rnd(R,-40,40));t.stw=clamp(t.stw+rnd(R,-1,1),1.5,7);const gw=gndOf(t.want,t.stw,S.cur);if(!pathClear(t.x,t.y,gw.cog,Math.max(.6,gw.sog*.15))){ /* 조류에 밀리는 대지 항적으로 육지 확인 */const c=clearCourse(t.x,t.y,t.want+180);if(c!=null)t.want=c}}
     else if(t.beh==="anchor"){t.want=norm360(t.want+rnd(R,-8,8))}
     else if(t.beh==="tss"){/* 차선 유지 */}
     else if(t.beh==="lane"){const L=t.lane;let q=L&&L.pts[L.i];while(q&&Math.hypot(q[0]-t.x,q[1]-t.y)<.35){L.i++;q=L.pts[L.i]}if(q)t.want=brgTo(t.x,t.y,q[0],q[1]);else t.beh="transit"}

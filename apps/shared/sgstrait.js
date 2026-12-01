@@ -354,7 +354,8 @@ export const giveWay = (tgt, own) => {
   const r0 = risk(bH, bV);
   if (!(r0.cpa < 1 && r0.tcpa > 0 && r0.tcpa < 900)) return null;
   const d0 = hazDist(tgt.lat, tgt.lon);
-  const ok = (h, v) => trackClear(tgt.lat, tgt.lon, h, v, tgt.cur) && (d0 === Infinity || !(hazDist(...dest(tgt.lat, tgt.lon, h, 0.1)) < d0));
+  const gH = (h, v) => (tgt.cur && tgt.cur.drift > 0 ? groundOf(h, v, tgt.cur).cog : h); /* 조류가 있으면 대지 침로로 */
+  const ok = (h, v) => trackClear(tgt.lat, tgt.lon, h, v, tgt.cur) && (d0 === Infinity || !(hazDist(...dest(tgt.lat, tgt.lon, gH(h, v), 0.1)) < d0));
   for (let a = 20; a <= 60; a++) {
     const h = wrap(bH + a), r = risk(h, bV);
     if ((r.cpa >= 1 - 1e-6 || r.tcpa <= 0) && ok(h, bV)) return { hdg: h, kn: bV };

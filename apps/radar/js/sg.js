@@ -131,14 +131,14 @@ export function sgTick(w, st, dt) {
   const doPath = t - st.pathT >= PATH_S; if (doPath) st.pathT = t;
   for (const g of w.targets) {
     const m = st.ships.get(g.id); if (!m) continue; const k = m.spec.kind;
-    if (k === 'anchor') { g.want.kn = 0; g.kn = 0; g.lat = m.pos.lat; g.lon = m.pos.lon; continue; }
+    if (k === 'anchor') { g.want.kn = 0; g.kn = 0; g.lat = m.pos.lat; g.lon = m.pos.lon; g.sog = 0; g.cog = g.hdg; continue; } /* 조류에 안 밀림: AIS SOG·COG도 정지로 */
     if (k === 'small') { /* posAt 배회점(조금 앞)을 따라감 */
       const p = posAt(m.spec, t + SMALL_LEAD_S), d = nmLL(g.lat, g.lon, p.lat, p.lon);
       const wv = waterFor(d > 0.002 ? brgLL(g.lat, g.lon, p.lat, p.lon) : p.hdg, (d * 3600) / SMALL_LEAD_S, st.cur); /* 조류를 빼고 물 위로 */
       g.want.hdg = wv.hdg; g.want.kn = Math.min(m.spec.kn * 2 + 2 + (st.cur.drift || 0), wv.kn); continue;
     }
     if (doPath && !m.avoid) pathStep(g, m, t, st.cur);
-    if (t < m.dwellUntil && g.kn < 0.5) { if (!m.hold) m.hold = { lat: g.lat, lon: g.lon }; g.lat = m.hold.lat; g.lon = m.hold.lon; } else m.hold = null; /* 정박 중 제자리 */
+    if (t < m.dwellUntil && g.kn < 0.5) { if (!m.hold) m.hold = { lat: g.lat, lon: g.lon }; g.lat = m.hold.lat; g.lon = m.hold.lon; g.sog = g.kn; g.cog = g.hdg; } else m.hold = null; /* 정박 중 제자리 */
   }
   return [];
 }
