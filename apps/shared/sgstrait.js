@@ -417,3 +417,95 @@ export const trafficPlan = (seed, level) => {
   else { const idx = tc.map((_, i) => i); for (let i = 0; i < Math.round(tc.length * 0.3); i++) { const j = i + Math.floor(rnd() * (idx.length - i)); [idx[i], idx[j]] = [idx[j], idx[i]]; tc[idx[i]].ignoresRules = true; } }
   return { ships: ships.map(({ id, ...rest }) => ({ id, ...rest })), seed, level };
 };
+
+/* ───────── 판정·기록 ─────────
+ * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 흐름과 90° 넘게 어긋난 채 30초 넘게 계속).
+ * 기록만: 분리대 진입, 0.5 NM 이내 접근, 최근접, 걸린 시간, 섹터 통과 시각, 규칙 무시선 수.
+ * 끝: passedEnd → 'arrived'. 끝난 뒤 표본은 무시. state()/restore()는 JSON 그대로 왕복한다. */
+export const WRONG_LIMIT_S = 30;
+export const NEAR_SG_NM = 0.5;
+const NEAR_LEAVE_NM = 0.6;
+
+export const createSgLog = ({ level = 'normal', collideNM = 0.03 } = {}) => {
+  let o;
+  const fresh = () => ({
+    level, collideNM, t0: null, last: null, done: false, end: null, t: 0, collisionWith: null,
+    minD: null, minWith: null, nearN: 0, nearSec: 0, nearIn: [], sepN: 0, sepSec: 0, inSep: false,
+    wrongStart: null, wrongLongest: 0, sectorT: { 9: null, 8: null, 7: null, end: null }, ignored: [],
+  });
+  o = fresh();
+  const finish = (end, t) => { o.done = true; o.end = end; o.t = t - o.t0; };
+  const sample = (w) => {
+    if (o.done) return;
+    const { t, own } = w;
+    if (o.t0 === null) o.t0 = t;
+    const dt = o.last === null ? 0 : Math.max(0, t - o.last);
+    o.last = t;
+    const sec = sectorOf(own.lat, own.lon);
+    if ((sec === 9 || sec === 8 || sec === 7) && o.sectorT[sec] === null) o.sectorT[sec] = t - o.t0;
+    /* 목표: 충돌·최근접·0.5 NM */
+    let anyNear = false;
+    for (const g of w.targets || []) {
+      if (g.ignoresRules && !o.ignored.includes(g.id)) o.ignored.push(g.id);
+      const d = nmBetween(own.lat, own.lon, g.lat, g.lon);
+      if (o.minD === null || d < o.minD) { o.minD = d; o.minWith = g.id; }
+      const i = o.nearIn.indexOf(g.id);
+      if (d < NEAR_SG_NM) { anyNear = true; if (i < 0) { o.nearIn.push(g.id); o.nearN++; } }
+      else if (d > NEAR_LEAVE_NM && i >= 0) o.nearIn.splice(i, 1);
+      if (d < o.collideNM && o.collisionWith === null) o.collisionWith = g.id;
+    }
+    if (anyNear) o.nearSec += dt;
+    /* 분리대 */
+    const ln = laneAt(own.lat, own.lon);
+    if (ln.inSep) { if (!o.inSep) o.sepN++; o.sepSec += dt; }
+    o.inSep = ln.inSep;
+    /* 역방향 */
+    if (ln.id !== null && angDiff(own.cog, ln.flowDeg) > 90) {
+      if (o.wrongStart === null) o.wrongStart = t;
+      o.wrongLongest = Math.max(o.wrongLongest, t - o.wrongStart);
+    } else o.wrongStart = null;
+    if (o.collisionWith !== null) return finish('collision', t);
+    if (w.grounded === undefined ? onHazard(own.lat, own.lon) : w.grounded) return finish('grounding', t);
+    if (o.wrongStart !== null && t - o.wrongStart > WRONG_LIMIT_S) return finish('wrongway', t);
+    if (sec === -1) { o.sectorT.end = t - o.t0; finish('arrived', t); }
+  };
+  const result = () => ({
+    done: o.done, end: o.end, t: o.done ? o.t : o.t0 === null ? 0 : o.last - o.t0, collisionWith: o.collisionWith,
+    minD: o.minD, minWith: o.minWith, near05: { n: o.nearN, sec: o.nearSec }, sepN: o.sepN, sepSec: o.sepSec,
+    wrongLongest: o.wrongLongest, sectorT: { ...o.sectorT }, ignoredN: o.ignored.length, level: o.level,
+  });
+  const state = () => JSON.parse(JSON.stringify(o));
+  const restore = (s) => { o = { ...fresh(), ...JSON.parse(JSON.stringify(s)) }; };
+  return { sample, result, state, restore };
+};
+
+const mmss = (s) => { s = Math.round(s); return Math.floor(s / 60) + '분 ' + String(s % 60).padStart(2, '0') + '초'; };
+const mmssEn = (s) => { s = Math.round(s); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
+const secT = (v) => (v === null || v === undefined ? ['—', '—'] : [mmss(v), mmssEn(v)]);
+
+export const evaluateSg = (r) => {
+  const REASON = {
+    arrived: ['싱가포르 해협 서쪽 끝까지 무사히 통과했습니다.', 'Cleared the western end of the Singapore Strait.'],
+    collision: ['다른 선박과 충돌했습니다.', 'Collided with another vessel.'],
+    grounding: ['좌초했습니다.', 'Ran aground.'],
+    wrongway: ['통항로를 30초 넘게 역방향으로 항해했습니다.', 'Sailed against the traffic flow for more than 30 seconds.'],
+  };
+  const pass = r.end === 'arrived';
+  const [rk, re] = REASON[r.end] || ['아직 끝나지 않았습니다.', 'Not finished yet.'];
+  const [t9k, t9e] = secT(r.sectorT[9]), [t8k, t8e] = secT(r.sectorT[8]), [t7k, t7e] = secT(r.sectorT[7]), [tek, tee] = secT(r.sectorT.end);
+  const all = r.level === 'hard';
+  const rows = [
+    ['결과', 'Result', pass ? '합격 - ' + rk : r.end ? '불합격 - ' + rk : rk],
+    ['걸린 시간', 'Elapsed', mmss(r.t) + ' / ' + mmssEn(r.t)],
+    ['최근접 거리·상대', 'Closest approach', r.minD === null ? '—' : r.minD.toFixed(2) + ' NM · ' + (r.minWith ?? '—')],
+    ['0.5 NM 이내 접근', 'Within 0.5 NM', r.near05.n + '회 · ' + mmss(r.near05.sec) + ' / ' + r.near05.n + ' times · ' + mmssEn(r.near05.sec)],
+    ['분리대 진입', 'Separation zone entries', r.sepN + '회 · ' + mmss(r.sepSec) + ' / ' + r.sepN + ' times · ' + mmssEn(r.sepSec)],
+    ['역방향 최장', 'Longest wrong-way run', Math.round(r.wrongLongest) + '초 / ' + Math.round(r.wrongLongest) + ' s'],
+    ['Sector 9 통과', 'Sector 9 entered', t9k + ' / ' + t9e],
+    ['Sector 8 통과', 'Sector 8 entered', t8k + ' / ' + t8e],
+    ['Sector 7 통과', 'Sector 7 entered', t7k + ' / ' + t7e],
+    ['해협 서쪽 끝', 'Western end', tek + ' / ' + tee],
+    ['피항하지 않은 선박', 'Vessels that did not give way', all ? '전부 / all' : r.ignoredN + '척 / ' + r.ignoredN],
+  ];
+  return { pass, rows, reasonKo: rk, reasonEn: re };
+};
