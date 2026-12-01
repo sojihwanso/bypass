@@ -2446,7 +2446,7 @@ function sgTick(){const sg=S.sg,tq=sgT();
     if(m.kind==="small"){const p=sg.M.posAt(sg.spec.get(m.id),tq+10),[la,lo]=sgLL(t),d=sgNM(la,lo,p.lat,p.lon);t.want=d>.002?sgBrg(la,lo,p.lat,p.lon):p.hdg;m.wantKn=Math.min(sg.spec.get(m.id).kn*2+2,d*360);continue}
     if(doPath&&!m.avoid)sgPathStep(t,m,tq)}
   const o=S.own;
-  sg.log.sample({t:tq,own:{lat:toLat(o.y),lon:nearLon(toLon(o.x),0),cog:o.cog,sog:o.sog},targets:S.tgts.filter(t=>t.sg).map(t=>{const[a,b]=sgLL(t);return{id:t.name,lat:a,lon:b,ignoresRules:t.sg.ignoresRules,kind:t.sg.kind}})});sg.n++}
+  sg.log.sample({t:tq,own:{lat:toLat(o.y),lon:nearLon(toLon(o.x),0),cog:o.cog,sog:o.sog,stw:o.stw},targets:S.tgts.filter(t=>t.sg).map(t=>{const[a,b]=sgLL(t);return{id:t.name,lat:a,lon:b,ignoresRules:t.sg.ignoresRules,kind:t.sg.kind}})});sg.n++}
 /* sg 물표 운동: 원하는 침로(want)·속력(sg.wantKn)으로 선회·가감속, 묘박선은 제자리 */
 function sgMove(t,dt){const m=t.sg;
   if(m.kind!=="anchor"){const mr=m.kind==="small"?3:m.kind==="cross"?2:.6,acc=m.kind==="small"?.5:m.kind==="cross"?.2:.05;
@@ -2769,7 +2769,7 @@ function step(dt){ // dt: 초(모의시간)
     for(const t of S.tgts){if(t.lost)continue;if(Math.abs(t.x-o.x)<.06&&Math.abs(t.y-o.y)<.06&&Math.hypot(t.x-o.x,t.y-o.y)<.05){hit={kind:"ship",name:t.name,d:Math.hypot(t.x-o.x,t.y-o.y)};break}}
     if(!hit)for(const ob of S.sc.objs){if(!COLL_CLS.has(ob.cls))continue;if(ob.valsou!=null&&ob.valsou>o.draft+1)continue;if(Math.abs(ob.x-o.x)>.06||Math.abs(ob.y-o.y)>.06)continue;const d=Math.hypot(ob.x-o.x,ob.y-o.y);if(d<.05){hit={kind:"obj",cls:ob.cls,name:ob.name||"",d};break}}
     if(hit){S.collided=Object.assign(hit,{t:S.time,lat:toLat(o.y),lon:toLon(o.x)});o.stw=0;o.rpm=o.rpmCmd=0;logEv("evCollision",[hit.kind==="ship"?hit.name:hit.cls]);
-      if(S.sg){if(!S.sg.ending)S.sg.log.sample({t:sgT(),own:{lat:toLat(o.y),lon:nearLon(toLon(o.x),0),cog:o.cog,sog:o.sog},targets:[{id:hit.kind==="ship"?hit.name:hit.cls,lat:toLat(o.y),lon:nearLon(toLon(o.x),0)}]});sgFinish()}
+      if(S.sg){if(!S.sg.ending)S.sg.log.sample({t:sgT(),own:{lat:toLat(o.y),lon:nearLon(toLon(o.x),0),cog:o.cog,sog:o.sog,stw:o.stw},targets:[{id:hit.kind==="ship"?hit.name:hit.cls,lat:toLat(o.y),lon:nearLon(toLon(o.x),0)}]});sgFinish()}
       else if(typeof onCollision==="function")setTimeout(onCollision,0)}}
   if(S.sg&&!S.sg.ending&&S.sg.log.result().done)sgFinish();
   // 상실 이벤트

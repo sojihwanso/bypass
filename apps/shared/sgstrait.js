@@ -486,7 +486,7 @@ export const trafficPlan = (seed, level) => {
 };
 
 /* ───────── 판정·기록 ─────────
- * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 SOG 2 kn 이상으로 흐름과 90° 넘게 어긋난 채 30초 넘게 계속).
+ * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 전진(stw ≥ 0, 주면)·SOG 2 kn 이상으로 흐름과 90° 넘게 어긋난 채 30초 넘게 계속).
  * 기록만: 분리대 진입, 0.5 NM 이내 접근, 최근접, 걸린 시간, 섹터 통과 시각, 규칙 무시선 수.
  * 끝: passedEnd → 'arrived'. 끝난 뒤 표본은 무시. state()/restore()는 JSON 그대로 왕복한다. */
 export const WRONG_LIMIT_S = 30;
@@ -527,7 +527,7 @@ export const createSgLog = ({ level = 'normal', collideNM = 0.03 } = {}) => {
     if (ln.inSep) { if (!o.inSep) o.sepN++; o.sepSec += dt; }
     o.inSep = ln.inSep;
     /* 역방향 */
-    if (ln.id !== null && !(own.sog < WRONG_MIN_SOG) && angDiff(own.cog, ln.flowDeg) > 90) { /* 2 kn 미만(정지·후진)은 빼고 */
+    if (ln.id !== null && !(own.stw < 0) && !(own.sog < WRONG_MIN_SOG) && angDiff(own.cog, ln.flowDeg) > 90) { /* 후진(stw < 0)·2 kn 미만(정지에 가까움)은 빼고 */
       if (o.wrongStart === null) o.wrongStart = t;
       o.wrongLongest = Math.max(o.wrongLongest, t - o.wrongStart);
     } else o.wrongStart = null;

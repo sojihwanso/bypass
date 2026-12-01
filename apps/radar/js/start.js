@@ -293,7 +293,7 @@ function attachSgEval(def) {
   const R = window.Radar, log = createSgLog({ level: def.level, collideNM: COLLIDE_NM }); curLog = log;
   R.setLog((w) => {
     if (lastResult) return;
-    log.sample({ t: w.t, own: { lat: w.own.lat, lon: w.own.lon, cog: w.own.cog, sog: w.own.sog }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: !!(g.meta && g.meta.ignoresRules), kind: g.kind })) });
+    log.sample({ t: w.t, own: { lat: w.own.lat, lon: w.own.lon, cog: w.own.cog, sog: w.own.sog, stw: w.own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: !!(g.meta && g.meta.ignoresRules), kind: g.kind })) });
     const r = log.result(); if (r.done) finishSg(r);
   }, null);
   R.setScenarioTick(null);

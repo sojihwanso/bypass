@@ -149,7 +149,7 @@ export function simulateSg(def, actions = [], { dt = 1, durS = 3600, watch = nul
   for (let t = 0; t <= durS; t += dt) {
     w.t = t;
     actions.forEach((a, i) => { if (a.every) a.fn(own); else if (!done.has(i) && a.t !== undefined && t >= a.t) { a.fn(own); done.add(i); } });
-    log.sample({ t, own: { lat: own.lat, lon: own.lon, cog: own.cog, sog: own.sog }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: g.ignoresRules, kind: g.kind })) });
+    log.sample({ t, own: { lat: own.lat, lon: own.lon, cog: own.cog, sog: own.sog, stw: own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: g.ignoresRules, kind: g.kind })) });
     let n = 0; for (const g of w.targets) if (nmLL(own.lat, own.lon, g.lat, g.lon) <= SG_R.radar) n++;
     counts.min = Math.min(counts.min, n); counts.max = Math.max(counts.max, n);
     if (watch) watch(w);
