@@ -27,7 +27,11 @@ import { routeClear } from './place.js';
 import { mergePortLand, decodePortCoast } from './portland.js';
 import { BUSAN_COAST } from './ports/busan-coast.js';
 import { PORTS, createPortState, portTick, vtsText, channelBounds } from './port.js';
-const PORT_COAST = { BUSAN: BUSAN_COAST }; /* 히든 시나리오 정밀 해안선 */
+import '../../shared/sg-data.js';
+import { SG_COAST } from './ports/sg-coast.js';
+import { sgDef, createSgState, sgTick, sgMapGeo } from './sg.js';
+const PORT_COAST = { BUSAN: BUSAN_COAST, SG: SG_COAST }; /* 히든 시나리오·싱가포르 해협 정밀 해안선 */
+let sgSt = null, sgGeo = null; /* 싱가포르 해협 통항 모드: 교통 상태, 맵 선(세계 좌표 NM, 세계마다 한 번) */
 let portSt = null, portPrev = null; /* 히든 시나리오 진행 상태, 시작 전 사용자 설정(IALA·거리 범위·영상 설정) — 저장·다음 세계에는 이 값을 씀 */
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function restorePortPrev() { if (!portPrev) return false; const p = portPrev; portPrev = null; S.disp.iala = p.iala; S.disp.rangeNM = p.rangeNM; Object.assign(S.ctrl, p.ctrl, { tx: S.ctrl.tx }); return true; }
@@ -68,14 +72,15 @@ document.documentElement.dataset.theme = S.disp.palette;
 export function startWorld(def) {
   if (pmSave) pmOff(); /* PM을 먼저 끄고(PM 고정값이 시작 전 설정으로 찍히거나, 복원 뒤 덮어쓰지 않게) */
   const restored = restorePortPrev(); /* 앞 세계가 히든 시나리오였으면 사용자 설정을 원래대로 */
-  if (def.portId) { portPrev = { iala: S.disp.iala, rangeNM: S.disp.rangeNM, ctrl: clone(S.ctrl) }; if (def.iala) S.disp.iala = def.iala; }
-  portSt = def.portId ? createPortState(def) : null;
-  const own = createShip({ lat: def.own.lat, lon: def.own.lon, hdg: def.own.hdg, tele: def.own.tele ?? TELEGRAPH.findIndex((x) => x.k === 'FA') });
+  if (def.portId || def.sgId) { portPrev = { iala: S.disp.iala, rangeNM: S.disp.rangeNM, ctrl: clone(S.ctrl) }; if (def.iala) S.disp.iala = def.iala; } /* 싱가포르 모드도 끝나면 사용자 설정으로 되돌림 */
+  portSt = def.portId ? createPortState(def) : null; sgSt = def.sgId ? createSgState(def) : null; sgGeo = null;
+  const own = createShip({ lat: def.own.lat, lon: def.own.lon, hdg: def.own.hdg, tele: def.own.tele ?? TELEGRAPH.findIndex((x) => x.k === 'FA'), spec: def.own.spec });
   own.antH = own.spec.antH;
   if (def.own.state) Object.assign(own, def.own.state, { spec: own.spec, auto: { ...own.auto, ...(def.own.state.auto || {}) } }); /* 시작 상태에 auto가 없으면 기본값(setHdg = 선수) 유지 */
   if (def.traffic && def.traffic.level === 'vhard' && !def.portId) { own.tele = TELEGRAPH.findIndex((x) => x.k === 'FA'); own.teleLock = true; } /* 매우 어려움: 속력 조절 불가(Full ahead 고정) */
   W = { def, name: def.name || '', own, targets: def.targets.map((g) => (g.want ? { ...g, legs: [...(g.legs || [])], want: { ...g.want } } : createTarget(g))), weather: { sea: 0, windFrom: 0, windMs: 0, rain: [], ducting: false, interference: false, current: { set: 0, drift: 0 }, ...(def.weather || {}) }, aids: def.aids || [], marks: def.marks || [], t: def.t || 0, land: { rings: [], ok: false, heightM: 100 }, needsCoast: !!def.needsCoast };
   P = makeProj(def.own.lat, def.own.lon);
+  if (sgSt) sgTick(W, sgSt, 0); /* 싱가포르: 시작할 때 반경 24 NM 안 배를 모두 실체화(t=0) */
   eduKey = ''; // 다른 세계가 시작되면 교육 단계는 자기 화면을 다시 만듦
   if (pmSave) pmOff(); // 새 세계(시나리오·교육·이어 하기)는 PM을 끄고 원래 설정으로, OFF CENTER는 아래에서 새로 비움
   tracker = createTracker({ max: 100 }); ais = createAIS(); alerts = createAlerts(realNow, () => W.t); tools = createTools(); route = createRoute(); if (def.route && def.route.length) { route.add(def.own.lat, def.own.lon); for (const w of def.route) route.add(w.lat, w.lon); route.next = Math.min(route.wpts.length - 1, Math.max(1, def.routeNext ?? 1)); route.start = true; } // 이어 하기면 지난 변침점부터 trails.reset(V.rangeNM, S.disp.trails.mode);
@@ -84,7 +89,7 @@ export function startWorld(def) {
   trialSet = { course: own.hdg, speed: own.stw };
   const bb = { lat0: def.own.lat - 0.6, lat1: def.own.lat + 0.6, lon0: def.own.lon - 0.75, lon1: def.own.lon + 0.75 };
   const myW = W;
-  if (restored && !def.portId) setRange(S.disp.rangeNM);
+  if (restored && !def.portId && !def.sgId) setRange(S.disp.rangeNM);
   loadLand(bb).then((L) => { if (W !== myW) return; const pc = def.coastOverride && PORT_COAST[def.coastOverride]; let portFrom; if (pc) { const m = mergePortLand(L.ok ? L.rings : [], pc), nP = decodePortCoast(pc).length; portFrom = m.length - nP; L = { rings: m, ok: true }; } /* 히든 시나리오: 항구 구역은 정밀 해안선(뒤쪽 portFrom번째부터) */ W.land = { rings: L.rings, ok: L.ok, tried: true, heightM: 100, portFrom }; if (L.ok) alerts.resolve('coastfail'); coastKey = ''; scene = buildScene({ own: ownScene(), targets: W.targets, land: W.land, weather: W.weather, aids: W.aids, band: S.ctrl.band, pulse: S.ctrl.pulse, seed: scene.seed, fine: def.landFine || null }); if (!L.ok) alerts.raise('coastfail', 'C', lang() === 'en' ? 'Coastline data unavailable' : '해안선 데이터 없음'); });
   return W;
 }
@@ -94,7 +99,7 @@ function setSpeed(n) { if (SPEEDS.includes(n)) speed = n; }
 /* 배에 미치는 바깥 힘: 조류 + (날씨 켬 또는 시나리오 고정 날씨일 때) 바람 표류·높은 파도 속력 손실 */
 /* 상대선이 받는 흐름: 조류 + 그 배 침로에 따른 바람 표류(자선과 같은 계산). 날씨가 꺼져 있으면 조류만 */
 const inScn = () => !!(W.def.scnId && /^S\d/.test(W.def.scnId)); /* 충돌 회피 시나리오 진행 중(끝나면 scnId = null) */
-function tgtEnv(g) { const wxOn = !!(S.sim.weatherOn || W.weather.fixed); if (inScn() && !/^(bg|fv|net)/.test(String(g.id))) return scenarioEnv(W.weather, W.own.hdg, wxOn); const e = worldEnv(W.weather, g.hdg, wxOn); return { set: e.set, drift: e.drift }; }
+function tgtEnv(g) { const wxOn = !!(S.sim.weatherOn || W.weather.fixed); if (inScn() && !/^(bg|fv|net|sg)/.test(String(g.id))) return scenarioEnv(W.weather, W.own.hdg, wxOn); const e = worldEnv(W.weather, g.hdg, wxOn); return { set: e.set, drift: e.drift }; }
 function shipEnv() { const wxOn = !!(S.sim.weatherOn || W.weather.fixed); return inScn() ? scenarioEnv(W.weather, W.own.hdg, wxOn) : worldEnv(W.weather, W.own.hdg, wxOn, true); }
 
 /* 날씨 변화 켬/끔(헤더·메뉴 공통): 끄면 시나리오 고정 날씨가 아닌 한 바로 잔잔하게 */
@@ -103,7 +108,7 @@ function rerollWeather() {
   if (!W || W.weather.fixed) return; const lvl = (W.def.traffic && W.def.traffic.level) || S.sim.level, cap = WX_CAP[lvl] || WX_CAP.hard, own = { lat: W.own.lat, lon: W.own.lon, hdg: W.own.hdg }; let w = null;
   for (let i = 0; i < 8; i++) { w = rollWeather(Math.random, null, own, cap); if (!(w.kind === 'clear' && !w.fog) && w.kind !== W.weather.kind) break; }
   /* 새 조류로 시나리오 상대선(주변 배 bg는 스스로 피함)이 30분 안에 육지로 밀리면 다른 조류를, 끝내 없으면 조류 0 */
-  if (W.land.ok) { const o = W.own, ownOk0 = o.stw <= 0.5 || !routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, { set: 0, drift: 0 }), ok = (c) => (ownOk0 || routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, c)) && W.targets.every((g) => /^(bg|fv|net)/.test(String(g.id)) || routeClear(W.land.rings, g.lat, g.lon, g.hdg, g.kn ?? 0, 30, 0.2, c)); // 자선도 30분 안에 육지로 밀리지 않게
+  if (W.land.ok) { const o = W.own, ownOk0 = o.stw <= 0.5 || !routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, { set: 0, drift: 0 }), ok = (c) => (ownOk0 || routeClear(W.land.rings, o.lat, o.lon, o.hdg, o.stw, 30, 0.5, c)) && W.targets.every((g) => /^(bg|fv|net|sg)/.test(String(g.id)) || routeClear(W.land.rings, g.lat, g.lon, g.hdg, g.kn ?? 0, 30, 0.2, c)); // 자선도 30분 안에 육지로 밀리지 않게
     if (!ok(w.current)) { let c = null; for (let i = 0; i < 12 && !c; i++) { const t = rollCurrent(Math.random); if (ok(t)) c = t; } w.current = c || { set: 0, drift: 0 }; } }
   Object.assign(W.weather, w); syncSceneWeather(); wxRun = createWeatherRun({ rnd: Math.random, enabled: true, cap });
 }
@@ -165,6 +170,7 @@ function netFoulTick(run) {
   else if (netFoulT !== null && W.t - netFoulT >= 30) { netFoulT = null; alerts.resolve('netfoul'); }
 }
 function trafficTick(run) {
+  if (sgSt && W.def.sgId) { sgTick(W, sgSt, run); return; } /* 싱가포르 해협: 일정표 교통만(무작위 보충·회피 없음). 엔진 소단계마다 불림 */
   if (portSt && W.def.portId) { for (const e of portTick(W, portSt, run)) ais.addMessage({ from: lang() === 'en' ? 'Busan VTS' : '부산VTS', text: vtsText(e.key, W.def.mode, lang() === 'en', e.shipName), t: W.t }); return; } /* 히든 시나리오: 정해진 교통만(무작위 보충·회피 없음) */
   const lv = W.def.traffic && W.def.traffic.level; if (!lv || lv === 'none') return;
   const fish = lv === 'fish' && !!W.def.fishArea;
@@ -200,11 +206,11 @@ function tick(dt) {
   if (radar.state === 'warm') { radar.warmLeft -= dt; if (radar.warmLeft <= 0) setRadar('tx'); }
   const run = paused || hiddenPause ? 0 : dt * speed;
   // 물리: 0.2 s 이하로 나눠 적분
-  const n = Math.ceil(run / 0.2), env = shipEnv();
-  for (let i = 0; i < n; i++) { const h = run / n; W.t += h; stepShip(W.own, h, env); for (const g of W.targets) stepTarget(g, h, W.t, tgtEnv(g)); }
-  if (run > 0) { weatherTick(run); trafficTick(run); }
-  if (run > 0 && onScenarioTick) onScenarioTick(W, run);
-  if (run > 0 && logFn) logFn(W);
+  const n = Math.ceil(run / 0.2), env = shipEnv(), sub = !!(sgSt && W.def.sgId); /* 싱가포르: 교통·기록·판정을 소단계(≤0.2 s)마다(×32에서도 1초 표본, 0.03 NM 충돌을 건너뛰지 않게) */
+  for (let i = 0; i < n; i++) { const h = run / n; W.t += h; stepShip(W.own, h, env); for (const g of W.targets) stepTarget(g, h, W.t, tgtEnv(g)); if (sub) { trafficTick(h); if (onScenarioTick) onScenarioTick(W, h); if (logFn) logFn(W); if (paused) break; } }
+  if (run > 0) { weatherTick(run); if (!sub) trafficTick(run); }
+  if (run > 0 && onScenarioTick && !sub) onScenarioTick(W, run);
+  if (run > 0 && logFn && !sub) logFn(W);
   V.hdg = W.own.hdg; V.rangeNM = S.disp.rangeNM; V.orient = S.disp.orient; V.motion = S.disp.motion; V.palette = S.disp.palette; V.videoColor = S.disp.videoColor; V.colorSet = S.disp.colorSet; V.rings = S.disp.rings;
   if (V.orient !== 'CU') V.crs = W.own.hdg;
   // TM: 자선이 화면에서 움직이고, 가장자리 가까우면 되돌림
@@ -303,6 +309,7 @@ function overlayModel() {
     own: { L: o.spec.L, B: o.spec.B, scaled: S.disp.osMark === 'SCALED', vec: { course: o.cog, speed: o.sog }, vecMin: S.tt.vecMin }, stern: S.disp.stern,
     trails: S.disp.trails.time > 0 ? { cell: trails.cell, multi: S.disp.trails.grad === 'MULTI', cells: (fn) => trails.forEach(W.t, S.disp.trails.time, (x, y, a) => (trails.mode === 'REL' ? fn(x, y, a) : fn(x - oxy.x, y - oxy.y, a))) } : null,
     coast, marks: S.disp.map.on && S.disp.map.marks ? W.marks.map((m) => ({ ...m, ...toBR(m.lat, m.lon) })) : null,
+    sg: W.def.sgId && S.disp.map.on && S.disp.map.route ? sgMap() : null, /* 싱가포르: 통항로 경계·분리대·Sector 경계(MAP·항로 단추) */
     port: W.def.portId && S.disp.map.on ? { bounds: S.disp.map.route ? channelBounds(PORTS[W.def.portId]).map((c) => ({ a: toBR(c.a.lat, c.a.lon), b: toBR(c.b.lat, c.b.lon) })) : [], wps: S.disp.map.route ? PORTS[W.def.portId].wps.map((q) => ({ ...toBR(q.lat, q.lon), name: q.name })) : [], aids: S.disp.map.marks ? W.aids.filter((a) => a.col).map((a) => ({ ...toBR(a.lat, a.lon), col: a.col })) : [] } : null,
     route: S.disp.route ? route.wpts.map((w) => toBR(w.lat, w.lon)) : null, routeStart: !!route.start, routeNext: route.wpts.length ? (route.start ? route.next : route.next + 1) : 0,
     zones: [...tools.zones.filter(Boolean).map((z) => ({ ...z, kind: 'ta' })), ...(azZones.map((z) => ({ ...z, kind: 'az' })))],
@@ -312,6 +319,12 @@ function overlayModel() {
     drops: tools.drops.map((d) => toBR(d.lat, d.lon)), userMarks: W.userMarks.map((k) => ({ ...k, ...toBR(k.lat, k.lon), b: k.lat2 != null ? toBR(k.lat2, k.lon2) : null })), markPrev: uiMode === 'mark2' && markA && markPrev ? { shape: MARKS[markShape], ...toBR(markA.lat, markA.lon), b: toBR(markPrev.lat, markPrev.lon) } : null, iala: S.disp.iala, tts, ais: aisL, vecRel, vecMin: S.tt.vecMin, symColor: S.tt.symColor,
     trial: S.tt.trialMode !== 'OFF' ? trialSet : null, cursor, ruler, grid,
   };
+}
+/* 싱가포르 맵 선: 위경도 → 세계 좌표(NM)는 세계마다 한 번, 화면용 방위·거리는 매 프레임 */
+function sgMap() {
+  if (!sgGeo || sgGeo.W !== W) { const G = sgMapGeo(), xy = (p) => ({ x: P.x(p[1]), y: P.y(p[0]) }); sgGeo = { W, lanes: G.lanes.map((r) => r.map(xy)), sep: G.sep.map((r) => r.map(xy)), sectors: G.sectors.map((c) => ({ a: xy(c.a), b: xy(c.b), label: c.label, at: c.at ? xy([c.at.lat, c.at.lon]) : null })) }; }
+  const rel = (q) => relOf(q.x, q.y), ring = (r) => r.map(rel);
+  return { lanes: sgGeo.lanes.map(ring), sep: sgGeo.sep.map(ring), sectors: sgGeo.sectors.map((c) => ({ a: rel(c.a), b: rel(c.b), label: c.label, at: c.at ? rel(c.at) : null })) };
 }
 function latLonGrid() {
   const rr = V.rangeNM * 1.6, dLat = rr / 60, step = [1, 2, 5, 10, 15, 30, 60].find((m) => (rr * 2) / m <= 8) / 60 || 1, lines = [];
@@ -614,10 +627,18 @@ window.RadarEdu = {
   startScenario: (id, o) => starter.startScenario(id, o), finishNow: () => starter.finishNow(), lastResult: () => starter.lastResult(), ctrl: (o) => Object.assign(S.ctrl, o),
   setTx: () => { if (radar.state === 'stby') setRadar('tx'); }, pm: () => !!pmSave, pmOff: () => pmOff(), markShape: () => markShape, markReset: () => { markShape = 0; markA = null; }, setSpeed: (n) => setSpeed(n), setRange: (r) => setRange(r),
 };
+/* 점검용 싱가포르 해협 시작(시작 화면·브리핑·평가 연결은 Task 6의 start.js가 맡음): 세계만 띄움 */
+function startSgTest(level, o = {}) {
+  const def = sgDef(level, o.seed ?? ((Math.random() * 1e9) >>> 0));
+  startWorld({ ...def, name: tl(def), nameL: { ko: def.ko, en: def.en } });
+  logFn = null; logDump = null; onScenarioTick = null; wxRun = null; wxPend = []; paused = false; speed = 1;
+  setRange(6); if (S.ctrl.gain < 20) S.ctrl.gain = 65; setRadar('tx');
+  return W;
+}
 if (!TEST) starter.openStart();
 if (TEST) {
   window.RadarTest = {
-    ready: true, S, ppi, emit, startPort: (m, lv, o) => starter.startPort(m, lv, o), mapModel: () => overlayModel(), setLang: (l) => { S.ui.lang = l; ui.applyLang(); emit('settings', 'ui.lang'); }, coastCaps: () => { if (!coastWorld.rings || !W.land.rings.length) return null; const pf = W.land.portFrom ?? W.land.rings.length; let ecdisMax = 0, portAny = false; coastWorld.rings.forEach((a, i) => { if (i < pf) ecdisMax = Math.max(ecdisMax, a.length / 2); else portAny = true; }); return { ecdisMax, portAny, pf }; }, pauseParts: () => ({ paused, hiddenPause }), weatherRun: () => wxRun, scene: () => scene, colors: () => COL, piColor, selected: () => selected, menuPaths: () => MENU.flatMap((x) => x.items.map((i) => i.path)), menuOpts: (p) => (MENU.flatMap((x) => x.items).find((i) => i.path === p) || { opts: [] }).opts, setSpeed, speed: () => speed, proj: makeProj, view: () => V, setView: (o) => Object.assign(V, o), setRange: (r) => { S.disp.rangeNM = r; V.rangeNM = r; }, frames: () => frames, tick, frameAt, own, paused: () => paused || hiddenPause, setPaused: (p) => { paused = p; }, KEYMAP, keyHandlers,
+    ready: true, S, ppi, emit, startPort: (m, lv, o) => starter.startPort(m, lv, o), startSg: (lv = 'normal', o = {}) => startSgTest(lv, o), mapModel: () => overlayModel(), setLang: (l) => { S.ui.lang = l; ui.applyLang(); emit('settings', 'ui.lang'); }, coastCaps: () => { if (!coastWorld.rings || !W.land.rings.length) return null; const pf = W.land.portFrom ?? W.land.rings.length; let ecdisMax = 0, portAny = false; coastWorld.rings.forEach((a, i) => { if (i < pf) ecdisMax = Math.max(ecdisMax, a.length / 2); else portAny = true; }); return { ecdisMax, portAny, pf }; }, pauseParts: () => ({ paused, hiddenPause }), weatherRun: () => wxRun, scene: () => scene, colors: () => COL, piColor, selected: () => selected, menuPaths: () => MENU.flatMap((x) => x.items.map((i) => i.path)), menuOpts: (p) => (MENU.flatMap((x) => x.items).find((i) => i.path === p) || { opts: [] }).opts, setSpeed, speed: () => speed, proj: makeProj, view: () => V, setView: (o) => Object.assign(V, o), setRange: (r) => { S.disp.rangeNM = r; V.rangeNM = r; }, frames: () => frames, tick, frameAt, own, paused: () => paused || hiddenPause, setPaused: (p) => { paused = p; }, KEYMAP, keyHandlers,
     radar: { set: setRadar, toggle: toggleTx, get state() { return radar.state; }, get warmLeft() { return radar.warmLeft; } }, world: () => W, tracker: { targets: () => tracker.targets() },
     newWorld: (o) => { if (S.ctrl.gain < 20) S.ctrl.gain = 65; startWorld(freeDef(o)); }, /* 점검용 세계는 영상이 보이게(시작 화면의 GAIN 0과 별개) */ tgtScreen: (id) => { const g = W.targets.find((x) => x.id === id), r = relOf(P.x(g.lon), P.y(g.lat)), p = ppi.toScreen(r.brg, r.rng); return { sx: p.x, sy: p.y }; },
     coastDebug: () => { if (!coastScreen || !W.land.rings.length) return null; let maxErr = 0, n = 0; const r = W.land.rings[0], step = Math.max(2, Math.floor(r.length / 2 / (W.land.portFrom === 0 ? 3000 : 400)) * 2); coastScreen[0].forEach((p, j) => { const i = j * step, q = relOf(P.x(r[i]), P.y(r[i + 1])), t = ppi.toScreen(q.brg, q.rng); maxErr = Math.max(maxErr, Math.hypot(t.x - p.x, t.y - p.y)); n++; }); return { n, maxErr }; },

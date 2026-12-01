@@ -64,10 +64,10 @@ export function createTarget({ id, lat, lon, hdg, kn, L = 150, rcs = null, hAnt 
 export function stepTarget(g, dt, tNow, cur = null) {
   dt = Math.min(dt, 1);
   for (const lg of g.legs) if (tNow >= lg.t) { g.want.hdg = wrap360(lg.hdg); g.want.kn = lg.kn; }
-  const e = angDiff(g.want.hdg, g.hdg), maxTurn = 0.5 * dt; // 30°/min
+  const e = angDiff(g.want.hdg, g.hdg), maxTurn = ((g.maxRot ?? 30) / 60) * dt; // 기본 30°/min(g.maxRot: 배마다 °/min, 싱가포르 모드 페리·소형선)
   const turn = clamp(e, -maxTurn, maxTurn);
   g.hdg = wrap360(g.hdg + turn); g.rot = (turn / dt) * 60;
-  g.kn += clamp(g.want.kn - g.kn, -0.05 * dt, 0.05 * dt);
+  const acc = (g.acc ?? 0.05) * dt; g.kn += clamp(g.want.kn - g.kn, -acc, acc); // 기본 0.05 kn/s(g.acc: 배마다)
   let vx = g.kn * Math.sin(g.hdg * D2R), vy = g.kn * Math.cos(g.hdg * D2R);
   if (cur && cur.drift > 0) { vx += cur.drift * Math.sin(cur.set * D2R); vy += cur.drift * Math.cos(cur.set * D2R); }
   g.sog = Math.hypot(vx, vy); g.cog = cur && cur.drift > 0 ? wrap360(Math.atan2(vx, vy) / D2R) : g.hdg;

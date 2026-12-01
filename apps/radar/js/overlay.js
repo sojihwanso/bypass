@@ -38,6 +38,11 @@ export function drawOverlay(cv, ppi, V, M) {
   if (M.port) { const P0 = M.port; g.save(); g.strokeStyle = C.map; g.lineWidth = 1; g.setLineDash([6, 5]); for (const c of P0.bounds) { const a = sc(c.a.brg, c.a.rng), b = sc(c.b.brg, c.b.rng); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); } g.setLineDash([]);
     g.fillStyle = C.map; g.font = '11px system-ui, sans-serif'; for (const w of P0.wps) { const s = sc(w.brg, w.rng); g.beginPath(); g.arc(s.x, s.y, 4, 0, Math.PI * 2); g.stroke(); g.fillText(w.name, s.x + 6, s.y - 6); }
     const AC = { R: '#E0443A', G: '#34B35A', Y: '#F2C94C', W: '#F2F6F8' }; for (const a of P0.aids) { const s = sc(a.brg, a.rng); g.fillStyle = AC[a.col] || C.map; g.beginPath(); g.arc(s.x, s.y, 3.5, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke(); } g.restore(); }
+  /* 싱가포르 해협: 통항로 경계(점선)·분리대 테두리(실선)·Sector 경계(긴 점선)와 이름 */
+  if (M.sg) { const Q = M.sg, poly = (r, close) => { g.beginPath(); r.forEach((p, i) => { const s = sc(p.brg, p.rng); i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y); }); if (close) g.closePath(); g.stroke(); };
+    g.save(); g.strokeStyle = C.map; g.lineWidth = 1; g.setLineDash([6, 5]); for (const r of Q.lanes) poly(r, true); g.setLineDash([]); for (const r of Q.sep) poly(r, true);
+    g.setLineDash([14, 4, 2, 4]); for (const c of Q.sectors) poly([c.a, c.b], false); g.setLineDash([]);
+    g.fillStyle = C.map; g.font = '11px system-ui, sans-serif'; g.textAlign = 'center'; for (const c of Q.sectors) if (c.label && c.at) { const s = sc(c.at.brg, c.at.rng); g.fillText(c.label, s.x, s.y); } g.restore(); }
   // 항로
   if (M.route && M.route.length) { g.strokeStyle = C.route; g.setLineDash([6, 4]); g.beginPath(); M.route.forEach((w, i) => { const s = sc(w.brg, w.rng); i ? g.lineTo(s.x, s.y) : g.moveTo(s.x, s.y); }); g.stroke(); g.setLineDash([]); M.route.forEach((w, i) => { if (i === 0 && M.routeStart) return; /* 시작점은 표시 안 함 */ const s = sc(w.brg, w.rng), no = M.routeStart ? i : i + 1; g.beginPath(); g.arc(s.x, s.y, 5, 0, 7); g.stroke(); if (no === M.routeNext) { g.beginPath(); g.arc(s.x, s.y, 9, 0, 7); g.stroke(); } g.fillStyle = C.route; g.fillText('WP' + no, s.x + 7, s.y - 6); }); }
   // 구역(표적 경보·포착)
