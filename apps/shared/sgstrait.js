@@ -166,19 +166,42 @@ const offsetPath = (g, f) => g.pts.map((p, i) => {
 });
 const pathLen = (path) => { let s = 0; for (let i = 0; i < path.length - 1; i++) s += nmBetween(...path[i], ...path[i + 1]); return s; };
 
-/* 페리 항로: 직선 a→b 중 a 쪽에서 시작하는 첫 물길만, 양 끝 0.1 NM 더 깎는다 */
-let FERRY_GEO = null;
-const ferryGeo = () => {
-  if (FERRY_GEO) return FERRY_GEO;
-  FERRY_GEO = D.ferries.map((f) => {
-    const n = Math.ceil(nmBetween(...f.a, ...f.b) / 0.05), at = (k) => [f.a[0] + ((f.b[0] - f.a[0]) * k) / n, f.a[1] + ((f.b[1] - f.a[1]) * k) / n];
-    let i0 = 0; while (i0 < n && onHazard(...at(i0))) i0++;
-    let i1 = i0; while (i1 < n && !onHazard(...at(i1 + 1))) i1++;
-    const m = 2; /* 0.1 NM */
-    const a = at(i0 + m), b = at(i1 - m);
-    return { name: f.name, kn: f.kn, path: [[r5(a[0]), r5(a[1])], [r5(b[0]), r5(b[1])]] };
-  });
-  return FERRY_GEO;
+/* 횡단 항로(COLREG 10(c): 통항로는 되도록 직각으로 횡단).
+ * a→b 직선이 TSS(통항로·분리대)를 지나는 구간의 가운데 C에서, WB 흐름에 직각(b 쪽)인 침로로 TSS를 빠져나갈 때까지 곧게 건넌다.
+ * 경로 = [a 쪽 첫 물길(+0.1 NM), TSS 앞 P1, TSS 뒤 P2, P2→b 직선이 처음 육지에 닿기 0.1 NM 전(또는 b)]. */
+const inTss = (la, lo) => { const l = laneAt(la, lo); return l.id !== null || l.inSep; };
+const WB_L = LANES.find((l) => l.id === 'WB');
+const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+const crossPath = (a0, b) => {
+  const fw = (() => { const n = Math.ceil(nmBetween(...a0, ...b) / 0.05); for (let k = 0; k <= n; k++) { const p = lerp(a0, b, k / n); if (!onHazard(...p)) return dest(...p, brg(...a0, ...b), 0.1); } return a0; })();
+  const n = Math.ceil(nmBetween(...fw, ...b) / 0.1); let s = -1, e = -1;
+  for (let k = 0; k <= n; k++) { const p = lerp(fw, b, k / n); if (onHazard(...p)) break; if (inTss(...p)) { if (s < 0) s = k; e = k; } }
+  const C = lerp(fw, b, (s + e) / 2 / n);
+  let h = wrap(WB_L.flow[nearestSeg(WB_L, ...C).i] + 270);
+  if (Math.cos((h - brg(...fw, ...b)) * R) < 0) h = wrap(h + 180);
+  const exit = (hd) => { /* TSS 밖 0.2 NM 연속이면 0.1 NM 더 가서 멈춤, 육지면 0.1 NM 앞에서 멈춤 */
+    let p = C, out = 0;
+    for (let k = 0; k < 600; k++) { const q = dest(...p, hd, 0.05); if (onHazard(...q)) return dest(...p, hd, -0.1); p = q; out = inTss(...p) ? 0 : out + 1; if (out >= 4) return dest(...p, hd, 0.1); }
+    return p;
+  };
+  const P1 = exit(wrap(h + 180)), P2 = exit(h);
+  const E = (() => { const m = Math.ceil(nmBetween(...P2, ...b) / 0.1); let last = P2; for (let k = 1; k <= m; k++) { const p = lerp(P2, b, k / m); if (onHazard(...p)) return dest(...last, brg(...P2, ...b), -0.1); last = p; } return b; })();
+  return [fw, P1, P2, E].map(([la, lo]) => [r5(la), r5(lo)]);
+};
+/* 횡단선 자료: 페리 8척(항로별 척수 FERRY_N)과 느린 급유선·예인선 3척(묘박지 → 남쪽 8 NM 방향) */
+const FERRY_N = [2, 1, 1, 2, 2];
+const SLOW_X = [['Eastern Bunkering A (AEBA) Sector E', 'bunker'], ['Eastern Petroleum B', 'bunker'], ['Eastern Holding A', 'tug']];
+let CROSS_GEO = null;
+const crossGeo = () => {
+  if (CROSS_GEO) return CROSS_GEO;
+  const ferries = D.ferries.map((f, i) => ({ name: f.name, kn: f.kn, n: FERRY_N[i] ?? 1, path: crossPath(f.a, f.b) }));
+  const slow = SLOW_X.map(([nm0, type]) => {
+    const a = D.anch.find((x) => x.name.startsWith(nm0)); if (!a) return null;
+    const c = a.poly.reduce((s, p) => [s[0] + p[0] / a.poly.length, s[1] + p[1] / a.poly.length], [0, 0]);
+    return { name: a.name, type, path: crossPath(c, dest(...c, 180, 8)) };
+  }).filter(Boolean);
+  CROSS_GEO = { ferries, slow };
+  return CROSS_GEO;
 };
 
 /* 소형선 배회: 중심(path[0]) 둘레 반경 r(NM) 상자 안 리사주 곡선 */
@@ -242,6 +265,7 @@ export const giveWay = (tgt, own) => {
   const bH = typeof tgt.base === 'number' ? tgt.base : tgt.base?.hdg ?? tgt.cog;
   const bV = typeof tgt.base === 'object' && tgt.base && tgt.base.kn != null ? tgt.base.kn : tgt.sog;
   const risk = (h, v) => cpaOf(tgt.lat, tgt.lon, h, v, own.lat, own.lon, own.cog, own.sog);
+  if (!(own.sog > 0) || !(bV > 0)) return null; /* 멈춘 배는 '변침'으로 피할 수 없다 */
   const r0 = risk(bH, bV);
   if (!(r0.cpa < 1 && r0.tcpa > 0 && r0.tcpa < 900)) return null;
   for (let a = 20; a <= 60; a++) {
@@ -313,15 +337,22 @@ export const trafficPlan = (seed, level) => {
     }
   }
 
-  /* 횡단 페리: 항로마다 2척, 위상 엇갈림 */
-  ferryGeo().forEach((fr, i) => {
-    for (let k = 0; k < 2; k++) {
+  /* 횡단선: 페리(왕복, 위상 엇갈림)와 느린 급유선·예인선(6~10 kn, 왕복). path는 배마다 복사(공유 금지) */
+  const XG = crossGeo();
+  XG.ferries.forEach((fr) => {
+    for (let k = 0; k < fr.n; k++) {
       const kn = fr.kn, dwell = 600, T = (pathLen(fr.path) / kn) * 3600, P = 2 * T + 2 * dwell;
-      out.push({ kind: 'cross', path: fr.path, t0: -Math.round(((k + rnd() * 0.5) / 2) * P), kn, L: Math.round(between(rnd, 35, 55)), ais: true,
+      out.push({ kind: 'cross', path: fr.path.map((p) => [...p]), t0: -Math.round(((k + rnd() * 0.5) / fr.n) * P), kn, L: Math.round(between(rnd, 35, 55)), ais: true,
         name: nameOf(() => pick(rnd, ['BATAM LINK', 'STRAIT FERRY', 'BINTAN JET', 'ISLAND STAR', 'SEA BRIDGE']) + ' ' + (1 + Math.floor(rnd() * 19))),
         mmsi: mmsiOf([563, 564, 565, 525]), shipType: 'ferry', ignoresRules: false, loop: true, dwell, route: fr.name });
     }
   });
+  for (const sx of XG.slow) {
+    const kn = Math.round(between(rnd, 6, 10) * 10) / 10, dwell = 900, T = (pathLen(sx.path) / kn) * 3600, P = 2 * T + 2 * dwell;
+    out.push({ kind: 'cross', path: sx.path.map((p) => [...p]), t0: -Math.round(rnd() * P), kn, L: Math.round(sx.type === 'tug' ? between(rnd, 25, 40) : between(rnd, 60, 100)), ais: true,
+      name: nameOf(() => (sx.type === 'tug' ? 'TUG ' : '') + pick(rnd, NA) + ' ' + (sx.type === 'tug' ? (1 + Math.floor(rnd() * 30)) : pick(rnd, ['SUPPLIER', 'FUELER', 'BUNKER']))),
+      mmsi: mmsiOf([563, 564, 565, 566]), shipType: sx.type, ignoresRules: false, loop: true, dwell, route: sx.name });
+  }
 
   /* 소형선 */
   const smallSpec = (c, r, onRoute) => {
