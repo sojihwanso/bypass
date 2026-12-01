@@ -105,3 +105,284 @@ export const ownRoute = () => (ROUTE || (ROUTE = buildRoute())).map((w) => ({ ..
 
 const first = ownRoute()[0];
 export const SG = { start: { lat: startLat, lon: startLon, hdg: brg(startLat, startLon, first.lat, first.lon), kn: 14, draft: 12 } };
+
+/* ───────── 교통 일정표(결정적) · 실체화 · 피항 규칙 ─────────
+ * trafficPlan(seed, level): 같은 시드면 두 앱이 같은 배를 본다. 각 앱은 visibleSet으로 반경 안 배만 만들고
+ * 처음 나타난 뒤에는 자기 엔진으로 움직인다(posAt은 '처음 나타날 때 위치'를 정한다).
+ * kind: transit(통항로 통과, WB·EB, 일부 EB 탱커는 DW) · cross(페리, 터미널 사이 왕복) · small(소형선, 느린 배회) · anchor(묘박).
+ * transit 경로는 통항로 끝에서 30 NM씩 연장해 자선 레이더 반경(24 NM) 밖에서 생기고 사라진다. */
+export const SG_R = { radar: 24, ecdis: 18 };
+const mulberry32 = (a) => () => {
+  a |= 0; a = (a + 0x6d2b79f5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const r5 = (v) => Math.round(v * 1e5) / 1e5;
+const dest = (lat, lon, b, nm) => [lat + (nm * Math.cos(b * R)) / 60, lon + (nm * Math.sin(b * R)) / kx(lat)];
+const W0 = 103 + 25 / 60, W1 = 104 + 28 / 60; /* 해협 안 경도 범위 */
+const H_AHEAD = 4.5 * 3600, EXT = 30;
+
+/* 점-선분 거리(NM) */
+const segDist = (lat, lon, a, b) => {
+  const k = kx(lat), ax = (b[1] - a[1]) * k, ay = (b[0] - a[0]) * 60, px = (lon - a[1]) * k, py = (lat - a[0]) * 60;
+  const l2 = ax * ax + ay * ay, t = l2 ? Math.max(0, Math.min(1, (px * ax + py * ay) / l2)) : 0;
+  return Math.hypot(px - t * ax, py - t * ay);
+};
+
+/* 통항로 기본 경로(연장 포함)와 꼭짓점별 옆 여유(NM) */
+let LANE_GEO = null;
+const laneGeo = () => {
+  if (LANE_GEO) return LANE_GEO;
+  const halfW = (L) => {
+    const P = L.poly, hw = L.axis.map(([la, lo]) => { let d = Infinity; for (let i = 0; i < P.length; i++) d = Math.min(d, segDist(la, lo, P[i], P[(i + 1) % P.length])); return d; });
+    return hw.map((_, i) => Math.min(...hw.slice(Math.max(0, i - 3), i + 4)));
+  };
+  const extend = (pts, hw) => {
+    const [a, b] = pts, [y, z] = pts.slice(-2), bb = brg(b[0], b[1], a[0], a[1]), bf = brg(y[0], y[1], z[0], z[1]);
+    const pre = [30, 20, 10].map((n) => dest(a[0], a[1], bb, n)), post = [10, 20, 30].map((n) => dest(z[0], z[1], bf, n));
+    return { pts: [...pre, ...pts, ...post], hw: [0, 0, 0, ...hw, 0, 0, 0] };
+  };
+  const byId = (id) => D.lanes.find((l) => l.id === id);
+  const wb = byId('WB'), eb = byId('EB'), dw = byId('DW');
+  const ebHw = halfW(eb);
+  const iIn = eb.axis.findLastIndex((p) => p[1] < dw.axis[0][1] - 0.003);
+  const iOut = eb.axis.findIndex((p) => p[1] > dw.axis[dw.axis.length - 1][1] + 0.003);
+  const dwPts = [...eb.axis.slice(0, iIn + 1), ...dw.axis, ...eb.axis.slice(iOut)];
+  LANE_GEO = {
+    WB: extend(wb.axis, halfW(wb)),
+    EB: extend(eb.axis, ebHw),
+    DW: extend(dwPts, dwPts.map(() => 0)),
+  };
+  return LANE_GEO;
+};
+/* 옆으로 f(−1 좌현 ~ +1 우현)만큼 비킨 경로 */
+const offsetPath = (g, f) => g.pts.map((p, i) => {
+  const a = g.pts[Math.max(0, i - 1)], b = g.pts[Math.min(g.pts.length - 1, i + 1)];
+  const off = f * Math.max(0, g.hw[i] - 0.08);
+  if (!off) return [r5(p[0]), r5(p[1])];
+  const q = dest(p[0], p[1], brg(a[0], a[1], b[0], b[1]) + 90, off);
+  return [r5(q[0]), r5(q[1])];
+});
+const pathLen = (path) => { let s = 0; for (let i = 0; i < path.length - 1; i++) s += nmBetween(...path[i], ...path[i + 1]); return s; };
+
+/* 페리 항로: 직선 a→b 중 a 쪽에서 시작하는 첫 물길만, 양 끝 0.1 NM 더 깎는다 */
+let FERRY_GEO = null;
+const ferryGeo = () => {
+  if (FERRY_GEO) return FERRY_GEO;
+  FERRY_GEO = D.ferries.map((f) => {
+    const n = Math.ceil(nmBetween(...f.a, ...f.b) / 0.05), at = (k) => [f.a[0] + ((f.b[0] - f.a[0]) * k) / n, f.a[1] + ((f.b[1] - f.a[1]) * k) / n];
+    let i0 = 0; while (i0 < n && onHazard(...at(i0))) i0++;
+    let i1 = i0; while (i1 < n && !onHazard(...at(i1 + 1))) i1++;
+    const m = 2; /* 0.1 NM */
+    const a = at(i0 + m), b = at(i1 - m);
+    return { name: f.name, kn: f.kn, path: [[r5(a[0]), r5(a[1])], [r5(b[0]), r5(b[1])]] };
+  });
+  return FERRY_GEO;
+};
+
+/* 소형선 배회: 중심(path[0]) 둘레 반경 r(NM) 상자 안 리사주 곡선 */
+const smallXY = (s, t) => {
+  const o = s.orbit;
+  return [o.r * Math.sin(o.w1 * t + o.p1), o.r * Math.sin(o.w2 * t + o.p2), o.r * o.w1 * Math.cos(o.w1 * t + o.p1), o.r * o.w2 * Math.cos(o.w2 * t + o.p2)];
+};
+
+/* posAt용 누적 길이 캐시 */
+const GEOM = new WeakMap();
+const geomOf = (s) => {
+  let g = GEOM.get(s);
+  if (!g) {
+    const cum = [0], hd = [];
+    for (let i = 0; i < s.path.length - 1; i++) { cum.push(cum[i] + nmBetween(...s.path[i], ...s.path[i + 1])); hd.push(brg(...s.path[i], ...s.path[i + 1])); }
+    g = { cum, hd, total: cum[cum.length - 1] };
+    GEOM.set(s, g);
+  }
+  return g;
+};
+const alongPath = (s, g, d) => {
+  const c = g.cum; let lo = 0, hi = c.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] <= d) lo = m; else hi = m; }
+  const L = c[hi] - c[lo], f = L ? (d - c[lo]) / L : 0, a = s.path[lo], b = s.path[hi];
+  return { lat: a[0] + (b[0] - a[0]) * f, lon: a[1] + (b[1] - a[1]) * f, hdg: g.hd[lo] ?? 0 };
+};
+
+export const posAt = (s, t) => {
+  if (s.kind === 'anchor') return { lat: s.path[0][0], lon: s.path[0][1], hdg: s.hdg, kn: 0 };
+  if (s.kind === 'small') {
+    const [x, y, vx, vy] = smallXY(s, t), c = s.path[0];
+    const v = Math.hypot(vx, vy) * 3600;
+    return { lat: c[0] + y / 60, lon: c[1] + x / kx(c[0]), hdg: v > 0.05 ? wrap(Math.atan2(vx, vy) / R) : s.orbit.h0, kn: v };
+  }
+  const g = geomOf(s);
+  if (s.loop) { /* 왕복: 가는 길 T · 정박 dwell · 오는 길 T · 정박 dwell */
+    const T = (g.total / s.kn) * 3600, P = 2 * T + 2 * s.dwell, tau = (((t - s.t0) % P) + P) % P;
+    if (tau < T) return { ...alongPath(s, g, (tau / T) * g.total), kn: s.kn };
+    if (tau < T + s.dwell) { const p = alongPath(s, g, g.total); return { ...p, kn: 0 }; }
+    if (tau < 2 * T + s.dwell) { const p = alongPath(s, g, g.total * (1 - (tau - T - s.dwell) / T)); return { ...p, hdg: wrap(p.hdg + 180), kn: s.kn }; }
+    const p = alongPath(s, g, 0); return { ...p, hdg: wrap(p.hdg + 180), kn: 0 };
+  }
+  const d = ((t - s.t0) * s.kn) / 3600;
+  if (d < 0 || d > g.total) return null;
+  return { ...alongPath(s, g, d), kn: s.kn };
+};
+
+/* 상대 위치·속력으로 CPA(NM)·TCPA(초) */
+const vel = (h, v) => [v * Math.sin(h * R), v * Math.cos(h * R)];
+const cpaOf = (tLat, tLon, tH, tV, oLat, oLon, oH, oV) => {
+  const k = kx(oLat), rx = (tLon - oLon) * k, ry = (tLat - oLat) * 60;
+  const [ax, ay] = vel(tH, tV), [bx, by] = vel(oH, oV), vx = ax - bx, vy = ay - by, v2 = vx * vx + vy * vy;
+  const th = v2 > 1e-9 ? -(rx * vx + ry * vy) / v2 : 0;
+  return { cpa: Math.hypot(rx + vx * th, ry + vy * th), tcpa: th * 3600 };
+};
+
+/* 피항: 원침로(base, 없으면 cog)로 CPA<1.0 NM·0<TCPA<15분이면 우현 20~60° 중 CPA≥1.0 최소각.
+ * 60°로도 안 되면 60° 우현 + 속력 절반. 원침로로 위험이 없으면 null(원래 경로로 복귀).
+ * base: 숫자(원침로) 또는 {hdg, kn}(원침로·원속력). */
+export const giveWay = (tgt, own) => {
+  const bH = typeof tgt.base === 'number' ? tgt.base : tgt.base?.hdg ?? tgt.cog;
+  const bV = typeof tgt.base === 'object' && tgt.base && tgt.base.kn != null ? tgt.base.kn : tgt.sog;
+  const risk = (h, v) => cpaOf(tgt.lat, tgt.lon, h, v, own.lat, own.lon, own.cog, own.sog);
+  const r0 = risk(bH, bV);
+  if (!(r0.cpa < 1 && r0.tcpa > 0 && r0.tcpa < 900)) return null;
+  for (let a = 20; a <= 60; a++) {
+    const h = wrap(bH + a), r = risk(h, bV);
+    if (r.cpa >= 1 - 1e-6 || r.tcpa <= 0) return { hdg: h, kn: bV };
+  }
+  return { hdg: wrap(bH + 60), kn: bV / 2 };
+};
+
+/* 반경 실체화: t≤0이면 R 안 전부, 그 뒤로는 R−2~R 띠에서 처음 보이는 배만 add. have 안의 배는 R+3 밖이거나 경로가 끝나면 drop */
+export const visibleSet = (plan, la, lo, t, Rn, have) => {
+  const add = [], drop = [];
+  for (const s of plan.ships) {
+    const p = posAt(s, t), h = have.has(s.id);
+    if (!p) { if (h) drop.push(s.id); continue; }
+    const d = nmBetween(la, lo, p.lat, p.lon);
+    if (h) { if (d > Rn + 3) drop.push(s.id); } else if (d <= Rn && (t <= 0 || d >= Rn - 2)) add.push(s);
+  }
+  return { add, drop };
+};
+
+/* 이름·MMSI */
+const NA = ['PACIFIC', 'ORIENT', 'GOLDEN', 'SILVER', 'OCEAN', 'NORDIC', 'EASTERN', 'JADE', 'CORAL', 'MERIDIAN', 'HORIZON', 'AURORA', 'CRYSTAL', 'GRAND', 'ROYAL', 'PEARL', 'LUCKY', 'SOUTHERN', 'MARINA', 'TRITON', 'ATLAS', 'LIBRA', 'POLAR', 'SUNRISE'];
+const NB = ['HARMONY', 'GLORY', 'PIONEER', 'SPIRIT', 'TRADER', 'VOYAGER', 'FORTUNE', 'DAWN', 'BREEZE', 'LEADER', 'PRIDE', 'VENTURE', 'HOPE', 'DIAMOND', 'PHOENIX', 'ENDEAVOUR', 'UNITY', 'SPLENDOUR', 'EXPRESS', 'BRAVE', 'NAVIGATOR', 'SERENITY', 'CHAMPION', 'ACE'];
+const MID_BIG = [563, 564, 565, 566, 477, 538, 636, 351, 352, 353, 370, 371, 372, 373, 255, 240, 215, 311, 219, 248, 413, 440];
+const MID_SMALL = [525, 525, 525, 533, 533, 563, 564];
+const pick = (rnd, a) => a[Math.floor(rnd() * a.length)];
+const between = (rnd, a, b) => a + (b - a) * rnd();
+
+/* 통항 상선 종류: 속력(kn)·길이(m) */
+const TYPES = [
+  { n: 4, t: 'container', kn: [16, 20], L: [260, 366] },
+  { n: 7, t: 'tanker', kn: [11, 14], L: [180, 250] },
+  { n: 6, t: 'bulk', kn: [11, 13], L: [180, 292] },
+  { n: 3, t: 'car carrier', kn: [16, 18], L: [180, 200] },
+]; /* n: 20척 중 척수. 종류는 황금비 수열(시작점만 난수)로 골라 빠른 배·느린 배가 몰리지 않게 한다 → 해협 안 척수가 덜 출렁인다 */
+
+export const trafficPlan = (seed, level) => {
+  const rnd = mulberry32(seed >>> 0 || 1), geo = laneGeo(), own = SG.start;
+  const names = new Set(), mmsis = new Set(), out = [];
+  const nameOf = (mk) => { for (let i = 0; ; i++) { const n = mk() + (i > 3 ? ' ' + (i - 2) : ''); if (!names.has(n)) { names.add(n); return n; } } };
+  const mmsiOf = (mids) => { for (;;) { const m = pick(rnd, mids) * 1e6 + 100000 + Math.floor(rnd() * 900000); if (!mmsis.has(m)) { mmsis.add(m); return m; } } };
+  const big = () => nameOf(() => pick(rnd, NA) + ' ' + pick(rnd, NB));
+
+  /* 통과 상선: 통항로당 평균 4.8척/h. 출발 시각 = 고른 격자(12.5분) + 지수분포 흔들림(평균 6.25분, 평균 0으로 맞춤).
+   * 순수 지수 간격(갱신 과정)은 몇 시간에 걸쳐 밀도가 크게 출렁여 해협 안 20~30척을 벗어나므로, 흔들림만 지수분포로 둔다.
+   * 같은 통항로에서 앞 배와 2분 넘게 띄운다. WB는 해협 안 길이가 짧고(69 vs 72 NM) 느린 DW 탱커가 없어 같은 4.8척/h면
+   * 평균 22.7척이라, 해협 안 평균이 25척 안팎으로 맞도록 5.3척/h로 둔다. */
+  const RATE = { WB: 5.3, EB: 4.8 };
+  for (const lane of ['WB', 'EB']) {
+    const mean = 3600 / RATE[lane];
+    let gold = rnd(), prev = -Infinity;
+    for (let k = Math.floor((-14 * 3600) / mean); ; k++) {
+      let t = k * mean + (-Math.log(1 - rnd()) - 1) * mean * 0.5;
+      if (t < prev + 120) t = prev + 120;
+      if (t > H_AHEAD) break;
+      prev = t;
+      gold = (gold + 0.6180339887) % 1;
+      let u = gold * 20, ty = TYPES[0]; for (const x of TYPES) { if (u < x.n) { ty = x; break; } u -= x.n; }
+      let kn = between(rnd, ...ty.kn), L = between(rnd, ...ty.L), dw = false;
+      if (lane === 'EB' && ty.t === 'tanker' && rnd() < 0.4) { dw = true; L = between(rnd, 300, 333); kn = between(rnd, 11, 13); }
+      kn = Math.round(kn * 10) / 10;
+      const f = dw ? 0 : Math.max(-0.7, Math.min(0.7, (-(kn - 15) / 5) * 0.6 + (rnd() - 0.5) * 0.3));
+      const path = offsetPath(geo[dw ? 'DW' : lane], f);
+      if (t + (pathLen(path) / kn) * 3600 < 0) continue; /* t=0 전에 이미 빠져나간 배 */
+      const s = { kind: 'transit', lane, path, t0: Math.round(t), kn, L: Math.round(L), ais: true, name: big(), mmsi: mmsiOf(MID_BIG), shipType: ty.t, ignoresRules: false };
+      if (dw) s.dw = true;
+      out.push(s);
+    }
+  }
+
+  /* 횡단 페리: 항로마다 2척, 위상 엇갈림 */
+  ferryGeo().forEach((fr, i) => {
+    for (let k = 0; k < 2; k++) {
+      const kn = fr.kn, dwell = 600, T = (pathLen(fr.path) / kn) * 3600, P = 2 * T + 2 * dwell;
+      out.push({ kind: 'cross', path: fr.path, t0: -Math.round(((k + rnd() * 0.5) / 2) * P), kn, L: Math.round(between(rnd, 35, 55)), ais: true,
+        name: nameOf(() => pick(rnd, ['BATAM LINK', 'STRAIT FERRY', 'BINTAN JET', 'ISLAND STAR', 'SEA BRIDGE']) + ' ' + (1 + Math.floor(rnd() * 19))),
+        mmsi: mmsiOf([563, 564, 565, 525]), shipType: 'ferry', ignoresRules: false, loop: true, dwell, route: fr.name });
+    }
+  });
+
+  /* 소형선 */
+  const smallSpec = (c, r, onRoute) => {
+    const kn = Math.round(between(rnd, 2, 7) * 10) / 10, w1 = kn / (3600 * r * 1.2) * (rnd() < 0.5 ? 1 : -1);
+    const ty = pick(rnd, ['fishing', 'fishing', 'tug', 'pilot', 'pleasure', 'service']);
+    const s = { kind: 'small', path: [[r5(c[0]), r5(c[1])]], t0: 0, kn, L: Math.round(between(rnd, 8, 30)), ais: rnd() < 0.4,
+      name: nameOf(() => (ty === 'fishing' ? 'KM ' : ty === 'tug' ? 'TUG ' : '') + pick(rnd, ['SINAR', 'LAUT', 'BINTANG', 'CAHAYA', 'MUTIARA', 'HARAPAN', 'BERKAT', 'SEJATI']) + ' ' + (1 + Math.floor(rnd() * 40))),
+      mmsi: mmsiOf(MID_SMALL), shipType: ty, ignoresRules: false,
+      orbit: { r: Math.round(r * 1000) / 1000, w1, w2: w1 * 0.61, p1: rnd() * 6.283, p2: rnd() * 6.283, h0: Math.round(rnd() * 360) } };
+    if (onRoute) s.onRoute = true;
+    return s;
+  };
+  /* 배회 상자(한 변 2r)보다 0.08 NM 넓은 상자의 13×13 격자가 모두 물이어야 한다(격자 사이로 해안이 모서리를 스치는 것 막기).
+   * 가운데부터 봐서 육지 후보를 빨리 버린다 */
+  const boxClear = (c, r) => {
+    if (onHazard(...c)) return false;
+    const h = r + 0.08;
+    for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) if (onHazard(c[0] + (h * i) / 6 / 60, c[1] + (h * j) / 6 / kx(c[0]))) return false;
+    return true;
+  };
+  const RT = [[own.lat, own.lon], ...ownRoute().map((w) => [w.lat, w.lon])], segL = RT.slice(1).map((p, i) => nmBetween(...RT[i], ...p));
+  const rtLen = segL.reduce((a, b) => a + b, 0);
+  const onRt = (d) => { for (let i = 0; i < segL.length; i++) { if (d <= segL[i]) { const f = d / segL[i]; return [RT[i][0] + (RT[i + 1][0] - RT[i][0]) * f, RT[i][1] + (RT[i + 1][1] - RT[i][1]) * f, brg(...RT[i], ...RT[i + 1])]; } d -= segL[i]; } return [...RT[RT.length - 1], 0]; };
+  const nOn = 4 + Math.floor(rnd() * 3), from = 10, slot = (rtLen - 4 - from) / nOn, smalls = [];
+  for (let k = 0; k < nOn; k++) {
+    for (let tries = 0; tries < 20; tries++) {
+      const [la, lo, b] = onRt(from + k * slot + 1 + rnd() * (slot - 6)), r = between(rnd, 0.1, 0.16);
+      const c = dest(la, lo, b + 90, (rnd() - 0.5) * 0.1);
+      if (boxClear(c, r)) { smalls.push(smallSpec(c, r, true)); break; }
+    }
+  }
+  for (let tries = 0; smalls.length < 20 && tries < 2000; tries++) {
+    const c = [between(rnd, 1.05, 1.45), between(rnd, W0 + 0.03, W1 - 0.03)], r = between(rnd, 0.2, 0.6);
+    if (nmBetween(...c, own.lat, own.lon) < 6 || !boxClear(c, r)) continue;
+    if (smalls.some((s) => nmBetween(...s.path[0], ...c) < 1.5)) continue;
+    smalls.push(smallSpec(c, r, false));
+  }
+  out.push(...smalls);
+
+  /* 묘박선 30척: 실제 묘박지 안 */
+  const anchors = [];
+  for (let tries = 0; anchors.length < 30 && tries < 3000; tries++) {
+    const a = pick(rnd, D.anch), [b0, b1, b2, b3] = bboxOf(a.poly), c = [between(rnd, b0, b1), between(rnd, b2, b3)];
+    if (!inPoly(a.poly, ...c) || onHazard(...c) || anchors.some((s) => nmBetween(...s.path[0], ...c) < 0.3)) continue;
+    const ty = pick(rnd, ['tanker', 'bulk', 'container', 'cargo', 'tanker']);
+    anchors.push({ kind: 'anchor', path: [[r5(c[0]), r5(c[1])]], t0: 0, kn: 0, L: Math.round(between(rnd, 100, 300)), ais: true, name: big(), mmsi: mmsiOf(MID_BIG), shipType: ty, ignoresRules: false, hdg: Math.round(rnd() * 360), anch: a.name });
+  }
+  out.push(...anchors);
+
+  /* 안전한 시작: t=0에 자선 3 NM 안, TCPA 0~10분·CPA<0.5 배는 뺀다 */
+  const ships = out.filter((s) => {
+    const p = posAt(s, 0); if (!p) return true;
+    if (nmBetween(own.lat, own.lon, p.lat, p.lon) < 3) return false;
+    const c = cpaOf(p.lat, p.lon, p.hdg, p.kn, own.lat, own.lon, own.hdg, own.kn);
+    return !(c.tcpa >= 0 && c.tcpa <= 600 && c.cpa < 0.5);
+  });
+  ships.forEach((s, i) => { s.id = 'sg' + (i + 1); });
+
+  /* 규칙 무시: normal 30%, hard 전부(통과·횡단만) */
+  const tc = ships.filter((s) => s.kind === 'transit' || s.kind === 'cross');
+  if (level === 'hard') for (const s of tc) s.ignoresRules = true;
+  else { const idx = tc.map((_, i) => i); for (let i = 0; i < Math.round(tc.length * 0.3); i++) { const j = i + Math.floor(rnd() * (idx.length - i)); [idx[i], idx[j]] = [idx[j], idx[i]]; tc[idx[i]].ignoresRules = true; } }
+  return { ships: ships.map(({ id, ...rest }) => ({ id, ...rest })), seed, level };
+};
