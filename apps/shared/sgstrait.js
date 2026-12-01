@@ -52,12 +52,39 @@ export const laneAt = (lat, lon) => {
   return best ? { id: best.id, flowDeg: best.flowDeg, inSep: false } : { id: null, flowDeg: null, inSep: false };
 };
 
-export const wrongWay = (lat, lon, cogDeg) => {
+/* 역방향: 통항로 안에서 흐름과 90° 넘게 어긋남. sog(kn)를 주면 2 kn 미만(정지·후진에 가까운 움직임)은 역방향으로 치지 않는다 */
+export const WRONG_MIN_SOG = 2;
+export const wrongWay = (lat, lon, cogDeg, sog) => {
+  if (sog != null && !(sog >= WRONG_MIN_SOG)) return false;
   const l = laneAt(lat, lon);
   return l.id !== null && angDiff(cogDeg, l.flowDeg) > 90;
 };
 
-export const onHazard = (lat, lon) => LAND.some((e) => hit(e, lat, lon));
+/* 육지(해안 0.1 NM 버퍼) 판정. 자주 불리므로(피항 항적·경로 복귀 직선 검사) 0.005° 격자로 빠르게:
+ * 해안선 변이 지나지 않는 칸은 칸 안 모든 점이 칸 가운데와 같은 답(처음 물을 때 한 번 계산해 기억), 변이 지나는 칸만 다각형 검사. */
+const hazSlow = (lat, lon) => LAND.some((e) => hit(e, lat, lon));
+const HZ = (() => {
+  let a = 90, b = -90, c = 360, d = -360;
+  for (const e of LAND) { a = Math.min(a, e.b[0]); b = Math.max(b, e.b[1]); c = Math.min(c, e.b[2]); d = Math.max(d, e.b[3]); }
+  const C = 0.005, ny = Math.floor((b - a) / C) + 1, nx = Math.floor((d - c) / C) + 1, edge = new Uint8Array(nx * ny), state = new Uint8Array(nx * ny), eps = 1e-9;
+  const cy = (v) => Math.max(0, Math.min(ny - 1, Math.floor((v - a) / C))), cx = (v) => Math.max(0, Math.min(nx - 1, Math.floor((v - c) / C)));
+  for (const e of LAND) {
+    const P = e.p;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const y0 = cy(Math.min(P[i][0], P[j][0]) - eps), y1 = cy(Math.max(P[i][0], P[j][0]) + eps), x0 = cx(Math.min(P[i][1], P[j][1]) - eps), x1 = cx(Math.max(P[i][1], P[j][1]) + eps);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) edge[y * nx + x] = 1;
+    }
+  }
+  return { a, b, c, d, C, nx, ny, edge, state };
+})();
+export const onHazard = (lat, lon) => {
+  const H = HZ;
+  if (!(lat >= H.a && lat <= H.b && lon >= H.c && lon <= H.d)) return false;
+  const iy = Math.min(H.ny - 1, Math.floor((lat - H.a) / H.C)), ix = Math.min(H.nx - 1, Math.floor((lon - H.c) / H.C)), k = iy * H.nx + ix;
+  if (H.edge[k]) return hazSlow(lat, lon);
+  if (!H.state[k]) H.state[k] = hazSlow(H.a + (iy + 0.5) * H.C, H.c + (ix + 0.5) * H.C) ? 2 : 1;
+  return H.state[k] === 2;
+};
 
 /* 섹터: 0 동쪽 밖(104°23′E 동쪽), 9, 8, 7, −1 서쪽 끝(s7West 선) 지남 */
 const SC = D.sectors;
@@ -258,21 +285,61 @@ const cpaOf = (tLat, tLon, tH, tV, oLat, oLon, oH, oV) => {
   return { cpa: Math.hypot(rx + vx * th, ry + vy * th), tcpa: th * 3600 };
 };
 
-/* 피항: 원침로(base, 없으면 cog)로 CPA<1.0 NM·0<TCPA<15분이면 우현 20~60° 중 CPA≥1.0 최소각.
+/* 피항 침로 h·속력 kn로 10분(+정지 여유 0.2 NM) 곧게 갈 때 육지(onHazard, 해안 0.1 NM 버퍼)에 닿지 않는가.
+ * 이미 버퍼 안에 있으면 처음 0.3 NM 안에 빠져나가야 하고, 나간 뒤 다시 들어가면 안 된다. */
+const AHEAD_S = 600, TRACK_STEP = 0.05;
+export const trackClear = (lat, lon, h, kn) => {
+  const nm = (Math.max(0, kn) * AHEAD_S) / 3600 + 0.2, n = Math.max(4, Math.ceil(nm / TRACK_STEP));
+  let inside = onHazard(lat, lon);
+  for (let k = 1; k <= n; k++) {
+    const d = (nm * k) / n;
+    if (onHazard(...dest(lat, lon, h, d))) { if (inside && d <= 0.3) continue; return false; }
+    inside = false;
+  }
+  return !inside;
+};
+/* 두 점 사이 직선이 육지에 닿지 않는가(0.05 NM 간격). 처음 점이 버퍼 안이면 빠져나가는 동안은 봐준다.
+ * 어댑터의 경로 복귀(경로 위 앞쪽 점을 향함)가 섬을 가로지르지 않게 쓴다. */
+export const lineClear = (la1, lo1, la2, lo2) => {
+  const n = Math.max(1, Math.ceil(nmBetween(la1, lo1, la2, lo2) / TRACK_STEP));
+  let inside = onHazard(la1, lo1);
+  for (let k = 1; k <= n; k++) {
+    const f = k / n;
+    if (onHazard(la1 + (la2 - la1) * f, lo1 + (lo2 - lo1) * f)) { if (inside) continue; return false; }
+    inside = false;
+  }
+  return true;
+};
+/* 가까운 육지까지 대략 거리(NM, 12방위 × 0.05 NM 간격, rMax 넘으면 Infinity) */
+const hazDist = (lat, lon, rMax = 0.3) => {
+  if (onHazard(lat, lon)) return 0;
+  for (let r = 0.05; r <= rMax + 1e-9; r += 0.05) for (let b = 0; b < 360; b += 30) if (onHazard(...dest(lat, lon, b, r))) return r;
+  return Infinity;
+};
+/* 피항(COLREG 8·13·15·16): 원침로(base, 없으면 cog)로 CPA<1.0 NM·0<TCPA<15분이면 우현 20~60° 중 CPA≥1.0 최소각.
  * 60°로도 안 되면 60° 우현 + 속력 절반. 원침로로 위험이 없으면 null(원래 경로로 복귀).
+ * - 자선이 이 배를 추월하는 중(자선이 이 배 원침로 기준 정횡 뒤 22.5°보다 뒤, 상대 방위 112.5°~247.5°)이면
+ *   이 배는 유지선 → null(추월선인 자선이 피한다, 규칙 13).
+ * - 육지: 고른 침로로 10분 동안 곧게 가면 육지에 닿는 침로는 버린다(trackClear). 이미 육지 0.3 NM 안이면
+ *   더 다가가는 침로(0.1 NM 앞이 지금보다 육지에 가까움)도 버린다. 맞는 침로가 없으면 원침로 그대로 속력 절반.
  * base: 숫자(원침로) 또는 {hdg, kn}(원침로·원속력). */
 export const giveWay = (tgt, own) => {
   const bH = typeof tgt.base === 'number' ? tgt.base : tgt.base?.hdg ?? tgt.cog;
   const bV = typeof tgt.base === 'object' && tgt.base && tgt.base.kn != null ? tgt.base.kn : tgt.sog;
   const risk = (h, v) => cpaOf(tgt.lat, tgt.lon, h, v, own.lat, own.lon, own.cog, own.sog);
   if (!(own.sog > 0) || !(bV > 0)) return null; /* 멈춘 배는 '변침'으로 피할 수 없다 */
+  const rel = wrap(brg(tgt.lat, tgt.lon, own.lat, own.lon) - bH);
+  if (rel > 112.5 && rel < 247.5) return null; /* 추월당하는 배는 유지선 */
   const r0 = risk(bH, bV);
   if (!(r0.cpa < 1 && r0.tcpa > 0 && r0.tcpa < 900)) return null;
+  const d0 = hazDist(tgt.lat, tgt.lon);
+  const ok = (h, v) => trackClear(tgt.lat, tgt.lon, h, v) && (d0 === Infinity || !(hazDist(...dest(tgt.lat, tgt.lon, h, 0.1)) < d0));
   for (let a = 20; a <= 60; a++) {
     const h = wrap(bH + a), r = risk(h, bV);
-    if (r.cpa >= 1 - 1e-6 || r.tcpa <= 0) return { hdg: h, kn: bV };
+    if ((r.cpa >= 1 - 1e-6 || r.tcpa <= 0) && ok(h, bV)) return { hdg: h, kn: bV };
   }
-  return { hdg: wrap(bH + 60), kn: bV / 2 };
+  if (ok(wrap(bH + 60), bV / 2)) return { hdg: wrap(bH + 60), kn: bV / 2 };
+  return trackClear(tgt.lat, tgt.lon, bH, bV / 2) ? { hdg: bH, kn: bV / 2 } : null; /* 원침로마저 막히면 경로 복귀(경로는 물 위) */
 };
 
 /* 반경 실체화: t≤0이면 R 안 전부, 그 뒤로는 R−2~R 띠에서 처음 보이는 배만 add. have 안의 배는 R+3 밖이거나 경로가 끝나면 drop */
@@ -304,7 +371,7 @@ const TYPES = [
 ]; /* n: 20척 중 척수. 종류는 황금비 수열(시작점만 난수)로 골라 빠른 배·느린 배가 몰리지 않게 한다 → 해협 안 척수가 덜 출렁인다 */
 
 export const trafficPlan = (seed, level) => {
-  const rnd = mulberry32(seed >>> 0 || 1), geo = laneGeo(), own = SG.start;
+  const rnd = mulberry32(seed >>> 0), geo = laneGeo(), own = SG.start;
   const names = new Set(), mmsis = new Set(), out = [];
   const nameOf = (mk) => { for (let i = 0; ; i++) { const n = mk() + (i > 3 ? ' ' + (i - 2) : ''); if (!names.has(n)) { names.add(n); return n; } } };
   const mmsiOf = (mids) => { for (;;) { const m = pick(rnd, mids) * 1e6 + 100000 + Math.floor(rnd() * 900000); if (!mmsis.has(m)) { mmsis.add(m); return m; } } };
@@ -419,7 +486,7 @@ export const trafficPlan = (seed, level) => {
 };
 
 /* ───────── 판정·기록 ─────────
- * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 흐름과 90° 넘게 어긋난 채 30초 넘게 계속).
+ * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 SOG 2 kn 이상으로 흐름과 90° 넘게 어긋난 채 30초 넘게 계속).
  * 기록만: 분리대 진입, 0.5 NM 이내 접근, 최근접, 걸린 시간, 섹터 통과 시각, 규칙 무시선 수.
  * 끝: passedEnd → 'arrived'. 끝난 뒤 표본은 무시. state()/restore()는 JSON 그대로 왕복한다. */
 export const WRONG_LIMIT_S = 30;
@@ -460,7 +527,7 @@ export const createSgLog = ({ level = 'normal', collideNM = 0.03 } = {}) => {
     if (ln.inSep) { if (!o.inSep) o.sepN++; o.sepSec += dt; }
     o.inSep = ln.inSep;
     /* 역방향 */
-    if (ln.id !== null && angDiff(own.cog, ln.flowDeg) > 90) {
+    if (ln.id !== null && !(own.sog < WRONG_MIN_SOG) && angDiff(own.cog, ln.flowDeg) > 90) { /* 2 kn 미만(정지·후진)은 빼고 */
       if (o.wrongStart === null) o.wrongStart = t;
       o.wrongLongest = Math.max(o.wrongLongest, t - o.wrongStart);
     } else o.wrongStart = null;
@@ -505,7 +572,7 @@ export const evaluateSg = (r) => {
     ['Sector 8 통과', 'Sector 8 entered', t8k + ' / ' + t8e],
     ['Sector 7 통과', 'Sector 7 entered', t7k + ' / ' + t7e],
     ['해협 서쪽 끝', 'Western end', tek + ' / ' + tee],
-    ['피항하지 않은 선박', 'Vessels that did not give way', all ? '전부 / all' : r.ignoredN + '척 / ' + r.ignoredN],
+    ['주변에 나타난 항법 무시 선박', 'Rule-ignoring ships seen nearby', all ? '전부 / all' : r.ignoredN + '척 / ' + r.ignoredN],
   ];
   return { pass, rows, reasonKo: rk, reasonEn: re };
 };

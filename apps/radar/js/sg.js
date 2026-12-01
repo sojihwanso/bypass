@@ -2,11 +2,11 @@
    - sgDef: 세계 정의(자선 = SG.start, 컨테이너선 흘수 12 m, 맑음·조류 0, 정밀 해안 SG, IALA A, 저장 안 함).
    - createSgState / sgTick: 배는 일정표(posAt)가 정한 자리에서 처음 나타나고(visibleSet), 그 뒤로는 앱 엔진(stepTarget)으로 움직인다.
      · 10초마다: 반경 24 NM 실체화·제거, 규칙 지키는 통과·횡단선 피항(giveWay, 위험 없으면 경로 복귀)
-     · 2초마다: 통과·횡단선 경로 추종(steerOnPath처럼 앞쪽 점을 향함), 페리는 끝에서 감속·정박·되돌아감
+     · 2초마다: 통과·횡단선 경로 추종(steerOnPath처럼 앞쪽 점을 향함, 그 직선이 섬에 닿으면 더 가까운 점), 페리는 끝에서 감속·정박·되돌아감
      · 매 호출: 소형선은 posAt 배회점을 향함(피하지 않음), 묘박선은 제자리
    - 제거는 '일정상 사라짐(또는 경로 끝)' + '엔진상 위치도 24 NM 밖'일 때만(자선 가까이에서 갑자기 사라지지 않게).
    - 계획(plan) 객체는 고치지 않는다(경로는 복사해 씀). */
-import { SG, ownRoute, trafficPlan, posAt, visibleSet, giveWay, SG_R, createSgLog, evaluateSg } from '../../shared/sgstrait.js';
+import { SG, ownRoute, trafficPlan, posAt, visibleSet, giveWay, lineClear, SG_R, createSgLog, evaluateSg } from '../../shared/sgstrait.js';
 import { createShip, createTarget, stepShip, stepTarget, TELEGRAPH } from './sim.js';
 
 /* 컨테이너선(약 6,500 TEU급, 길이 300 m, 흘수 12 m). K: 14 kn·타 35°에서 정상 선회 지름 ≈ 3.5L(1,050 m), T' = T·V/L ≈ 1.7 */
@@ -71,15 +71,23 @@ function spawn(w, st, s, t) {
     if (s.loop) { /* 왕복 위상: 가는 길 T · 정박 · 오는 길 T · 정박 (posAt과 같은 셈) */
       const T = (m.pa.total / s.kn) * 3600, P = 2 * T + 2 * s.dwell, tau = (((t - s.t0) % P) + P) % P;
       if (tau < T) m.dir = 1; else if (tau < T + s.dwell) { m.dir = -1; m.dwellUntil = t + (T + s.dwell - tau); } else if (tau < 2 * T + s.dwell) m.dir = -1; else { m.dir = 1; m.dwellUntil = t + (P - tau); }
+      if (p.kn > 0) { /* 끝 바로 앞에서 나타나면 일정표(끝까지 전속)대로는 못 서서 해안으로 밀림 → 정지 거리에 맞춘 속력으로 */
+        const rem = m.dir > 0 ? m.pa.total - m.s : m.s; g.kn = g.sog = g.want.kn = Math.min(g.kn, Math.max(2, Math.sqrt(7200 * g.acc * Math.max(0, rem - 0.05))));
+      }
     }
   }
   st.ships.set(s.id, m); w.targets.push(g);
 }
 
+/* 경로 위 앞쪽 조준점: look NM 앞, 그 직선이 육지(섬)에 닿으면 절반씩 줄여 봄(경로 복귀·굽이에서 섬을 가로지르지 않게) */
+function aimPoint(pa, lat, lon, s, dir, look) {
+  for (let d = look; d >= 0.05; d /= 2) { const q = pointAt(pa, s + dir * d); if (lineClear(lat, lon, q[0], q[1])) return q; }
+  return pointAt(pa, s + dir * 0.05);
+}
 /* 경로 추종 침로·속력(피항 중이 아닐 때). 페리는 끝에서 감속(정지 거리 = v²/(7200·acc))·정박·되돌아감 */
 function pathStep(g, m, t) {
   const s = m.spec, pa = m.pa, L = locate(pa, g.lat, g.lon, m.seg); m.seg = L.i; m.s = L.s;
-  const look = s.kind === 'cross' ? 0.4 : 1.0, q = pointAt(pa, L.s + m.dir * look), hdg = brgLL(g.lat, g.lon, q[0], q[1]);
+  const q = aimPoint(pa, g.lat, g.lon, L.s, m.dir, s.kind === 'cross' ? 0.4 : 1.0), hdg = brgLL(g.lat, g.lon, q[0], q[1]);
   if (s.loop) {
     const rem = m.dir > 0 ? pa.total - L.s : L.s;
     if (t < m.dwellUntil) { g.want.kn = 0; g.want.hdg = hdg; m.baseHdg = hdg; m.baseKn = 0; return; } /* 정박 중: 다음 방향으로 돌아 둠 */
