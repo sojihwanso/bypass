@@ -99,7 +99,7 @@ function setSpeed(n) { if (SPEEDS.includes(n)) speed = n; }
 /* 배에 미치는 바깥 힘: 조류 + (날씨 켬 또는 시나리오 고정 날씨일 때) 바람 표류·높은 파도 속력 손실 */
 /* 상대선이 받는 흐름: 조류 + 그 배 침로에 따른 바람 표류(자선과 같은 계산). 날씨가 꺼져 있으면 조류만 */
 const inScn = () => !!(W.def.scnId && /^S\d/.test(W.def.scnId)); /* 충돌 회피 시나리오 진행 중(끝나면 scnId = null) */
-const sgWx = () => !!(W && W.def.sgId); /* 싱가포르 해협: 날씨 고정(맑음·조류 0, 날씨 변화·바람에 밀림 없음, 날씨 단추 잠김) */
+const sgWx = () => !!(W && W.def.sgId); /* 싱가포르 해협: 날씨 고정(맑음, 날씨 변화·바람에 밀림 없음, 날씨 단추 잠김). 조류는 시드로 0~2 kn(sgDef) — worldEnv가 모든 배에 더함 */
 function tgtEnv(g) { const wxOn = !sgWx() && !!(S.sim.weatherOn || W.weather.fixed); if (inScn() && !/^(bg|fv|net|sg)/.test(String(g.id))) return scenarioEnv(W.weather, W.own.hdg, wxOn); const e = worldEnv(W.weather, g.hdg, wxOn); return { set: e.set, drift: e.drift }; }
 function shipEnv() { const wxOn = !sgWx() && !!(S.sim.weatherOn || W.weather.fixed); return inScn() ? scenarioEnv(W.weather, W.own.hdg, wxOn) : worldEnv(W.weather, W.own.hdg, wxOn, true); }
 

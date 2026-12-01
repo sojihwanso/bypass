@@ -145,6 +145,24 @@ const mulberry32 = (a) => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+/* 조류(두 앱 공통, 시드로 결정): 방향(SET) 0~359° 무작위, 세기(DRIFT) 0~2.0 kn(0.1 단위). 레이더 일반 모드의 0~4 kn을 이 해역에서는 2 kn까지로 자름.
+   교통 일정표와 다른 난수열(시드 ^ 상수)을 써서 trafficPlan 결과는 그대로 */
+export const SG_CUR_MAX = 2;
+export const sgCurrent = (seed) => { const r = mulberry32(((seed >>> 0) ^ 0x5bd1e995) >>> 0); r(); const set = Math.floor(r() * 360), drift = Math.round(r() * SG_CUR_MAX * 10) / 10; return { set, drift }; };
+/* 물 위 선수 방위·속력 + 조류 → 대지 침로·속력 */
+export const groundOf = (hdg, kn, cur) => { const d = cur && cur.drift > 0 ? cur.drift : 0, R = Math.PI / 180, vx = kn * Math.sin(hdg * R) + d * Math.sin((cur ? cur.set : 0) * R), vy = kn * Math.cos(hdg * R) + d * Math.cos((cur ? cur.set : 0) * R); return { cog: ((Math.atan2(vx, vy) / R) + 360) % 360, sog: Math.hypot(vx, vy) }; };
+/* 조류 보정 선수 방위(CTS): 대수 속력 kn로 대지 침로 cog를 지키려면 어디로 향해야 하나(가로 성분만 보정, 최대 ±44°) */
+export const ctsFor = (cog, kn, cur) => {
+  if (!cur || !(cur.drift > 0) || !(kn > 0.5)) return cog;
+  const R = Math.PI / 180, cross = cur.drift * Math.sin((cur.set - cog) * R), a = Math.asin(Math.max(-0.7, Math.min(0.7, cross / kn))) / R;
+  return (((cog - a) % 360) + 360) % 360;
+};
+/* 대지 속도(방위 brgG, 속력 knG)를 내려면 물 위로 어떻게 가야 하나: 물 위 속도 = 대지 속도 − 조류 → {hdg, kn}. 소형선 배회점 추종용 */
+export const waterFor = (brgG, knG, cur) => {
+  const d = cur && cur.drift > 0 ? cur.drift : 0; if (!d) return { hdg: brgG, kn: knG };
+  const R = Math.PI / 180, vx = knG * Math.sin(brgG * R) - d * Math.sin(cur.set * R), vy = knG * Math.cos(brgG * R) - d * Math.cos(cur.set * R), kn = Math.hypot(vx, vy);
+  return { hdg: kn > 1e-6 ? ((Math.atan2(vx, vy) / R) + 360) % 360 : brgG, kn };
+};
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 const dest = (lat, lon, b, nm) => [lat + (nm * Math.cos(b * R)) / 60, lon + (nm * Math.sin(b * R)) / kx(lat)];
 const W0 = 103 + 25 / 60, W1 = 104 + 28 / 60; /* 해협 안 경도 범위 */
@@ -288,7 +306,8 @@ const cpaOf = (tLat, tLon, tH, tV, oLat, oLon, oH, oV) => {
 /* 피항 침로 h·속력 kn로 10분(+정지 여유 0.2 NM) 곧게 갈 때 육지(onHazard, 해안 0.1 NM 버퍼)에 닿지 않는가.
  * 이미 버퍼 안에 있으면 처음 0.3 NM 안에 빠져나가야 하고, 나간 뒤 다시 들어가면 안 된다. */
 const AHEAD_S = 600, TRACK_STEP = 0.05;
-export const trackClear = (lat, lon, h, kn) => {
+export const trackClear = (lat, lon, h, kn, cur = null) => {
+  if (cur && cur.drift > 0) { const g = groundOf(h, kn, cur); h = g.cog; kn = g.sog; } /* 조류가 있으면 대지 항적으로 */
   const nm = (Math.max(0, kn) * AHEAD_S) / 3600 + 0.2, n = Math.max(4, Math.ceil(nm / TRACK_STEP));
   let inside = onHazard(lat, lon);
   for (let k = 1; k <= n; k++) {
@@ -322,7 +341,9 @@ const hazDist = (lat, lon, rMax = 0.3) => {
  *   이 배는 유지선 → null(추월선인 자선이 피한다, 규칙 13).
  * - 육지: 고른 침로로 10분 동안 곧게 가면 육지에 닿는 침로는 버린다(trackClear). 이미 육지 0.3 NM 안이면
  *   더 다가가는 침로(0.1 NM 앞이 지금보다 육지에 가까움)도 버린다. 맞는 침로가 없으면 원침로 그대로 속력 절반.
- * base: 숫자(원침로) 또는 {hdg, kn}(원침로·원속력). */
+ * base: 숫자(원침로) 또는 {hdg, kn}(원침로·원속력).
+ * 조류가 있으면 물 기준으로 부른다: base = 물 위 선수 방위·대수 속력, own.cog/sog = 자선 선수 방위·대수 속력(조류는 두 배에 같아 상대 운동과 무관).
+ *   tgt.cur(조류)를 주면 육지 확인(trackClear)은 대지 항적으로 한다. */
 export const giveWay = (tgt, own) => {
   const bH = typeof tgt.base === 'number' ? tgt.base : tgt.base?.hdg ?? tgt.cog;
   const bV = typeof tgt.base === 'object' && tgt.base && tgt.base.kn != null ? tgt.base.kn : tgt.sog;
@@ -333,13 +354,13 @@ export const giveWay = (tgt, own) => {
   const r0 = risk(bH, bV);
   if (!(r0.cpa < 1 && r0.tcpa > 0 && r0.tcpa < 900)) return null;
   const d0 = hazDist(tgt.lat, tgt.lon);
-  const ok = (h, v) => trackClear(tgt.lat, tgt.lon, h, v) && (d0 === Infinity || !(hazDist(...dest(tgt.lat, tgt.lon, h, 0.1)) < d0));
+  const ok = (h, v) => trackClear(tgt.lat, tgt.lon, h, v, tgt.cur) && (d0 === Infinity || !(hazDist(...dest(tgt.lat, tgt.lon, h, 0.1)) < d0));
   for (let a = 20; a <= 60; a++) {
     const h = wrap(bH + a), r = risk(h, bV);
     if ((r.cpa >= 1 - 1e-6 || r.tcpa <= 0) && ok(h, bV)) return { hdg: h, kn: bV };
   }
   if (ok(wrap(bH + 60), bV / 2)) return { hdg: wrap(bH + 60), kn: bV / 2 };
-  return trackClear(tgt.lat, tgt.lon, bH, bV / 2) ? { hdg: bH, kn: bV / 2 } : null; /* 원침로마저 막히면 경로 복귀(경로는 물 위) */
+  return trackClear(tgt.lat, tgt.lon, bH, bV / 2, tgt.cur) ? { hdg: bH, kn: bV / 2 } : null; /* 원침로마저 막히면 경로 복귀(경로는 물 위) */
 };
 
 /* 반경 실체화: t≤0이면 R 안 전부, 그 뒤로는 R−2~R 띠에서 처음 보이는 배만 add. have 안의 배는 R+3 밖이거나 경로가 끝나면 drop */
@@ -486,7 +507,7 @@ export const trafficPlan = (seed, level) => {
 };
 
 /* ───────── 판정·기록 ─────────
- * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 전진(stw ≥ 0, 주면)·SOG 2 kn 이상으로 흐름과 90° 넘게 어긋난 채 30초 넘게 계속).
+ * 실패: 충돌(거리 < collideNM)·좌초(onHazard 또는 w.grounded)·역방향(통항로 안에서 대수 속력 2 kn 이상 전진하며 선수 방위가 흐름과 90° 넘게 어긋난 채 30초 넘게 계속. stw·hdg를 안 주면 SOG·COG로).
  * 기록만: 분리대 진입, 0.5 NM 이내 접근, 최근접, 걸린 시간, 섹터 통과 시각, 규칙 무시선 수.
  * 끝: passedEnd → 'arrived'. 끝난 뒤 표본은 무시. state()/restore()는 JSON 그대로 왕복한다. */
 export const WRONG_LIMIT_S = 30;
@@ -527,7 +548,10 @@ export const createSgLog = ({ level = 'normal', collideNM = 0.03 } = {}) => {
     if (ln.inSep) { if (!o.inSep) o.sepN++; o.sepSec += dt; }
     o.inSep = ln.inSep;
     /* 역방향 */
-    if (ln.id !== null && !(own.stw < 0) && !(own.sog < WRONG_MIN_SOG) && angDiff(own.cog, ln.flowDeg) > 90) { /* 후진(stw < 0)·2 kn 미만(정지에 가까움)은 빼고 */
+    /* 물 기준(대수 속력 stw·선수 방위 hdg를 주면 그것으로): 조류에 밀려 흐름 반대로 떠내려가는 정지선은 역방향이 아니고,
+       조류를 거슬러 반대로 '전진'하는 배는 SOG가 작아도 역방향. stw를 안 주면 SOG, hdg를 안 주면 COG로 */
+    const wv = own.stw != null ? own.stw : own.sog, wd = own.hdg != null ? own.hdg : own.cog;
+    if (ln.id !== null && !(wv < WRONG_MIN_SOG) && angDiff(wd, ln.flowDeg) > 90) { /* 후진(stw < 0)·2 kn 미만(정지에 가까움)은 빼고 */
       if (o.wrongStart === null) o.wrongStart = t;
       o.wrongLongest = Math.max(o.wrongLongest, t - o.wrongStart);
     } else o.wrongStart = null;

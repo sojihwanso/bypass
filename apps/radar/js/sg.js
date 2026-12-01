@@ -1,12 +1,13 @@
 /* 싱가포르 해협 통항 모드(레이더) 어댑터: 공용 일정표(shared/sgstrait.js)를 레이더 세계로 잇는다.
-   - sgDef: 세계 정의(자선 = SG.start, 컨테이너선 흘수 12 m, 맑음·조류 0, 정밀 해안 SG, IALA A, 저장 안 함).
+   - sgDef: 세계 정의(자선 = SG.start, 컨테이너선 흘수 12 m, 맑음 고정, 조류는 시드로 0~2 kn(sgCurrent, ECDIS와 같음), 정밀 해안 SG, IALA A, 저장 안 함).
+   - 조류는 모든 배를 똑같이 민다(엔진 stepTarget). 경로를 따르는 배(통과·횡단·소형선)는 조류를 보정한 선수 방위(CTS)로 대지 항적을 지킨다.
    - createSgState / sgTick: 배는 일정표(posAt)가 정한 자리에서 처음 나타나고(visibleSet), 그 뒤로는 앱 엔진(stepTarget)으로 움직인다.
      · 10초마다: 반경 24 NM 실체화·제거, 규칙 지키는 통과·횡단선 피항(giveWay, 위험 없으면 경로 복귀)
      · 2초마다: 통과·횡단선 경로 추종(steerOnPath처럼 앞쪽 점을 향함, 그 직선이 섬에 닿으면 더 가까운 점), 페리는 끝에서 감속·정박·되돌아감
      · 매 호출: 소형선은 posAt 배회점을 향함(피하지 않음), 묘박선은 제자리
    - 제거는 '일정상 사라짐(또는 경로 끝)' + '엔진상 위치도 24 NM 밖'일 때만(자선 가까이에서 갑자기 사라지지 않게).
    - 계획(plan) 객체는 고치지 않는다(경로는 복사해 씀). */
-import { SG, ownRoute, trafficPlan, posAt, visibleSet, giveWay, lineClear, SG_R, createSgLog, evaluateSg } from '../../shared/sgstrait.js';
+import { SG, ownRoute, trafficPlan, posAt, visibleSet, giveWay, lineClear, SG_R, createSgLog, evaluateSg, sgCurrent, ctsFor, waterFor } from '../../shared/sgstrait.js';
 import { createShip, createTarget, stepShip, stepTarget, TELEGRAPH } from './sim.js';
 
 /* 컨테이너선(약 6,500 TEU급, 길이 300 m, 흘수 12 m). K: 14 kn·타 35°에서 정상 선회 지름 ≈ 3.5L(1,050 m), T' = T·V/L ≈ 1.7 */
@@ -25,7 +26,7 @@ export function sgDef(level = 'normal', seed = 1) {
     id: 'SG-' + level, ko: '혼잡해역 통항 (싱가포르)', en: 'Congested waters (Singapore Strait)', sgId: 'SG', level, seed,
     own: { lat: SG.start.lat, lon: SG.start.lon, hdg: SG.start.hdg, tele, spec: SHIP_CONT },
     targets: [], /* 처음 실체화는 sgTick 첫 호출 */
-    weather: { kind: 'clear', fog: false, visNM: 10, sea: 1, windFrom: 0, windMs: 3, rain: [], ducting: false, interference: false, current: { set: 0, drift: 0 } },
+    weather: { kind: 'clear', fog: false, visNM: 10, sea: 1, windFrom: 0, windMs: 3, rain: [], ducting: false, interference: false, current: sgCurrent(seed) },
     coastOverride: 'SG', landFine: { cell: 0.01, half: 8 }, iala: 'A', save: false, durationMin: null,
   };
 }
@@ -54,7 +55,7 @@ function pointAt(pa, s) {
 }
 
 export function createSgState(def) {
-  return { plan: trafficPlan(def.seed, def.level), level: def.level, ships: new Map(), inited: false, visT: 0, pathT: -1e9 };
+  return { plan: trafficPlan(def.seed, def.level), level: def.level, ships: new Map(), inited: false, visT: 0, pathT: -1e9, cur: (def.weather && def.weather.current) || { set: 0, drift: 0 } };
 }
 
 function spawn(w, st, s, t) {
@@ -85,9 +86,9 @@ function aimPoint(pa, lat, lon, s, dir, look) {
   return pointAt(pa, s + dir * 0.05);
 }
 /* 경로 추종 침로·속력(피항 중이 아닐 때). 페리는 끝에서 감속(정지 거리 = v²/(7200·acc))·정박·되돌아감 */
-function pathStep(g, m, t) {
+function pathStep(g, m, t, cur) {
   const s = m.spec, pa = m.pa, L = locate(pa, g.lat, g.lon, m.seg); m.seg = L.i; m.s = L.s;
-  const q = aimPoint(pa, g.lat, g.lon, L.s, m.dir, s.kind === 'cross' ? 0.4 : 1.0), hdg = brgLL(g.lat, g.lon, q[0], q[1]);
+  const q = aimPoint(pa, g.lat, g.lon, L.s, m.dir, s.kind === 'cross' ? 0.4 : 1.0), crs = brgLL(g.lat, g.lon, q[0], q[1]), hdg = ctsFor(crs, s.kn, cur); /* 조류 보정 */
   if (s.loop) {
     const rem = m.dir > 0 ? pa.total - L.s : L.s;
     if (t < m.dwellUntil) { g.want.kn = 0; g.want.hdg = hdg; m.baseHdg = hdg; m.baseKn = 0; return; } /* 정박 중: 다음 방향으로 돌아 둠 */
@@ -112,13 +113,13 @@ function visibility(w, st, tq) {
 }
 
 function giveWayAll(w, st, t) {
-  const o = w.own, own = { lat: o.lat, lon: o.lon, cog: o.cog ?? o.hdg, sog: o.sog ?? 0 };
+  const o = w.own, own = { lat: o.lat, lon: o.lon, cog: o.hdg ?? o.cog, sog: o.stw ?? o.sog ?? 0 }; /* 물 기준(조류는 두 배에 같음) */
   for (const g of w.targets) {
     const m = st.ships.get(g.id); if (!m || m.spec.ignoresRules || !m.pa || t < m.dwellUntil) continue;
-    if (!m.avoid) pathStep(g, m, t); /* 원침로·원속력(경로 추종값)을 기준으로 */
+    if (!m.avoid) pathStep(g, m, t, st.cur); /* 원침로·원속력(경로 추종값)을 기준으로 */
     if (t < m.dwellUntil || !(m.baseKn > 0)) continue;
-    const r = giveWay({ lat: g.lat, lon: g.lon, cog: g.cog, sog: g.sog, base: { hdg: m.baseHdg ?? g.hdg, kn: m.baseKn } }, own);
-    if (r) { m.avoid = true; g.want.hdg = r.hdg; g.want.kn = r.kn; } else if (m.avoid) { m.avoid = false; pathStep(g, m, t); }
+    const r = giveWay({ lat: g.lat, lon: g.lon, cog: g.hdg, sog: g.kn, base: { hdg: m.baseHdg ?? g.hdg, kn: m.baseKn }, cur: st.cur }, own);
+    if (r) { m.avoid = true; g.want.hdg = r.hdg; g.want.kn = r.kn; } else if (m.avoid) { m.avoid = false; pathStep(g, m, t, st.cur); }
   }
 }
 
@@ -133,9 +134,10 @@ export function sgTick(w, st, dt) {
     if (k === 'anchor') { g.want.kn = 0; g.kn = 0; g.lat = m.pos.lat; g.lon = m.pos.lon; continue; }
     if (k === 'small') { /* posAt 배회점(조금 앞)을 따라감 */
       const p = posAt(m.spec, t + SMALL_LEAD_S), d = nmLL(g.lat, g.lon, p.lat, p.lon);
-      g.want.hdg = d > 0.002 ? brgLL(g.lat, g.lon, p.lat, p.lon) : p.hdg; g.want.kn = Math.min(m.spec.kn * 2 + 2, (d * 3600) / SMALL_LEAD_S); continue;
+      const wv = waterFor(d > 0.002 ? brgLL(g.lat, g.lon, p.lat, p.lon) : p.hdg, (d * 3600) / SMALL_LEAD_S, st.cur); /* 조류를 빼고 물 위로 */
+      g.want.hdg = wv.hdg; g.want.kn = Math.min(m.spec.kn * 2 + 2 + (st.cur.drift || 0), wv.kn); continue;
     }
-    if (doPath && !m.avoid) pathStep(g, m, t);
+    if (doPath && !m.avoid) pathStep(g, m, t, st.cur);
     if (t < m.dwellUntil && g.kn < 0.5) { if (!m.hold) m.hold = { lat: g.lat, lon: g.lon }; g.lat = m.hold.lat; g.lon = m.hold.lon; } else m.hold = null; /* 정박 중 제자리 */
   }
   return [];
@@ -144,12 +146,12 @@ export function sgTick(w, st, dt) {
 /* ---- 무인 시뮬레이션(테스트·검증용): actions = [{every:true|t, fn(own)}] ---- */
 export function simulateSg(def, actions = [], { dt = 1, durS = 3600, watch = null, collideNM = 0.03 } = {}) {
   const own = createShip({ lat: def.own.lat, lon: def.own.lon, hdg: def.own.hdg, tele: def.own.tele, spec: def.own.spec }); if (def.own.state) Object.assign(own, def.own.state);
-  const w = { t: 0, own, targets: [] }, st = createSgState(def), log = createSgLog({ level: def.level, collideNM }), cur = { set: 0, drift: 0 }, done = new Set(), counts = { min: Infinity, max: 0 };
+  const w = { t: 0, own, targets: [] }, st = createSgState(def), log = createSgLog({ level: def.level, collideNM }), cur = { ...(def.weather.current || { set: 0, drift: 0 }) }, done = new Set(), counts = { min: Infinity, max: 0 };
   sgTick(w, st, 0);
   for (let t = 0; t <= durS; t += dt) {
     w.t = t;
     actions.forEach((a, i) => { if (a.every) a.fn(own); else if (!done.has(i) && a.t !== undefined && t >= a.t) { a.fn(own); done.add(i); } });
-    log.sample({ t, own: { lat: own.lat, lon: own.lon, cog: own.cog, sog: own.sog, stw: own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: g.ignoresRules, kind: g.kind })) });
+    log.sample({ t, own: { lat: own.lat, lon: own.lon, hdg: own.hdg, cog: own.cog, sog: own.sog, stw: own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: g.ignoresRules, kind: g.kind })) });
     let n = 0; for (const g of w.targets) if (nmLL(own.lat, own.lon, g.lat, g.lon) <= SG_R.radar) n++;
     counts.min = Math.min(counts.min, n); counts.max = Math.max(counts.max, n);
     if (watch) watch(w);

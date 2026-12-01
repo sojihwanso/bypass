@@ -85,8 +85,8 @@ async function prepare(scn, o) {
     const weather = { kind: 'clear', fog: false, visNM: 10, sea: 1 + (rnd() < 0.5 ? 0 : 1), windFrom: Math.round(rnd() * 360), windMs: 4, rain: [], ducting: false, interference: false, current: { ...scn.weather.current } };
     return { def: scn, weather, region: null, rnd, level: scn.level, route: [] };
   }
-  if (scn.sgId) /* 싱가포르 해협: 정해진 위치·침로, 맑음·조류 0, 무작위 교통 없음(교통은 sg.js 일정표) */
-    return { def: scn, weather: { ...scn.weather, current: { set: 0, drift: 0 } }, region: null, rnd, level: scn.level, route: ownRoute().map((w) => ({ lat: w.lat, lon: w.lon })) }; /* 계획 항로(ECDIS와 같은 WPT): 맵·WPT 정보 */
+  if (scn.sgId) /* 싱가포르 해협: 정해진 위치·침로, 맑음 고정, 조류는 시드로 0~2 kn(sgDef, ECDIS와 같음), 무작위 교통 없음(교통은 sg.js 일정표) */
+    return { def: scn, weather: { ...scn.weather, current: { ...scn.weather.current } }, region: null, rnd, level: scn.level, route: ownRoute().map((w) => ({ lat: w.lat, lon: w.lon })) }; /* 계획 항로(ECDIS와 같은 WPT): 맵·WPT 정보 */
   let def = scn, region = null;
   const wxOn0 = S.sim.weatherOn || scn.fixedWeather, cur = scn.weather && scn.weather.current ? { ...scn.weather.current } : wxOn0 ? rollCurrent(rnd) : { set: 0, drift: 0 }; // 조류를 먼저 정해 항로 확인에 넣음
   if (o.place !== false && !scn.needsCoast) {
@@ -278,12 +278,13 @@ export function startSg(level = sgLevel(), o = {}) {
 }
 function showSgBrief(def) {
   const R = window.Radar, en = lang() === 'en', again = !!(R.world && R.world.t > 1), was = again && R.isPaused(); R.setPaused(true);
+  const curTxt = (d, en) => { const c = (d.weather && d.weather.current) || { set: 0, drift: 0 }; return c.drift >= 0.05 ? `${en ? 'set' : '방향'} ${String(Math.round(c.set)).padStart(3, '0')}° ${c.drift.toFixed(1)} kn` : en ? 'slack water now' : '이번에는 거의 없음'; };
   const hard = def.level === 'hard';
   const body = `<p class="rule-chip">COLREG 10 · IALA A · ${esc((SG_LVN[def.level] || SG_LVN.normal)[en ? 1 : 0])} · ${en ? 'Seed' : '시드'} ${def.seed}</p>
     <p>${en ? 'Leg: start 5 NM before entering Sector 9 and follow the westbound lane through Sectors 9, 8 and 7. The run ends when you cross the western limit of Sector 7 (Tg Piai – P. Karimun Kecil).' : '구간: Sector 9 진입 5 NM 전에서 출발해 서행 통항로를 따라 Sector 9 → 8 → 7을 지나요. Sector 7 서쪽 경계(Tg Piai – P. Karimun Kecil)를 넘으면 끝이에요.'}</p>
     <p>${en ? 'Grading: a collision (within ' + COLLIDE_NM + ' NM), grounding, or sailing against the lane flow for more than 30 s fails. A round turn inside a lane can count as wrong-way. Separation-zone entries and approaches within 0.5 NM are recorded only.' : '판정: 충돌(' + COLLIDE_NM + ' NM 이내)·좌초·통항로 역방향 30초 초과는 불합격이에요. 통항로 안에서 원 선회(360°)를 하면 역방향으로 판정될 수 있어요. 분리대 진입과 0.5 NM 안 접근은 결과에 기록만 해요.'}</p>
     <p>${hard ? (en ? 'No merchant ship gives way to you.' : '모든 상선이 피하지 않아요.') : en ? 'Some ships may not follow the rules.' : '일부 선박은 항법을 지키지 않을 수 있어요.'} ${en ? 'Small fishing boats and craft do not give way. Ferries and tugs cross the lanes.' : '소형 어선·보트는 피하지 않아요. 페리·예인선이 통항로를 가로질러요.'}</p>
-    <p class="small">${en ? 'Clear weather and no current; weather changes are off in this mode. The radar map (MAP: CHANNEL) shows the lanes, separation zones, Sector limits and your planned route (WPT). The same seed gives the same traffic as the ECDIS simulator.' : '맑음·조류 없음이고, 이 모드에서는 날씨 변화가 꺼져요. 레이더 맵(메뉴 「맵: 항로」)에 통항로·분리대·Sector 경계와 계획 항로(WPT)가 나와요. 같은 시드면 ECDIS 시뮬레이터와 같은 교통이에요.'}</p><p class="small attr">${esc(SG_ATTR())}</p>`;
+    <p class="small">${en ? 'Clear weather with a tidal current (' + curTxt(def, true) + ', set by the seed, up to 2 kn); weather changes are off in this mode. The current sets every ship alike; correct your heading to keep to the track. The radar map (MAP: CHANNEL) shows the lanes, separation zones, Sector limits and your planned route (WPT). The same seed gives the same traffic as the ECDIS simulator.' : '맑음 고정에 조류(' + curTxt(def, false) + ', 시드로 정해지고 최대 2 kn)가 있고, 이 모드에서는 날씨 변화가 꺼져요. 조류는 모든 배를 똑같이 밀어요. 항적을 지키려면 선수 방위를 보정하세요. 레이더 맵(메뉴 「맵: 항로」)에 통항로·분리대·Sector 경계와 계획 항로(WPT)가 나와요. 같은 시드면 ECDIS 시뮬레이터와 같은 교통이에요.'}</p><p class="small attr">${esc(SG_ATTR())}</p>`;
   const d = ownDlg('briefDlg', tl(def), body, `<button class="btn pri" type="button" data-go="1">${again ? (en ? 'Continue' : '계속') : en ? 'Start' : '시작'}</button>`);
   d.onclick = (e) => { if (e.target.closest('[data-go]') || e.target.closest('[data-x]')) d.close(); };
   d.onclose = () => R.setPaused(was);
@@ -293,7 +294,7 @@ function attachSgEval(def) {
   const R = window.Radar, log = createSgLog({ level: def.level, collideNM: COLLIDE_NM }); curLog = log;
   R.setLog((w) => {
     if (lastResult) return;
-    log.sample({ t: w.t, own: { lat: w.own.lat, lon: w.own.lon, cog: w.own.cog, sog: w.own.sog, stw: w.own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: !!(g.meta && g.meta.ignoresRules), kind: g.kind })) });
+    log.sample({ t: w.t, own: { lat: w.own.lat, lon: w.own.lon, hdg: w.own.hdg, cog: w.own.cog, sog: w.own.sog, stw: w.own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: !!(g.meta && g.meta.ignoresRules), kind: g.kind })) });
     const r = log.result(); if (r.done) finishSg(r);
   }, null);
   R.setScenarioTick(null);
