@@ -1032,11 +1032,11 @@ evOffTip:"OC (off centre): tap, then pick an origin on the chart. Tap again to r
 Object.assign(I18N.ko,{scMode_sg:"싱가포르 해협 통항",lv_normal:"보통",sgMenu:"혼잡해역 통항 (싱가포르 해협)",
   sgP:"Sector 9 진입 5 NM 전에서 출발해 서행 통항로를 따라 Sector 7 서쪽 경계까지 지나갑니다. 레이더 시뮬레이터와 같은 바다이고 같은 시드를 넣으면 같은 교통이 나와요(비우면 무작위). 항로 추종 없이 직접 조종해요.",
   sgLvP:"보통에서는 일부 선박이 항법을 지키지 않을 수 있고, 어려움에서는 모든 상선이 피하지 않아요. 소형 어선·보트는 피하지 않아요. 충돌(0.05 NM 이내)·좌초·통항로 역방향 30초 초과는 불합격이에요. 통항로 안에서 원 선회(360°)를 하면 역방향으로 판정될 수 있어요. 조류(최대 2 kn, 시드로 정해짐)가 모든 배를 밀어요.",
-  sgNoTrack:"이 모드에서는 직접 조종해요",sgNoLevel:"이 모드에서는 교통량이 정해져 있어요",sgReady:"싱가포르 해협 통항을 시작합니다 (시드 {0})",sgResT:"싱가포르 해협 통항 결과",sgPass:"합격",sgFail:"불합격",sgAgain:"다시 하기"});
+  sgNoTrack:"이 모드에서는 직접 조종해요",sgNoLevel:"이 모드에서는 교통량이 정해져 있어요",sgNoPos:"이 모드에서는 자선 위치를 옮길 수 없어요",sgReady:"싱가포르 해협 통항을 시작합니다 (시드 {0})",sgResT:"싱가포르 해협 통항 결과",sgPass:"합격",sgFail:"불합격",sgAgain:"다시 하기"});
 Object.assign(I18N.en,{scMode_sg:"Singapore Strait transit",lv_normal:"Normal",sgMenu:"Congested waters (Singapore Strait)",
   sgP:"Start 5 NM before Sector 9 and follow the westbound lane to the western boundary of Sector 7. Same sea as the radar simulator, and the same seed gives the same traffic (blank = random); no route tracking, you steer.",
   sgLvP:"On Normal some vessels may ignore the rules; on Hard no merchant vessel gives way. Small fishing boats and pleasure craft never give way. Collision (within 0.05 NM), grounding or more than 30 s against the traffic flow fails the run. A round turn inside a lane can count as wrong-way. A tidal current (up to 2 kn, set by the seed) sets every ship.",
-  sgNoTrack:"Steer it yourself in this mode",sgNoLevel:"Traffic is fixed in this mode",sgReady:"Singapore Strait transit started (seed {0})",sgResT:"Singapore Strait transit result",sgPass:"PASS",sgFail:"FAIL",sgAgain:"Try again"});
+  sgNoTrack:"Steer it yourself in this mode",sgNoLevel:"Traffic is fixed in this mode",sgNoPos:"Own ship cannot be moved in this mode",sgReady:"Singapore Strait transit started (seed {0})",sgResT:"Singapore Strait transit result",sgPass:"PASS",sgFail:"FAIL",sgAgain:"Try again"});
 Object.assign(I18N.ko,{scPlan:"자유 항해계획",scPlanP:"자선과 다른 선박 없이 해도에서 항로 계획만 짭니다. 해도를 옮기면 그 해역의 상세 해도가 따라옵니다.",scMode_plan:"자유 항해계획",
 colT:"충돌",colShip:"{0} 선박과 충돌했습니다.",colObj:"{0}에 충돌했습니다.",colP:"다른 선박이나 물표와 0.05 NM(약 93 m) 이내로 접근해 충돌로 판정했습니다. 시나리오를 끝냅니다.",evCollision:"충돌 · {0}"});
 Object.assign(I18N.en,{scPlan:"Free route planning",scPlanP:"Plan routes on the chart with no own ship and no traffic. The detailed chart follows wherever you move the view.",scMode_plan:"Free route planning",
@@ -2452,7 +2452,8 @@ function sgTick(){const sg=S.sg,tq=sgT();
     if(m.kind==="small"){const p=sg.M.posAt(sg.spec.get(m.id),tq+10),[la,lo]=sgLL(t),d=sgNM(la,lo,p.lat,p.lon);const wv=sg.M.waterFor(d>.002?sgBrg(la,lo,p.lat,p.lon):p.hdg,d*360,S.cur);t.want=wv.hdg;m.wantKn=Math.min(sg.spec.get(m.id).kn*2+2+(S.cur.drift||0),wv.kn);continue} /* 조류를 빼고 물 위로 */
     if(doPath&&!m.avoid)sgPathStep(t,m,tq)}
   const o=S.own;
-  sg.log.sample({t:tq,own:{lat:toLat(o.y),lon:nearLon(toLon(o.x),0),hdg:o.hdg,cog:o.cog,sog:o.sog,stw:o.stw},targets:S.tgts.filter(t=>t.sg).map(t=>{const[a,b]=sgLL(t);return{id:t.name,lat:a,lon:b,ignoresRules:t.sg.ignoresRules,kind:t.sg.kind}})});sg.n++}
+  const oLa=toLat(o.y),oLo=nearLon(toLon(o.x),0); /* 좌초: OSM 해안(onHazard)이나 해도 수심이 흘수보다 얕은 곳(OSM 밖 육지·여울) */
+  sg.log.sample({t:tq,grounded:sg.M.onHazard(oLa,oLo)||(dOwn=>Number.isFinite(dOwn)&&dOwn<=o.draft)(depthAtW(S.sc.W,o.x,o.y)),own:{lat:oLa,lon:oLo,hdg:o.hdg,cog:o.cog,sog:o.sog,stw:o.stw},targets:S.tgts.filter(t=>t.sg).map(t=>{const[a,b]=sgLL(t);return{id:t.name,lat:a,lon:b,ignoresRules:t.sg.ignoresRules,kind:t.sg.kind}})});sg.n++}
 /* sg 물표 운동: 원하는 침로(want)·속력(sg.wantKn)으로 선회·가감속, 묘박선은 제자리 */
 function sgMove(t,dt){const m=t.sg;
   if(m.kind!=="anchor"){const mr=m.kind==="small"?3:m.kind==="cross"?2:.6,acc=m.kind==="small"?.5:m.kind==="cross"?.2:.05;if(t.stw==null)t.stw=t.sog;
@@ -3185,7 +3186,7 @@ function buildSB(){
 }
 
 function updSBState(){const sf=$("#bSafeV");if(sf)sf.textContent=safetyLevel(S.set.safetyContour)+"m";
-  const l=$("#bLvl");if(l){const v=(S.traffic&&S.traffic.lvl)||getLevel();l.innerHTML=`${t("sb_lvl")}<b>${t("lv_"+v)}</b>`;l.dataset.v=v}
+  const l=$("#bLvl");if(l){const v=S.sg?S.sg.level:(S.traffic&&S.traffic.lvl)||getLevel(); /* 싱가포르: 고른 난이도(보통·어려움) */l.innerHTML=`${t("sb_lvl")}<b>${t("lv_"+v)}</b>`;l.dataset.v=v}
   const k=$("#bLock");if(k){const on=!!S.set.lock;k.classList.toggle("on",on);k.innerHTML=(on?IC.lock:IC.unlock)+`<span>${t(on?"sb_locked":"sb_lock")}</span>`}}
 function isLocked(){if(S.set&&S.set.lock){toast(t("lockedMsg"));return true}return false}
 /* ---------- Quick access bar ---------- */
@@ -3664,7 +3665,7 @@ const ACT={
   silence:()=>{S.silenceUntil=performance.now()+SILENCE_MS;$("#abox")._k="";toast(t("silenceDone"))},
   sensor:b=>{const v=b.dataset.v;
     if(v==="POSN"){const now=Date.now();posTap=(now-posTapT<600)?posTap+1:1;posTapT=now;clearTimeout(posTapTm);
-      if(posTap>=4){posTap=0;closePop();dlgSetPos();return}
+      if(posTap>=4){posTap=0;closePop();if(S.sg){toast(t("sgNoPos"));return}dlgSetPos();return} /* 싱가포르: 위치를 옮겨 끝 선을 넘으면 통과로 잡히므로 막음 */
       posTapTm=setTimeout(()=>{if(posTap===1)openPop(b,[{hd:t("posSrc")},...["GPS1","GPS2","DR"].map(s=>({label:s+(s==="DR"?" · "+t("drName"):""),on:S.posSrc===s,fn:()=>{S.posSrc=s;logEv("evSensor",[s])}}))],{side:false});posTap=0},600);return}
     if(v==="COG"||v==="SOG")openPop(b,[{hd:t("posSrc")},...["GPS1","GPS2","DR"].map(s=>({label:s+(s==="DR"?" · "+t("drName"):""),on:S.posSrc===s,fn:()=>{S.posSrc=s;logEv("evSensor",[s])}}))],{side:false});else toast(v==="HDG"?t("gyroTip"):t("logTip"))},
   setsel:()=>{}
@@ -4431,7 +4432,8 @@ function onSgEnd(){
   const sg=S.sg;if(!sg||sg.ended)return;sg.ended=true;S.paused=true;updateHelmStatic();clearSave();closePop();
   const r=sg.log.result(),ev=sg.M.evaluateSg(r),ko=LANG==="ko",c=S.collided;buzz(ev.pass?"C":"A",true);
   const what=c?(c.kind==="ship"?t("colShip",[c.name]):t("colObj",[clsName(c.cls)+(c.name?" "+c.name:"")])):"";
-  const rows=ev.rows.map(q=>[ko?q[0]:q[1],q[2]]).concat([[t("seed"),String(S.seed)]]); /* 시드: 같은 시드면 레이더와 같은 교통, 다시 하기도 같은 시드 */
+  const half=v=>{const p=String(v).split(" / ");return p.length===2?p[ko?0:1]:String(v)}; /* 값이 "한 / 영"이면 언어에 맞는 쪽만 */
+  const rows=ev.rows.map(q=>[ko?q[0]:q[1],half(q[2])]).concat([[t("seed"),String(S.seed)]]); /* 시드: 같은 시드면 레이더와 같은 교통, 다시 하기도 같은 시드 */
   openDlg(t("sgResT"),`<p><b>${ev.pass?t("sgPass"):t("sgFail")}</b> · ${esc(ko?ev.reasonKo:ev.reasonEn)}${what?" "+esc(what):""}</p><table class="tbl">${rows.map(q=>`<tr><td>${esc(q[0])}</td><td class="m">${esc(q[1])}</td></tr>`).join("")}</table>`,
     {modal:true,sub:"SCENARIO COMPLETE",foot:`<button class="btn" id="sgAgain">${t("sgAgain")}</button><button class="btn pri" id="gHome">${t("gHome")}</button>`,onMount:(d,close)=>{
       d.querySelector("#gHome").onclick=()=>{close();closeCtl();dlgScenario(true)};

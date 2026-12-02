@@ -94,7 +94,11 @@ export const sectorOf = (lat, lon) => {
   if (lon > SC.s9East[0][1]) return 0;
   if (lon > SC.s89[0][1]) return 9;
   if (lon > SC.s78[0][1]) return 8;
-  return lineSide(SC.s7West, lat, lon) === S7_INSIDE ? 7 : -1;
+  if (lineSide(SC.s7West, lat, lon) === S7_INSIDE) return 7;
+  /* 끝은 Tg Piai–P. Karimun Kecil '선분'을 넘은 쪽만(무한 직선이면 Tg Piai 북동쪽 Tanjung Pelepas 앞바다도 끝으로 잡힘) */
+  const [a, b] = SC.s7West, k = Math.cos(((a[0] + b[0]) / 2) * Math.PI / 180), ux = (b[1] - a[1]) * k, uy = b[0] - a[0];
+  const u = (((lon - a[1]) * k) * ux + (lat - a[0]) * uy) / (ux * ux + uy * uy);
+  return u >= 0 && u <= 1 ? -1 : 7;
 };
 export const passedEnd = (lat, lon) => sectorOf(lat, lon) === -1;
 
@@ -348,7 +352,7 @@ export const giveWay = (tgt, own) => {
   const bH = typeof tgt.base === 'number' ? tgt.base : tgt.base?.hdg ?? tgt.cog;
   const bV = typeof tgt.base === 'object' && tgt.base && tgt.base.kn != null ? tgt.base.kn : tgt.sog;
   const risk = (h, v) => cpaOf(tgt.lat, tgt.lon, h, v, own.lat, own.lon, own.cog, own.sog);
-  if (!(own.sog > 0) || !(bV > 0)) return null; /* 멈춘 배는 '변침'으로 피할 수 없다 */
+  if (!(bV > 0)) return null; /* 멈춘 배는 '변침'으로 피할 수 없다. 자선이 멈추거나 후진(sog ≤ 0)해도 상대선은 피한다(cpaOf가 음수 속력을 다룸) */
   const rel = wrap(brg(tgt.lat, tgt.lon, own.lat, own.lon) - bH);
   if (rel > 112.5 && rel < 247.5) return null; /* 추월당하는 배는 유지선 */
   const r0 = risk(bH, bV);
@@ -525,7 +529,7 @@ export const createSgLog = ({ level = 'normal', collideNM = 0.03 } = {}) => {
   o = fresh();
   const finish = (end, t) => { o.done = true; o.end = end; o.t = t - o.t0; };
   const sample = (w) => {
-    if (o.done) return;
+    if (o.done) return true;
     const { t, own } = w;
     if (o.t0 === null) o.t0 = t;
     const dt = o.last === null ? 0 : Math.max(0, t - o.last);
@@ -556,10 +560,11 @@ export const createSgLog = ({ level = 'normal', collideNM = 0.03 } = {}) => {
       if (o.wrongStart === null) o.wrongStart = t;
       o.wrongLongest = Math.max(o.wrongLongest, t - o.wrongStart);
     } else o.wrongStart = null;
-    if (o.collisionWith !== null) return finish('collision', t);
-    if (w.grounded === undefined ? onHazard(own.lat, own.lon) : w.grounded) return finish('grounding', t);
-    if (o.wrongStart !== null && t - o.wrongStart > WRONG_LIMIT_S) return finish('wrongway', t);
+    if (o.collisionWith !== null) { finish('collision', t); return true; }
+    if (w.grounded === undefined ? onHazard(own.lat, own.lon) : w.grounded) { finish('grounding', t); return true; }
+    if (o.wrongStart !== null && t - o.wrongStart > WRONG_LIMIT_S) { finish('wrongway', t); return true; }
     if (sec === -1) { o.sectorT.end = t - o.t0; finish('arrived', t); }
+    return o.done; /* 끝났으면 true(호출 쪽이 result()를 매번 만들지 않게) */
   };
   const result = () => ({
     done: o.done, end: o.end, t: o.done ? o.t : o.t0 === null ? 0 : o.last - o.t0, collisionWith: o.collisionWith,
@@ -587,15 +592,15 @@ export const evaluateSg = (r) => {
   const [t9k, t9e] = secT(r.sectorT[9]), [t8k, t8e] = secT(r.sectorT[8]), [t7k, t7e] = secT(r.sectorT[7]), [tek, tee] = secT(r.sectorT.end);
   const all = r.level === 'hard';
   const rows = [
-    ['결과', 'Result', pass ? '합격 - ' + rk : r.end ? '불합격 - ' + rk : rk],
+    ['결과', 'Result', (pass ? '합격 - ' + rk : r.end ? '불합격 - ' + rk : rk) + ' / ' + (pass ? 'PASS - ' + re : r.end ? 'NOT PASSED - ' + re : re)],
     ['걸린 시간', 'Elapsed', mmss(r.t) + ' / ' + mmssEn(r.t)],
     ['최근접 거리·상대', 'Closest approach', r.minD === null ? '—' : r.minD.toFixed(2) + ' NM · ' + (r.minWith ?? '—')],
     ['0.5 NM 이내 접근', 'Within 0.5 NM', r.near05.n + '회 · ' + mmss(r.near05.sec) + ' / ' + r.near05.n + ' times · ' + mmssEn(r.near05.sec)],
     ['분리대 진입', 'Separation zone entries', r.sepN + '회 · ' + mmss(r.sepSec) + ' / ' + r.sepN + ' times · ' + mmssEn(r.sepSec)],
     ['역방향 최장', 'Longest wrong-way run', Math.round(r.wrongLongest) + '초 / ' + Math.round(r.wrongLongest) + ' s'],
-    ['Sector 9 통과', 'Sector 9 entered', t9k + ' / ' + t9e],
-    ['Sector 8 통과', 'Sector 8 entered', t8k + ' / ' + t8e],
-    ['Sector 7 통과', 'Sector 7 entered', t7k + ' / ' + t7e],
+    ['Sector 9 진입', 'Sector 9 entered', t9k + ' / ' + t9e],
+    ['Sector 8 진입', 'Sector 8 entered', t8k + ' / ' + t8e],
+    ['Sector 7 진입', 'Sector 7 entered', t7k + ' / ' + t7e],
     ['해협 서쪽 끝', 'Western end', tek + ' / ' + tee],
     ['주변에 나타난 항법 무시 선박', 'Rule-ignoring ships seen nearby', all ? '전부 / all' : r.ignoredN + '척 / ' + r.ignoredN],
   ];

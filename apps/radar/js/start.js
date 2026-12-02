@@ -18,7 +18,7 @@ const mmss = (s) => `${String((s / 60) | 0).padStart(2, '0')}:${String((s % 60) 
 let ui = null, lastResult = null, current = null;
 
 /* 안내·결과는 각자 대화상자(같은 창을 다시 쓰면 늦게 오는 close 이벤트가 정지를 풀어 버림) */
-let curLog = null;
+let curLog = null, sgNames = null;
 function ownDlg(id, title, body, foot) {
   let d = document.getElementById(id);
   if (!d) { d = document.createElement('dialog'); d.id = id; document.getElementById('app').append(d); }
@@ -260,8 +260,9 @@ function finishPort(r) {
 /* ---- 싱가포르 해협 통항(혼잡 해역, 시작 화면 카드) ---- */
 const SG_LV = ['normal', 'hard'], SG_LV_KEY = 'radar-sg-level';
 const SG_LVN = { normal: ['보통', 'Normal'], hard: ['어려움', 'Hard'] };
-function sgLevel() { try { const v = localStorage.getItem(SG_LV_KEY); return SG_LV.includes(v) ? v : 'normal'; } catch (e) { return 'normal'; } }
-function setSgLevel(v) { try { localStorage.setItem(SG_LV_KEY, SG_LV.includes(v) ? v : 'normal'); } catch (e) {} }
+let sgLvMem = null; /* 저장소가 막혀도(사생활 모드 등) 고른 난이도를 이번 세션 동안 기억 */
+function sgLevel() { if (sgLvMem) return sgLvMem; try { const v = localStorage.getItem(SG_LV_KEY); return SG_LV.includes(v) ? v : 'normal'; } catch (e) { return 'normal'; } }
+function setSgLevel(v) { sgLvMem = SG_LV.includes(v) ? v : 'normal'; try { localStorage.setItem(SG_LV_KEY, sgLvMem); } catch (e) {} }
 /* 시드 칸: 비면 null(무작위), 아니면 0~999999999 정수(ECDIS와 같은 범위) */
 function sgSeedIn(el) { const v = el ? String(el.value).trim() : ''; return v === '' ? null : Math.max(0, Math.min(999999999, Math.round(+v) || 0)); }
 const SG_ATTR = () => (lang() === 'en' ? 'Singapore Strait coastline & traffic lanes: © OpenStreetMap contributors (ODbL). Sector limits: MPA VTIS. Training layout, not for navigation.' : '싱가포르 해협 해안선·통항로: © OpenStreetMap contributors (ODbL). Sector 경계: MPA VTIS. 훈련용이며 항해용이 아님.');
@@ -292,10 +293,11 @@ function showSgBrief(def) {
 /* 기록: 엔진 소단계(≤0.2 s)마다 표본(×32에서도 0.03 NM 충돌을 건너뛰지 않게), 끝나면 바로 결과(정지가 소단계 반복을 멈춤) */
 function attachSgEval(def) {
   const R = window.Radar, log = createSgLog({ level: def.level, collideNM: COLLIDE_NM }); curLog = log;
+  sgNames = new Map(); /* id → 결과에 보일 이름(멀어져 목록에서 빠진 배도). AIS 없는 배는 이름을 숨김 */
   R.setLog((w) => {
     if (lastResult) return;
-    log.sample({ t: w.t, own: { lat: w.own.lat, lon: w.own.lon, hdg: w.own.hdg, cog: w.own.cog, sog: w.own.sog, stw: w.own.stw }, targets: w.targets.map((g) => ({ id: g.id, lat: g.lat, lon: g.lon, ignoresRules: !!(g.meta && g.meta.ignoresRules), kind: g.kind })) });
-    const r = log.result(); if (r.done) finishSg(r);
+    for (const g of w.targets) if (!sgNames.has(g.id)) sgNames.set(g.id, g.ais !== false && g.name ? g.name : null);
+    if (log.sample({ t: w.t, own: { lat: w.own.lat, lon: w.own.lon, hdg: w.own.hdg, cog: w.own.cog, sog: w.own.sog, stw: w.own.stw }, targets: w.targets })) finishSg(log.result()); /* 표본은 id·lat·lon·ignoresRules만 읽음 */
   }, null);
   R.setScenarioTick(null);
 }
@@ -303,7 +305,7 @@ function finishSg(r) {
   const R = window.Radar, en = lang() === 'en', def = current, ev = evaluateSg(r); lastResult = { ...ev, r };
   if (def && !eduOn()) saveRecord('SG', { pass: ev.pass, minRange: r.minD != null ? { nm: r.minD } : null, warnN: 0 }, def.level);
   R.setScenarioTick(null); R.setLog(null); R.setPaused(true); if (R.world) R.world.def.scnId = null;
-  const g = r.minWith && R.world && R.world.targets.find((x) => x.id === r.minWith), who = g ? g.name || (en ? 'no AIS' : 'AIS 없는 배') : null;
+  const who = r.minWith && sgNames && sgNames.has(r.minWith) ? sgNames.get(r.minWith) || (en ? 'no AIS' : 'AIS 없는 배') : null;
   const half = (v) => { const p = String(v).split(' / '); return p.length === 2 ? p[en ? 1 : 0] : String(v); };
   const rows = ev.rows.slice(1).map(([ko, enL, v]) => `<dt>${esc(en ? enL : ko)}</dt><dd>${esc(half(who && r.minWith ? String(v).replace(r.minWith, who) : v))}</dd>`).join('') + (def && def.seed != null ? `<dt>${en ? 'Seed' : '시드'}</dt><dd>${esc(String(def.seed))}</dd>` : ''); /* 같은 시드면 ECDIS와 같은 교통, 다시 하기도 같은 시드 */
   const html = `<div class="result ${ev.pass ? 'ok' : 'ng'}"><b class="verdict">${ev.pass ? (en ? 'PASS' : '합격') : en ? 'NOT PASSED' : '불합격'}</b>

@@ -93,7 +93,8 @@ function pathStep(g, m, t, cur) {
     const rem = m.dir > 0 ? pa.total - L.s : L.s;
     if (t < m.dwellUntil) { g.want.kn = 0; g.want.hdg = hdg; m.baseHdg = hdg; m.baseKn = 0; return; } /* 정박 중: 다음 방향으로 돌아 둠 */
     if (rem <= 0.08) { m.dwellUntil = t + s.dwell; m.dir = -m.dir; g.want.kn = 0; m.baseKn = 0; return; }
-    g.want.hdg = hdg; g.want.kn = Math.min(s.kn, Math.max(2, Math.sqrt(7200 * (g.acc ?? 0.05) * Math.max(0, rem - 0.05))));
+    const kn = Math.min(s.kn, Math.max(2, Math.sqrt(7200 * (g.acc ?? 0.05) * Math.max(0, rem - 0.05))));
+    g.want.hdg = ctsFor(crs, kn, cur); g.want.kn = kn; /* 터미널 앞 감속 중엔 느린 속력으로 보정(더 크게) */
   } else {
     if (L.s >= pa.total - 0.1) m.done = true;
     g.want.hdg = m.done ? g.hdg : hdg; g.want.kn = s.kn;
