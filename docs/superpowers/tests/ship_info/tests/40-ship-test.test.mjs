@@ -104,7 +104,8 @@ export default [
    assert(await p.evaluate(() => document.activeElement && document.activeElement.id) === 'res-h', 'focus');
    const name = await p.textContent('#res-h');
    await p.click('#again'); await p.waitForTimeout(150);
-   assert((await p.textContent('.sub')).includes(name), 'last result');
+   assert((await p.textContent('#last')).includes(name), 'last result');
+   const bg = await p.$eval('#last', e => getComputedStyle(e).backgroundColor); assert(bg !== 'rgba(0, 0, 0, 0)', 'last is a button');
    assert(errors.length === 0, errors.join(' | '));
  })},
  {name:'st-bad-code', fn: () => withApp({hash:'#r=zzzz'}, async p => {
@@ -144,9 +145,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.1.0' && r[1] === '1.1.0' && r[2].includes('1.1.0') && r[3].includes('1.1.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.1.1' && r[1] === '1.1.1' && r[2].includes('1.1.1') && r[3].includes('1.1.1') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.1.0'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.1.1'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -166,6 +167,17 @@ export default [
  {name:'st-payslip-wording', fn: () => withApp({}, async p => {
    const t = await p.evaluate(() => { const q = SHIP_QUIZ.find(a => a.k === 'pay').qs.find(q => q.q.includes('명세서')); return [q.q, ...q.o.map(o => o.t)].join(' '); });
    assert(!/근무지|휴가|상륙|교대/.test(t), t);
+ })},
+ {name:'st-wording', fn: () => withApp({}, async p => {
+   const all = await p.evaluate(() => SHIP_QUIZ.flatMap(a => a.qs.flatMap(q => [q.q, q.h || '', ...q.o.map(o => o.t)])).join(' '));
+   ['브리지', '배멀미', '조선은', '석유회사', '집밥', '선대'].forEach(w => assert(!all.includes(w), w));
+   assert(all.includes('뱃멀미') && all.includes('선교에서'), 'fixed words');
+ })},
+ {name:'st-again-button', fn: () => withApp({}, async p => {
+   await p.click('#go'); await answerAll(p);
+   const r = await p.$eval('#again', e => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, e.getBoundingClientRect().height]; });
+   assert(r[0] !== 'rgba(0, 0, 0, 0)' && r[2] >= 44, r.join(','));
+   assert(contrast(r[1], r[0]) >= 4.5, 'again contrast');
  })},
  {name:'st-images', fn: () => withApp({}, async p => {
    const bad = await p.evaluate(async () => {

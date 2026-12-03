@@ -9,12 +9,12 @@ window.SHIP_QUIZ = [
    {t:'사흘쯤 머물면서 시내 구경도 하는 것', w:{bulk:2,heavy:1}, ev:{bulk:'p0',heavy:'p4'}},
    {t:'짧게 머물고 곧바로 다음 나라 항구로 가는 것', w:{container:2,pctc:2}, ev:{container:'p2',pctc:'p1'}},
    {t:'못 나가도 괜찮다. 배에서 푹 쉬는 것', w:{lng:2,crude:2,lpg:1}, ev:{lng:'c1',crude:'c2',lpg:'c2'}},
-   {t:'그 항구에서 집이 가까워 잠깐 들르는 것', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]},
+   {t:'항구가 집과 가까워 잠깐 집에 다녀오는 것', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]},
   {q:'실습이 끝나고 동기들과 사진을 모은다. 내 휴대폰에 가장 많았으면 하는 사진은?', o:[
    {t:'낯선 항구 도시의 골목과 시장', w:{bulk:2,heavy:1}, ev:{bulk:'p0',heavy:'p4'}},
    {t:'매주 바뀌는 여러 나라 항구 야경', w:{container:2,pctc:2}, ev:{container:'p2',pctc:'p1'}},
    {t:'몇 주째 이어지는 대양 한가운데 노을', w:{crude:2,lpg:1,lng:1}, ev:{crude:'c2',lpg:'p2',lng:'c1'}},
-   {t:'한국 항구에 들어온 날 먹은 집밥', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]},
+   {t:'한국 항구에 들어온 날 가족과 찍은 사진', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]},
   {q:'부두에 붙자마자 하역이 시작됐다. 가장 반가운 소식은?', h:'하역은 배에 실은 화물을 내리거나 싣는 작업이다.', o:[
    {t:'"하역이 며칠 걸린대. 시내에 나갈 수 있겠다"', w:{bulk:2}, ev:{bulk:'p0'}},
    {t:'"반나절이면 끝난대. 다음 항구가 기대된다"', w:{container:2,pctc:2}, ev:{container:'c0',pctc:'c0'}},
@@ -25,7 +25,7 @@ window.SHIP_QUIZ = [
    {t:'몇 달 전에 확정돼야 마음이 놓인다', w:{container:2,lng:2}, ev:{container:'p0',lng:'p6'}},
    {t:'대략만 정해져 있으면 된다. 며칠 밀려도 괜찮다', w:{crude:2,pctc:1,product:1}, ev:{crude:'c5',pctc:'c4'}},
    {t:'다음 항구가 늦게 정해져도 그때그때 재밌다', w:{bulk:2,heavy:2}, ev:{bulk:'c0',heavy:'c1'}},
-   {t:'날짜보다, 길게 타더라도 국내 바다에 있는 게 중요하다', w:{cement:2}, ev:{cement:'c2'}}]},
+   {t:'날짜보다, 길게 타더라도 한국 근처 바다에 있는 게 중요하다', w:{cement:2}, ev:{cement:'c2'}}]},
   {q:'"교대가 2주 밀린다"는 연락을 받았다. 내 생각은?', o:[
    {t:'이런 일이 드문 배로 가고 싶다', w:{container:2,lng:2}, ev:{container:'p5',lng:'p6'}},
    {t:'부두 일정이 바뀌면 그럴 수 있다. 감수한다', w:{crude:2,pctc:1,product:1}, ev:{crude:'c5',pctc:'c4'}},
@@ -51,7 +51,7 @@ window.SHIP_QUIZ = [
    {t:'배에서 내려 버스 한 번이면 집이다', w:{cement:2}, ev:{cement:'p0'}},
    {t:'한국 항구에 들어온 날 바로 내려서 간다', w:{product:2,lpg:2}, ev:{product:'p1',lpg:'p4'}},
    {t:'먼 나라 항구에서 비행기를 갈아타며 하루 넘게 간다', w:{crude:1,bulk:1,pctc:1,heavy:1}, ev:{}},
-   {t:'어디서 내리든 상관없다. 날짜만 미리 정해져 있으면 된다', w:{lng:2,container:2}, ev:{lng:'p6',container:'p5'}}]}]},
+   {t:'먼 곳에서 내려도 괜찮다. 날짜만 미리 알면 비행기 표를 끊어 둔다', w:{lng:2,container:2}, ev:{lng:'p6',container:'p5'}}]}]},
  {k:'pay', g:2, name:'급여와 맞바꿀 것', qs:[
   {q:'선배들이 네 가지 배를 한 줄로 요약해 줬다. 가장 끌리는 배는?', o:[
    {t:'급여가 가장 높은 편. 대신 화물작업 때 며칠은 잠을 거의 못 잔다', w:{crude:2}, ev:{crude:['p0','c0']}},
@@ -69,7 +69,7 @@ window.SHIP_QUIZ = [
    {t:'급여도 복지도 넉넉하다. 공부하고 검사 준비한 만큼 받은 느낌이다', w:{lng:2,lpg:1}, ev:{lng:['p1','c0'],lpg:'c0'}},
    {t:'금액은 적어도 집 가까이에서 번 돈이라 괜찮다', w:{cement:2}, ev:{cement:['p0','c3']}}]}]},
  {k:'study', g:3, name:'공부와 검사', qs:[
-  {q:'선배가 "이 배는 검사가 잦고 공부할 게 많다"고 한다. 나는?', h:'검사는 석유회사나 항만 당국이 배의 안전 상태와 서류를 점검하는 일이다.', o:[
+  {q:'선배가 "이 배는 검사가 잦고 공부할 게 많다"고 한다. 나는?', h:'검사는 화주(화물 주인)나 항만 당국이 배의 안전 상태와 서류를 점검하는 일이다.', o:[
    {t:'오히려 좋다. 기준이 엄격한 배에서 제대로 배우겠다', w:{crude:2,lng:2}, ev:{crude:'c1',lng:'c0'}},
    {t:'검사 준비보다 화물 지식을 깊게 파는 쪽이 끌린다', w:{product:2,lpg:2}, ev:{product:'p4',lpg:'c0'}},
    {t:'처음엔 구조가 단순한 배에서 기본기부터 익히고 싶다', w:{bulk:2,cement:1}, ev:{bulk:'p1'}},
@@ -95,7 +95,7 @@ window.SHIP_QUIZ = [
    {t:'실은 화물에서 불이 나면 끄기 어렵다는 것', w:{pctc:2}, ev:{pctc:'c2'}},
    {t:'먼 나라 정세 때문에 항로가 갑자기 바뀌는 것', w:{crude:2}, ev:{crude:'c3'}},
    {t:'날씨가 거칠면 작은 배가 크게 흔들리는 것', w:{cement:2,product:1}, ev:{cement:'c0',product:'c4'}}]},
-  {q:'입항 전날 밤, 가장 바쁠 것 같은 일은?', h:'계류는 배를 부두에 줄로 묶는 일이다.', o:[
+  {q:'입항 전날 밤, 내가 맡고 싶은 일은?', h:'계류는 배를 부두에 줄로 묶는 일이다.', o:[
    {t:'다음 항구에서 실을 화물 계획과 서류 챙기기', w:{container:2,product:1}, ev:{container:'c3',product:'c3'}},
    {t:'탱크를 비우고 다음 화물을 받을 준비', w:{product:2,lpg:1}, ev:{product:'c0',lpg:'c0'}},
    {t:'계류 준비를 또 한다. 이번 주만 세 번째', w:{cement:2,container:1}, ev:{cement:'c1',container:'c1'}},
@@ -104,9 +104,9 @@ window.SHIP_QUIZ = [
   {q:'승선할 배를 숙소처럼 고른다면?', o:[
    {t:'새로 지은 큰 배. 넓은 방과 쓸 만한 인터넷', w:{lng:2,container:2,crude:1}, ev:{lng:'p2',container:'p1',crude:'p5'}},
    {t:'작아도 선원끼리 가까운 배', w:{cement:2}, ev:{cement:'p5'}},
-   {t:'작은 회사라도 한 사람이 여러 일을 해 보며 크는 배', w:{product:2,heavy:1}, ev:{product:'c5',heavy:'c2'}},
+   {t:'방은 좁아도 여러 일을 해 보며 클 수 있는 배', w:{product:2,heavy:1}, ev:{product:'c5',heavy:'c2'}},
    {t:'좀 오래된 배도 상관없다. 일만 맞으면 된다', w:{bulk:2,cement:1}, ev:{bulk:'c2',cement:'c3'}}]},
-  {q:'배멀미에 대해 솔직하게 말하면?', o:[
+  {q:'뱃멀미에 대해 솔직하게 말하면?', o:[
    {t:'약하다. 흔들림 적은 큰 배가 좋다', w:{lng:2,crude:2,container:1}, ev:{lng:'p5',crude:'p5'}},
    {t:'괜찮다. 작은 배도 문제없다', w:{cement:2,product:1}, ev:{cement:'c0',product:'c4'}},
    {t:'조금 있지만, 화물을 많이 배울 수 있다면 작은 배도 참겠다', w:{product:2}, ev:{product:['p0','c4']}},
@@ -117,7 +117,7 @@ window.SHIP_QUIZ = [
    {t:'넓은 방에서 혼자 푹 쉬기', w:{crude:2,lng:1}, ev:{crude:'p5',lng:'p2'}},
    {t:'다음에 실을 화물 공부를 조금 더', w:{product:2,lpg:1}, ev:{product:'p0',lpg:'p1'}}]}]},
  {k:'pace', g:1, name:'바쁨과 여유', qs:[
-  {q:'어떤 항해 리듬이 가장 나에게 맞을 것 같은가?', h:'계류는 배를 부두에 줄로 묶는 일, 도선은 항구를 잘 아는 도선사가 배에 올라 길을 안내하는 일이다.', o:[
+  {q:'어떤 항해 리듬이 나에게 가장 맞을 것 같은가?', o:[
    {t:'하루 걸러 입항. 바쁘게 감을 익힌다', w:{container:2,cement:2,product:1}, ev:{container:'c1',cement:'c1',product:'c2'}},
    {t:'몇 주 항해하고, 작업은 짧고 굵게', w:{crude:2,lng:2}, ev:{crude:'p4',lng:'c1'}},
    {t:'기항지는 많게, 하역은 빠르게', w:{pctc:2,container:1}, ev:{pctc:'c0'}},
@@ -130,12 +130,12 @@ window.SHIP_QUIZ = [
   {q:'당직이 끝난 뒤의 하루를 고른다면?', h:'당직은 정해진 시간 동안 배의 항해나 기관을 지키는 근무다.', o:[
    {t:'내일 또 입항이라 짧게 자고 바로 준비', w:{container:2,cement:2}, ev:{container:'c1',cement:'c1'}},
    {t:'몇 주째 같은 바다. 규칙적으로 자고 일어난다', w:{crude:2,lpg:1,lng:1}, ev:{crude:'p4',lpg:'p2'}},
-   {t:'들르는 항구는 많지만 하역은 금방 끝난다', w:{pctc:2}, ev:{pctc:'c0'}},
+   {t:'다음 날은 또 다른 나라 항구다. 어디일지 기대하며 쉰다', w:{pctc:2}, ev:{pctc:'c0'}},
    {t:'대기가 길어 책 한 권을 다 읽었다', w:{heavy:2,bulk:1}, ev:{heavy:'p6'}}]}]},
  {k:'market', g:2, name:'고용과 시황', qs:[
   {q:'해운 경기는 오르내린다. 내 첫 배는 어느 쪽에 걸고 싶은가?', h:'시황은 운임과 물동량의 흐름이다.', o:[
    {t:'경기와 덜 상관없이 장기계약에 묶인 배', w:{lng:2,cement:1,bulk:1}, ev:{lng:'p0',cement:'p1',bulk:'p2'}},
-   {t:'지금 회사들이 배를 늘리는 쪽. 꺾이면 줄 수 있다는 건 감수한다', w:{crude:2,pctc:1}, ev:{crude:['p3','c4'],pctc:['p0','c5']}},
+   {t:'지금 회사들이 배를 늘리는 쪽. 경기가 꺾이면 배가 줄 수 있다는 건 감수한다', w:{crude:2,pctc:1}, ev:{crude:['p3','c4'],pctc:['p0','c5']}},
    {t:'실적은 크게 출렁여도 큰 선사로 가는 길이 넓은 쪽', w:{container:2}, ev:{container:['p3','c2']}},
    {t:'사람이 모자라 자리 구하기 쉬운 쪽', w:{cement:2}, ev:{cement:'p3'}}]},
   {q:'동기들이 회사를 고르는 기준을 이야기한다. 나는 어느 쪽?', o:[
@@ -160,11 +160,11 @@ window.SHIP_QUIZ = [
    {t:'다녀온 나라 항구 이름이 빼곡하다', w:{pctc:2,container:1}, ev:{pctc:'p1',container:'p2'}},
    {t:'이름도 낯선 특수한 배들을 타 봤다', w:{heavy:2}, ev:{heavy:'p3'}}]}]},
  {k:'company', g:2, name:'회사 규모와 역할', qs:[
-  {q:'어떤 회사에서 일하고 싶은가?', h:'작은 회사는 학교 실습 협약이 없거나 선내 복지가 부족한 곳도 있어 지원 전에 확인하는 게 좋다.', o:[
+  {q:'어떤 회사에서 일하고 싶은가?', o:[
    {t:'급여와 복지가 탄탄한 곳', w:{lng:2,crude:1}, ev:{lng:'p1',crude:'p0'}},
    {t:'작은 회사라도 한 사람이 여러 일을 맡아 빨리 크는 곳', w:{product:2}, ev:{product:['c5','c6']}},
-   {t:'선원 몇 명이 가족처럼 지내는 작은 배', w:{cement:2}, ev:{cement:'p5'}},
-   {t:'고를 회사는 적어도 아무나 못 하는 희소한 분야', w:{heavy:2,lpg:1}, ev:{heavy:['p0','c0'],lpg:'c3'}}]},
+   {t:'선원끼리 가족처럼 지내는 작은 회사', w:{cement:2}, ev:{cement:'p5'}},
+   {t:'회사 수는 적어도 아무나 못 하는 희소한 분야의 회사', w:{heavy:2,lpg:1}, ev:{heavy:['p0','c0'],lpg:'c3'}}]},
   {q:'선사 설명회에서 가장 먼저 물어보고 싶은 것은?', o:[
    {t:'교대 주기와 휴가가 얼마나 일정한지', w:{container:2,lng:1}, ev:{container:'p5',lng:'p6'}},
    {t:'어떤 화물을 다뤄 볼 수 있는지', w:{product:2,lpg:1}, ev:{product:'p0',lpg:'p1'}},
@@ -178,17 +178,17 @@ window.SHIP_QUIZ = [
    {t:'새 기술보다 구조가 단순한 배에서 기본기가 먼저다', w:{bulk:2,cement:1}, ev:{bulk:'p1',cement:'p2'}}]},
   {q:'"요즘 배는 새 기술이 많다"는 말에 가장 먼저 드는 생각은?', o:[
    {t:'새로 지은 배의 최신 설비를 직접 써 보고 싶다', w:{lng:2,container:1}, ev:{lng:'p2',container:'p1'}},
-   {t:'화물에서 나는 새로운 종류의 화재도 배워서 대비하면 된다', w:{pctc:2}, ev:{pctc:'c2'}},
-   {t:'정부 지원으로 새 배로 바뀌어 가는 선대에 들어가고 싶다', w:{cement:2}, ev:{cement:'p4'}},
+   {t:'처음 보는 종류의 화물 화재도 배워서 대비하면 된다', w:{pctc:2}, ev:{pctc:'c2'}},
+   {t:'정부 지원으로 배를 새로 바꿔 가는 회사에 들어가고 싶다', w:{cement:2}, ev:{cement:'p4'}},
    {t:'설비가 좀 오래돼도 괜찮다. 손으로 익히는 게 낫다', w:{bulk:2}, ev:{bulk:'c2'}}]}]},
  {k:'weather', g:4, name:'날씨와 조선', qs:[
-  {q:'태풍 예보가 떴다. 그나마 나은 상황은?', h:'조선은 배를 부리는 일이다.', o:[
+  {q:'태풍 예보가 떴다. 그나마 나은 상황은?', o:[
    {t:'큰 배라 덜 흔들린다. 대신 몇 주째 대양 위', w:{lng:2,crude:1}, ev:{lng:'p5',crude:'p5'}},
    {t:'바람을 많이 받는 높은 배로 조심조심 입항한다', w:{pctc:2}, ev:{pctc:'c3'}},
    {t:'항구 앞에서 날씨가 풀릴 때까지 기다린다. 휴가가 밀릴 수도 있다', w:{cement:2}, ev:{cement:'c4'}},
    {t:'작은 배라 많이 흔들려도 그만큼 바다를 몸으로 배운다', w:{product:2,cement:1}, ev:{product:'c4',cement:'c0'}}]},
-  {q:'브리지에서 가장 해 보고 싶은 일은?', h:'브리지는 배를 조종하는 선교, 곧 배의 조종실이다.', o:[
-   {t:'바람을 많이 받는 큰 배를 부두에 붙이는 까다로운 조선', w:{pctc:2}, ev:{pctc:'c3'}},
+  {q:'선교에서 가장 해 보고 싶은 일은?', h:'선교는 배를 조종하는 곳이다. 접안은 배를 부두에 대는 일이다.', o:[
+   {t:'바람을 많이 받는 큰 배를 부두에 붙이는 까다로운 접안 조종', w:{pctc:2}, ev:{pctc:'c3'}},
    {t:'같은 구간을 자주 오가며 입출항 감각을 빨리 익히기', w:{cement:2,container:1}, ev:{cement:'p2',container:'p2'}},
    {t:'바다 위 한 자리에 배를 세워 두는 일', w:{heavy:2}, ev:{heavy:'p0'}},
    {t:'입항은 드물게, 나머지는 몇 주씩 이어지는 대양 항해 당직', w:{crude:2,lpg:1}, ev:{crude:'p4',lpg:'p2'}}]}]},
