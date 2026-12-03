@@ -1,0 +1,68 @@
+import { withPage, assert, contrast } from '../lib.mjs';
+
+export default [
+ {name:'quiz-data-refs', fn: () => withPage({}, async (p, errors) => {
+   const bad = await p.evaluate(() => {
+     const out = [];
+     if (QUIZ.length !== 9) out.push('axes '+QUIZ.length);
+     QUIZ.forEach((ax, ai) => {
+       if (ax.qs.length !== 2) out.push(ax.k+' qs '+ax.qs.length);
+       ax.qs.forEach((q, qi) => {
+         if (q.o.length !== 4) out.push(ax.k+qi+' opts '+q.o.length);
+         q.o.forEach((o, oi) => {
+           Object.keys(o.w).forEach(id => { if (!TYPE_BY_ID[id]) out.push('w '+id); });
+           Object.entries(o.ev).forEach(([id, v]) => {
+             const t = TYPE_BY_ID[id]; if (!t){ out.push('ev '+id); return; }
+             if (!o.w[id]) out.push('ev without w '+ax.k+qi+oi+' '+id);
+             [].concat(v).forEach(r => {
+               const arr = r[0] === 'p' ? t.pros : r[0] === 'c' ? t.cons : null;
+               if (!arr || !arr[+r.slice(1)]) out.push('ref '+id+' '+r);
+             });
+           });
+         });
+       });
+     });
+     return out;
+   });
+   assert(bad.length === 0, bad.join(', '));
+   assert(errors.length === 0, errors.join(' | '));
+ })},
+ {name:'quiz-score-basic', fn: () => withPage({}, async p => {
+   const r = await p.evaluate(() => ({
+     ok: quizValid('000000000'), short: quizValid('00000000'), z: quizValid('00000000z'), eight: quizValid('800000000'),
+     nul: quizScore('zz'), s: quizScore('000000000')
+   }));
+   assert(r.ok && !r.short && !r.z && !r.eight, 'valid');
+   assert(r.nul === null, 'null');
+   assert(r.s.length === 9, 'len '+r.s.length);
+   for (let i = 0; i < r.s.length; i++){
+     assert(r.s[i].pct >= 0 && r.s[i].pct <= 100, 'range');
+     if (i) assert(r.s[i-1].pct >= r.s[i].pct, 'order');
+   }
+ })},
+ {name:'quiz-balance', fn: () => withPage({}, async p => {
+   const c = await p.evaluate(() => {
+     const cnt = {}; let seed = 7;
+     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+     for (let n = 0; n < 20000; n++){
+       let a = ''; for (let i = 0; i < 9; i++) a += Math.floor(rnd() * 8);
+       const id = quizScore(a)[0].id; cnt[id] = (cnt[id] || 0) + 1;
+     }
+     return cnt;
+   });
+   const ids = ['lng','lpg','crude','container','pctc','bulk','product','cement','heavy'];
+   ids.forEach(id => assert(c[id] > 0, 'never top: '+id+' '+JSON.stringify(c)));
+   ids.forEach(id => assert(c[id] < 8000, 'too often: '+id+' '+JSON.stringify(c)));
+ })},
+ {name:'quiz-evidence', fn: () => withPage({}, async p => {
+   const r = await p.evaluate(() => {
+     const id = quizScore('000000000')[0].id, t = TYPE_BY_ID[id];
+     const e = quizEvidence('000000000', id);
+     return { e, okP: e.pros.every(x => t.pros.includes(x)), okC: e.cons.every(x => t.cons.includes(x)) };
+   });
+   assert(r.e.cons.length === 2, 'cons '+r.e.cons.length);
+   assert(r.e.pros.length >= 1 && r.e.pros.length <= 3, 'pros '+r.e.pros.length);
+   assert(r.e.picks.length >= 1 && r.e.picks.length <= 3, 'picks');
+   assert(r.okP && r.okC, 'sentences not from TYPES');
+ })},
+];
