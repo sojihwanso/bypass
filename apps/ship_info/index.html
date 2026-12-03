@@ -710,54 +710,8 @@ footer .readme-h{display:block;margin-bottom:10px}
 .qz-card h2{font-size:17px;margin:2px 0 6px;color:var(--qz-ink)}
 .qz-card-kick{margin:0;font-size:12.5px;font-weight:700;color:var(--qz-kick)}
 .qz-card-d{margin:0;font-size:14px;color:var(--qz-ink)}
-.qz-card .qz-last{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--qz-ink)}
 .qz-card-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:var(--r-in);background:var(--qz-btn);color:var(--qz-btn-ink);font-weight:700;font-size:14px;text-decoration:none}
 .qz-card-btn:hover{filter:brightness(1.08)}
-.qz{max-width:760px;margin:0 auto;padding:24px}
-.qz-kick{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--accent)}
-.qz-title{margin:0 0 10px;font-size:26px;line-height:1.3}
-.qz-intro p{margin:0}
-.qz-facts{margin:12px 0 20px;padding-left:18px;color:var(--muted)}
-.qz-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
-.qz-bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin:8px 0 18px}
-.qz-bar span{display:block;height:100%;background:var(--accent-bg);transition:width .25s}
-#qz-q{font-size:20px;line-height:1.45;margin:0 0 10px;outline:none}
-#qz-res-h{outline:none}
-.qz-h{margin:0 0 16px;padding:10px 12px;background:var(--paper);border-radius:var(--r-in);font-size:14px;color:var(--muted)}
-.qz-h b{color:var(--ink);margin-right:6px}
-.qz-opts{display:grid;gap:10px}
-.qz-o{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px;text-align:left;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-in);cursor:pointer}
-.qz-o:hover{border-color:var(--accent);background:var(--soft)}
-.qz-k{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:var(--r-tag);font-size:13px;color:var(--muted)}
-.qz-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
-.qz-step{animation:qz-in .22s ease-out}
-@keyframes qz-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.qz-top{display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
-.qz-top h2{margin:0;font-size:26px;line-height:1.3}
-.qz-top .qz-sub{margin:2px 0 0;color:var(--muted);font-size:14px}
-.qz-pct{margin-left:auto;text-align:right;flex:none}
-.qz-pct b{display:block;font-size:28px;line-height:1.2;color:var(--accent)}
-.qz-pct small{color:var(--muted);font-size:12px}
-.qz-res h3{font-size:15px;margin:20px 0 8px}
-.qz-res ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.qz-why li{font-size:14px}
-.qz-why .qz-qq{display:block;color:var(--muted);font-size:13px}
-.qz-pros li,.qz-cons li{position:relative;padding-left:20px;font-size:14px}
-.qz-pros li::before{content:"+";position:absolute;left:4px;color:var(--plus);font-weight:700}
-.qz-cons li::before{content:"−";position:absolute;left:4px;color:var(--minus);font-weight:700}
-.qz-more a{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;align-items:center;gap:10px;min-height:40px;padding:6px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
-.qz-more a:hover span:first-child{color:var(--accent)}
-.qz-more .qz-bar{margin:0}
-.qz-more b{text-align:right}
-.qz-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.qz-note{margin:14px 0 0}
-@media (prefers-reduced-motion: reduce){.qz-step{animation:none}.qz-bar span{transition:none}}
-@media (max-width:640px){
-  .qz{padding:18px 16px}.qz-title{font-size:22px}#qz-q{font-size:18px}
-  .qz-top{flex-wrap:wrap}.qz-top h2{font-size:22px}.qz-pct{margin-left:0;text-align:left}
-  .qz-more a{grid-template-columns:minmax(0,1fr) 70px 44px}
-  .qz-acts .btn{flex:1 1 auto;text-align:center;min-height:44px}
-}
 </style>
 </head>
 <body>
@@ -779,7 +733,7 @@ footer .readme-h{display:block;margin-bottom:10px}
         <span id="m-count"></span>
         <a class="cmp-top" href="#compare" id="cmp-top">비교 <small id="cmp-n"></small></a>
         <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.11.0</button>
+        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.12.0</button>
         <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
       </div>
     </div>
@@ -825,12 +779,11 @@ footer .readme-h{display:block;margin-bottom:10px}
       <div class="home-main">
       <section class="qz-card" id="quiz-card" aria-labelledby="qz-card-h">
         <div class="qz-card-t">
-          <p class="qz-card-kick">미니 테스트 · 15문항 · 약 7분</p>
+          <p class="qz-card-kick">미니 테스트 · 12문항 · 약 6분</p>
           <h2 id="qz-card-h">나에게 어울리는 선종 찾기</h2>
           <p class="qz-card-d">승선 장면에 답하면 어울리는 선종과 그 근거, 감수할 점을 장단점 자료에서 골라 드립니다.</p>
-          <p class="qz-last" hidden></p>
         </div>
-        <a class="qz-card-btn" id="quiz-cta" href="#quiz">테스트 시작<span aria-hidden="true"> →</span></a>
+        <a class="qz-card-btn" id="quiz-cta" href="/apps/ship_test/">테스트 시작<span aria-hidden="true"> →</span></a>
       </section>
       <section class="sheet types" aria-labelledby="types-h">
         <div class="card-h"><h2 id="types-h">선종</h2><span class="note">별표는 즐겨찾기, 오른쪽 체크는 선종 비교</span></div>
@@ -973,7 +926,6 @@ footer .readme-h{display:block;margin-bottom:10px}
   <div class="view" id="v-dir" hidden></div>
 
   <!-- 선종 찾기 -->
-  <div class="view" id="v-quiz" hidden></div>
 
   <!-- 제보 게시판 -->
   <div class="view" id="v-board" hidden>
@@ -1103,10 +1055,11 @@ footer .readme-h{display:block;margin-bottom:10px}
       <li><span class="lines"><span>이 사이트는 개인이 만든 자료 모음이며 회사나 학교와 관계가 없습니다.</span><span>틀린 내용은 정보 제보 게시판으로 알려 주시기 바랍니다.</span></span></li>
     </ul>
     </div>
-    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.11.0 · TEAM BYPASS</button></p>
+    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.12.0 · TEAM BYPASS</button></p>
   </div>
 </footer>
 
+<script src="data/types.js"></script>
 <script>
 /* ---------- 선종 기호 (선박 단면 그림) ---------- */
 const HULL = '<path d="M2 19.5h44l-4.5 6H7z"/><rect x="38" y="10" width="6" height="9.5"/>';
@@ -1126,238 +1079,8 @@ function sym(id, cls){
 }
 
 /* 순서: 일반적으로 선호된다는 순서 (가스선, 원유선, 컨테이너선, 자동차운반선, 벌크선, 석유제품과 케미컬선 ...) */
-const TYPES = [
- {id:'lng', name:'LNG선', short:'영하 162도로 액화한 천연가스를 나르는 배',
-  pros:['장기계약 위주라 회사 수익과 고용이 안정적이다.','급여와 복지가 상위권이라는 평이 많다.','신조선 비중이 높아 설비가 최신이고 거주 공간이 넓다.','가스선 경력은 희소해서 나중에 육상직이나 다른 회사로 옮길 때도 유리하다.','LNG 이중연료 추진선이 늘면서 연료 취급 자격과 경력이 쌓인 사관의 가치가 오르는 중이다.','신조 대형선이 많아 흔들림이 적고 선내 설비가 잘 갖춰졌다는 후기가 있다.','선원 교대 주기가 비교적 일정한 편이다.'],
-  cons:['검사 기준이 엄격하고 공부할 내용이 많다.','터미널 접안이 24시간 안에 끝나는 경우가 많아 상륙을 기대하기 어렵다는 실습 후기가 있다.','입거하면 한 달 가까이 도크에 머물기도 한다.','경력 없이 중간에 들어가기 어렵다는 말이 많아 실습이나 첫 배 선택이 중요하다.','블라인드에는 LNG선을 노린다면 IGF코드 교육을 미리 받아 두라는 조언이 있다. 준비 없이 지원하면 서류에서 밀릴 수 있다.']},
- {id:'lpg', name:'LPG선/가스선', short:'LPG, 암모니아 같은 액화가스를 나르는 배',
-  pros:['가스선 경력이 생겨 LNG선으로 옮기기 수월하다는 이야기가 많다.','암모니아, 메탄올 같은 신연료 화물을 일찍 경험할 수 있다.','VLGC는 원양 장거리 항로라 항해 경험을 넓게 쌓을 수 있다.','가스선 교육을 이수한 사관을 찾는 회사가 많아 LNG선으로 옮기는 발판이 된다.','한중일 근해를 도는 소형 가스선은 한국에 자주 들어와 교대 일정을 잡기 쉬운 편이다.'],
-  cons:['냉동, 가압 방식에 따라 화물 작업이 복잡하고 공부할 내용이 많다.','암모니아 같은 독성 화물은 안전 절차가 까다롭다.','가스 터미널은 외곽에 있어 상륙이 어려운 편이다.','국내 선사 수가 적어 선택지가 좁고, 일부는 외국 선주의 배를 관리하는 구조다.']},
- {id:'crude', name:'원유운반선', short:'VLCC 등으로 중동 원유를 정유사까지 나르는 탱커',
-  pros:['탱커는 다른 선종보다 급여가 높은 편이라는 의견이 많다.','블라인드에는 항해사 월급이 600만~700만 원 수준이라는 언급이 있다. 회사와 직급에 따라 차이가 크다.','VLCC 경력은 이직할 때 인정받기 좋다.','장금상선, 팬오션 등이 2026년에 VLCC를 크게 늘려 자리가 많아지고 있다.','정유사 장기계약 선박은 항로가 단순하고 일정이 일정한 편이다.','대형선이라 거주 공간이 넓고 선내 생활 환경이 좋은 편이다.'],
-  cons:['화물 작업이 진행되는 2~3일은 1항사를 중심으로 잠을 거의 못 잔다는 후기가 있다.','오일 메이저 검사(SIRE)와 항만국 검사가 잦고 기준이 엄격하다.','원유 터미널이 도심에서 멀어 상륙하기 어렵다.','중동 정세 같은 지정학 위험에 그대로 노출된다. 호르무즈 사태 이후 일정과 항로가 갑자기 바뀌는 일도 있다.','운임이 내려가는 국면에서는 선사가 선대를 줄이거나 중고선을 팔 수 있어 호황기 채용 규모가 계속된다고 단정하기 어렵다.','교대가 터미널 일정과 항로 변경에 영향을 받아 휴가 시점이 밀리는 경우가 있다.']},
- {id:'container', name:'컨테이너선', short:'규격 컨테이너를 정해진 스케줄로 나르는 정기선',
-  pros:['스케줄이 미리 정해져 있어 교대와 휴가 시기를 예측하기 쉽다.','대형선은 신조선 비중이 높고 거주 공간, 인터넷 같은 선내 환경이 좋은 편이라는 평이 많다.','여러 나라 항구에 기항해서 다양한 입출항 경험을 빨리 쌓을 수 있다.','커뮤니티에서는 컨테이너선 경력자가 HMM 같은 국적 대형선사로 옮기기 유리하다는 이야기가 자주 나온다.','업무 강도가 비교적 낮고 하역 작업 시 항해사들의 부담이 비교적 적다.','선원 교대 주기가 비교적 일정한 편이다.'],
-  cons:['크레인 하역이 빨라 정박 시간이 짧고 상륙할 틈이 거의 없다는 말이 많다.','입출항이 잦아 계류, 도선, 당직 부담이 크다. 한중일 근해선은 하루 걸러 입항하기도 한다.','운임 변동이 커서 회사 실적이 해마다 크게 출렁인다.','적재 계획과 고박, 위험물 컨테이너 확인 등 항구마다 챙길 서류와 작업이 많다.','신조선 인도가 이어지면서 2027년에는 선복 과잉 우려가 크다는 전망이 나와 호황이 길게 가지 않을 수 있다.','정기선이라 항로가 고정돼 있어 같은 항구를 반복해서 도는 단조로움을 꼽는 사람도 있다.']},
- {id:'pctc', name:'자동차운반선', short:'완성차와 중장비를 굴려서 싣는 RoRo선',
-  pros:['시황이 좋아 현대글로비스 등이 선대를 계속 늘리고 있다.','기항 항구가 많아 여러 나라를 다녀볼 수 있다.','업무 강도가 비교적 낮고 하역 작업 시 항해사들의 부담이 비교적 적다.','대형 화주 계열 선사는 장기 운송계약이 깔려 있어 물량이 안정적이다.'],
-  cons:['기항지가 많고 하역이 빨라 정박 시간이 짧다.','차량 고박 확인 같은 갑판 작업이 계속 이어진다.','차량 화재, 특히 전기차 화재 대응이 큰 부담이다.','선체가 높고 넓어 바람 영향을 많이 받아 조선이 까다롭다.','선원 교대 주기가 일정하지 않은 경향이 있다.','완성차 물량이 줄거나 중국 수출이 꺾이면 시황이 바로 흔들릴 수 있다.']},
- {id:'bulk', name:'벌크선', short:'철광석, 석탄, 곡물을 포장 없이 화물창에 싣는 배',
-  pros:['하역 시간이 길고 대도시 항구에 기항하는 경우가 많아 상륙 기회가 다른 선종보다 많다는 평이다.','구조가 비교적 단순해서 첫 배로 배우기 무난하다는 의견이 많다.','포스코, 한전, 가스공사 같은 화주와 맺은 장기 전용선은 항로와 일정이 안정적이다.','선내 작업으로 인한 수당을 많이 받을 수 있다.','건화물 운임이 11월 들어 오르는 등 시황이 받쳐 주는 시기에는 승선 일자리가 늘어난다.'],
-  cons:['부정기선은 다음 항구가 늦게 정해져 일정 예측이 어렵다.','화물이 바뀔 때마다 하는 화물창 청소(홀드 클리닝)가 고되다는 이야기가 많다.','회사에 따라 노후선 비중이 높을 수 있다. 면접 전에 선령을 확인한다.','벌크만 타다가 탱커나 가스선으로 옮기려면 추가 교육과 경력이 필요하다는 말이 있다.','급여가 타 선종에 비해서 적은 편이다.','업무 난이도가 비교적 낮아 운항급 해기사(2, 3항기사)들은 빠르게 외국인으로 대체되는 추세다.','노후선에서는 정비와 청소 작업이 몰려 휴식 시간이 줄어든다는 이야기가 있다.']},
- {id:'product', name:'석유제품선/케미컬선', short:'휘발유, 경유, 화학제품을 나르는 중소형 탱커',
-  pros:['화물 종류가 다양해서 배울 것이 많고 탱커 경력으로 인정받는다.','근해 노선이 많아 한국에 자주 들어오는 배가 있다.','일본 선주와 오래 관리 계약을 이어 온 회사가 많아 관리선사 일자리가 꾸준하다.','이 경력으로 큰 탱커나 가스선으로 옮겨 가는 사람이 많다.','케미컬 경력은 화물 지식이 두꺼워 면접에서 강점이 된다는 평이 있다.'],
-  cons:['화물을 바꿀 때마다 탱크 세정과 가스 프리 작업이 따라와 일이 많다.','독성과 인화성 화물이 많아 보호구 착용과 안전 절차가 까다롭다.','근해선은 입출항이 잦아 휴식 시간이 쪼개진다.','검사가 많고 서류 작업 부담이 크다.','배가 작아 흔들림이 크고 거주 설비가 대형선보다 떨어진다는 평이 있다.','소규모 선사가 많아 사관 한 명이 맡는 일의 범위가 넓고 다양한 일을 겪게 된다.','회사 규모가 작은 곳은 선내 인터넷 등 복지가 대형 선사들에 비해 부족한 편이다.']},
- {id:'cement', name:'시멘트선/연안선', short:'시멘트 전용선 등 국내 연안을 도는 배',
-  pros:['국내 연안만 다녀서 집과 가깝고 휴가 이동이 편하다.','시멘트 회사와의 장기 용선이라 일감이 안정적이다.','같은 구간을 반복해서 항해 감각을 빨리 익힐 수 있다.','내항 해기사가 부족해 외국인 해기사 도입까지 검토될 정도라 자리를 구하기는 쉬운 편이다.','정부가 연안선박 현대화 펀드와 친환경선박 건조 지원을 늘리고 있어 선대 교체가 이어질 전망이다.','선원 수가 적은 소형선이라 같이 일하는 사람들과 가까워지기 쉽다는 평이 있다.'],
-  cons:['배가 작아 흔들림이 크고 거주 설비가 대형선보다 부족하다.','짧은 구간을 오가서 입출항이 매우 잦다.','회사에 따라 승선 기간이 길다. 박람회 자료 기준 삼표시멘트해운은 10개월, 동주해운은 6~10개월 승선에 휴가 2개월이다.','외항선보다 급여가 낮은 편이고 연안선은 노후선 비중이 높다는 지적이 있다.','악천후에는 입항이 막혀 대기하는 시간이 길어지고, 휴가 일정이 틀어질 수 있다.','외항 경력으로 이어지지 않아 나중에 대형선사로 옮길 때 경력 인정이 제한될 수 있다.']},
- {id:'heavy', name:'중량물선/특수선', short:'플랜트 모듈, 해상풍력 설비를 나르는 특수 선박',
-  pros:['DP 운용 같은 희소한 경력을 쌓을 수 있다.','해상풍력, 해저 케이블 사업이 늘면서 수요가 커지고 있다.','프로젝트마다 화물과 작업이 달라 배울 것이 많다.','STX오션서비스처럼 쇄빙 연구선, 방제선, 해상풍력 지원선(CTV)까지 관리하는 회사도 있어 경험 폭이 넓다.','프로젝트가 길어지면 한 지역에 오래 머물러 상륙 기회가 생기기도 한다.','경력이 쌓이면 해양 플랜트와 해양 건설 쪽 육상직으로 옮길 길도 열린다.','전반적으로 항해 시간과 대기 시간이 길어 여유로운 승선을 할 수 있다.'],
-  cons:['국내 회사 수가 적어 선택지가 좁다.','프로젝트 단위로 움직여 일정이 불규칙하다.','특수 작업이 많아 처음 적응하는 데 시간이 걸린다.','소규모 회사가 많아 실습 협약이 없는 곳도 있다. 지원 전에 학교 실습 인정 여부를 확인한다.','프로젝트가 끊기면 승선이 비는 기간이 생길 수 있고, 계약직 비중이 높은 편이다.','DP 자격과 경력을 요구하는 자리가 많아 신입이 바로 들어가기 어렵다.']}
-];
+const TYPES = window.SHIP_TYPES;
 const TYPE_BY_ID = Object.fromEntries(TYPES.map(t=>[t.id,t]));
-const QUIZ = [
- {k:'land', name:'상륙과 정박', qs:[
-  {q:'6주 만에 입항했다. 항구에 머무는 동안 가장 바라는 것은?', h:'컨테이너선·자동차선은 하역이 빨라 정박이 짧고, 가스·원유 터미널은 도심에서 멀다. 벌크선은 하역이 길고 대도시 항구가 많은 편이다.', o:[
-   {t:'사흘쯤 머물면서 시내 구경도 하는 것', w:{bulk:2,heavy:1}, ev:{bulk:'p0',heavy:'p4'}},
-   {t:'짧게 머물고 곧바로 다음 나라 항구로 가는 것', w:{container:2,pctc:2}, ev:{container:'p2',pctc:'p1'}},
-   {t:'못 나가도 괜찮다. 배에서 푹 쉬는 것', w:{lng:2,crude:2,lpg:1}, ev:{lng:'c1',crude:'c2',lpg:'c2'}},
-   {t:'그 항구가 한국이라 집에 잠깐 들르는 것', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]},
-  {q:'실습이 끝나고 동기들과 사진을 모은다. 내 폰에 가장 많았으면 하는 사진은?', o:[
-   {t:'낯선 항구 도시의 골목과 시장', w:{bulk:2,heavy:1}, ev:{bulk:'p0',heavy:'p4'}},
-   {t:'매주 바뀌는 여러 나라 항구 야경', w:{container:2,pctc:2}, ev:{container:'p2',pctc:'p1'}},
-   {t:'몇 주째 이어지는 대양 한가운데 노을', w:{crude:2,lpg:1,lng:1}, ev:{crude:'c2',lpg:'p2',lng:'c1'}},
-   {t:'한국 항구에 들어온 날 먹은 집밥', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]}]},
- {k:'sched', name:'일정과 휴가', qs:[
-  {q:'휴가 날짜는 어떻게 정해지는 게 편한가?', h:'컨테이너선 같은 정기선과 장기계약 LNG선은 교대 주기가 비교적 일정하다. 부정기 벌크선이나 특수선은 다음 항구가 늦게 정해진다.', o:[
-   {t:'몇 달 전에 확정돼야 마음이 놓인다', w:{container:2,lng:2}, ev:{container:'p0',lng:'p6'}},
-   {t:'대략만 정해져 있으면 된다. 며칠 밀려도 괜찮다', w:{crude:2,pctc:1,product:1}, ev:{crude:'c5',pctc:'c4'}},
-   {t:'다음 항구가 늦게 정해져도 그때그때 재밌다', w:{bulk:2,heavy:2}, ev:{bulk:'c0',heavy:'c1'}},
-   {t:'날짜보다, 길게 타더라도 국내 바다에 있는 게 중요하다', w:{cement:2}, ev:{cement:'c2'}}]},
-  {q:'"교대가 2주 밀린다"는 연락을 받았다. 내 생각은?', o:[
-   {t:'이런 일이 드문 배로 가고 싶다', w:{container:2,lng:2}, ev:{container:'p5',lng:'p6'}},
-   {t:'터미널 일정이 바뀌면 그럴 수 있다. 감수한다', w:{crude:2,pctc:1,product:1}, ev:{crude:'c5',pctc:'c4'}},
-   {t:'원래 일정이 유동적인 배라면 괜찮다', w:{bulk:2,heavy:2}, ev:{bulk:'c0',heavy:'c1'}},
-   {t:'차라리 처음부터 길게 타고 휴가를 길게 받는 편이 낫다', w:{cement:2}, ev:{cement:'c2'}}]}]},
- {k:'home', name:'집과의 거리', qs:[
-  {q:'어느 바다에서 일하고 싶은가?', h:'연안선은 집과 가깝지만 회사에 따라 6~10개월 이어서 승선하기도 하고, 외항 경력으로 바로 이어지지 않는다.', o:[
-   {t:'한국 연안. 집에서 몇 시간 거리', w:{cement:2}, ev:{cement:['p0','c5']}},
-   {t:'한중일 근해. 한국에 자주 들어오는 배', w:{product:2,lpg:2,container:1}, ev:{product:'p1',lpg:'p4',container:'c1'}},
-   {t:'대양 횡단. 몇 주씩 항해한다', w:{crude:2,lng:1,lpg:1,bulk:1}, ev:{lpg:'p2'}},
-   {t:'세계 어디든, 일 따라 간다', w:{heavy:2,pctc:1,bulk:1}, ev:{heavy:'p3',pctc:'p1'}}]},
-  {q:'가족이 "한 달에 한 번은 얼굴 볼 수 있니?"라고 묻는다. 내 대답은?', o:[
-   {t:'매달은 어려워도 한국 바다에 있으니 휴가 땐 금방 갈게', w:{cement:2}, ev:{cement:['p0','c2']}},
-   {t:'한국에 자주 들어오는 배로 갈게', w:{product:2,lpg:2}, ev:{product:'p1',lpg:'p4'}},
-   {t:'몇 달 기다려 줘. 대신 휴가 때 길게 있을게', w:{lng:2,crude:2,container:1}, ev:{lng:'p6',container:'p5'}},
-   {t:'일 따라 한 지역에 오래 있을 수도 있어. 그래도 가 볼래', w:{heavy:2,bulk:1}, ev:{heavy:['p4','c1'],bulk:'c0'}}]}]},
- {k:'pay', name:'급여와 맞바꿀 것', qs:[
-  {q:'선배들이 네 가지 배를 한 줄로 요약해 줬다. 가장 끌리는 배는?', o:[
-   {t:'급여 최상위. 대신 화물작업 2~3일은 거의 밤샘', w:{crude:2}, ev:{crude:['p0','c0']}},
-   {t:'급여·복지 상위권. 대신 공부와 검사가 많다', w:{lng:2,lpg:1}, ev:{lng:['p1','c0'],lpg:'c0'}},
-   {t:'급여는 적은 편. 대신 상륙이 많고 배우기 쉽다', w:{bulk:2,pctc:1}, ev:{bulk:['p0','c4'],pctc:'p2'}},
-   {t:'급여는 낮은 편. 대신 집이 가깝다', w:{cement:2}, ev:{cement:['p0','c3']}}]},
-  {q:'선배가 "첫 배는 ○○ 보고 고르라"고 했다. 나라면 ○○에 무엇을 넣을까?', o:[
-   {t:'급여. 일단 많이 받는 배', w:{crude:2,lng:1}, ev:{crude:'p0',lng:'p1'}},
-   {t:'선내 생활. 넓은 방과 쓸 만한 인터넷', w:{container:2,lng:1,crude:1}, ev:{container:'p1',lng:'p2',crude:'p5'}},
-   {t:'배울 거리. 화물과 작업이 다양한 배', w:{product:2,heavy:2}, ev:{product:'p0',heavy:'p2'}},
-   {t:'사람. 선원끼리 가까운 작은 배', w:{cement:2}, ev:{cement:'p5'}}]}]},
- {k:'study', name:'공부와 검사', qs:[
-  {q:'선배가 "이 배는 검사가 잦고 공부할 게 많다"고 한다. 나는?', h:'원유선은 석유회사 검사(SIRE)와 항만국 검사가 잦고 기준이 엄격하며, 케미컬선도 검사와 서류 부담이 크다. LNG선 역시 검사 기준이 엄격하다는 평이 많다.', o:[
-   {t:'오히려 좋다. 기준이 엄격한 배에서 제대로 배우겠다', w:{crude:2,lng:2}, ev:{crude:'c1',lng:'c0'}},
-   {t:'검사 준비보다 화물 지식을 깊게 파는 쪽이 끌린다', w:{product:2,lpg:2}, ev:{product:'p4',lpg:'c0'}},
-   {t:'처음엔 구조가 단순한 배에서 기본기부터 익히고 싶다', w:{bulk:2,cement:1}, ev:{bulk:'p1'}},
-   {t:'검사보다 매번 다른 특수 작업을 배우는 쪽이 끌린다', w:{heavy:2}, ev:{heavy:'p2'}}]},
-  {q:'방학에 IGF코드 교육을 들어 두면 좋다는 말을 들었다. 나는?', h:'IGF코드는 LNG처럼 가스나 인화점이 낮은 연료를 쓰는 배에 적용되는 국제 규정이다. DP는 배를 바다 위 한 자리에 자동으로 붙잡아 두는 장치로, 특수선에서 쓴다.', o:[
-   {t:'기꺼이 듣는다. 이력서에 쓸 거다', w:{lng:2,lpg:1}, ev:{lng:'c4',lpg:'p3'}},
-   {t:'그보다 화물 지식 교육이 더 끌린다', w:{product:2,crude:1}, ev:{product:'p4'}},
-   {t:'추가 교육 없이 바로 탈 수 있는 배가 좋다', w:{bulk:2,cement:1,container:1}, ev:{bulk:'p1',cement:'p3'}},
-   {t:'DP처럼 더 희소한 자격이라면 듣겠다', w:{heavy:2}, ev:{heavy:['p0','c5']}}]}]},
- {k:'work', name:'몸 쓰는 일', qs:[
-  {q:'어떤 고생이 차라리 낫나?', h:'홀드 클리닝은 화물창 청소, 가스 프리는 탱크 안 가스를 빼서 사람이 들어갈 수 있게 하는 작업, 고박은 화물을 단단히 묶어 두는 일이다.', o:[
-   {t:'홀드 클리닝으로 온몸이 먼지투성이', w:{bulk:2}, ev:{bulk:'c1'}},
-   {t:'보호구를 입고 탱크 세정과 가스 프리', w:{product:2,lpg:1}, ev:{product:'c0',lpg:'c1'}},
-   {t:'화물작업 2~3일 동안 거의 밤샘', w:{crude:2}, ev:{crude:'c0'}},
-   {t:'수천 대 차량의 고박을 계속 점검', w:{pctc:2,container:1}, ev:{pctc:'c1',container:'c3'}}]},
-  {q:'배마다 걱정거리가 하나씩 있다. 나라면 그나마 감당할 수 있는 것은?', o:[
-   {t:'암모니아 같은 독성 화물의 까다로운 안전 절차', w:{lpg:2,product:1}, ev:{lpg:'c1',product:'c1'}},
-   {t:'전기차 화재 대응', w:{pctc:2}, ev:{pctc:'c2'}},
-   {t:'중동 정세로 항로가 갑자기 바뀌는 것', w:{crude:2}, ev:{crude:'c3'}},
-   {t:'날씨가 거칠면 작은 배가 크게 흔들리는 것', w:{cement:2,product:1}, ev:{cement:'c0',product:'c4'}}]}]},
- {k:'life', name:'배 크기와 생활', qs:[
-  {q:'승선할 배를 숙소처럼 고른다면?', o:[
-   {t:'신조 대형선. 넓은 방과 쓸 만한 인터넷', w:{lng:2,container:2,crude:1}, ev:{lng:'p2',container:'p1',crude:'p5'}},
-   {t:'작아도 선원끼리 가까운 배', w:{cement:2}, ev:{cement:'p5'}},
-   {t:'작은 회사라도 한 사람이 여러 일을 해 보며 크는 배', w:{product:2,heavy:1}, ev:{product:'c5',heavy:'c2'}},
-   {t:'좀 오래된 배도 상관없다. 일만 맞으면 된다', w:{bulk:2,cement:1}, ev:{bulk:'c2',cement:'c3'}}]},
-  {q:'배멀미에 대해 솔직하게 말하면?', o:[
-   {t:'약하다. 흔들림 적은 큰 배가 좋다', w:{lng:2,crude:2,container:1}, ev:{lng:'p5',crude:'p5'}},
-   {t:'괜찮다. 작은 배도 문제없다', w:{cement:2,product:1}, ev:{cement:'c0',product:'c4'}},
-   {t:'조금 있지만, 화물을 많이 배울 수 있다면 작은 배도 참겠다', w:{product:2}, ev:{product:['p0','c4']}},
-   {t:'아직 모르겠다. 타 봐야 안다', w:{bulk:1,lpg:1,heavy:1,pctc:1}, ev:{}}]}]},
- {k:'pace', name:'바쁨과 여유', qs:[
-  {q:'어떤 항해 리듬이 가장 나에게 맞을 것 같은가?', h:'계류와 도선은 입출항 때마다 하는 일이다. 입항이 잦으면 경험은 빨리 쌓이지만 휴식 시간이 쪼개진다.', o:[
-   {t:'하루 걸러 입항. 바쁘게 감을 익힌다', w:{container:2,cement:2,product:1}, ev:{container:'c1',cement:'c1',product:'c2'}},
-   {t:'몇 주 항해하고, 작업은 짧고 굵게', w:{crude:2,lng:2}, ev:{crude:'p4',lng:'c1'}},
-   {t:'기항지는 많게, 하역은 빠르게', w:{pctc:2,container:1}, ev:{pctc:'c0'}},
-   {t:'대기가 길고 여유로운 승선', w:{heavy:2,bulk:1}, ev:{heavy:'p6'}}]},
-  {q:'일주일에 입출항(항구에 들어가고 나오기)을 몇 번쯤 하고 싶은가?', h:'입출항이 잦으면 계류·도선·당직 부담이 커지는 대신 조선 감각이 빨리 는다.', o:[
-   {t:'서너 번. 손에 빨리 익게', w:{cement:2,container:2,pctc:1}, ev:{cement:'p2',container:'p2',pctc:'c0'}},
-   {t:'한두 번이면 적당하다', w:{lpg:1,product:1,bulk:1}, ev:{}},
-   {t:'몇 주에 한 번이면 충분하다', w:{crude:2,lng:1,bulk:1}, ev:{crude:'p4'}},
-   {t:'그때그때 다르면 좋겠다', w:{heavy:2,bulk:1}, ev:{heavy:'c1',bulk:'c0'}}]}]},
- {k:'market', name:'고용과 시황', qs:[
-  {q:'해운 경기는 오르내린다. 내 첫 배는 어느 쪽에 걸고 싶은가?', h:'시황은 운임과 물동량의 흐름이다. 장기계약·전용선은 운임이 출렁여도 일감이 비교적 안정적이고, 컨테이너선은 운임 변동이 크다.', o:[
-   {t:'경기와 덜 상관없이 장기계약에 묶인 배', w:{lng:2,cement:1,bulk:1}, ev:{lng:'p0',cement:'p1',bulk:'p2'}},
-   {t:'지금 회사들이 배를 늘리는 선종. 꺾이면 줄 수 있다는 건 감수한다', w:{crude:2,pctc:1}, ev:{crude:['p3','c4'],pctc:['p0','c5']}},
-   {t:'실적은 크게 출렁여도 대형 국적선사로 가는 길이 넓은 선종', w:{container:2}, ev:{container:['p3','c2']}},
-   {t:'사람이 모자라 자리 구하기 쉬운 쪽', w:{cement:2}, ev:{cement:'p3'}}]},
-  {q:'동기들이 회사를 고르는 기준을 이야기한다. 나는 어느 쪽?', o:[
-   {t:'장기계약이 있어 오래 갈 회사인지 본다', w:{lng:2,cement:1}, ev:{lng:'p0',cement:'p1'}},
-   {t:'요즘 배를 늘리고 있는 회사인지 본다', w:{crude:2,pctc:1,bulk:1}, ev:{crude:'p3',pctc:'p0',bulk:'p4'}},
-   {t:'지금은 작아도 커질 신산업인지 본다', w:{heavy:2,lpg:1}, ev:{heavy:'p1',lpg:'p1'}},
-   {t:'나중에 대형선사로 옮겨 갈 경력이 되는지 본다', w:{container:2,product:1}, ev:{container:'p3',product:'p3'}}]}]},
- {k:'variety', name:'반복과 변화', qs:[
-  {q:'승선 생활이 매번 비슷하게 반복된다면 나는?', o:[
-   {t:'같은 구간을 반복하면서 감을 확실히 익히고 싶다', w:{cement:2,container:1}, ev:{cement:'p2',container:'c5'}},
-   {t:'정해진 항로를 돌아도 괜찮다. 대신 일정이 예측되면 좋다', w:{container:2,crude:1}, ev:{container:'p0',crude:'p4'}},
-   {t:'화물이 바뀔 때마다 새로 배우는 게 좋다', w:{product:2,bulk:1}, ev:{product:'p0',bulk:'c1'}},
-   {t:'프로젝트마다 전혀 다른 일을 하고 싶다', w:{heavy:2}, ev:{heavy:'p2'}}]},
-  {q:'1년 뒤 승선 기록을 돌아본다. 어떤 기록이면 가장 뿌듯할까?', o:[
-   {t:'같은 항로를 수십 번. 입출항은 눈 감고도 한다', w:{cement:2,container:1}, ev:{cement:'p2',container:'c5'}},
-   {t:'다뤄 본 화물 종류가 열 가지가 넘는다', w:{product:2,lpg:1}, ev:{product:'p0',lpg:'p1'}},
-   {t:'다녀온 나라 항구 이름이 빼곡하다', w:{pctc:2,container:1}, ev:{pctc:'p1',container:'p2'}},
-   {t:'쇄빙선·해상풍력선처럼 낯선 배 이름이 있다', w:{heavy:2}, ev:{heavy:'p3'}}]}]},
- {k:'company', name:'회사 규모와 역할', qs:[
-  {q:'어떤 회사에서 일하고 싶은가?', h:'케미컬선·특수선 쪽은 작은 선사가 많다. 작은 회사는 실습 협약이 없거나 선내 복지가 부족한 곳도 있어 지원 전에 확인하는 게 좋다.', o:[
-   {t:'급여와 복지가 탄탄한 곳', w:{lng:2,crude:1}, ev:{lng:'p1',crude:'p0'}},
-   {t:'작은 선사라도 한 사람이 여러 일을 맡아 빨리 크는 곳', w:{product:2}, ev:{product:['c5','c6']}},
-   {t:'선원 몇 명이 가족처럼 지내는 작은 배', w:{cement:2}, ev:{cement:'p5'}},
-   {t:'고를 회사는 적어도 아무나 못 하는 희소한 분야', w:{heavy:2,lpg:1}, ev:{heavy:['p0','c0'],lpg:'c3'}}]},
-  {q:'선사 설명회에서 가장 먼저 물어보고 싶은 것은?', o:[
-   {t:'교대 주기와 휴가가 얼마나 일정한지', w:{container:2,lng:1}, ev:{container:'p5',lng:'p6'}},
-   {t:'어떤 화물을 다뤄 볼 수 있는지', w:{product:2,lpg:1}, ev:{product:'p0',lpg:'p1'}},
-   {t:'한국에 얼마나 자주 들어오는지', w:{lpg:2,product:1,cement:1}, ev:{lpg:'p4',product:'p1',cement:'p0'}},
-   {t:'어느 나라 항구들을 다니는지', w:{pctc:2,bulk:1}, ev:{pctc:'p1',bulk:'p0'}}]}]},
- {k:'tech', name:'새 기술과 신연료', qs:[
-  {q:'배의 연료와 기술이 바뀌는 중이다. 이 변화를 어디서 겪고 싶은가?', h:'LNG 이중연료 추진선은 LNG를 연료로도 쓰는 배다. 암모니아·메탄올은 차세대 연료 후보로 꼽히는데, 가스선과 케미컬선은 이미 화물로 싣고 다닌다.', o:[
-   {t:'LNG를 연료로 쓰는 배에서 연료 취급 경력을 쌓고 싶다', w:{lng:2,lpg:1}, ev:{lng:'p4',lpg:'p3'}},
-   {t:'암모니아·메탄올 같은 신연료를 화물로 먼저 다뤄 보고 싶다', w:{lpg:2,product:1}, ev:{lpg:'p1',product:'p0'}},
-   {t:'해상풍력 같은 새 에너지 산업 현장에 가고 싶다', w:{heavy:2}, ev:{heavy:'p1'}},
-   {t:'새 기술보다 구조가 단순한 배에서 기본기가 먼저다', w:{bulk:2,cement:1}, ev:{bulk:'p1',cement:'p2'}}]},
-  {q:'"요즘 배는 새 기술이 많다"는 말에 가장 먼저 드는 생각은?', o:[
-   {t:'신조선의 최신 설비를 직접 써 보고 싶다', w:{lng:2,container:1}, ev:{lng:'p2',container:'p1'}},
-   {t:'전기차 화재 같은 새 위험도 배워서 대비하면 된다', w:{pctc:2}, ev:{pctc:'c2'}},
-   {t:'새 배로 바뀌어 가는 국내 연안 선대에 들어가고 싶다', w:{cement:2}, ev:{cement:'p4'}},
-   {t:'설비가 좀 오래돼도 괜찮다. 손으로 익히는 게 낫다', w:{bulk:2}, ev:{bulk:'c2'}}]}]},
- {k:'weather', name:'날씨와 조선', qs:[
-  {q:'태풍 예보가 떴다. 그나마 나은 상황은?', h:'조선은 배를 부리는 일이다. 자동차운반선은 선체가 높고 넓어 바람을 많이 받고, 작은 연안선은 날씨가 나쁘면 입항이 막혀 기다리기도 한다.', o:[
-   {t:'큰 배라 덜 흔들린다. 대신 몇 주째 대양 위', w:{lng:2,crude:1}, ev:{lng:'p5',crude:'p5'}},
-   {t:'바람을 많이 받는 높은 배로 조심조심 입항한다', w:{pctc:2}, ev:{pctc:'c3'}},
-   {t:'항구 앞에서 날씨가 풀릴 때까지 기다린다. 휴가가 밀릴 수도 있다', w:{cement:2}, ev:{cement:'c4'}},
-   {t:'작은 배라 많이 흔들려도 그만큼 바다를 몸으로 배운다', w:{product:2,cement:1}, ev:{product:'c4',cement:'c0'}}]},
-  {q:'브리지에서 가장 해 보고 싶은 일은?', h:'DP는 배를 바다 위 한 자리에 자동으로 붙잡아 두는 장치다.', o:[
-   {t:'바람을 많이 받는 큰 배를 부두에 붙이는 까다로운 조선', w:{pctc:2}, ev:{pctc:'c3'}},
-   {t:'같은 구간을 자주 오가며 입출항 감각을 빨리 익히기', w:{cement:2,container:1}, ev:{cement:'p2',container:'p2'}},
-   {t:'바다 위 한 자리에 배를 세워 두는 DP 운용', w:{heavy:2}, ev:{heavy:'p0'}},
-   {t:'입항은 드물게, 나머지는 몇 주씩 이어지는 대양 항해 당직', w:{crude:2,lpg:1}, ev:{crude:'p4',lpg:'p2'}}]}]},
- {k:'move', name:'첫 배와 다음 배', qs:[
-  {q:'"첫 배가 다음 배를 정한다"는 말이 있다. 나는 어떻게 할까?', h:'LNG선은 경력 없이 중간에 들어가기 어렵다는 말이 많다. 벌크선만 타다가 탱커·가스선으로 옮기려면 추가 교육과 경력이 필요하다는 말이 있고, 연안선 경력은 대형선사로 옮길 때 인정이 제한될 수 있다.', o:[
-   {t:'그래서 처음부터 들어가기 어려운 배를 노린다', w:{lng:2,heavy:1}, ev:{lng:'c3',heavy:'c5'}},
-   {t:'다리가 되는 배로 시작해 더 큰 탱커나 가스선으로 옮긴다', w:{product:2,lpg:2}, ev:{product:'p3',lpg:'p0'}},
-   {t:'무난한 배로 시작하고, 옮길 때 교육을 더 받으면 된다', w:{bulk:2}, ev:{bulk:['p1','c3']}},
-   {t:'옮길 생각보다 한 곳에서 오래 일하고 싶다', w:{cement:2,lng:1}, ev:{cement:'p1',lng:'p0'}}]},
-  {q:'선배가 선종마다 미래의 걱정을 하나씩 알려 줬다. 그래도 가 보겠다 싶은 것은?', o:[
-   {t:'경력 없이는 중간에 들어가기 어렵다. 첫 배를 놓치면 힘들다', w:{lng:2}, ev:{lng:'c3'}},
-   {t:'지금은 좋아도 몇 년 뒤 시황이 꺾일 수 있다', w:{container:2,pctc:1}, ev:{container:'c4',pctc:'c5'}},
-   {t:'프로젝트가 끊기면 쉬는 기간이 생기고 계약직이 많다', w:{heavy:2}, ev:{heavy:'c4'}},
-   {t:'외항 경력으로 이어지지 않아 나중에 옮기기 어렵다', w:{cement:2}, ev:{cement:'c5'}}]}]},
- {k:'career', name:'졸업 5년 뒤', qs:[
-  {q:'졸업 5년 뒤의 나는?', o:[
-   {t:'LNG선 사관. 가스선 경력으로 몸값을 올린다', w:{lng:2,lpg:2}, ev:{lng:'p3',lpg:'p0'}},
-   {t:'국적 대형선사(예: HMM)의 사관', w:{container:2,pctc:1}, ev:{container:'p3',pctc:'p0'}},
-   {t:'해양플랜트·해상풍력 쪽으로 넓혀 간다', w:{heavy:2}, ev:{heavy:'p5'}},
-   {t:'큰 탱커 경력으로 이직 시장에서 인정받는다', w:{crude:2,product:1}, ev:{crude:'p2',product:'p3'}}]},
-  {q:'실습 선사 면접. "왜 이 선종인가요?"에 대한 내 대답은?', o:[
-   {t:'희소한 경력을 일찍 쌓고 싶습니다', w:{heavy:2,lng:1,lpg:1}, ev:{heavy:'p0',lng:'p3'}},
-   {t:'여러 나라 항구에서 입출항 경험을 쌓고 싶습니다', w:{container:2,pctc:2}, ev:{container:'p2',pctc:'p1'}},
-   {t:'단순한 배에서 기본기부터 다지고 싶습니다', w:{bulk:2,cement:1}, ev:{bulk:'p1',cement:'p2'}},
-   {t:'화물 지식을 깊게 쌓아 큰 탱커로 넓히고 싶습니다', w:{product:2,crude:1}, ev:{product:['p0','p3']}}]}]}
-];
-/* 나에게 어울리는 선종 찾기 (v3.9.0): 답 코드는 축마다 한 글자, (변형 0|1)*4 + 원래 선택지 번호 */
-const quizValid = a => typeof a === 'string' && a.length === QUIZ.length && /^[0-7]+$/.test(a);
-const quizDraw = () => QUIZ.map(() => Math.random() < 0.5 ? 0 : 1);
-const quizPick = (a, i) => { const d = +a[i]; const q = QUIZ[i].qs[d >> 2]; return {q, o: q.o[d & 3]}; };
-function quizScore(a){
-  if (!quizValid(a)) return null;
-  const raw = {}, max = {};
-  TYPES.forEach(t => { raw[t.id] = 0; max[t.id] = 0; });
-  QUIZ.forEach((ax, i) => {
-    const {q, o} = quizPick(a, i);
-    TYPES.forEach(t => {
-      max[t.id] += Math.max(0, ...q.o.map(x => x.w[t.id] || 0));
-      raw[t.id] += o.w[t.id] || 0;
-    });
-  });
-  const last = quizPick(a, QUIZ.length - 1).o.w;
-  return TYPES.map((t, idx) => ({id:t.id, raw:raw[t.id], max:max[t.id], pct: max[t.id] ? Math.round(raw[t.id] / max[t.id] * 100) : 0, idx}))
-    .sort((x, y) => (y.pct - x.pct) || ((last[y.id] ? 1 : 0) - (last[x.id] ? 1 : 0)) || (x.idx - y.idx))
-    .map(({idx, ...r}) => r);
-}
-function quizEvidence(a, id){
-  const t = TYPE_BY_ID[id], pros = [], cons = [], picks = [];
-  QUIZ.forEach((ax, i) => {
-    const {q, o} = quizPick(a, i);
-    if (!o.w[id]) return;
-    if (picks.length < 3) picks.push({q: q.q, t: o.t});
-    [].concat(o.ev[id] || []).forEach(r => {
-      const s = (r[0] === 'p' ? t.pros : t.cons)[+r.slice(1)];
-      const arr = r[0] === 'p' ? pros : cons;
-      if (s && !arr.includes(s)) arr.push(s);
-    });
-  });
-  for (let i = 0; cons.length < 2 && i < t.cons.length; i++) if (!cons.includes(t.cons[i])) cons.push(t.cons[i]);
-  return {pros: pros.slice(0, 3), cons: cons.slice(0, 2), picks};
-}
 const ROUTES = ['한중일','동남아','중동/인도','미주','유럽','남미/아프리카','호주','전 세계 부정기','국내 연안'];
 
 /* ---------- 선사 ----------
@@ -2348,7 +2071,7 @@ function renderNewsItem(n, full){
 }
 function newsFade(el){ el.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 4); }
 function renderHome(){
-  renderFav(); renderQuizCta();
+  renderFav();
   $('#hero-lead').textContent = '선사 '+UNI_TOTAL+'곳, 선종 '+TYPES.length+'개. 2027 실습생 선발 여부까지 한 표에서 확인합니다.';
   $('#news-list').innerHTML = groupNews(NEWS_ALL.slice(0, 40)).slice(0, 12).map(g => renderNewsGroup(g)).join('');
   const nNew = NEWS_ALL.filter(isNewNews).length;
@@ -2779,94 +2502,17 @@ function resetFilters(){
 /* 선종을 옮길 때: 선종과 상관없는 조건(회사 구분, 국적, 실습생 선발, 예비역)은 두고 나머지만 비움 */
 function resetTypeOnly(){ state.more = 0; state.q = ''; state.fleet = 'all'; state.routes = new Set(); state.sort = 'rank'; }
 function setReadme(open){ $('#readme').hidden = !open; const b = $('#readme-toggle'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '접기' : '펼치기'; }
-/* ---------- 선종 찾기 화면 (v3.9.0) ---------- */
-let qzRun = null, qzFocusResult = false;
-const QZ_CRUMB = '<div class="crumb"><a href="#home">처음</a> &rsaquo; 선종 찾기</div>';
-function quizLast(){
-  try{ const v = JSON.parse(localStorage.getItem('sasarok-quiz-v1') || 'null'); return v && quizValid(v.a) && TYPE_BY_ID[v.id] ? v : null; }catch(e){ return null; }
-}
-function renderQuizCta(){
-  const el = $('#quiz-card .qz-last'); if (!el) return;
-  const l = quizLast();
-  el.textContent = l ? '지난 결과: '+TYPE_BY_ID[l.id].name : ''; el.hidden = !l;
-}
-function qzShuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function renderQuiz(qs){
-  let a = ''; try{ a = new URLSearchParams(qs).get('a') || ''; }catch(e){}
-  if (quizValid(a)){ qzRun = null; renderQuizResult(a); return; }
-  if (qzRun){ qzShow(); return; }
-  $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-intro" aria-labelledby="qz-title">'+
-    '<p class="qz-kick">선종 찾기</p><h1 class="qz-title" id="qz-title">나에게 어울리는 선종은?</h1>'+
-    '<p>승선 장면 '+QUIZ.length+'개에 답하면 선종 '+TYPES.length+'개 가운데 어울리는 쪽을 골라 드립니다. 약 7분 걸립니다.</p>'+
-    '<ul class="qz-facts"><li>정답은 없습니다. 먼저 끌리는 쪽을 고르세요.</li><li>결과의 근거는 각 선종 화면의 장단점 자료입니다. 감수할 점도 함께 보여 드립니다.</li><li>다시 하면 장면이 일부 바뀝니다.</li></ul>'+
-    '<button class="btn" id="qz-start" type="button">시작하기</button></section>';
-}
-function qzShow(){
-  const r = qzRun, i = r.ans.length, ax = QUIZ[i], q = ax.qs[r.draw[i]];
-  $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-step" aria-labelledby="qz-q">'+
-    '<div class="qz-head"><span id="qz-prog" class="mono">'+(i + 1)+' / '+QUIZ.length+'</span><span>'+esc(ax.name)+'</span></div>'+
-    '<div class="qz-bar" aria-hidden="true"><span style="width:'+(i / QUIZ.length * 100)+'%"></span></div>'+
-    '<h2 id="qz-q" tabindex="-1">'+esc(q.q)+'</h2>'+
-    (q.h ? '<p class="qz-h"><b>풀이</b>'+esc(q.h)+'</p>' : '')+
-    '<div class="qz-opts" role="group" aria-labelledby="qz-q">'+r.order[i].map((oi, n) =>
-      '<button type="button" class="qz-o" data-o="'+oi+'"><span class="qz-k mono" aria-hidden="true">'+(n + 1)+'</span><span>'+esc(q.o[oi].t)+'</span></button>').join('')+'</div>'+
-    '<div class="qz-nav">'+(i ? '<button type="button" class="btn ghost" id="qz-back">이전 문항</button>' : '<a class="btn ghost" href="#home">그만두기</a>')+
-    '<span class="note">숫자 1~4 키로도 고를 수 있습니다</span></div></section>';
-  const h = $('#qz-q'); if (h) h.focus({preventScroll:true});
-}
-function qzPick(oi){
-  const r = qzRun; if (!r) return;
-  r.ans.push(oi);
-  if (r.ans.length < QUIZ.length){ qzShow(); return; }
-  const a = r.ans.map((o, i) => r.draw[i] * 4 + o).join('');
-  try{ localStorage.setItem('sasarok-quiz-v1', JSON.stringify({a, id: quizScore(a)[0].id, d: ymd(new Date())})); }catch(e){}
-  qzRun = null; qzFocusResult = true;
-  location.hash = '#quiz?a='+a;
-}
-function renderQuizResult(a){
-  const s = quizScore(a), top = s[0], t = TYPE_BY_ID[top.id], ev = quizEvidence(a, top.id);
-  const pros = ev.pros.length ? ev.pros : t.pros.slice(0, 2);
-  const li = x => '<li>'+esc(x)+'</li>';
-  $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-res" aria-labelledby="qz-res-h">'+
-    '<div class="qz-top">'+sym(top.id, 'big')+'<div><p class="qz-kick">나에게 어울리는 선종</p><h2 id="qz-res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="qz-sub">'+esc(t.short)+'</p></div>'+
-    '<div class="qz-pct"><b class="mono">'+top.pct+'%</b><small>어울림</small></div></div>'+
-    '<div class="qz-why"><h3>내가 고른 것</h3><ul>'+ev.picks.map(p => '<li><span class="qz-qq">'+esc(p.q)+'</span>'+esc(p.t)+'</li>').join('')+'</ul></div>'+
-    '<div class="qz-pros"><h3>이 선종에서 기대할 것</h3><ul>'+pros.map(li).join('')+'</ul></div>'+
-    '<div class="qz-cons"><h3>감수할 점</h3><ul>'+ev.cons.map(li).join('')+'</ul></div>'+
-    '<div class="qz-more"><h3>다음으로 어울리는 선종</h3>'+s.slice(1, 3).map(x =>
-      '<a href="#type-'+x.id+'"><span>'+esc(TYPE_BY_ID[x.id].name)+'</span><span class="qz-bar" aria-hidden="true"><span style="width:'+x.pct+'%"></span></span><b class="mono">'+x.pct+'%</b></a>').join('')+'</div>'+
-    '<div class="qz-acts"><a class="btn qz-go" href="#type-'+top.id+'">'+esc(t.name)+' 선사 보기</a>'+
-    '<button type="button" class="btn ghost" id="qz-again">다시 하기</button><button type="button" class="btn ghost" id="qz-copy">결과 주소 복사</button></div>'+
-    '<p class="note qz-note">재미로 보는 참고용입니다. 실제 결정은 선종 화면의 선사 자료와 실습 조건을 함께 보세요.</p></section>';
-  if (qzFocusResult){ qzFocusResult = false; const h = $('#qz-res-h'); if (h) h.focus({preventScroll:true}); }
-}
-$('#v-quiz').addEventListener('click', e => {
-  const o = e.target.closest('.qz-o');
-  if (o){ qzPick(+o.dataset.o); return; }
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'qz-start'){ qzRun = {draw: quizDraw(), ans: [], order: QUIZ.map(() => qzShuffle([0, 1, 2, 3]))}; qzShow(); }
-  else if (b.id === 'qz-back' && qzRun){ qzRun.ans.pop(); qzShow(); }
-  else if (b.id === 'qz-again'){ qzRun = null; location.hash = '#quiz'; }
-  else if (b.id === 'qz-copy'){
-    const done = () => showToast('결과 주소를 복사했습니다');
-    try{ navigator.clipboard.writeText(location.href).then(done, () => showToast('복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.')); }catch(err){ showToast('복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.'); }
-  }
-});
-document.addEventListener('keydown', e => {
-  if ($('#v-quiz').hidden || !qzRun || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest && e.target.closest('input, textarea, select')) return;
-  const n = '1234'.indexOf(e.key); if (n < 0) return;
-  const b = document.querySelectorAll('#v-quiz .qz-o')[n]; if (b){ e.preventDefault(); b.click(); }
-});
 
 function route(){
+  /* 선종 찾기는 v3.12.0부터 별도 앱(/apps/ship_test/)으로 옮김: 옛 주소는 그쪽으로 넘긴다 */
+  if (/^#quiz(\?|$)/.test(location.hash)){ location.replace('/apps/ship_test/'); return; }
   const hash = location.hash || '#home';
   const qpos = hash.indexOf('?');
   const h = (qpos < 0 ? hash : hash.slice(0, qpos)).slice(1);
   const qs = qpos < 0 ? '' : hash.slice(qpos + 1);
   const changed = hash !== lastHash;
   lastHash = hash;
-  const ids = ['home','news','type','co','board','compare','wage','dir','quiz'];
+  const ids = ['home','news','type','co','board','compare','wage','dir'];
   ids.forEach(id => $('#v-'+id).hidden = true);
   $('#hero').hidden = true;
   sxClose();
@@ -2894,9 +2540,6 @@ function route(){
     $('#v-compare').hidden = false; renderCompare(); title = '비교 | 선사록';
   } else if (h === 'board'){
     $('#v-board').hidden = false; title = '정보 제보 | 선사록';
-  } else if (h === 'quiz'){
-    if (changed) qzRun = null;
-    $('#v-quiz').hidden = false; renderQuiz(qs); title = '선종 찾기 | 선사록';
   } else if (h === 'wage'){
     $('#v-wage').hidden = false; renderWage(qs); title = '임금 | 선사록';
   } else if (h === 'dir'){
@@ -3067,8 +2710,12 @@ $('#nf-from').addEventListener('change', e => { const w = newsWindow(); state.ne
 $('#nf-to').addEventListener('change', e => { const w = newsWindow(); state.newsFrom = w.from; state.newsTo = e.target.value; state.newsRange = 'custom'; renderNews(); });
 
 /* ---------- 버전, 패치노트, 이스터에그 ---------- */
-const VERSION = '3.11.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '3.12.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'3.12.0', d:'2026-12-04', i:[
+    '\'나에게 어울리는 선종 찾기\'를 별도 앱(선종 테스트, /apps/ship_test/)으로 옮겼습니다. 홈 카드의 \'테스트 시작\'을 누르면 새 앱이 열리고, 예전 선종 찾기 주소도 새 앱으로 넘어갑니다.',
+    '선종별 요약과 장단점을 공용 자료 파일(data/types.js)로 빼서 선사록과 선종 테스트가 같은 내용을 쓰도록 했습니다.'
+  ]},
   {v:'3.11.0', d:'2026-12-03', i:[
     '\'나에게 어울리는 선종 찾기\' 문항을 12개에서 15개로 늘렸습니다. 새 기준은 새 기술과 신연료, 날씨와 조선, 첫 배와 다음 배입니다. 기준마다 장면 2개 중 하나가 나와 모두 30개 장면이 돌아갑니다.',
     '헷갈리던 문항을 다시 다듬었습니다. 실습생에게 급여 제안이 온 것처럼 읽히던 "실습 선사 네 곳" 문항, 경기가 나쁠 때 묻고서 운임이 출렁이는 선택지를 안전한 쪽처럼 보이게 하던 시황 문항, 답에 선종 이름이 그대로 드러나던 가족 문항, 질문과 엇갈리던 휴가 답을 고쳤습니다.'
