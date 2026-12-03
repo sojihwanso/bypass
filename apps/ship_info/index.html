@@ -779,7 +779,7 @@ footer .readme-h{display:block;margin-bottom:10px}
         <span id="m-count"></span>
         <a class="cmp-top" href="#compare" id="cmp-top">비교 <small id="cmp-n"></small></a>
         <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.10.0</button>
+        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.11.0</button>
         <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
       </div>
     </div>
@@ -825,7 +825,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <div class="home-main">
       <section class="qz-card" id="quiz-card" aria-labelledby="qz-card-h">
         <div class="qz-card-t">
-          <p class="qz-card-kick">미니 테스트 · 12문항 · 약 6분</p>
+          <p class="qz-card-kick">미니 테스트 · 15문항 · 약 7분</p>
           <h2 id="qz-card-h">나에게 어울리는 선종 찾기</h2>
           <p class="qz-card-d">승선 장면에 답하면 어울리는 선종과 그 근거, 감수할 점을 장단점 자료에서 골라 드립니다.</p>
           <p class="qz-last" hidden></p>
@@ -1103,7 +1103,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <li><span class="lines"><span>이 사이트는 개인이 만든 자료 모음이며 회사나 학교와 관계가 없습니다.</span><span>틀린 내용은 정보 제보 게시판으로 알려 주시기 바랍니다.</span></span></li>
     </ul>
     </div>
-    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.10.0 · TEAM BYPASS</button></p>
+    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.11.0 · TEAM BYPASS</button></p>
   </div>
 </footer>
 
@@ -1173,7 +1173,7 @@ const QUIZ = [
    {t:'몇 달 전에 확정돼야 마음이 놓인다', w:{container:2,lng:2}, ev:{container:'p0',lng:'p6'}},
    {t:'대략만 정해져 있으면 된다. 며칠 밀려도 괜찮다', w:{crude:2,pctc:1,product:1}, ev:{crude:'c5',pctc:'c4'}},
    {t:'다음 항구가 늦게 정해져도 그때그때 재밌다', w:{bulk:2,heavy:2}, ev:{bulk:'c0',heavy:'c1'}},
-   {t:'승선 기간이 길어도 국내에 있으면 괜찮다', w:{cement:2}, ev:{cement:'c2'}}]},
+   {t:'날짜보다, 길게 타더라도 국내 바다에 있는 게 중요하다', w:{cement:2}, ev:{cement:'c2'}}]},
   {q:'"교대가 2주 밀린다"는 연락을 받았다. 내 생각은?', o:[
    {t:'이런 일이 드문 배로 가고 싶다', w:{container:2,lng:2}, ev:{container:'p5',lng:'p6'}},
    {t:'터미널 일정이 바뀌면 그럴 수 있다. 감수한다', w:{crude:2,pctc:1,product:1}, ev:{crude:'c5',pctc:'c4'}},
@@ -1186,12 +1186,12 @@ const QUIZ = [
    {t:'대양 횡단. 몇 주씩 항해한다', w:{crude:2,lng:1,lpg:1,bulk:1}, ev:{lpg:'p2'}},
    {t:'세계 어디든, 일 따라 간다', w:{heavy:2,pctc:1,bulk:1}, ev:{heavy:'p3',pctc:'p1'}}]},
   {q:'가족이 "한 달에 한 번은 얼굴 볼 수 있니?"라고 묻는다. 내 대답은?', o:[
-   {t:'연안선이면 한국 안에 있으니 휴가 때 금방 갈게', w:{cement:2}, ev:{cement:['p0','c2']}},
+   {t:'매달은 어려워도 한국 바다에 있으니 휴가 땐 금방 갈게', w:{cement:2}, ev:{cement:['p0','c2']}},
    {t:'한국에 자주 들어오는 배로 갈게', w:{product:2,lpg:2}, ev:{product:'p1',lpg:'p4'}},
    {t:'몇 달 기다려 줘. 대신 휴가 때 길게 있을게', w:{lng:2,crude:2,container:1}, ev:{lng:'p6',container:'p5'}},
    {t:'일 따라 한 지역에 오래 있을 수도 있어. 그래도 가 볼래', w:{heavy:2,bulk:1}, ev:{heavy:['p4','c1'],bulk:'c0'}}]}]},
  {k:'pay', name:'급여와 맞바꿀 것', qs:[
-  {q:'실습 선사 네 곳에서 연락이 왔다. 가장 끌리는 곳은?', o:[
+  {q:'선배들이 네 가지 배를 한 줄로 요약해 줬다. 가장 끌리는 배는?', o:[
    {t:'급여 최상위. 대신 화물작업 2~3일은 거의 밤샘', w:{crude:2}, ev:{crude:['p0','c0']}},
    {t:'급여·복지 상위권. 대신 공부와 검사가 많다', w:{lng:2,lpg:1}, ev:{lng:['p1','c0'],lpg:'c0'}},
    {t:'급여는 적은 편. 대신 상륙이 많고 배우기 쉽다', w:{bulk:2,pctc:1}, ev:{bulk:['p0','c4'],pctc:'p2'}},
@@ -1218,7 +1218,7 @@ const QUIZ = [
    {t:'보호구를 입고 탱크 세정과 가스 프리', w:{product:2,lpg:1}, ev:{product:'c0',lpg:'c1'}},
    {t:'화물작업 2~3일 동안 거의 밤샘', w:{crude:2}, ev:{crude:'c0'}},
    {t:'수천 대 차량의 고박을 계속 점검', w:{pctc:2,container:1}, ev:{pctc:'c1',container:'c3'}}]},
-  {q:'다음 중 그나마 감당할 수 있겠다 싶은 걱정거리는?', o:[
+  {q:'배마다 걱정거리가 하나씩 있다. 나라면 그나마 감당할 수 있는 것은?', o:[
    {t:'암모니아 같은 독성 화물의 까다로운 안전 절차', w:{lpg:2,product:1}, ev:{lpg:'c1',product:'c1'}},
    {t:'전기차 화재 대응', w:{pctc:2}, ev:{pctc:'c2'}},
    {t:'중동 정세로 항로가 갑자기 바뀌는 것', w:{crude:2}, ev:{crude:'c3'}},
@@ -1232,32 +1232,32 @@ const QUIZ = [
   {q:'배멀미에 대해 솔직하게 말하면?', o:[
    {t:'약하다. 흔들림 적은 큰 배가 좋다', w:{lng:2,crude:2,container:1}, ev:{lng:'p5',crude:'p5'}},
    {t:'괜찮다. 작은 배도 문제없다', w:{cement:2,product:1}, ev:{cement:'c0',product:'c4'}},
-   {t:'조금 있지만, 배울 게 많은 배라면 참을 수 있다', w:{product:2}, ev:{product:['p0','c4']}},
+   {t:'조금 있지만, 화물을 많이 배울 수 있다면 작은 배도 참겠다', w:{product:2}, ev:{product:['p0','c4']}},
    {t:'아직 모르겠다. 타 봐야 안다', w:{bulk:1,lpg:1,heavy:1,pctc:1}, ev:{}}]}]},
  {k:'pace', name:'바쁨과 여유', qs:[
-  {q:'좋아하는 항해 리듬은?', h:'계류와 도선은 입출항 때마다 하는 일이다. 입항이 잦으면 경험은 빨리 쌓이지만 휴식 시간이 쪼개진다.', o:[
+  {q:'어떤 항해 리듬이 가장 나에게 맞을 것 같은가?', h:'계류와 도선은 입출항 때마다 하는 일이다. 입항이 잦으면 경험은 빨리 쌓이지만 휴식 시간이 쪼개진다.', o:[
    {t:'하루 걸러 입항. 바쁘게 감을 익힌다', w:{container:2,cement:2,product:1}, ev:{container:'c1',cement:'c1',product:'c2'}},
    {t:'몇 주 항해하고, 작업은 짧고 굵게', w:{crude:2,lng:2}, ev:{crude:'p4',lng:'c1'}},
    {t:'기항지는 많게, 하역은 빠르게', w:{pctc:2,container:1}, ev:{pctc:'c0'}},
    {t:'대기가 길고 여유로운 승선', w:{heavy:2,bulk:1}, ev:{heavy:'p6'}}]},
-  {q:'일주일에 입출항을 몇 번쯤 하고 싶은가?', h:'입출항이 잦으면 계류·도선·당직 부담이 커지는 대신 조선 감각이 빨리 는다.', o:[
+  {q:'일주일에 입출항(항구에 들어가고 나오기)을 몇 번쯤 하고 싶은가?', h:'입출항이 잦으면 계류·도선·당직 부담이 커지는 대신 조선 감각이 빨리 는다.', o:[
    {t:'서너 번. 손에 빨리 익게', w:{cement:2,container:2,pctc:1}, ev:{cement:'p2',container:'p2',pctc:'c0'}},
    {t:'한두 번이면 적당하다', w:{lpg:1,product:1,bulk:1}, ev:{}},
    {t:'몇 주에 한 번이면 충분하다', w:{crude:2,lng:1,bulk:1}, ev:{crude:'p4'}},
    {t:'그때그때 다르면 좋겠다', w:{heavy:2,bulk:1}, ev:{heavy:'c1',bulk:'c0'}}]}]},
  {k:'market', name:'고용과 시황', qs:[
-  {q:'해운 경기가 나빠지는 해가 온다. 가장 마음이 놓이는 배는?', h:'시황은 운임과 물동량의 흐름이다. 장기계약·전용선은 운임이 출렁여도 일감이 비교적 안정적이고, 컨테이너선은 운임 변동이 크다.', o:[
-   {t:'오래가는 장기계약에 묶인 배', w:{lng:2,cement:1,bulk:1}, ev:{lng:'p0',cement:'p1',bulk:'p2'}},
-   {t:'요즘 회사들이 배를 늘리는 선종', w:{crude:2,pctc:1}, ev:{crude:['p3','c4'],pctc:['p0','c5']}},
-   {t:'운임이 출렁여도 규모가 큰 선사', w:{container:2}, ev:{container:['p3','c2']}},
-   {t:'사람이 모자라서 자리 구하기 쉬운 쪽', w:{cement:2}, ev:{cement:'p3'}}]},
+  {q:'해운 경기는 오르내린다. 내 첫 배는 어느 쪽에 걸고 싶은가?', h:'시황은 운임과 물동량의 흐름이다. 장기계약·전용선은 운임이 출렁여도 일감이 비교적 안정적이고, 컨테이너선은 운임 변동이 크다.', o:[
+   {t:'경기와 덜 상관없이 장기계약에 묶인 배', w:{lng:2,cement:1,bulk:1}, ev:{lng:'p0',cement:'p1',bulk:'p2'}},
+   {t:'지금 회사들이 배를 늘리는 선종. 꺾이면 줄 수 있다는 건 감수한다', w:{crude:2,pctc:1}, ev:{crude:['p3','c4'],pctc:['p0','c5']}},
+   {t:'실적은 크게 출렁여도 대형 국적선사로 가는 길이 넓은 선종', w:{container:2}, ev:{container:['p3','c2']}},
+   {t:'사람이 모자라 자리 구하기 쉬운 쪽', w:{cement:2}, ev:{cement:'p3'}}]},
   {q:'동기들이 회사를 고르는 기준을 이야기한다. 나는 어느 쪽?', o:[
    {t:'장기계약이 있어 오래 갈 회사인지 본다', w:{lng:2,cement:1}, ev:{lng:'p0',cement:'p1'}},
    {t:'요즘 배를 늘리고 있는 회사인지 본다', w:{crude:2,pctc:1,bulk:1}, ev:{crude:'p3',pctc:'p0',bulk:'p4'}},
    {t:'지금은 작아도 커질 신산업인지 본다', w:{heavy:2,lpg:1}, ev:{heavy:'p1',lpg:'p1'}},
    {t:'나중에 대형선사로 옮겨 갈 경력이 되는지 본다', w:{container:2,product:1}, ev:{container:'p3',product:'p3'}}]}]},
  {k:'variety', name:'반복과 변화', qs:[
-  {q:'같은 일을 반복하는 것에 대해 나는?', o:[
+  {q:'승선 생활이 매번 비슷하게 반복된다면 나는?', o:[
    {t:'같은 구간을 반복하면서 감을 확실히 익히고 싶다', w:{cement:2,container:1}, ev:{cement:'p2',container:'c5'}},
    {t:'정해진 항로를 돌아도 괜찮다. 대신 일정이 예측되면 좋다', w:{container:2,crude:1}, ev:{container:'p0',crude:'p4'}},
    {t:'화물이 바뀔 때마다 새로 배우는 게 좋다', w:{product:2,bulk:1}, ev:{product:'p0',bulk:'c1'}},
@@ -1272,16 +1272,49 @@ const QUIZ = [
    {t:'급여와 복지가 탄탄한 곳', w:{lng:2,crude:1}, ev:{lng:'p1',crude:'p0'}},
    {t:'작은 선사라도 한 사람이 여러 일을 맡아 빨리 크는 곳', w:{product:2}, ev:{product:['c5','c6']}},
    {t:'선원 몇 명이 가족처럼 지내는 작은 배', w:{cement:2}, ev:{cement:'p5'}},
-   {t:'회사 수가 적어도 희소한 분야', w:{heavy:2,lpg:1}, ev:{heavy:['p0','c0'],lpg:'c3'}}]},
+   {t:'고를 회사는 적어도 아무나 못 하는 희소한 분야', w:{heavy:2,lpg:1}, ev:{heavy:['p0','c0'],lpg:'c3'}}]},
   {q:'선사 설명회에서 가장 먼저 물어보고 싶은 것은?', o:[
    {t:'교대 주기와 휴가가 얼마나 일정한지', w:{container:2,lng:1}, ev:{container:'p5',lng:'p6'}},
    {t:'어떤 화물을 다뤄 볼 수 있는지', w:{product:2,lpg:1}, ev:{product:'p0',lpg:'p1'}},
    {t:'한국에 얼마나 자주 들어오는지', w:{lpg:2,product:1,cement:1}, ev:{lpg:'p4',product:'p1',cement:'p0'}},
    {t:'어느 나라 항구들을 다니는지', w:{pctc:2,bulk:1}, ev:{pctc:'p1',bulk:'p0'}}]}]},
+ {k:'tech', name:'새 기술과 신연료', qs:[
+  {q:'배의 연료와 기술이 바뀌는 중이다. 이 변화를 어디서 겪고 싶은가?', h:'LNG 이중연료 추진선은 LNG를 연료로도 쓰는 배다. 암모니아·메탄올은 차세대 연료 후보로 꼽히는데, 가스선과 케미컬선은 이미 화물로 싣고 다닌다.', o:[
+   {t:'LNG를 연료로 쓰는 배에서 연료 취급 경력을 쌓고 싶다', w:{lng:2,lpg:1}, ev:{lng:'p4',lpg:'p3'}},
+   {t:'암모니아·메탄올 같은 신연료를 화물로 먼저 다뤄 보고 싶다', w:{lpg:2,product:1}, ev:{lpg:'p1',product:'p0'}},
+   {t:'해상풍력 같은 새 에너지 산업 현장에 가고 싶다', w:{heavy:2}, ev:{heavy:'p1'}},
+   {t:'새 기술보다 구조가 단순한 배에서 기본기가 먼저다', w:{bulk:2,cement:1}, ev:{bulk:'p1',cement:'p2'}}]},
+  {q:'"요즘 배는 새 기술이 많다"는 말에 가장 먼저 드는 생각은?', o:[
+   {t:'신조선의 최신 설비를 직접 써 보고 싶다', w:{lng:2,container:1}, ev:{lng:'p2',container:'p1'}},
+   {t:'전기차 화재 같은 새 위험도 배워서 대비하면 된다', w:{pctc:2}, ev:{pctc:'c2'}},
+   {t:'새 배로 바뀌어 가는 국내 연안 선대에 들어가고 싶다', w:{cement:2}, ev:{cement:'p4'}},
+   {t:'설비가 좀 오래돼도 괜찮다. 손으로 익히는 게 낫다', w:{bulk:2}, ev:{bulk:'c2'}}]}]},
+ {k:'weather', name:'날씨와 조선', qs:[
+  {q:'태풍 예보가 떴다. 그나마 나은 상황은?', h:'조선은 배를 부리는 일이다. 자동차운반선은 선체가 높고 넓어 바람을 많이 받고, 작은 연안선은 날씨가 나쁘면 입항이 막혀 기다리기도 한다.', o:[
+   {t:'큰 배라 덜 흔들린다. 대신 몇 주째 대양 위', w:{lng:2,crude:1}, ev:{lng:'p5',crude:'p5'}},
+   {t:'바람을 많이 받는 높은 배로 조심조심 입항한다', w:{pctc:2}, ev:{pctc:'c3'}},
+   {t:'항구 앞에서 날씨가 풀릴 때까지 기다린다. 휴가가 밀릴 수도 있다', w:{cement:2}, ev:{cement:'c4'}},
+   {t:'작은 배라 많이 흔들려도 그만큼 바다를 몸으로 배운다', w:{product:2,cement:1}, ev:{product:'c4',cement:'c0'}}]},
+  {q:'브리지에서 가장 해 보고 싶은 일은?', h:'DP는 배를 바다 위 한 자리에 자동으로 붙잡아 두는 장치다.', o:[
+   {t:'바람을 많이 받는 큰 배를 부두에 붙이는 까다로운 조선', w:{pctc:2}, ev:{pctc:'c3'}},
+   {t:'같은 구간을 자주 오가며 입출항 감각을 빨리 익히기', w:{cement:2,container:1}, ev:{cement:'p2',container:'p2'}},
+   {t:'바다 위 한 자리에 배를 세워 두는 DP 운용', w:{heavy:2}, ev:{heavy:'p0'}},
+   {t:'입항은 드물게, 나머지는 몇 주씩 이어지는 대양 항해 당직', w:{crude:2,lpg:1}, ev:{crude:'p4',lpg:'p2'}}]}]},
+ {k:'move', name:'첫 배와 다음 배', qs:[
+  {q:'"첫 배가 다음 배를 정한다"는 말이 있다. 나는 어떻게 할까?', h:'LNG선은 경력 없이 중간에 들어가기 어렵다는 말이 많다. 벌크선만 타다가 탱커·가스선으로 옮기려면 추가 교육과 경력이 필요하다는 말이 있고, 연안선 경력은 대형선사로 옮길 때 인정이 제한될 수 있다.', o:[
+   {t:'그래서 처음부터 들어가기 어려운 배를 노린다', w:{lng:2,heavy:1}, ev:{lng:'c3',heavy:'c5'}},
+   {t:'다리가 되는 배로 시작해 더 큰 탱커나 가스선으로 옮긴다', w:{product:2,lpg:2}, ev:{product:'p3',lpg:'p0'}},
+   {t:'무난한 배로 시작하고, 옮길 때 교육을 더 받으면 된다', w:{bulk:2}, ev:{bulk:['p1','c3']}},
+   {t:'옮길 생각보다 한 곳에서 오래 일하고 싶다', w:{cement:2,lng:1}, ev:{cement:'p1',lng:'p0'}}]},
+  {q:'선배가 선종마다 미래의 걱정을 하나씩 알려 줬다. 그래도 가 보겠다 싶은 것은?', o:[
+   {t:'경력 없이는 중간에 들어가기 어렵다. 첫 배를 놓치면 힘들다', w:{lng:2}, ev:{lng:'c3'}},
+   {t:'지금은 좋아도 몇 년 뒤 시황이 꺾일 수 있다', w:{container:2,pctc:1}, ev:{container:'c4',pctc:'c5'}},
+   {t:'프로젝트가 끊기면 쉬는 기간이 생기고 계약직이 많다', w:{heavy:2}, ev:{heavy:'c4'}},
+   {t:'외항 경력으로 이어지지 않아 나중에 옮기기 어렵다', w:{cement:2}, ev:{cement:'c5'}}]}]},
  {k:'career', name:'졸업 5년 뒤', qs:[
   {q:'졸업 5년 뒤의 나는?', o:[
    {t:'LNG선 사관. 가스선 경력으로 몸값을 올린다', w:{lng:2,lpg:2}, ev:{lng:'p3',lpg:'p0'}},
-   {t:'국적 대형선사의 사관', w:{container:2,pctc:1}, ev:{container:'p3',pctc:'p0'}},
+   {t:'국적 대형선사(예: HMM)의 사관', w:{container:2,pctc:1}, ev:{container:'p3',pctc:'p0'}},
    {t:'해양플랜트·해상풍력 쪽으로 넓혀 간다', w:{heavy:2}, ev:{heavy:'p5'}},
    {t:'큰 탱커 경력으로 이직 시장에서 인정받는다', w:{crude:2,product:1}, ev:{crude:'p2',product:'p3'}}]},
   {q:'실습 선사 면접. "왜 이 선종인가요?"에 대한 내 대답은?', o:[
@@ -2764,7 +2797,7 @@ function renderQuiz(qs){
   if (qzRun){ qzShow(); return; }
   $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-intro" aria-labelledby="qz-title">'+
     '<p class="qz-kick">선종 찾기</p><h1 class="qz-title" id="qz-title">나에게 어울리는 선종은?</h1>'+
-    '<p>승선 장면 '+QUIZ.length+'개에 답하면 선종 '+TYPES.length+'개 가운데 어울리는 쪽을 골라 드립니다. 약 6분 걸립니다.</p>'+
+    '<p>승선 장면 '+QUIZ.length+'개에 답하면 선종 '+TYPES.length+'개 가운데 어울리는 쪽을 골라 드립니다. 약 7분 걸립니다.</p>'+
     '<ul class="qz-facts"><li>정답은 없습니다. 먼저 끌리는 쪽을 고르세요.</li><li>결과의 근거는 각 선종 화면의 장단점 자료입니다. 감수할 점도 함께 보여 드립니다.</li><li>다시 하면 장면이 일부 바뀝니다.</li></ul>'+
     '<button class="btn" id="qz-start" type="button">시작하기</button></section>';
 }
@@ -3034,8 +3067,12 @@ $('#nf-from').addEventListener('change', e => { const w = newsWindow(); state.ne
 $('#nf-to').addEventListener('change', e => { const w = newsWindow(); state.newsFrom = w.from; state.newsTo = e.target.value; state.newsRange = 'custom'; renderNews(); });
 
 /* ---------- 버전, 패치노트, 이스터에그 ---------- */
-const VERSION = '3.10.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '3.11.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'3.11.0', d:'2026-12-03', i:[
+    '\'나에게 어울리는 선종 찾기\' 문항을 12개에서 15개로 늘렸습니다. 새 기준은 새 기술과 신연료, 날씨와 조선, 첫 배와 다음 배입니다. 기준마다 장면 2개 중 하나가 나와 모두 30개 장면이 돌아갑니다.',
+    '헷갈리던 문항을 다시 다듬었습니다. 실습생에게 급여 제안이 온 것처럼 읽히던 "실습 선사 네 곳" 문항, 경기가 나쁠 때 묻고서 운임이 출렁이는 선택지를 안전한 쪽처럼 보이게 하던 시황 문항, 답에 선종 이름이 그대로 드러나던 가족 문항, 질문과 엇갈리던 휴가 답을 고쳤습니다.'
+  ]},
   {v:'3.10.0', d:'2026-12-03', i:[
     '\'나에게 어울리는 선종 찾기\' 입구를 선종 목록 안에서 빼서, 선종 목록 바로 위에 바다색 카드로 따로 두었습니다.',
     '문항을 9개에서 12개로 늘렸습니다. 새 기준은 고용과 시황, 반복과 변화, 회사 규모와 역할입니다. 기준마다 장면 2개 중 하나가 나와 모두 24개 장면이 돌아갑니다.',
