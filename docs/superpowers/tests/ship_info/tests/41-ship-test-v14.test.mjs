@@ -127,7 +127,7 @@ export default [
    await p.click('#picked li >> nth=3'); await p.waitForTimeout(250);
    assert(await prog(p) === '4/18' && !(await p.$('#jump-yes')), 'last one: no confirm');
    await p.click('#picked li >> nth=0'); await p.waitForTimeout(100);
-   assert((await p.textContent('.nav')).includes('No.01 문항으로 돌아갈까요? 그 뒤에 고른 3개 답은 지워져요.'), await p.textContent('.nav'));
+   assert((await p.textContent('.nav')).includes('No.01 문항으로 돌아갈까요? 그 문항부터 고른 3개 답이 지워져요.'), await p.textContent('.nav'));
    await p.keyboard.press('Escape'); await p.waitForTimeout(100);
    assert(await prog(p) === '4/18' && !(await p.$('#jump-yes')), 'esc cancels');
    await p.click('#picked li >> nth=1'); await p.click('#jump-yes'); await p.waitForTimeout(250);

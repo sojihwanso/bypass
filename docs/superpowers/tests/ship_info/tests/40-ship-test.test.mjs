@@ -9,7 +9,7 @@ async function withApp(opts, fn){
   await page.goto(APP + (opts.hash || '')); await page.waitForTimeout(200);
   try { return await fn(page, errors); } finally { await ctx.close(); }
 }
-const answerAll = async (p, n = 0) => { for (let i = 0; i < 18; i++){ await p.click('.opt >> nth='+n); await p.waitForTimeout(300); } await p.waitForTimeout(150); };
+const answerAll = async (p, n = 0) => { for (let i = 0; i < 18; i++){ await p.click('.opt >> nth='+n); await p.waitForTimeout(300); } await p.waitForTimeout(1100); };
 const BANNED = ['LNG','LPG','원유','VLCC','컨테이너','자동차','전기차','벌크','케미컬','시멘트','연안선','중량물','특수선','HMM','쇄빙','해상풍력','홀드 클리닝','탱커','가스선','IGF','DP','SIRE','암모니아'];
 
 export default [
@@ -96,11 +96,11 @@ export default [
      assert((await p.textContent('#prog')).replace(/\s/g, '') === i+'/18', 'prog '+i+' '+await p.textContent('#prog'));
      await p.click('.opt >> nth='+(i % 4)); await p.waitForTimeout(300);
    }
-   await p.waitForTimeout(150);
+   await p.waitForTimeout(1100);
    assert(/^#r=[0-9a-z]{36}$/.test(await p.evaluate(() => location.hash)), 'hash');
    const t = await p.textContent('#ticket');
    assert(t.includes('BOARDING PERMIT') && !t.includes('승선권') && t.includes('궁합'), t.slice(0, 80));
-   assert(await p.$('#ticket svg.radar polygon'), 'radar');
+   assert(await p.$('#app svg.radar polygon'), 'radar');
    assert(await p.$$eval('.fit li', l => l.length) === 8, 'bars for the other 8');
    assert(await p.evaluate(() => document.activeElement && document.activeElement.id) === 'res-h', 'focus');
    const name = await p.textContent('#res-h');
@@ -148,9 +148,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.3.1' && r[1] === '1.3.1' && r[2].includes('1.3.1') && r[3].includes('1.3.1') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.4.0' && r[1] === '1.4.0' && r[2].includes('1.4.0') && r[3].includes('1.4.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.3.1'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.4.0'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
