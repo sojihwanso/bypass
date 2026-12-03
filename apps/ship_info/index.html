@@ -700,6 +700,57 @@ footer .readme-h{display:block;margin-bottom:10px}
 .reg .row-more{display:none}
 .f-chips{display:none}
 
+/* 선종 찾기 (v3.9.0) */
+.qz-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 20px 6px;padding:12px 16px;border:1px solid var(--ink);border-radius:var(--r-in);background:var(--soft);color:var(--ink);text-decoration:none}
+.qz-cta:hover{border-color:var(--accent)}
+.qz-cta b{display:block;font-size:15px}
+.qz-cta small{display:block;color:var(--muted);font-size:13px}
+.qz-cta .qz-last{color:var(--ink);font-weight:600}
+.qz-cta-go{flex:none;font-weight:700;font-size:18px;color:var(--accent)}
+.qz{max-width:760px;margin:0 auto;padding:24px}
+.qz-kick{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--accent)}
+.qz-title{margin:0 0 10px;font-size:26px;line-height:1.3}
+.qz-intro p{margin:0}
+.qz-facts{margin:12px 0 20px;padding-left:18px;color:var(--muted)}
+.qz-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+.qz-bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin:8px 0 18px}
+.qz-bar span{display:block;height:100%;background:var(--accent-bg);transition:width .25s}
+#qz-q{font-size:20px;line-height:1.45;margin:0 0 10px;outline:none}
+.qz-h{margin:0 0 16px;padding:10px 12px;background:var(--paper);border-radius:var(--r-in);font-size:14px;color:var(--muted)}
+.qz-h b{color:var(--ink);margin-right:6px}
+.qz-opts{display:grid;gap:10px}
+.qz-o{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px;text-align:left;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-in);cursor:pointer}
+.qz-o:hover{border-color:var(--accent);background:var(--soft)}
+.qz-k{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:var(--r-tag);font-size:13px;color:var(--muted)}
+.qz-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.qz-step{animation:qz-in .22s ease-out}
+@keyframes qz-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qz-top{display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.qz-top h2{margin:0;font-size:26px;line-height:1.3}
+.qz-top .qz-sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.qz-pct{margin-left:auto;text-align:right;flex:none}
+.qz-pct b{display:block;font-size:28px;line-height:1.2;color:var(--accent)}
+.qz-pct small{color:var(--muted);font-size:12px}
+.qz-res h3{font-size:15px;margin:20px 0 8px}
+.qz-res ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.qz-why li{font-size:14px}
+.qz-why .qz-qq{display:block;color:var(--muted);font-size:13px}
+.qz-pros li,.qz-cons li{position:relative;padding-left:20px;font-size:14px}
+.qz-pros li::before{content:"+";position:absolute;left:4px;color:var(--plus);font-weight:700}
+.qz-cons li::before{content:"−";position:absolute;left:4px;color:var(--minus);font-weight:700}
+.qz-more a{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;align-items:center;gap:10px;min-height:40px;padding:6px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.qz-more a:hover span:first-child{color:var(--accent)}
+.qz-more .qz-bar{margin:0}
+.qz-more b{text-align:right}
+.qz-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.qz-note{margin:14px 0 0}
+@media (prefers-reduced-motion: reduce){.qz-step{animation:none}.qz-bar span{transition:none}}
+@media (max-width:640px){
+  .qz{padding:18px 16px}.qz-title{font-size:22px}#qz-q{font-size:18px}
+  .qz-top{flex-wrap:wrap}.qz-top h2{font-size:22px}.qz-pct{margin-left:0;text-align:left}
+  .qz-more a{grid-template-columns:minmax(0,1fr) 70px 44px}
+  .qz-acts .btn{flex:1 1 auto;text-align:center;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -767,6 +818,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <div class="home-main">
       <section class="sheet types" aria-labelledby="types-h">
         <div class="card-h"><h2 id="types-h">선종</h2><span class="note">별표는 즐겨찾기, 오른쪽 체크는 선종 비교</span></div>
+        <a class="qz-cta" id="quiz-cta" href="#quiz"><span><b>나에게 어울리는 선종 찾기</b><small>승선 장면 9문항 · 약 5분</small><small class="qz-last" hidden></small></span><span class="qz-cta-go" aria-hidden="true">→</span></a>
         <ul class="tlist" id="type-list"></ul>
         <p class="note types-foot">여러 선종을 운영하는 회사는 해당 선종마다 모두 올라 있습니다. '등록만'은 선사 자료 없이 한국선원복지고용센터에 배만 등록된 회사입니다.</p>
         <p class="types-more"><a href="#wage">선종별 월평균 임금</a><span aria-hidden="true"> · </span><a href="#dir">선사 목록 385곳</a></p>
@@ -904,6 +956,9 @@ footer .readme-h{display:block;margin-bottom:10px}
 
   <!-- KOSWEC 등록 업체 목록·상세 -->
   <div class="view" id="v-dir" hidden></div>
+
+  <!-- 선종 찾기 -->
+  <div class="view" id="v-quiz" hidden></div>
 
   <!-- 제보 게시판 -->
   <div class="view" id="v-board" hidden>
@@ -2212,7 +2267,7 @@ function renderNewsItem(n, full){
 }
 function newsFade(el){ el.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 4); }
 function renderHome(){
-  renderFav();
+  renderFav(); renderQuizCta();
   $('#hero-lead').textContent = '선사 '+UNI_TOTAL+'곳, 선종 '+TYPES.length+'개. 2027 실습생 선발 여부까지 한 표에서 확인합니다.';
   $('#news-list').innerHTML = groupNews(NEWS_ALL.slice(0, 40)).slice(0, 12).map(g => renderNewsGroup(g)).join('');
   const nNew = NEWS_ALL.filter(isNewNews).length;
@@ -2643,6 +2698,85 @@ function resetFilters(){
 /* 선종을 옮길 때: 선종과 상관없는 조건(회사 구분, 국적, 실습생 선발, 예비역)은 두고 나머지만 비움 */
 function resetTypeOnly(){ state.more = 0; state.q = ''; state.fleet = 'all'; state.routes = new Set(); state.sort = 'rank'; }
 function setReadme(open){ $('#readme').hidden = !open; const b = $('#readme-toggle'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '접기' : '펼치기'; }
+/* ---------- 선종 찾기 화면 (v3.9.0) ---------- */
+let qzRun = null;
+const QZ_CRUMB = '<div class="crumb"><a href="#home">처음</a> &rsaquo; 선종 찾기</div>';
+function quizLast(){
+  try{ const v = JSON.parse(localStorage.getItem('sasarok-quiz-v1') || 'null'); return v && quizValid(v.a) && TYPE_BY_ID[v.id] ? v : null; }catch(e){ return null; }
+}
+function renderQuizCta(){
+  const el = $('#quiz-cta .qz-last'); if (!el) return;
+  const l = quizLast();
+  el.textContent = l ? '지난 결과: '+TYPE_BY_ID[l.id].name : ''; el.hidden = !l;
+}
+function qzShuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderQuiz(qs){
+  let a = ''; try{ a = new URLSearchParams(qs).get('a') || ''; }catch(e){}
+  if (quizValid(a)){ qzRun = null; renderQuizResult(a); return; }
+  if (qzRun){ qzShow(); return; }
+  $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-intro" aria-labelledby="qz-title">'+
+    '<p class="qz-kick">선종 찾기</p><h1 class="qz-title" id="qz-title">나에게 어울리는 선종은?</h1>'+
+    '<p>승선 장면 9개에 답하면 선종 9개 가운데 어울리는 쪽을 골라 드립니다. 약 5분 걸립니다.</p>'+
+    '<ul class="qz-facts"><li>정답은 없습니다. 먼저 끌리는 쪽을 고르세요.</li><li>결과의 근거는 각 선종 화면의 장단점 자료입니다. 감수할 점도 함께 보여 드립니다.</li><li>다시 하면 장면이 일부 바뀝니다.</li></ul>'+
+    '<button class="btn" id="qz-start" type="button">시작하기</button></section>';
+}
+function qzShow(){
+  const r = qzRun, i = r.ans.length, ax = QUIZ[i], q = ax.qs[r.draw[i]];
+  $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-step" aria-labelledby="qz-q">'+
+    '<div class="qz-head"><span id="qz-prog" class="mono">'+(i + 1)+' / '+QUIZ.length+'</span><span>'+esc(ax.name)+'</span></div>'+
+    '<div class="qz-bar" aria-hidden="true"><span style="width:'+(i / QUIZ.length * 100)+'%"></span></div>'+
+    '<h2 id="qz-q" tabindex="-1">'+esc(q.q)+'</h2>'+
+    (q.h ? '<p class="qz-h"><b>풀이</b>'+esc(q.h)+'</p>' : '')+
+    '<div class="qz-opts" role="group" aria-labelledby="qz-q">'+r.order[i].map((oi, n) =>
+      '<button type="button" class="qz-o" data-o="'+oi+'"><span class="qz-k mono" aria-hidden="true">'+(n + 1)+'</span><span>'+esc(q.o[oi].t)+'</span></button>').join('')+'</div>'+
+    '<div class="qz-nav">'+(i ? '<button type="button" class="btn ghost" id="qz-back">이전 문항</button>' : '<a class="btn ghost" href="#home">그만두기</a>')+
+    '<span class="note">숫자 1~4 키로도 고를 수 있습니다</span></div></section>';
+  const h = $('#qz-q'); if (h) h.focus({preventScroll:true});
+}
+function qzPick(oi){
+  const r = qzRun; if (!r) return;
+  r.ans.push(oi);
+  if (r.ans.length < QUIZ.length){ qzShow(); return; }
+  const a = r.ans.map((o, i) => r.draw[i] * 4 + o).join('');
+  try{ localStorage.setItem('sasarok-quiz-v1', JSON.stringify({a, id: quizScore(a)[0].id, d: ymd(new Date())})); }catch(e){}
+  qzRun = null;
+  location.hash = '#quiz?a='+a;
+}
+function renderQuizResult(a){
+  const s = quizScore(a), top = s[0], t = TYPE_BY_ID[top.id], ev = quizEvidence(a, top.id);
+  const pros = ev.pros.length ? ev.pros : t.pros.slice(0, 2);
+  const li = x => '<li>'+esc(x)+'</li>';
+  $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-res" aria-labelledby="qz-res-h">'+
+    '<div class="qz-top">'+sym(top.id, 'big')+'<div><p class="qz-kick">나에게 어울리는 선종</p><h2 id="qz-res-h">'+esc(t.name)+'</h2><p class="qz-sub">'+esc(t.short)+'</p></div>'+
+    '<div class="qz-pct"><b class="mono">'+top.pct+'%</b><small>어울림</small></div></div>'+
+    '<div class="qz-why"><h3>내가 고른 것</h3><ul>'+ev.picks.map(p => '<li><span class="qz-qq">'+esc(p.q)+'</span>'+esc(p.t)+'</li>').join('')+'</ul></div>'+
+    '<div class="qz-pros"><h3>이 선종에서 기대할 것</h3><ul>'+pros.map(li).join('')+'</ul></div>'+
+    '<div class="qz-cons"><h3>감수할 점</h3><ul>'+ev.cons.map(li).join('')+'</ul></div>'+
+    '<div class="qz-more"><h3>다음으로 어울리는 선종</h3>'+s.slice(1, 3).map(x =>
+      '<a href="#type-'+x.id+'"><span>'+esc(TYPE_BY_ID[x.id].name)+'</span><span class="qz-bar" aria-hidden="true"><span style="width:'+x.pct+'%"></span></span><b class="mono">'+x.pct+'%</b></a>').join('')+'</div>'+
+    '<div class="qz-acts"><a class="btn qz-go" href="#type-'+top.id+'">'+esc(t.name)+' 선사 보기</a>'+
+    '<button type="button" class="btn ghost" id="qz-again">다시 하기</button><button type="button" class="btn ghost" id="qz-copy">결과 주소 복사</button></div>'+
+    '<p class="note qz-note">재미로 보는 참고용입니다. 실제 결정은 선종 화면의 선사 자료와 실습 조건을 함께 보세요.</p></section>';
+}
+$('#v-quiz').addEventListener('click', e => {
+  const o = e.target.closest('.qz-o');
+  if (o){ qzPick(+o.dataset.o); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'qz-start'){ qzRun = {draw: quizDraw(), ans: [], order: QUIZ.map(() => qzShuffle([0, 1, 2, 3]))}; qzShow(); }
+  else if (b.id === 'qz-back' && qzRun){ qzRun.ans.pop(); qzShow(); }
+  else if (b.id === 'qz-again'){ qzRun = null; location.hash = '#quiz'; }
+  else if (b.id === 'qz-copy'){
+    const done = () => showToast('결과 주소를 복사했습니다');
+    try{ navigator.clipboard.writeText(location.href).then(done, () => showToast('복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.')); }catch(err){ showToast('복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.'); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if ($('#v-quiz').hidden || !qzRun || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input, textarea, select')) return;
+  const n = '1234'.indexOf(e.key); if (n < 0) return;
+  const b = document.querySelectorAll('#v-quiz .qz-o')[n]; if (b){ e.preventDefault(); b.click(); }
+});
+
 function route(){
   const hash = location.hash || '#home';
   const qpos = hash.indexOf('?');
@@ -2650,7 +2784,7 @@ function route(){
   const qs = qpos < 0 ? '' : hash.slice(qpos + 1);
   const changed = hash !== lastHash;
   lastHash = hash;
-  const ids = ['home','news','type','co','board','compare','wage','dir'];
+  const ids = ['home','news','type','co','board','compare','wage','dir','quiz'];
   ids.forEach(id => $('#v-'+id).hidden = true);
   $('#hero').hidden = true;
   sxClose();
@@ -2678,6 +2812,8 @@ function route(){
     $('#v-compare').hidden = false; renderCompare(); title = '비교 | 선사록';
   } else if (h === 'board'){
     $('#v-board').hidden = false; title = '정보 제보 | 선사록';
+  } else if (h === 'quiz'){
+    $('#v-quiz').hidden = false; renderQuiz(qs); title = '선종 찾기 | 선사록';
   } else if (h === 'wage'){
     $('#v-wage').hidden = false; renderWage(qs); title = '임금 | 선사록';
   } else if (h === 'dir'){

@@ -65,4 +65,56 @@ export default [
    assert(r.e.picks.length >= 1 && r.e.picks.length <= 3, 'picks');
    assert(r.okP && r.okC, 'sentences not from TYPES');
  })},
+ {name:'quiz-home-cta', fn: () => withPage({}, async (p, errors) => {
+   const t = await p.$eval('.types #quiz-cta', e => e.textContent);
+   assert(t.includes('나에게 어울리는 선종 찾기') && t.includes('9문항'), t);
+   assert(await p.$eval('#quiz-cta', e => e.getAttribute('href')) === '#quiz', 'href');
+ })},
+ {name:'quiz-flow', fn: () => withPage({hash:'#quiz'}, async (p, errors) => {
+   await p.click('#qz-start');
+   for (let i = 1; i <= 9; i++){
+     assert((await p.textContent('#qz-prog')).includes(i+' / 9'), 'prog '+i);
+     await p.click('.qz-o >> nth=0');
+   }
+   await p.waitForTimeout(150);
+   const h = await p.evaluate(() => location.hash);
+   assert(/^#quiz\?a=[0-7]{9}$/.test(h), h);
+   const exp = await p.evaluate(h => TYPE_BY_ID[quizScore(h.slice(8))[0].id].name, h);
+   assert((await p.textContent('.qz-top h2')).includes(exp), 'top');
+   assert((await p.$$('.qz-cons li')).length >= 2, 'cons');
+   assert(await p.$('.qz-note'), 'note');
+   assert((await p.$eval('a.qz-go', e => e.getAttribute('href'))).startsWith('#type-'), 'go');
+   assert(errors.length === 0, errors.join(' | '));
+ })},
+ {name:'quiz-share', fn: () => withPage({hash:'#quiz?a=000000000'}, async p => {
+   const exp = await p.evaluate(() => TYPE_BY_ID[quizScore('000000000')[0].id].name);
+   assert((await p.textContent('.qz-top h2')).includes(exp), 'share');
+   assert((await p.$$('.qz-more a[href^="#type-"]')).length === 2, 'more');
+ })},
+ {name:'quiz-bad-code', fn: () => withPage({hash:'#quiz?a=zz'}, async (p, errors) => {
+   assert(await p.isVisible('#qz-start'), 'start');
+   assert(errors.length === 0, errors.join(' | '));
+ })},
+ {name:'quiz-back', fn: () => withPage({hash:'#quiz'}, async p => {
+   await p.click('#qz-start'); await p.click('.qz-o >> nth=1');
+   assert((await p.textContent('#qz-prog')).includes('2 / 9'), 'at 2');
+   await p.click('#qz-back');
+   assert((await p.textContent('#qz-prog')).includes('1 / 9'), 'back');
+ })},
+ {name:'quiz-keys', fn: () => withPage({hash:'#quiz'}, async p => {
+   await p.click('#qz-start'); await p.keyboard.press('2');
+   assert((await p.textContent('#qz-prog')).includes('2 / 9'), 'key');
+ })},
+ {name:'quiz-last-result', fn: () => withPage({hash:'#quiz?a=000000000'}, async p => {
+   await p.evaluate(() => location.hash = '#home'); await p.waitForTimeout(200);
+   assert(!(await p.textContent('#quiz-cta')).includes('지난 결과'), 'shared link must not count as mine');
+   await p.evaluate(() => location.hash = '#quiz'); await p.waitForTimeout(150);
+   await p.click('#qz-start');
+   for (let i = 0; i < 9; i++) await p.click('.qz-o >> nth=0');
+   await p.waitForTimeout(150);
+   const name = await p.textContent('.qz-top h2');
+   await p.evaluate(() => location.hash = '#home'); await p.waitForTimeout(200);
+   const t = await p.textContent('#quiz-cta');
+   assert(t.includes('지난 결과: '+name), t);
+ })},
 ];
