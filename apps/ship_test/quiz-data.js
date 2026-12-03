@@ -15,11 +15,11 @@ window.SHIP_QUIZ = [
    {t:'매주 바뀌는 여러 나라 항구 야경', w:{container:2,pctc:2}, ev:{container:'p2',pctc:'p1'}},
    {t:'몇 주째 이어지는 대양 한가운데 노을', w:{crude:2,lpg:1,lng:1}, ev:{crude:'c2',lpg:'p2',lng:'c1'}},
    {t:'한국 항구에 들어온 날 가족과 찍은 사진', w:{cement:2,product:1,lpg:1}, ev:{cement:'p0',product:'p1',lpg:'p4'}}]},
-  {q:'부두에 붙자마자 하역이 시작됐다. 가장 반가운 소식은?', h:'하역은 배에 실은 화물을 내리거나 싣는 작업이다.', o:[
-   {t:'"하역이 며칠 걸린대. 시내에 나갈 수 있겠다"', w:{bulk:2}, ev:{bulk:'p0'}},
-   {t:'"반나절이면 끝난대. 다음 항구가 기대된다"', w:{container:2,pctc:2}, ev:{container:'c0',pctc:'c0'}},
-   {t:'"부두가 시내에서 멀대. 그냥 배에서 쉬자"', w:{crude:2,lpg:2,lng:1}, ev:{crude:'c2',lpg:'c2',lng:'c1'}},
-   {t:'"작업이 길어져서 이 지역에 한동안 머문대"', w:{heavy:2}, ev:{heavy:'p4'}}]}]},
+  {q:'하역하는 동안 어떻게 보내고 싶은가?', h:'하역은 배에 실은 화물을 내리거나 싣는 작업이다.', o:[
+   {t:'하역이 며칠 걸리니 틈틈이 시내 구경', w:{bulk:2}, ev:{bulk:'p0'}},
+   {t:'반나절 만에 끝내고 바로 다음 항구로', w:{container:2,pctc:2}, ev:{container:'c0',pctc:'c0'}},
+   {t:'시내와 먼 부두라도 괜찮다. 배에서 푹 쉬기', w:{crude:2,lpg:2,lng:1}, ev:{crude:'c2',lpg:'c2',lng:'c1'}},
+   {t:'작업이 오래 걸려 한 지역에 길게 머물기', w:{heavy:2}, ev:{heavy:'p4'}}]}]},
  {k:'sched', g:1, name:'일정과 휴가', qs:[
   {q:'휴가 날짜는 어떻게 정해지는 게 편한가?', h:'교대는 타고 있던 선원이 내리고 다음 선원이 타서 일을 넘겨받는 것이다.', o:[
    {t:'몇 달 전에 확정돼야 마음이 놓인다', w:{container:2,lng:2}, ev:{container:'p0',lng:'p6'}},

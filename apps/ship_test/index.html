@@ -149,20 +149,22 @@ button{font:inherit;color:inherit}
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.1.1</button>
+    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.1.2</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p>선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다. 결과는 참고용입니다.</p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.1.1 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.1.2 · TEAM BYPASS</button>
 </footer>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.1.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.1.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.1.2', d:'2026-12-04', i:[
+    '하역 문항을 반가운 소식 대신 하역하는 동안 어떻게 보내고 싶은지 묻는 문장으로 고쳤습니다.']},
   {v:'1.1.1', d:'2026-12-04', i:[
     '질문과 선택지가 서로 맞지 않던 문장을 고쳤습니다(실습 사진, 숙소처럼 배 고르기, 회사 고르기, 당직 뒤의 하루, 입항 전날 밤, 휴가 첫날 등).',
     '맞춤법(뱃멀미)과 흐린 표현을 다듬고, 브리지는 선교로 통일했습니다. 선택지에 나오지 않는 낱말 풀이는 뺐습니다.',
