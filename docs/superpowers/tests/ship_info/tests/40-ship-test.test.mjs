@@ -148,9 +148,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.3.0' && r[1] === '1.3.0' && r[2].includes('1.3.0') && r[3].includes('1.3.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.3.1' && r[1] === '1.3.1' && r[2].includes('1.3.1') && r[3].includes('1.3.1') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.3.0'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.3.1'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -185,6 +185,7 @@ export default [
    const words = await p.$$eval('.radar tspan', ts => ts.map(t => t.textContent));
    assert(words.length === 6 && words.every(w => w === '해당 없음' || /^\d{1,3}$/.test(w)), words.join(','));
    assert(await p.$$eval('.pros li', l => l.length) >= 2, 'two pros');
+   const fits = await p.$$eval('.fit b', l => l.map(e => e.textContent)); assert(fits.length === 8 && fits.every(f => /^\d{1,3}%$/.test(f)), fits.join(','));
  })},
  {name:'st-resume-after-reload', fn: () => withApp({}, async p => {
    await p.click('#go'); for (let i = 0; i < 3; i++){ await p.click('.opt >> nth=1'); await p.waitForTimeout(300); }

@@ -21,6 +21,8 @@
   --cream:#fbf7ef; --card:#ffffff; --ink:#12263d; --muted:#55657a; --line:#d9e3ee;
   --sea:#1f5a96; --sea2:#9fd0ff; --sea3:#e6f0fa; --orange:#d2622a; --orange-d:#b04a16; --orange-t:#fff1e6;
   --plus:#1d7a4c; --minus:#b3261e; --sky:#d4eafc; --bar:#3d7cc0;
+  /* 테마와 상관없이 같은 색: 표 머리·주 버튼의 짙은 바다색, 육각형 주황 채움 */
+  --navy:#1f5a96; --orange-fill:rgba(210,98,42,.22);
   --font:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -91,7 +93,7 @@ button{font:inherit;color:inherit}
 .link{border:0;background:none;min-height:44px;padding:10px 8px;font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* 결과: Boarding Permit */
 .ticket{background:var(--card);border-radius:18px;border:1.5px solid var(--line);margin-top:4px}
-.tk-top{background:#1f5a96;color:#fff;border-radius:16px 16px 0 0;padding:12px 16px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;letter-spacing:.08em}
+.tk-top{background:var(--navy);color:#fff;border-radius:16px 16px 0 0;padding:12px 16px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;letter-spacing:.08em}
 .tk-main{display:flex;gap:14px;align-items:center;padding:16px}
 .mascot{width:116px;height:116px;flex:none;border-radius:14px;background:var(--cream);display:grid;place-items:center;padding:6px}
 .mascot img{width:100%;height:100%;object-fit:contain;display:block;min-width:0}
@@ -108,12 +110,12 @@ button{font:inherit;color:inherit}
 .tk-body h3.minus{color:var(--minus)}
 .tk-body ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .radar{display:block;width:100%;max-width:340px;margin:0 auto}
-.fit{display:grid;grid-template-columns:84px 1fr 32px;gap:7px 8px;align-items:center;font-size:13px;margin:0;padding:0;list-style:none}
+.fit{display:grid;grid-template-columns:84px 1fr 42px;gap:7px 8px;align-items:center;font-size:13px;margin:0;padding:0;list-style:none}
 .fit li{display:contents}
 .fit i{display:block;height:8px;border-radius:4px;background:var(--bar)}
 .fit b{text-align:right;font-weight:700}
 .acts{display:flex;gap:8px;margin:14px 0 0}
-.btn{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:15px;background:#1f5a96;color:#fff;border:1.5px solid #1f5a96;cursor:pointer}
+.btn{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:15px;background:var(--navy);color:#fff;border:1.5px solid var(--navy);cursor:pointer}
 .btn.o{background:var(--card);color:var(--sea);border-color:var(--sea)}
 .more{margin:14px 0 0;text-align:center;font-size:14px}
 .btn.wide{display:flex;align-items:center;justify-content:center;width:100%;margin:12px 0 0;padding:0 14px;text-decoration:none;text-align:center}
@@ -165,20 +167,23 @@ button{font:inherit;color:inherit}
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.3.0</button>
+    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.3.1</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.3.0 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.3.1 · TEAM BYPASS</button>
 </footer>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.3.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.3.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.3.1', d:'2026-12-04', i:[
+    '\'다른 선종 궁합\' 숫자에 % 단위를 붙여 1위의 궁합 %와 맞췄습니다.',
+    '표 머리와 육각형 색을 공통 색 값으로 정리했습니다(보이는 색은 그대로입니다).']},
   {v:'1.3.0', d:'2026-12-04', i:[
     '문항을 50개로 늘리고, 한 번에 18문항(6가지 묶음에서 3문항씩)을 풉니다. 새 기준으로 쉬는 시간과 잠, 일의 양과 맡는 범위, 첫 자리 구하기를 더했습니다.',
     '예전 12문항 결과 링크도 그대로 열립니다.',
@@ -380,8 +385,8 @@ function radarSVG(vals){
   let s = '<svg class="radar" viewBox="-46 -14 312 226" role="img" aria-labelledby="rad-t"><title id="rad-t">묶음별 궁합(100점 만점): '+GROUPS.map((g, i) => g+' '+vals[i].word+(vals[i].v === null ? '' : '점')).join(', ')+'</title>';
   [25, 50, 75, 100].forEach(k => { s += '<polygon points="'+poly(GROUPS.map(() => k))+'" fill="none" stroke="var(--line)"/>'; });
   GROUPS.forEach((g, i) => { const [x, y] = pt(i, 100); s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"/>'; });
-  s += '<polygon points="'+poly(vals.map(v => v.shape))+'" fill="rgba(210,98,42,.22)" stroke="#d2622a" stroke-width="2" stroke-linejoin="round"/>';
-  vals.forEach((v, i) => { const [x, y] = pt(i, v.shape); s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#d2622a"/>'; });
+  s += '<polygon points="'+poly(vals.map(v => v.shape))+'" style="fill:var(--orange-fill);stroke:var(--orange)" stroke-width="2" stroke-linejoin="round"/>';
+  vals.forEach((v, i) => { const [x, y] = pt(i, v.shape); s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" style="fill:var(--orange)"/>'; });
   GROUPS.forEach((g, i) => { const [x, y] = pt(i, 124), anc = Math.abs(x - cx) < 5 ? 'middle' : (x > cx ? 'start' : 'end');
     s += '<text x="'+x.toFixed(0)+'" y="'+(y - 3).toFixed(0)+'" text-anchor="'+anc+'" font-size="11.5" fill="var(--muted)">'+esc(g)+'<tspan x="'+x.toFixed(0)+'" dy="14" font-weight="700" fill="'+(vals[i].v === null ? 'var(--muted)' : 'var(--ink)')+'">'+vals[i].word+'</tspan></text>'; });
   return s+'</svg>';
@@ -403,7 +408,7 @@ function renderResult(code, picks){
     '<div class="tk-body"><p class="pct-note">'+sent('궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p><h3>이래서 잘 맞아요</h3><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul>'+
     '<h3 class="minus">감수할 점</h3><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul>'+
     '<h3>'+esc(t.name)+'과 어디가 잘 맞았나</h3>'+radarSVG(g)+
-    '<h3>다른 선종 궁합</h3><ul class="fit">'+s.slice(1).map(x => '<li><span>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</span><i style="width:'+Math.max(x.pct, 2)+'%" aria-hidden="true"></i><b>'+x.pct+'</b></li>').join('')+'</ul>'+
+    '<h3>다른 선종 궁합</h3><ul class="fit">'+s.slice(1).map(x => '<li><span>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</span><i style="width:'+Math.max(x.pct, 2)+'%" aria-hidden="true"></i><b>'+x.pct+'%</b></li>').join('')+'</ul>'+
     '</div></article>'+
     (mine ? '<div class="acts"><button type="button" class="btn" id="share">링크 공유</button><button type="button" class="btn o" id="save">이미지로 저장</button></div>'
           : '<button type="button" class="go alt" id="try">나도 해 보기</button>')+
