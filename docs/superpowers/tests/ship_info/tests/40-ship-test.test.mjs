@@ -9,15 +9,16 @@ async function withApp(opts, fn){
   await page.goto(APP + (opts.hash || '')); await page.waitForTimeout(200);
   try { return await fn(page, errors); } finally { await ctx.close(); }
 }
-const answerAll = async (p, n = 0) => { for (let i = 0; i < 12; i++){ await p.click('.opt >> nth='+n); await p.waitForTimeout(300); } await p.waitForTimeout(150); };
+const answerAll = async (p, n = 0) => { for (let i = 0; i < 18; i++){ await p.click('.opt >> nth='+n); await p.waitForTimeout(300); } await p.waitForTimeout(150); };
 const BANNED = ['LNG','LPG','원유','VLCC','컨테이너','자동차','전기차','벌크','케미컬','시멘트','연안선','중량물','특수선','HMM','쇄빙','해상풍력','홀드 클리닝','탱커','가스선','IGF','DP','SIRE','암모니아'];
 
 export default [
  {name:'st-data', fn: () => withApp({}, async (p, errors) => {
    const r = await p.evaluate(BANNED => {
      const out = []; let scenes = 0;
-     if (SHIP_QUIZ.length !== 15) out.push('axes '+SHIP_QUIZ.length);
-     if (SHIP_QUIZ[SHIP_QUIZ.length - 1].k !== 'career') out.push('career not last');
+     if (SHIP_QUIZ.length !== 18) out.push('axes '+SHIP_QUIZ.length);
+     SHIP_GROUPS.forEach((g, gi) => { if (SHIP_QUIZ.filter(a => a.g === gi).length !== 3) out.push('three axes '+g); });
+     if (SHIP_QUIZ.findIndex(a => a.k === 'career') !== 14) out.push('career index moved (old links)');
      SHIP_GROUPS.forEach((g, gi) => { if (!SHIP_QUIZ.some(a => a.g === gi && a.k !== 'career')) out.push('empty group '+g); });
      SHIP_QUIZ.forEach(ax => ax.qs.forEach((q, qi) => {
        scenes++;
@@ -33,7 +34,7 @@ export default [
          });
        });
      }));
-     if (scenes !== 40) out.push('scenes '+scenes);
+     if (scenes !== 50) out.push('scenes '+scenes);
      return out;
    }, BANNED);
    assert(r.length === 0, r.join(', '));
@@ -44,9 +45,9 @@ export default [
      const out = [];
      for (let n = 0; n < 300; n++){
        const d = drawAxes(), axes = d.map(x => x.ai);
-       if (d.length !== 12) out.push('len'); if (new Set(axes).size !== 12) out.push('dup');
-       if (axes[11] !== CAREER) out.push('career');
-       SHIP_GROUPS.forEach((g, gi) => { if (axes.filter(a => SHIP_QUIZ[a].g === gi).length !== 2) out.push('two per group '+g); });
+       if (d.length !== 18) out.push('len'); if (new Set(axes).size !== 18) out.push('dup');
+       if (axes[17] !== CAREER) out.push('career');
+       SHIP_GROUPS.forEach((g, gi) => { if (axes.filter(a => SHIP_QUIZ[a].g === gi).length !== 3) out.push('three per group '+g); });
        const picks = d.map(x => ({...x, o: Math.floor(Math.random() * 4)}));
        const back = decode(encode(picks));
        if (!back || back.some((b, i) => b.ai !== picks[i].ai || b.qi !== picks[i].qi || b.o !== picks[i].o)) out.push('code');
@@ -91,12 +92,12 @@ export default [
    assert((await p.textContent('#go')).trim() === '시작하기', 'start label');
    assert(!(await p.textContent('#app')).includes('해양대 2학년'), 'removed kicker');
    await p.click('#go');
-   for (let i = 1; i <= 12; i++){
-     assert((await p.textContent('#prog')).replace(/\s/g, '') === i+'/12', 'prog '+i+' '+await p.textContent('#prog'));
+   for (let i = 1; i <= 18; i++){
+     assert((await p.textContent('#prog')).replace(/\s/g, '') === i+'/18', 'prog '+i+' '+await p.textContent('#prog'));
      await p.click('.opt >> nth='+(i % 4)); await p.waitForTimeout(300);
    }
    await p.waitForTimeout(150);
-   assert(/^#r=[0-9a-z]{24}$/.test(await p.evaluate(() => location.hash)), 'hash');
+   assert(/^#r=[0-9a-z]{36}$/.test(await p.evaluate(() => location.hash)), 'hash');
    const t = await p.textContent('#ticket');
    assert(t.includes('BOARDING PERMIT') && !t.includes('승선권') && t.includes('궁합'), t.slice(0, 80));
    assert(await p.$('#ticket svg.radar polygon'), 'radar');
@@ -115,15 +116,15 @@ export default [
  })},
  {name:'st-back-quit', fn: () => withApp({}, async p => {
    await p.click('#go'); await p.click('.opt >> nth=0'); await p.waitForTimeout(300); await p.click('.opt >> nth=0'); await p.waitForTimeout(300);
-   await p.click('#back'); await p.waitForTimeout(200); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'back');
+   await p.click('#back'); await p.waitForTimeout(200); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/18', 'back');
    await p.click('#quit'); assert(await p.isVisible('#stay') && await p.isVisible('#quit-yes'), 'quit asks first');
-   await p.click('#stay'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'stay keeps answers');
+   await p.click('#stay'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/18', 'stay keeps answers');
    await p.click('#quit'); await p.click('#quit-yes'); assert(await p.isVisible('#go') && !(await p.$('#resume')), 'quit clears');
  })},
  {name:'st-keys', fn: () => withApp({}, async p => {
    await p.click('#go');
    await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.up('2'); await p.waitForTimeout(330);
-   assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', await p.textContent('#prog'));
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/18', await p.textContent('#prog'));
  })},
  {name:'st-mobile', fn: () => withApp({width:390, height:844}, async p => {
    const ov = async w => assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, w+' overflow');
@@ -147,9 +148,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.2.3' && r[1] === '1.2.3' && r[2].includes('1.2.3') && r[3].includes('1.2.3') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.3.0' && r[1] === '1.3.0' && r[2].includes('1.3.0') && r[3].includes('1.3.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.2.3'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.3.0'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -189,17 +190,18 @@ export default [
    await p.click('#go'); for (let i = 0; i < 3; i++){ await p.click('.opt >> nth=1'); await p.waitForTimeout(300); }
    assert(await p.evaluate(() => location.hash) === '#q=4', 'hash per question');
    await p.reload(); await p.waitForTimeout(250);
-   assert((await p.textContent('#prog')).replace(/\s/g, '') === '4/12', 'resumed after reload');
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '4/18', 'resumed after reload');
    await p.goto(APP); await p.waitForTimeout(250);
-   assert((await p.textContent('#resume')).includes('3 / 12'), 'resume button');
-   assert((await p.textContent('#go')).includes('처음부터'), 'fresh start label');
+   assert((await p.textContent('#resume')).includes('4번 문항부터'), 'resume button');
+   assert(await p.$eval('#resume', e => e.classList.contains('go')), 'resume is primary');
+   assert((await p.textContent('#go')).includes('처음부터') && (await p.textContent('.sub-note')).includes('3개 답은 지워져요'), 'fresh start label');
    await p.click('#resume'); await p.waitForTimeout(150);
-   assert((await p.textContent('#prog')).replace(/\s/g, '') === '4/12', 'resume continues');
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '4/18', 'resume continues');
  })},
  {name:'st-browser-back', fn: () => withApp({}, async p => {
    await p.click('#go'); for (let i = 0; i < 2; i++){ await p.click('.opt >> nth=0'); await p.waitForTimeout(300); }
    await p.goBack(); await p.waitForTimeout(250);
-   assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'back = previous question');
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/18', 'back = previous question');
    assert(p.url().includes('/apps/ship_test/'), 'still in app');
  })},
  {name:'st-friend-link', fn: async () => {
@@ -208,9 +210,21 @@ export default [
      assert((await p.textContent('.notice')).includes('친구가 보낸'), 'friend notice');
      assert((await p.textContent('.tk-tag')).includes('이 결과에서'), 'neutral tag');
      assert(await p.$('#try') && !(await p.$('#save')) && !(await p.$('#again')), 'friend actions');
-     await p.click('#try'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '1/12', 'try starts');
+     assert(await p.isVisible('#try-top') && (await p.$eval('#try-top', e => e.getBoundingClientRect().bottom)) < 844, 'try in first screen');
+     await p.click('#try'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '1/18', 'try starts');
    });
  }},
+ {name:'st-legacy-link', fn: () => withApp({}, async p => {
+   const code = await p.evaluate(() => { const ax = SHIP_QUIZ.map((a, i) => i).filter(i => i < CAREER).slice(0, 11); return ax.concat(CAREER).map(ai => (sceneOf(ai, 0) * 4 + 1).toString(36).padStart(2, '0')).join(''); });
+   assert(code.length === 24, code);
+   await p.evaluate(c => { location.hash = '#r='+c; }, code); await p.waitForTimeout(250);
+   assert(await p.$('#res-h'), 'old 12-question link opens');
+ })},
+ {name:'st-touch-44', fn: () => withApp({width: 390, height: 844}, async p => {
+   await p.click('#go'); await p.click('.opt >> nth=0'); await p.waitForTimeout(300);
+   const r = await p.evaluate(() => ['#back', '#quit'].map(s => document.querySelector(s).getBoundingClientRect().height));
+   assert(r.every(h => h >= 44), r.join(','));
+ })},
  {name:'st-bad-link-notice', fn: () => withApp({hash: '#r=zzzz'}, async p => {
    assert((await p.textContent('.notice')).includes('결과 링크를 읽을 수 없어요'), 'notice');
  })},
