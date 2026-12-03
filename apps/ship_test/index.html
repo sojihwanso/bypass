@@ -236,21 +236,23 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.4.0</button>
+    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.4.1</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.4.0 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.4.1 · TEAM BYPASS</button>
 </footer>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="/apps/ship_info/data/companies.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.4.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.4.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.4.1', d:'2026-12-04', i:[
+    '문항 표현을 다듬었습니다. 어색한 문장을 고치고, 선종이 바로 드러나던 말(가스, 탱크)을 바꾸고, \'화물작업\'을 \'화물 작업\'으로 띄어 썼습니다.']},
   {v:'1.4.0', d:'2026-12-04', i:[
     'PC 화면을 두 칸으로 나눴습니다. 시작 화면은 그림과 설명을 나란히 두고 아래에 9개 선종을 미리 보여 주고, 문항 화면은 오른쪽에 진행 상황과 지금까지 고른 답을 보여 줍니다. 결과 화면은 왼쪽에 내 결과, 오른쪽에 더 알아볼 내용을 둡니다. 휴대폰 화면은 그대로입니다.',
     '결과에 이 선종을 운항·관리하는 회사(선사록 규모 순 최대 6곳), 9척과 비교해 보기, 내 기록을 더했습니다.',
