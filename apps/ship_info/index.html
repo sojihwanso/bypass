@@ -716,6 +716,7 @@ footer .readme-h{display:block;margin-bottom:10px}
 .qz-bar{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin:8px 0 18px}
 .qz-bar span{display:block;height:100%;background:var(--accent-bg);transition:width .25s}
 #qz-q{font-size:20px;line-height:1.45;margin:0 0 10px;outline:none}
+#qz-res-h{outline:none}
 .qz-h{margin:0 0 16px;padding:10px 12px;background:var(--paper);border-radius:var(--r-in);font-size:14px;color:var(--muted)}
 .qz-h b{color:var(--ink);margin-right:6px}
 .qz-opts{display:grid;gap:10px}
@@ -1171,7 +1172,7 @@ const QUIZ = [
    {t:'대양 횡단. 몇 주씩 항해한다', w:{crude:2,lng:1,lpg:1,bulk:1}, ev:{lpg:'p2'}},
    {t:'세계 어디든, 일 따라 간다', w:{heavy:2,pctc:1,bulk:1}, ev:{heavy:'p3',pctc:'p1'}}]},
   {q:'가족이 "한 달에 한 번은 얼굴 볼 수 있니?"라고 묻는다.', o:[
-   {t:'응, 연안선 타면 돼', w:{cement:2}, ev:{cement:['p0','c2']}},
+   {t:'연안선이면 한국 안에 있으니 휴가 때 금방 갈게', w:{cement:2}, ev:{cement:['p0','c2']}},
    {t:'한국에 자주 들어오는 배로 갈게', w:{product:2,lpg:2}, ev:{product:'p1',lpg:'p4'}},
    {t:'몇 달 기다려 줘. 대신 휴가 때 길게 있을게', w:{lng:2,crude:2,container:1}, ev:{lng:'p6',container:'p5'}},
    {t:'솔직히 어디로 갈지 나도 몰라', w:{heavy:2,bulk:1,pctc:1}, ev:{heavy:'c1',bulk:'c0'}}]}]},
@@ -1179,7 +1180,7 @@ const QUIZ = [
   {q:'같은 회사에서 두 자리를 더 제안받았다. 가장 끌리는 자리는?', o:[
    {t:'급여 최상위. 대신 화물작업 2~3일은 거의 밤샘', w:{crude:2}, ev:{crude:['p0','c0']}},
    {t:'급여·복지 상위권. 대신 공부와 검사가 많다', w:{lng:2,lpg:1}, ev:{lng:['p1','c0'],lpg:'c0'}},
-   {t:'급여는 보통. 대신 상륙이 많고 배우기 쉽다', w:{bulk:2,pctc:1}, ev:{bulk:['p0','c4'],pctc:'p2'}},
+   {t:'급여는 적은 편. 대신 상륙이 많고 배우기 쉽다', w:{bulk:2,pctc:1}, ev:{bulk:['p0','c4'],pctc:'p2'}},
    {t:'급여는 낮은 편. 대신 집이 가깝다', w:{cement:2}, ev:{cement:['p0','c3']}}]},
   {q:'선배가 "첫 배는 ___ 보고 고르라"고 했다. 빈칸에 넣고 싶은 말은?', o:[
    {t:'돈', w:{crude:2,lng:1}, ev:{crude:'p0',lng:'p1'}},
@@ -1187,10 +1188,10 @@ const QUIZ = [
    {t:'배울 거리', w:{product:2,heavy:2}, ev:{product:'p0',heavy:'p2'}},
    {t:'같이 타는 사람', w:{cement:2}, ev:{cement:'p5'}}]}]},
  {k:'study', name:'공부와 검사', qs:[
-  {q:'다음 주에 오일 메이저 검사(SIRE)가 잡혔다. 나는?', h:'SIRE는 석유회사가 탱커의 안전 상태를 점검하는 검사다. 원유선·케미컬선 같은 탱커와 가스선은 이런 검사가 잦고 기준이 엄격하다.', o:[
+  {q:'다음 주에 오일 메이저 검사(SIRE)가 잡혔다. 나는?', h:'SIRE는 석유회사가 탱커의 안전 상태를 점검하는 검사다. 원유선은 이런 검사가 잦고 기준이 엄격하며, 케미컬선도 검사와 서류 부담이 크다. LNG선 역시 검사 기준이 엄격하다는 평이 많다.', o:[
    {t:'체크리스트를 만들어 하나씩 지우는 게 오히려 재밌다', w:{crude:2,lng:2}, ev:{crude:'c1',lng:'c0'}},
    {t:'검사보다 화물 자체를 깊게 공부하는 게 좋다', w:{product:2,lpg:2}, ev:{product:'p4',lpg:'c0'}},
-   {t:'검사가 적고 구조가 단순한 배가 좋다', w:{bulk:2,cement:1}, ev:{bulk:'p1'}},
+   {t:'구조가 단순해서 배우기 무난한 배가 좋다', w:{bulk:2,cement:1}, ev:{bulk:'p1'}},
    {t:'매번 다른 특수 작업을 배우는 쪽이 좋다', w:{heavy:2}, ev:{heavy:'p2'}}]},
   {q:'방학에 IGF코드 교육을 들어 두면 좋다는 말을 들었다. 나는?', h:'IGF코드는 LNG처럼 가스나 인화점이 낮은 연료를 쓰는 배에 적용되는 국제 규정이다. DP는 배를 바다 위 한 자리에 자동으로 붙잡아 두는 장치로, 특수선에서 쓴다.', o:[
    {t:'기꺼이 듣는다. 이력서에 쓸 거다', w:{lng:2,lpg:1}, ev:{lng:'c4',lpg:'p3'}},
@@ -1226,8 +1227,8 @@ const QUIZ = [
    {t:'기항지는 많게, 하역은 빠르게', w:{pctc:2,container:1}, ev:{pctc:'c0'}},
    {t:'대기가 길고 여유로운 승선', w:{heavy:2,bulk:1}, ev:{heavy:'p6'}}]},
   {q:'일주일에 입출항을 몇 번쯤 하고 싶은가?', h:'입출항이 잦으면 계류·도선·당직 부담이 커지는 대신 조선 감각이 빨리 는다.', o:[
-   {t:'서너 번. 손에 빨리 익게', w:{cement:2,container:2}, ev:{cement:'p2',container:'p2'}},
-   {t:'한두 번', w:{pctc:2,product:1,lpg:1}, ev:{pctc:'p1'}},
+   {t:'서너 번. 손에 빨리 익게', w:{cement:2,container:2,pctc:1}, ev:{cement:'p2',container:'p2',pctc:'c0'}},
+   {t:'한두 번이면 적당하다', w:{lpg:1,product:1,bulk:1}, ev:{}},
    {t:'몇 주에 한 번이면 충분하다', w:{crude:2,lng:1,bulk:1}, ev:{crude:'p4'}},
    {t:'그때그때 다르면 좋겠다', w:{heavy:2,bulk:1}, ev:{heavy:'c1',bulk:'c0'}}]}]},
  {k:'career', name:'졸업 5년 뒤', qs:[
@@ -2699,7 +2700,7 @@ function resetFilters(){
 function resetTypeOnly(){ state.more = 0; state.q = ''; state.fleet = 'all'; state.routes = new Set(); state.sort = 'rank'; }
 function setReadme(open){ $('#readme').hidden = !open; const b = $('#readme-toggle'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '접기' : '펼치기'; }
 /* ---------- 선종 찾기 화면 (v3.9.0) ---------- */
-let qzRun = null;
+let qzRun = null, qzFocusResult = false;
 const QZ_CRUMB = '<div class="crumb"><a href="#home">처음</a> &rsaquo; 선종 찾기</div>';
 function quizLast(){
   try{ const v = JSON.parse(localStorage.getItem('sasarok-quiz-v1') || 'null'); return v && quizValid(v.a) && TYPE_BY_ID[v.id] ? v : null; }catch(e){ return null; }
@@ -2739,7 +2740,7 @@ function qzPick(oi){
   if (r.ans.length < QUIZ.length){ qzShow(); return; }
   const a = r.ans.map((o, i) => r.draw[i] * 4 + o).join('');
   try{ localStorage.setItem('sasarok-quiz-v1', JSON.stringify({a, id: quizScore(a)[0].id, d: ymd(new Date())})); }catch(e){}
-  qzRun = null;
+  qzRun = null; qzFocusResult = true;
   location.hash = '#quiz?a='+a;
 }
 function renderQuizResult(a){
@@ -2747,7 +2748,7 @@ function renderQuizResult(a){
   const pros = ev.pros.length ? ev.pros : t.pros.slice(0, 2);
   const li = x => '<li>'+esc(x)+'</li>';
   $('#v-quiz').innerHTML = QZ_CRUMB+'<section class="sheet qz qz-res" aria-labelledby="qz-res-h">'+
-    '<div class="qz-top">'+sym(top.id, 'big')+'<div><p class="qz-kick">나에게 어울리는 선종</p><h2 id="qz-res-h">'+esc(t.name)+'</h2><p class="qz-sub">'+esc(t.short)+'</p></div>'+
+    '<div class="qz-top">'+sym(top.id, 'big')+'<div><p class="qz-kick">나에게 어울리는 선종</p><h2 id="qz-res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="qz-sub">'+esc(t.short)+'</p></div>'+
     '<div class="qz-pct"><b class="mono">'+top.pct+'%</b><small>어울림</small></div></div>'+
     '<div class="qz-why"><h3>내가 고른 것</h3><ul>'+ev.picks.map(p => '<li><span class="qz-qq">'+esc(p.q)+'</span>'+esc(p.t)+'</li>').join('')+'</ul></div>'+
     '<div class="qz-pros"><h3>이 선종에서 기대할 것</h3><ul>'+pros.map(li).join('')+'</ul></div>'+
@@ -2757,6 +2758,7 @@ function renderQuizResult(a){
     '<div class="qz-acts"><a class="btn qz-go" href="#type-'+top.id+'">'+esc(t.name)+' 선사 보기</a>'+
     '<button type="button" class="btn ghost" id="qz-again">다시 하기</button><button type="button" class="btn ghost" id="qz-copy">결과 주소 복사</button></div>'+
     '<p class="note qz-note">재미로 보는 참고용입니다. 실제 결정은 선종 화면의 선사 자료와 실습 조건을 함께 보세요.</p></section>';
+  if (qzFocusResult){ qzFocusResult = false; const h = $('#qz-res-h'); if (h) h.focus({preventScroll:true}); }
 }
 $('#v-quiz').addEventListener('click', e => {
   const o = e.target.closest('.qz-o');
@@ -2771,7 +2773,7 @@ $('#v-quiz').addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if ($('#v-quiz').hidden || !qzRun || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('#v-quiz').hidden || !qzRun || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;
   const n = '1234'.indexOf(e.key); if (n < 0) return;
   const b = document.querySelectorAll('#v-quiz .qz-o')[n]; if (b){ e.preventDefault(); b.click(); }
@@ -2813,6 +2815,7 @@ function route(){
   } else if (h === 'board'){
     $('#v-board').hidden = false; title = '정보 제보 | 선사록';
   } else if (h === 'quiz'){
+    if (changed) qzRun = null;
     $('#v-quiz').hidden = false; renderQuiz(qs); title = '선종 찾기 | 선사록';
   } else if (h === 'wage'){
     $('#v-wage').hidden = false; renderWage(qs); title = '임금 | 선사록';

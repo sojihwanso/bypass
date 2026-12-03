@@ -139,4 +139,27 @@ export default [
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v]);
    assert(r[0] === '3.9.0' && r[1] === '3.9.0', r.join(','));
  })},
+ {name:'quiz-result-focus', fn: () => withPage({hash:'#quiz'}, async p => {
+   await p.click('#qz-start');
+   for (let i = 0; i < 9; i++) await p.keyboard.press('1');
+   await p.waitForTimeout(200);
+   assert(await p.evaluate(() => document.activeElement && document.activeElement.id) === 'qz-res-h', 'focus');
+ })},
+ {name:'quiz-leave-restarts', fn: () => withPage({hash:'#quiz'}, async p => {
+   await p.click('#qz-start'); await p.click('.qz-o >> nth=0'); await p.click('.qz-o >> nth=0');
+   await p.evaluate(() => location.hash = '#home'); await p.waitForTimeout(150);
+   await p.evaluate(() => location.hash = '#quiz'); await p.waitForTimeout(150);
+   assert(await p.isVisible('#qz-start'), 'should restart');
+ })},
+ {name:'quiz-key-repeat', fn: () => withPage({hash:'#quiz'}, async p => {
+   await p.click('#qz-start');
+   await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.up('2');
+   assert((await p.textContent('#qz-prog')).includes('2 / 9'), await p.textContent('#qz-prog'));
+ })},
+ {name:'quiz-copy-grounded', fn: () => withPage({}, async p => {
+   const txt = await p.evaluate(() => JSON.stringify(QUIZ));
+   ['연안선 타면 돼', '급여는 보통', '검사가 적고', '탱커와 가스선은'].forEach(b => assert(!txt.includes(b), 'unsupported copy: '+b));
+   const pctcFew = await p.evaluate(() => QUIZ.find(a => a.k === 'pace').qs[1].o.find(o => o.t.startsWith('한두 번')).w.pctc);
+   assert(!pctcFew, 'pctc on few port calls');
+ })},
 ];
