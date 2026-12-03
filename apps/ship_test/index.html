@@ -37,6 +37,8 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--font);f
 /* 줄바꿈: 마지막 줄에 한 단어만 남지 않게 */
 h1,h2,#q,#res-h{text-wrap:balance}
 p,li,.opt span,.hint{text-wrap:pretty}
+/* 문장(가운뎃점 마디 포함)을 한 덩어리로: 줄이 넘치면 문장 사이에서 먼저 넘어가고, 한 줄보다 긴 문장만 안에서 나뉜다 */
+.s{display:inline-block;max-width:100%;vertical-align:top}
 a{color:var(--sea)}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
@@ -157,20 +159,24 @@ button{font:inherit;color:inherit}
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.2.0</button>
+    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.2.2</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
-  <p>선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다. 결과는 참고용입니다.</p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.2.0 · TEAM BYPASS</button>
+  <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
+  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.2.2 · TEAM BYPASS</button>
 </footer>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.2.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.2.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.2.2', d:'2026-12-04', i:[
+    '줄바꿈을 다시 다듬었습니다. 줄이 넘칠 때 되도록 문장과 문장 사이에서 넘어가게 하고, 저장 이미지도 낱말 중간에서 끊기지 않게 했습니다.']},
+  {v:'1.2.1', d:'2026-12-04', i:[
+    '12문항을 결과 육각형의 6가지 묶음(생활·상륙, 일정·휴가, 급여·고용, 배움, 일의 강도, 경력)에서 2문항씩 고르게 뽑습니다.']},
   {v:'1.2.0', d:'2026-12-04', i:[
     '결과 육각형이 0과 100으로 튀지 않게 다듬고, 숫자 대신 잘 맞음·보통·덜 맞음으로 보여 줍니다. 궁합 % 옆에 9척 중 순위와 2위와의 차이, % 뜻을 함께 적었습니다.',
     '푸는 도중 휴대폰 뒤로 가기를 누르면 이전 문항으로 가고, 새로고침하거나 나갔다 와도 이어 할 수 있습니다. 그만두기는 한 번 더 확인합니다. 읽을 수 없는 결과 링크는 안내를 보여 줍니다.',
@@ -195,6 +201,9 @@ const PATCH_NOTES = [
 ];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 문장 단위 줄바꿈: 마침표·물음표 뒤와 ' · ' 뒤에서 나눠 각 마디를 한 덩어리로 묶는다 */
+const SPLIT = /(?<=[.?!"”]|\s·)\s+/;
+const sent = str => String(str).split(SPLIT).map(x => '<span class="s">'+esc(x)+'</span>').join(' ');
 const TYPES = window.SHIP_TYPES, QUIZ = window.SHIP_QUIZ, GROUPS = window.SHIP_GROUPS;
 const TYPE_BY_ID = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const N = 12, CAREER = QUIZ.findIndex(a => a.k === 'career');
@@ -204,12 +213,13 @@ const sceneOf = (ai, qi) => SCENES.findIndex(s => s.ai === ai && s.qi === qi);
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* 추첨: 묶음마다 한 축 이상, career는 늘 마지막, 축마다 장면 하나 */
+/* 추첨: 육각형 6묶음에서 서로 다른 축 2개씩(모두 12문항). career는 경력 묶음의 한 자리로 늘 마지막, 축마다 장면 하나 */
 function drawAxes(){
-  const pool = QUIZ.map((a, i) => i).filter(i => i !== CAREER);
-  const pick = [];
-  GROUPS.forEach((g, gi) => { const c = pool.filter(i => QUIZ[i].g === gi && !pick.includes(i)); if (c.length) pick.push(c[rnd(c.length)]); });
-  shuffle(pool.filter(i => !pick.includes(i))).slice(0, N - 1 - pick.length).forEach(i => pick.push(i));
+  const pick = [], cg = QUIZ[CAREER].g;
+  GROUPS.forEach((g, gi) => {
+    const c = shuffle(QUIZ.map((a, i) => i).filter(i => QUIZ[i].g === gi && i !== CAREER));
+    pick.push(...c.slice(0, gi === cg ? 1 : 2));
+  });
   return shuffle(pick).concat(CAREER).map(ai => ({ai, qi: rnd(QUIZ[ai].qs.length), order: shuffle([0, 1, 2, 3])}));
 }
 /* 결과 코드: 문항마다 (장면 번호*4 + 고른 답 번호)를 36진수 두 글자로 */
@@ -297,8 +307,8 @@ function renderStart(){
     '<div class="hero"><img src="assets/hero.webp" width="780" height="600" alt="맑은 날 바다 위에 떠 있는 컨테이너선 캐릭터">'+
     glints.map(([x, y, w, d]) => '<span class="glint" aria-hidden="true" style="left:'+x+'%;top:'+y+'%;width:'+w+'px;animation-delay:'+d+'s"></span>').join('')+'</div>'+
     '<h1 class="ttl" id="ttl">나에게 어울리는<br>선종 찾기</h1>'+
-    '<p class="desc">승선 장면 '+N+'개에 답하면 '+TYPES.length+'개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드려요.</p>'+
-    (bad ? '<p class="notice" role="status">결과 링크를 읽을 수 없어요. 주소가 잘렸거나 예전 링크일 수 있어요. 새로 해 보세요.</p>' : '')+
+    '<p class="desc">'+sent('승선 장면 '+N+'개에 답하면 '+TYPES.length+'개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드려요.')+'</p>'+
+    (bad ? '<p class="notice" role="status">'+sent('결과 링크를 읽을 수 없어요. 주소가 잘렸거나 예전 링크일 수 있어요. 새로 해 보세요.')+'</p>' : '')+
     '<button type="button" class="go" id="go">'+(savedOk ? '처음부터 시작하기' : '시작하기')+'</button>'+
     (savedOk ? '<button type="button" class="btn o wide" id="resume">이어 하기 · '+savedOk.ans.length+' / '+N+' 문항까지 답함</button>' : '')+
     (l ? '<a class="btn o wide" id="last" href="#r='+l.r+'">지난 결과 다시 보기 · '+esc(TYPE_BY_ID[l.id].name)+'</a>' : '')+
@@ -324,9 +334,9 @@ function renderStep(){
   app.innerHTML = '<section aria-labelledby="q">'+routeSVG(i)+
     '<div class="rmeta"><span>출항</span><span id="prog"><b>'+(i + 1)+'</b> / '+N+'</span><span>입항</span></div>'+
     '<article class="log"><p class="lognum">항해일지 No.'+String(i + 1).padStart(2, '0')+' · '+esc(ax.name)+'</p>'+
-    '<h2 id="q" tabindex="-1">'+esc(q.q)+'</h2>'+
-    (q.h ? '<p class="hint"><b>풀이</b>'+esc(q.h)+'</p>' : '')+
-    '<div class="opts">'+p.order.map((oi, n) => '<button type="button" class="opt" data-o="'+oi+'"><span class="num" aria-hidden="true">'+(n + 1)+'</span><span>'+esc(q.o[oi].t)+'</span></button>').join('')+'</div></article>'+
+    '<h2 id="q" tabindex="-1">'+sent(q.q)+'</h2>'+
+    (q.h ? '<p class="hint"><b>풀이</b>'+sent(q.h)+'</p>' : '')+
+    '<div class="opts">'+p.order.map((oi, n) => '<button type="button" class="opt" data-o="'+oi+'"><span class="num" aria-hidden="true">'+(n + 1)+'</span><span>'+sent(q.o[oi].t)+'</span></button>').join('')+'</div></article>'+
     '<div class="nav">'+(i ? '<button type="button" class="link" id="back">← 이전 문항</button>' : '<span></span>')+'<button type="button" class="link" id="quit">그만두기</button></div></section>';
   $('#q').focus({preventScroll: true});
 }
@@ -363,18 +373,18 @@ let focusResult = false, current = null;
 function renderResult(code, picks){
   const s = score(picks), top = s[0], t = TYPE_BY_ID[top.id], ev = evidence(picks, top.id), g = groupFit(picks, top.id, top.pct);
   const mine = isMine(code), sec = s[1], secName = TYPE_BY_ID[sec.id].name.split('/')[0], gap = top.pct - sec.pct;
-  const rank = TYPES.length+'척 중 1위 · '+(gap > 0 ? '2위 '+esc(secName)+'보다 '+gap+'%p 높아요' : '2위 '+esc(secName)+'과 같은 점수예요');
+  const rank = TYPES.length+'척 중 1위 · '+(gap > 0 ? '2위 '+secName+'보다 '+gap+'%p 높아요' : '2위 '+secName+'과 같은 점수예요');
   current = {code, picks, s, t, ev, g, mine, rank};
   setTitle(t.name+' 결과');
   app.innerHTML = '<section aria-labelledby="res-h">'+
-    (mine ? '' : '<p class="notice">친구가 보낸 결과인가요? 12문항에 답하면 나와 맞는 배도 찾을 수 있어요.</p>')+
+    (mine ? '' : '<p class="notice">'+sent('친구가 보낸 결과인가요? 12문항에 답하면 나와 맞는 배도 찾을 수 있어요.')+'</p>')+
     '<article class="ticket" id="ticket">'+
     '<div class="tk-top"><span>BOARDING PERMIT</span><span>No.'+permitNo(code)+'</span></div>'+
     '<div class="tk-main"><div class="mascot"><img src="assets/m-'+t.id+'.webp" alt="'+esc(t.name)+' 캐릭터" width="320" height="240"></div>'+
-    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h2 id="res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="tk-tag">'+esc(t.short)+'</p><span class="pct">궁합 '+top.pct+'%</span><p class="rank">'+rank+'</p></div></div>'+
+    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h2 id="res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">궁합 '+top.pct+'%</span><p class="rank">'+sent(rank)+'</p></div></div>'+
     '<div class="perf" aria-hidden="true"></div>'+
-    '<div class="tk-body"><p class="pct-note">궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.</p><h3>이래서 잘 맞아요</h3><ul class="pros">'+ev.pros.map(x => '<li>'+esc(x)+'</li>').join('')+'</ul>'+
-    '<h3 class="minus">감수할 점</h3><ul class="cons">'+ev.cons.map(x => '<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<div class="tk-body"><p class="pct-note">'+sent('궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p><h3>이래서 잘 맞아요</h3><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul>'+
+    '<h3 class="minus">감수할 점</h3><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul>'+
     '<h3>'+esc(t.name)+'과 어디가 잘 맞았나</h3>'+radarSVG(g)+
     '<h3>다른 선종 궁합</h3><ul class="fit">'+s.slice(1).map(x => '<li><span>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</span><i style="width:'+Math.max(x.pct, 2)+'%" aria-hidden="true"></i><b>'+x.pct+'</b></li>').join('')+'</ul>'+
     '</div></article>'+
@@ -395,8 +405,14 @@ async function share(){
 }
 /* 이미지로 저장: 카드를 canvas에 다시 그린다 */
 function wrapLines(ctx, text, w){
+  /* 문장 마디가 통째로 들어가면 그대로, 아니면 다음 줄로 넘기고, 한 줄보다 긴 마디만 띄어쓰기에서 나눈다 */
   const out = []; let line = '';
-  for (const ch of text){ const t = line + ch; if (ctx.measureText(t).width > w && line){ out.push(line); line = ch.trim() ? ch : ''; } else line = t; }
+  const put = t => { if (!line) line = t; else if (ctx.measureText(line+' '+t).width <= w) line += ' '+t; else { out.push(line); line = t; } };
+  String(text).split(SPLIT).forEach(chunk => {
+    if (ctx.measureText(chunk).width <= w){ put(chunk); return; }
+    if (line){ out.push(line); line = ''; }
+    chunk.split(/\s+/).forEach(word => put(word));
+  });
   if (line) out.push(line); return out;
 }
 async function saveImage(){
@@ -489,7 +505,7 @@ app.addEventListener('click', e => {
   }
   else if (b.id === 'quit' && run){
     const nav = $('.nav');
-    nav.innerHTML = '<div class="quitbox"><p class="quitq" role="status">처음으로 돌아갈까요? 지금까지 고른 '+run.ans.length+'개 답은 사라져요.</p>'+
+    nav.innerHTML = '<div class="quitbox"><p class="quitq" role="status">'+sent('처음으로 돌아갈까요? 지금까지 고른 '+run.ans.length+'개 답은 사라져요.')+'</p>'+
       '<div class="acts"><button type="button" class="btn" id="stay">계속 풀기</button><button type="button" class="btn q" id="quit-yes">처음으로</button></div></div>';
     $('#stay').focus();
   }
@@ -534,7 +550,7 @@ function openEgg(){
     e.stopPropagation();
     card.classList.add('pn');
     card.innerHTML = '<div class="pn-h"><b>패치노트</b><button type="button" class="pn-x" aria-label="닫기">×</button></div><div class="pn-b">'+
-      PATCH_NOTES.map(n => '<section><h4><span>v'+n.v+'</span>'+esc(n.d)+'</h4><ul>'+n.i.map(x => '<li>'+esc(x)+'</li>').join('')+'</ul></section>').join('')+'</div>';
+      PATCH_NOTES.map(n => '<section><h4><span>v'+n.v+'</span>'+esc(n.d)+'</h4><ul>'+n.i.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></section>').join('')+'</div>';
     card.onclick = ev => ev.stopPropagation();
     card.querySelector('.pn-x').onclick = closeEgg;
     card.querySelector('.pn-x').focus();

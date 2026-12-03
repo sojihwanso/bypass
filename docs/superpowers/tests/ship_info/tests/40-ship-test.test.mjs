@@ -46,7 +46,7 @@ export default [
        const d = drawAxes(), axes = d.map(x => x.ai);
        if (d.length !== 12) out.push('len'); if (new Set(axes).size !== 12) out.push('dup');
        if (axes[11] !== CAREER) out.push('career');
-       SHIP_GROUPS.forEach((g, gi) => { if (!axes.some(a => SHIP_QUIZ[a].g === gi)) out.push('group '+g); });
+       SHIP_GROUPS.forEach((g, gi) => { if (axes.filter(a => SHIP_QUIZ[a].g === gi).length !== 2) out.push('two per group '+g); });
        const picks = d.map(x => ({...x, o: Math.floor(Math.random() * 4)}));
        const back = decode(encode(picks));
        if (!back || back.some((b, i) => b.ai !== picks[i].ai || b.qi !== picks[i].qi || b.o !== picks[i].o)) out.push('code');
@@ -147,9 +147,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.2.0' && r[1] === '1.2.0' && r[2].includes('1.2.0') && r[3].includes('1.2.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.2.2' && r[1] === '1.2.2' && r[2].includes('1.2.2') && r[3].includes('1.2.2') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.2.0'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.2.2'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
