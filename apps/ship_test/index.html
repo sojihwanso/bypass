@@ -268,16 +268,16 @@ function score(picks){
     .sort((x, y) => (y.pct - x.pct) || ((last[y.id] ? 1 : 0) - (last[x.id] ? 1 : 0)) || (x.idx - y.idx))
     .map(({idx, ...r}) => r);
 }
-/* 육각형: 묶음마다 그 선종이 받은 점수 ÷ 그 묶음에서 받을 수 있던 최대(v).
-   묶음마다 문항이 한두 개라 0과 100으로 튀므로, 그림은 전체 궁합과 섞고 바닥값을 두어 윤곽으로 보이게 하고,
-   글자는 숫자 대신 '잘 맞음·보통·덜 맞음'으로 보여 준다. 그 선종에 점수가 없는 묶음은 '해당 없음'. */
+/* 육각형: 묶음마다 그 선종이 받은 점수 ÷ 그 묶음에서 받을 수 있던 최대(v, 0~100). 글자는 실제 값 그대로.
+   그림은 0점도 중심에 몰리지 않게 바닥을 둔다: 반지름 = 12 + 0.88 × v (기준선도 같은 규칙). 점수가 걸린 문항이 없으면 '해당 없음'(빈 점, 반지름 12). */
+const radR = v => v === null ? 12 : 12 + .88 * v;
 function groupFit(picks, id, pct){
   return GROUPS.map((g, gi) => {
     let r = 0, m = 0;
     picks.filter(p => QUIZ[p.ai].g === gi).forEach(p => { const q = qOf(p); m += Math.max(0, ...q.o.map(x => x.w[id] || 0)); r += q.o[p.o].w[id] || 0; });
     const v = m ? Math.round(r / m * 100) : null;
     /* 그림과 글자가 같은 값: 묶음에서 받은 점수 ÷ 그 묶음 최대(0~100). 그 선종에 점수가 걸린 문항이 없으면 '해당 없음' */
-    return {v, shape: v === null ? 0 : Math.max(4, v), word: v === null ? '해당 없음' : String(v)};
+    return {v, shape: radR(v), word: v === null ? '해당 없음' : String(v)};
   });
 }
 function evidence(picks, id){
@@ -323,11 +323,12 @@ function renderStart(){
   run = null; setTitle('');
   const l = lastResult(), saved = loadRun(), bad = badLink;
   const savedOk = saved && saved.ans.length > 0 ? saved : null;
-  const glints = [[8,70,40,0],[66,74,52,1.1],[24,84,28,2.2],[78,88,34,.6],[44,92,24,1.7]];
+  /* 반짝임은 배를 피해 수평선 아래 물에만(왼쪽 물, 오른쪽 물). [가로 %, 세로 %, 너비 px, 지연 초] */
+  const glints = [[3,70,36,0],[9,84,30,1.1],[4,94,24,2.2],[86,68,34,.6],[88,80,28,1.7]];
   app.innerHTML = '<section aria-labelledby="ttl">'+
     '<div class="hero"><img src="assets/hero.webp" width="780" height="600" alt="맑은 날 바다 위에 떠 있는 컨테이너선 캐릭터">'+
     glints.map(([x, y, w, d]) => '<span class="glint" aria-hidden="true" style="left:'+x+'%;top:'+y+'%;width:'+w+'px;animation-delay:'+d+'s"></span>').join('')+'</div>'+
-    '<h1 class="ttl" id="ttl">나에게 어울리는<br>선종 찾기</h1>'+
+    '<h1 class="ttl" id="ttl">나에게 어울리는 선종 찾기</h1>'+
     '<p class="desc">'+sent('승선 장면 '+N+'개에 답하면 '+TYPES.length+'개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드려요.')+'</p>'+
     (bad ? '<p class="notice" role="status">'+sent('결과 링크를 읽을 수 없어요. 주소가 잘렸거나 예전 링크일 수 있어요. 새로 해 보세요.')+'</p>' : '')+
     (savedOk ? '<button type="button" class="go" id="resume">이어 하기 · '+(savedOk.ans.length + 1)+'번 문항부터</button>'+
@@ -383,10 +384,10 @@ function radarSVG(vals){
   const cx = 110, cy = 98, R = 72, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; };
   const poly = vs => vs.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
   let s = '<svg class="radar" viewBox="-46 -14 312 226" role="img" aria-labelledby="rad-t"><title id="rad-t">묶음별 궁합(100점 만점): '+GROUPS.map((g, i) => g+' '+vals[i].word+(vals[i].v === null ? '' : '점')).join(', ')+'</title>';
-  [25, 50, 75, 100].forEach(k => { s += '<polygon points="'+poly(GROUPS.map(() => k))+'" fill="none" stroke="var(--line)"/>'; });
+  [25, 50, 75, 100].forEach(k => { s += '<polygon points="'+poly(GROUPS.map(() => radR(k)))+'" fill="none" stroke="var(--line)"/>'; });
   GROUPS.forEach((g, i) => { const [x, y] = pt(i, 100); s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"/>'; });
   s += '<polygon points="'+poly(vals.map(v => v.shape))+'" style="fill:var(--orange-fill);stroke:var(--orange)" stroke-width="2" stroke-linejoin="round"/>';
-  vals.forEach((v, i) => { const [x, y] = pt(i, v.shape); s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" style="fill:var(--orange)"/>'; });
+  vals.forEach((v, i) => { const [x, y] = pt(i, v.shape); s += v.v === null ? '<circle class="na" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" style="fill:var(--card);stroke:var(--orange)" stroke-width="1.5"/>' : '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" style="fill:var(--orange)"/>'; });
   GROUPS.forEach((g, i) => { const [x, y] = pt(i, 124), anc = Math.abs(x - cx) < 5 ? 'middle' : (x > cx ? 'start' : 'end');
     s += '<text x="'+x.toFixed(0)+'" y="'+(y - 3).toFixed(0)+'" text-anchor="'+anc+'" font-size="11.5" fill="var(--muted)">'+esc(g)+'<tspan x="'+x.toFixed(0)+'" dy="14" font-weight="700" fill="'+(vals[i].v === null ? 'var(--muted)' : 'var(--ink)')+'">'+vals[i].word+'</tspan></text>'; });
   return s+'</svg>';
@@ -475,7 +476,7 @@ async function saveImage(){
   /* 육각형 */
   const cx = W / 2, cy = y + 250, R = 190, P = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; };
   ctx.strokeStyle = '#d9e3ee'; ctx.lineWidth = 2;
-  [25, 50, 75, 100].forEach(k => { ctx.beginPath(); GROUPS.forEach((_, i) => { const [x, yy] = P(i, k); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath(); ctx.stroke(); });
+  [25, 50, 75, 100].forEach(k => { ctx.beginPath(); GROUPS.forEach((_, i) => { const [x, yy] = P(i, radR(k)); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath(); ctx.stroke(); });
   ctx.beginPath(); g.forEach((v, i) => { const [x, yy] = P(i, v.shape); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath();
   ctx.fillStyle = 'rgba(210,98,42,.22)'; ctx.fill(); ctx.strokeStyle = '#d2622a'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '600 28px '+F; ctx.fillStyle = '#55657a';

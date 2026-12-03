@@ -82,7 +82,7 @@ export default [
        const picks = drawAxes().map(x => ({...x, o: Math.floor(Math.random() * 4)})), id = score(picks)[0].id, t = TYPE_BY_ID[id], e = evidence(picks, id);
        if (e.cons.length !== 2 || !e.cons.every(x => t.cons.includes(x))) out.push('cons');
        if (e.pros.length < 2 || e.pros.length > 3 || !e.pros.every(x => t.pros.includes(x))) out.push('pros');
-       const g = groupFit(picks, id, score(picks)[0].pct); if (g.length !== 6 || g.some(x => x.v === null ? (x.word !== '해당 없음' || x.shape !== 0) : (x.v < 0 || x.v > 100 || x.word !== String(x.v) || x.shape !== Math.max(4, x.v)))) out.push('group');
+       const g = groupFit(picks, id, score(picks)[0].pct); if (g.length !== 6 || g.some(x => x.v === null ? (x.word !== '해당 없음' || x.shape !== 12) : (x.v < 0 || x.v > 100 || x.word !== String(x.v) || Math.abs(x.shape - (12 + .88 * x.v)) > 1e-9))) out.push('group');
      }
      return [...new Set(out)];
    });
