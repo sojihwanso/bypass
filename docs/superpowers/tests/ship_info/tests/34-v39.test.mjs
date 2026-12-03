@@ -117,4 +117,26 @@ export default [
    const t = await p.textContent('#quiz-cta');
    assert(t.includes('지난 결과: '+name), t);
  })},
+ {name:'quiz-mobile', fn: () => withPage({width:390, height:844, hash:'#quiz'}, async p => {
+   await p.click('#qz-start');
+   assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'step overflow');
+   const hs = await p.$$eval('.qz-o', bs => bs.map(b => b.getBoundingClientRect().height));
+   assert(hs.every(h => h >= 40), 'tap '+hs);
+   await p.evaluate(() => location.hash = '#quiz?a=432104321'); await p.waitForTimeout(200);
+   assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'result overflow');
+ })},
+ {name:'quiz-dark-contrast', fn: () => withPage({theme:'dark', hash:'#quiz'}, async p => {
+   await p.click('#qz-start');
+   const [fg, bg] = await p.$eval('.qz-o', e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
+   assert(contrast(fg, bg) >= 4.5, 'opt '+fg+' '+bg);
+   await p.evaluate(() => location.hash = '#quiz?a=000000000'); await p.waitForTimeout(200);
+   const [f2, b2] = await p.evaluate(() => [getComputedStyle(document.querySelector('.qz-cons li')).color, getComputedStyle(document.querySelector('.qz-res')).backgroundColor]);
+   assert(contrast(f2, b2) >= 4.5, 'cons '+f2+' '+b2);
+   const [f3, b3] = await p.$eval('.qz-go', e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
+   assert(contrast(f3, b3) >= 4.5, 'go '+f3+' '+b3);
+ })},
+ {name:'quiz-version', fn: () => withPage({}, async p => {
+   const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v]);
+   assert(r[0] === '3.9.0' && r[1] === '3.9.0', r.join(','));
+ })},
 ];

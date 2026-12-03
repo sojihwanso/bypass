@@ -772,7 +772,7 @@ footer .readme-h{display:block;margin-bottom:10px}
         <span id="m-count"></span>
         <a class="cmp-top" href="#compare" id="cmp-top">비교 <small id="cmp-n"></small></a>
         <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.8.1</button>
+        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.9.0</button>
         <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
       </div>
     </div>
@@ -1088,7 +1088,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <li><span class="lines"><span>이 사이트는 개인이 만든 자료 모음이며 회사나 학교와 관계가 없습니다.</span><span>틀린 내용은 정보 제보 게시판으로 알려 주시기 바랍니다.</span></span></li>
     </ul>
     </div>
-    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.8.1 · TEAM BYPASS</button></p>
+    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.9.0 · TEAM BYPASS</button></p>
   </div>
 </footer>
 
@@ -2984,8 +2984,12 @@ $('#nf-from').addEventListener('change', e => { const w = newsWindow(); state.ne
 $('#nf-to').addEventListener('change', e => { const w = newsWindow(); state.newsFrom = w.from; state.newsTo = e.target.value; state.newsRange = 'custom'; renderNews(); });
 
 /* ---------- 버전, 패치노트, 이스터에그 ---------- */
-const VERSION = '3.8.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '3.9.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'3.9.0', d:'2026-12-03', i:[
+    '홈 선종 칸에 \'나에게 어울리는 선종 찾기\'를 넣었습니다. 승선 장면 9문항(기준마다 장면 2개 중 하나가 나와 다시 해도 문항이 바뀝니다)에 답하면 어울리는 선종과 그 근거, 감수할 점을 장단점 자료에서 보여 줍니다.',
+    '어려운 말(SIRE, IGF코드, DP, 가스 프리, 고박 등)이 나오는 문항에는 풀이를 한 줄 붙였습니다. 결과는 주소로 남아 다시 보거나 친구에게 보낼 수 있고, 2·3위 선종도 함께 보여 줍니다.'
+  ]},
   {v:'3.8.1', d:'2026-11-27', i:[
     '홈 BYPASS 소개의 마름모 로고를 기울이지 않고 똑바로 세웠습니다.'
   ]},
