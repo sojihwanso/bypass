@@ -21,7 +21,7 @@ export default [
  })},
  {name:'quiz-version', fn: () => withPage({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent]);
-   assert(r[0] === '3.12.0' && r[1] === '3.12.0' && r[2].includes('3.12.0'), r.join(','));
+   assert(r[0] === '3.12.1' && r[1] === '3.12.1' && r[2].includes('3.12.1'), r.join(','));
  })},
  {name:'quiz-card-mobile-first', fn: () => withPage({width:390, height:844}, async p => {
    const [q, t] = await p.evaluate(() => [document.querySelector('#quiz-card').getBoundingClientRect().top, document.querySelector('.types').getBoundingClientRect().top]);
