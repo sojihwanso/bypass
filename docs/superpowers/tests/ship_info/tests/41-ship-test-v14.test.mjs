@@ -175,4 +175,28 @@ export default [
      assert(await p.$('#res-h') && !(await p.$('#ticket.stamp')), 'reduced motion: straight to result');
    });
  }},
+ {name:'v14-reveal-race', fn: async () => {
+   for (const act of ['ArrowLeft', 'Backspace', 'Escape', 'jump', 'browser-back']) await withApp({}, async (p, errors) => {
+     await p.click('#go'); await answer(p, 17); await p.click('.opt >> nth=0'); await p.waitForTimeout(400);
+     if (act === 'jump') await p.click('#picked li >> nth=3').catch(() => {});
+     else if (act === 'browser-back') await p.goBack();
+     else await p.keyboard.press(act);
+     await p.waitForTimeout(1400);
+     const h = await p.evaluate(() => location.hash);
+     const ok = /^#r=[0-9a-z]{36}$/.test(h) || /^#q=\d+$/.test(h);
+     assert(ok && !h.includes('NaN'), act+' hash '+h);
+     const mine = await p.evaluate(() => localStorage.getItem('shiptest-mine-v1') || '');
+     assert(!mine.includes('NaN'), act+' garbage saved');
+     assert(errors.length === 0, act+' '+errors.join('|'));
+   });
+ }},
+ {name:'v14-quit-race', fn: () => withApp({}, async (p, errors) => {
+   await p.click('#go'); await answer(p, 2);
+   await p.click('.opt >> nth=0'); await p.click('#quit').catch(() => {}); await p.click('#quit-yes').catch(() => {});
+   await p.waitForTimeout(500);
+   if (await p.$('#go')){ await p.click('#go'); await p.waitForTimeout(100); }
+   const before = await prog(p); await p.click('.opt >> nth=1'); await p.waitForTimeout(400);
+   assert(await prog(p) !== before, 'still answering after quit race: '+before);
+   assert(errors.length === 0, errors.join('|'));
+ })},
 ];
