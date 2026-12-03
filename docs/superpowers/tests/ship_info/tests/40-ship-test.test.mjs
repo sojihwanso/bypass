@@ -144,13 +144,32 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.0.0' && r[1] === '1.0.0' && r[2].includes('1.0.0') && r[3].includes('1.0.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.1.0' && r[1] === '1.1.0' && r[2].includes('1.1.0') && r[3].includes('1.1.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.0.0'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.1.0'), 'patch notes');
+ })},
+ {name:'st-theme-toggle', fn: () => withApp({}, async p => {
+   const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
+   assert(await th() === 'light' && (await p.textContent('#theme-btn')).trim() === '다크모드', 'start light');
+   const bg0 = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+   await p.click('#theme-btn');
+   assert(await th() === 'dark' && (await p.textContent('#theme-btn')).trim() === '라이트모드', 'to dark');
+   assert(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) !== bg0, 'bg changes');
+   await p.reload(); await p.waitForTimeout(150);
+   assert(await th() === 'dark', 'remembered');
+   await p.click('#theme-btn'); await p.reload(); await p.waitForTimeout(150);
+   assert(await th() === 'light', 'back to light remembered');
+ })},
+ {name:'st-theme-default-dark', fn: () => withApp({dark: true}, async p => {
+   assert(await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark', 'follows device when unset');
+ })},
+ {name:'st-payslip-wording', fn: () => withApp({}, async p => {
+   const t = await p.evaluate(() => { const q = SHIP_QUIZ.find(a => a.k === 'pay').qs.find(q => q.q.includes('명세서')); return [q.q, ...q.o.map(o => o.t)].join(' '); });
+   assert(!/근무지|휴가|상륙|교대/.test(t), t);
  })},
  {name:'st-images', fn: () => withApp({}, async p => {
    const bad = await p.evaluate(async () => {
-     const srcs = ['assets/hero.webp', ...TYPES.map(t => 'assets/m-'+t.id+'.webp')], out = [];
+     const srcs = ['assets/hero.webp', 'assets/egg.webp', ...TYPES.map(t => 'assets/m-'+t.id+'.webp')], out = [];
      for (const s of srcs){ const i = new Image(); i.src = s; try{ await i.decode(); if (!i.naturalWidth) out.push(s); }catch(e){ out.push(s); } }
      return out;
    });
