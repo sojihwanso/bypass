@@ -81,7 +81,7 @@ export default [
        const picks = drawAxes().map(x => ({...x, o: Math.floor(Math.random() * 4)})), id = score(picks)[0].id, t = TYPE_BY_ID[id], e = evidence(picks, id);
        if (e.cons.length !== 2 || !e.cons.every(x => t.cons.includes(x))) out.push('cons');
        if (e.pros.length < 2 || e.pros.length > 3 || !e.pros.every(x => t.pros.includes(x))) out.push('pros');
-       const g = groupFit(picks, id, score(picks)[0].pct); if (g.length !== 6 || g.some(x => x.shape < 20 || x.shape > 100 || !['잘 맞음','보통','덜 맞음','해당 없음'].includes(x.word))) out.push('group');
+       const g = groupFit(picks, id, score(picks)[0].pct); if (g.length !== 6 || g.some(x => x.v === null ? (x.word !== '해당 없음' || x.shape !== 0) : (x.v < 0 || x.v > 100 || x.word !== String(x.v) || x.shape !== Math.max(4, x.v)))) out.push('group');
      }
      return [...new Set(out)];
    });
@@ -147,9 +147,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.2.2' && r[1] === '1.2.2' && r[2].includes('1.2.2') && r[3].includes('1.2.2') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.2.3' && r[1] === '1.2.3' && r[2].includes('1.2.3') && r[3].includes('1.2.3') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.2.2'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.2.3'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -182,7 +182,7 @@ export default [
    assert(contrast(r.againFg, r.page) >= 4.5, 'again contrast');
    const rank = await p.textContent('.rank'); assert(rank.includes('9척 중 1위'), rank);
    const words = await p.$$eval('.radar tspan', ts => ts.map(t => t.textContent));
-   assert(words.length === 6 && words.every(w => ['잘 맞음','보통','덜 맞음','해당 없음'].includes(w)), words.join(','));
+   assert(words.length === 6 && words.every(w => w === '해당 없음' || /^\d{1,3}$/.test(w)), words.join(','));
    assert(await p.$$eval('.pros li', l => l.length) >= 2, 'two pros');
  })},
  {name:'st-resume-after-reload', fn: () => withApp({}, async p => {

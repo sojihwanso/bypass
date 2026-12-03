@@ -159,20 +159,22 @@ button{font:inherit;color:inherit}
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.2.2</button>
+    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.2.3</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.2.2 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.2.3 · TEAM BYPASS</button>
 </footer>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.2.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.2.3';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.2.3', d:'2026-12-04', i:[
+    '결과 육각형을 다시 숫자로 보여 줍니다. 글자와 그림이 같은 값(묶음별 0~100)을 가리킵니다.']},
   {v:'1.2.2', d:'2026-12-04', i:[
     '줄바꿈을 다시 다듬었습니다. 줄이 넘칠 때 되도록 문장과 문장 사이에서 넘어가게 하고, 저장 이미지도 낱말 중간에서 끊기지 않게 했습니다.']},
   {v:'1.2.1', d:'2026-12-04', i:[
@@ -256,7 +258,8 @@ function groupFit(picks, id, pct){
     let r = 0, m = 0;
     picks.filter(p => QUIZ[p.ai].g === gi).forEach(p => { const q = qOf(p); m += Math.max(0, ...q.o.map(x => x.w[id] || 0)); r += q.o[p.o].w[id] || 0; });
     const v = m ? Math.round(r / m * 100) : null;
-    return {v, shape: v === null ? 20 : Math.max(20, Math.round(0.6 * v + 0.4 * (pct || 0))), word: v === null ? '해당 없음' : v >= 67 ? '잘 맞음' : v >= 34 ? '보통' : '덜 맞음'};
+    /* 그림과 글자가 같은 값: 묶음에서 받은 점수 ÷ 그 묶음 최대(0~100). 그 선종에 점수가 걸린 문항이 없으면 '해당 없음' */
+    return {v, shape: v === null ? 0 : Math.max(4, v), word: v === null ? '해당 없음' : String(v)};
   });
 }
 function evidence(picks, id){
@@ -360,8 +363,8 @@ function choose(btn){
 function radarSVG(vals){
   const cx = 110, cy = 98, R = 72, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; };
   const poly = vs => vs.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
-  let s = '<svg class="radar" viewBox="-46 -14 312 226" role="img" aria-labelledby="rad-t"><title id="rad-t">묶음별로 잘 맞은 정도: '+GROUPS.map((g, i) => g+' '+vals[i].word).join(', ')+'</title>';
-  [34, 67, 100].forEach(k => { s += '<polygon points="'+poly(GROUPS.map(() => k))+'" fill="none" stroke="var(--line)"/>'; });
+  let s = '<svg class="radar" viewBox="-46 -14 312 226" role="img" aria-labelledby="rad-t"><title id="rad-t">묶음별 궁합(100점 만점): '+GROUPS.map((g, i) => g+' '+vals[i].word+(vals[i].v === null ? '' : '점')).join(', ')+'</title>';
+  [25, 50, 75, 100].forEach(k => { s += '<polygon points="'+poly(GROUPS.map(() => k))+'" fill="none" stroke="var(--line)"/>'; });
   GROUPS.forEach((g, i) => { const [x, y] = pt(i, 100); s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"/>'; });
   s += '<polygon points="'+poly(vals.map(v => v.shape))+'" fill="rgba(210,98,42,.22)" stroke="#d2622a" stroke-width="2" stroke-linejoin="round"/>';
   vals.forEach((v, i) => { const [x, y] = pt(i, v.shape); s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#d2622a"/>'; });
@@ -453,7 +456,7 @@ async function saveImage(){
   /* 육각형 */
   const cx = W / 2, cy = y + 250, R = 190, P = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; };
   ctx.strokeStyle = '#d9e3ee'; ctx.lineWidth = 2;
-  [34, 67, 100].forEach(k => { ctx.beginPath(); GROUPS.forEach((_, i) => { const [x, yy] = P(i, k); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath(); ctx.stroke(); });
+  [25, 50, 75, 100].forEach(k => { ctx.beginPath(); GROUPS.forEach((_, i) => { const [x, yy] = P(i, k); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath(); ctx.stroke(); });
   ctx.beginPath(); g.forEach((v, i) => { const [x, yy] = P(i, v.shape); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath();
   ctx.fillStyle = 'rgba(210,98,42,.22)'; ctx.fill(); ctx.strokeStyle = '#d2622a'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '600 28px '+F; ctx.fillStyle = '#55657a';
