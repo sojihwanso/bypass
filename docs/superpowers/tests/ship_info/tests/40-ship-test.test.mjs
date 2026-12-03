@@ -9,7 +9,7 @@ async function withApp(opts, fn){
   await page.goto(APP + (opts.hash || '')); await page.waitForTimeout(200);
   try { return await fn(page, errors); } finally { await ctx.close(); }
 }
-const answerAll = async (p, n = 0) => { for (let i = 0; i < 12; i++){ await p.click('.opt >> nth='+n); await p.waitForTimeout(230); } await p.waitForTimeout(150); };
+const answerAll = async (p, n = 0) => { for (let i = 0; i < 12; i++){ await p.click('.opt >> nth='+n); await p.waitForTimeout(300); } await p.waitForTimeout(150); };
 const BANNED = ['LNG','LPG','원유','VLCC','컨테이너','자동차','전기차','벌크','케미컬','시멘트','연안선','중량물','특수선','HMM','쇄빙','해상풍력','홀드 클리닝','탱커','가스선','IGF','DP','SIRE','암모니아'];
 
 export default [
@@ -80,8 +80,8 @@ export default [
      for (let n = 0; n < 200; n++){
        const picks = drawAxes().map(x => ({...x, o: Math.floor(Math.random() * 4)})), id = score(picks)[0].id, t = TYPE_BY_ID[id], e = evidence(picks, id);
        if (e.cons.length !== 2 || !e.cons.every(x => t.cons.includes(x))) out.push('cons');
-       if (e.pros.length < 1 || e.pros.length > 3 || !e.pros.every(x => t.pros.includes(x))) out.push('pros');
-       const g = groupFit(picks, id); if (g.length !== 6 || g.some(v => v < 0 || v > 100)) out.push('group');
+       if (e.pros.length < 2 || e.pros.length > 3 || !e.pros.every(x => t.pros.includes(x))) out.push('pros');
+       const g = groupFit(picks, id, score(picks)[0].pct); if (g.length !== 6 || g.some(x => x.shape < 20 || x.shape > 100 || !['잘 맞음','보통','덜 맞음','해당 없음'].includes(x.word))) out.push('group');
      }
      return [...new Set(out)];
    });
@@ -93,7 +93,7 @@ export default [
    await p.click('#go');
    for (let i = 1; i <= 12; i++){
      assert((await p.textContent('#prog')).replace(/\s/g, '') === i+'/12', 'prog '+i+' '+await p.textContent('#prog'));
-     await p.click('.opt >> nth='+(i % 4)); await p.waitForTimeout(230);
+     await p.click('.opt >> nth='+(i % 4)); await p.waitForTimeout(300);
    }
    await p.waitForTimeout(150);
    assert(/^#r=[0-9a-z]{24}$/.test(await p.evaluate(() => location.hash)), 'hash');
@@ -114,13 +114,15 @@ export default [
    assert(await p.isVisible('#go'), 'start on duplicate axes');
  })},
  {name:'st-back-quit', fn: () => withApp({}, async p => {
-   await p.click('#go'); await p.click('.opt >> nth=0'); await p.waitForTimeout(230); await p.click('.opt >> nth=0'); await p.waitForTimeout(230);
-   await p.click('#back'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'back');
-   await p.click('#quit'); assert(await p.isVisible('#go'), 'quit');
+   await p.click('#go'); await p.click('.opt >> nth=0'); await p.waitForTimeout(300); await p.click('.opt >> nth=0'); await p.waitForTimeout(300);
+   await p.click('#back'); await p.waitForTimeout(200); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'back');
+   await p.click('#quit'); assert(await p.isVisible('#stay') && await p.isVisible('#quit-yes'), 'quit asks first');
+   await p.click('#stay'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'stay keeps answers');
+   await p.click('#quit'); await p.click('#quit-yes'); assert(await p.isVisible('#go') && !(await p.$('#resume')), 'quit clears');
  })},
  {name:'st-keys', fn: () => withApp({}, async p => {
    await p.click('#go');
-   await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.up('2'); await p.waitForTimeout(260);
+   await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.up('2'); await p.waitForTimeout(330);
    assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', await p.textContent('#prog'));
  })},
  {name:'st-mobile', fn: () => withApp({width:390, height:844}, async p => {
@@ -145,9 +147,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.1.2' && r[1] === '1.1.2' && r[2].includes('1.1.2') && r[3].includes('1.1.2') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.2.0' && r[1] === '1.2.0' && r[2].includes('1.2.0') && r[3].includes('1.2.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.1.2'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.2.0'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -170,14 +172,52 @@ export default [
  })},
  {name:'st-wording', fn: () => withApp({}, async p => {
    const all = await p.evaluate(() => SHIP_QUIZ.flatMap(a => a.qs.flatMap(q => [q.q, q.h || '', ...q.o.map(o => o.t)])).join(' '));
-   ['브리지', '배멀미', '조선은', '석유회사', '집밥', '선대'].forEach(w => assert(!all.includes(w), w));
+   ['브리지', '배멀미', '조선은', '석유회사', '집밥', '선대', '가스 프리', '화물 화재'].forEach(w => assert(!all.includes(w), w));
    assert(all.includes('뱃멀미') && all.includes('선교에서'), 'fixed words');
  })},
- {name:'st-again-button', fn: () => withApp({}, async p => {
+ {name:'st-result-actions', fn: () => withApp({}, async p => {
    await p.click('#go'); await answerAll(p);
-   const r = await p.$eval('#again', e => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, e.getBoundingClientRect().height]; });
-   assert(r[0] !== 'rgba(0, 0, 0, 0)' && r[2] >= 44, r.join(','));
-   assert(contrast(r[1], r[0]) >= 4.5, 'again contrast');
+   const r = await p.evaluate(() => { const c = s => getComputedStyle(document.querySelector(s)); return {share: c('#share').backgroundColor, again: c('#again').backgroundColor, againFg: c('#again').color, page: getComputedStyle(document.body).backgroundColor, h: document.querySelector('#again').getBoundingClientRect().height, link: !!document.querySelector('a.btn[href^="/apps/ship_info/#type-"]'), first: document.querySelector('.acts .btn').id, note: document.querySelectorAll('.note').length}; });
+   assert(r.share !== 'rgba(0, 0, 0, 0)' && r.again === 'rgba(0, 0, 0, 0)' && r.h >= 44 && r.link && r.first === 'share' && r.note === 0, JSON.stringify(r));
+   assert(contrast(r.againFg, r.page) >= 4.5, 'again contrast');
+   const rank = await p.textContent('.rank'); assert(rank.includes('9척 중 1위'), rank);
+   const words = await p.$$eval('.radar tspan', ts => ts.map(t => t.textContent));
+   assert(words.length === 6 && words.every(w => ['잘 맞음','보통','덜 맞음','해당 없음'].includes(w)), words.join(','));
+   assert(await p.$$eval('.pros li', l => l.length) >= 2, 'two pros');
+ })},
+ {name:'st-resume-after-reload', fn: () => withApp({}, async p => {
+   await p.click('#go'); for (let i = 0; i < 3; i++){ await p.click('.opt >> nth=1'); await p.waitForTimeout(300); }
+   assert(await p.evaluate(() => location.hash) === '#q=4', 'hash per question');
+   await p.reload(); await p.waitForTimeout(250);
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '4/12', 'resumed after reload');
+   await p.goto(APP); await p.waitForTimeout(250);
+   assert((await p.textContent('#resume')).includes('3 / 12'), 'resume button');
+   assert((await p.textContent('#go')).includes('처음부터'), 'fresh start label');
+   await p.click('#resume'); await p.waitForTimeout(150);
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '4/12', 'resume continues');
+ })},
+ {name:'st-browser-back', fn: () => withApp({}, async p => {
+   await p.click('#go'); for (let i = 0; i < 2; i++){ await p.click('.opt >> nth=0'); await p.waitForTimeout(300); }
+   await p.goBack(); await p.waitForTimeout(250);
+   assert((await p.textContent('#prog')).replace(/\s/g, '') === '2/12', 'back = previous question');
+   assert(p.url().includes('/apps/ship_test/'), 'still in app');
+ })},
+ {name:'st-friend-link', fn: async () => {
+   const code = await withApp({}, p => p.evaluate(() => encode(drawAxes().map(x => ({...x, o: 1})))));
+   await withApp({hash: '#r='+code}, async p => {
+     assert((await p.textContent('.notice')).includes('친구가 보낸'), 'friend notice');
+     assert((await p.textContent('.tk-tag')).includes('이 결과에서'), 'neutral tag');
+     assert(await p.$('#try') && !(await p.$('#save')) && !(await p.$('#again')), 'friend actions');
+     await p.click('#try'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '1/12', 'try starts');
+   });
+ }},
+ {name:'st-bad-link-notice', fn: () => withApp({hash: '#r=zzzz'}, async p => {
+   assert((await p.textContent('.notice')).includes('결과 링크를 읽을 수 없어요'), 'notice');
+ })},
+ {name:'st-route-marker', fn: () => withApp({}, async p => {
+   await p.click('#go');
+   const r = await p.evaluate(() => { const svg = document.querySelector('.route'), b = svg.getBoundingClientRect(), g = svg.querySelector('g').getBoundingClientRect(); return [g.left - b.left, b.right - g.right, !!svg.querySelector('image')]; });
+   assert(r[0] >= 0 && r[1] >= 0 && !r[2], r.join(','));
  })},
  {name:'st-images', fn: () => withApp({}, async p => {
    const bad = await p.evaluate(async () => {

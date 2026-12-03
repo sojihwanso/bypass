@@ -85,9 +85,9 @@ window.SHIP_QUIZ = [
    {t:'교육보다 일단 배를 타며 몸으로 배우겠다', w:{bulk:2,cement:1}, ev:{bulk:'p1',cement:'p2'}},
    {t:'배를 한 자리에 세워 두는 장비 교육', w:{heavy:2}, ev:{heavy:['p0','c5']}}]}]},
  {k:'work', g:4, name:'몸 쓰는 일', qs:[
-  {q:'어떤 고생이 차라리 낫나?', h:'가스 프리는 탱크 안 가스를 빼서 사람이 들어갈 수 있게 하는 작업, 고박은 화물을 단단히 묶어 두는 일이다.', o:[
+  {q:'어떤 고생이 차라리 낫나?', h:'고박은 화물을 단단히 묶어 두는 일이다.', o:[
    {t:'화물창 바닥을 쓸고 닦느라 온몸이 먼지투성이', w:{bulk:2}, ev:{bulk:'c1'}},
-   {t:'보호구를 입고 탱크 세정과 가스 프리', w:{product:2,lpg:1}, ev:{product:'c0',lpg:'c1'}},
+   {t:'보호구를 입고 좁은 공간에 들어가 닦고 환기하는 일', w:{product:2,lpg:1}, ev:{product:'c0',lpg:'c1'}},
    {t:'화물작업 2~3일 동안 거의 밤샘', w:{crude:2}, ev:{crude:'c0'}},
    {t:'실은 화물의 고박을 끝없이 점검', w:{pctc:2,container:1}, ev:{pctc:'c1',container:'c3'}}]},
   {q:'배마다 걱정거리가 하나씩 있다. 나라면 그나마 감당할 수 있는 것은?', o:[
@@ -178,7 +178,7 @@ window.SHIP_QUIZ = [
    {t:'새 기술보다 구조가 단순한 배에서 기본기가 먼저다', w:{bulk:2,cement:1}, ev:{bulk:'p1',cement:'p2'}}]},
   {q:'"요즘 배는 새 기술이 많다"는 말에 가장 먼저 드는 생각은?', o:[
    {t:'새로 지은 배의 최신 설비를 직접 써 보고 싶다', w:{lng:2,container:1}, ev:{lng:'p2',container:'p1'}},
-   {t:'처음 보는 종류의 화물 화재도 배워서 대비하면 된다', w:{pctc:2}, ev:{pctc:'c2'}},
+   {t:'새로 생기는 위험도 배워서 대비하면 된다', w:{pctc:2}, ev:{pctc:'c2'}},
    {t:'정부 지원으로 배를 새로 바꿔 가는 회사에 들어가고 싶다', w:{cement:2}, ev:{cement:'p4'}},
    {t:'설비가 좀 오래돼도 괜찮다. 손으로 익히는 게 낫다', w:{bulk:2}, ev:{bulk:'c2'}}]}]},
  {k:'weather', g:4, name:'날씨와 조선', qs:[
@@ -203,7 +203,7 @@ window.SHIP_QUIZ = [
    {t:'지금은 좋아도 몇 년 뒤 시황이 꺾일 수 있다', w:{container:2,pctc:1}, ev:{container:'c4',pctc:'c5'}},
    {t:'일감이 끊기면 쉬는 기간이 생기고 계약직이 많다', w:{heavy:2}, ev:{heavy:'c4'}},
    {t:'먼바다 경력으로 이어지지 않아 나중에 옮기기 어렵다', w:{cement:2}, ev:{cement:'c5'}}]}]},
- {k:'career', g:5, name:'졸업 5년 뒤', qs:[
+ {k:'career', g:5, name:'앞으로의 길', qs:[
   {q:'졸업 5년 뒤의 나는?', o:[
    {t:'아무나 못 들어가는 배의 사관. 희소한 경력으로 몸값을 올린다', w:{lng:2,lpg:2}, ev:{lng:'p3',lpg:'p0'}},
    {t:'이름 있는 국적 대형선사의 사관', w:{container:2,pctc:1}, ev:{container:'p3',pctc:'p0'}},
