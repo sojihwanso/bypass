@@ -24,8 +24,10 @@ export default [
  })},
  {name:'types-first', fn: async () => {
    await withPage({width:1440}, async p => {
-     const r = await p.evaluate(() => Object.fromEntries(['.types','.fav','.news'].map(s => { const b = document.querySelector('#v-home '+s).getBoundingClientRect(); return [s,{x:b.x,y:b.y}]; })));
-     assert(r['.types'].y <= r['.news'].y && r['.types'].y <= r['.fav'].y, 'types not top: '+JSON.stringify(r));
+     const r = await p.evaluate(() => Object.fromEntries(['#quiz-card','.types','.fav','.news'].map(s => { const b = document.querySelector('#v-home '+s).getBoundingClientRect(); return [s,{x:b.x,y:b.y}]; })));
+     /* v3.10.0: 왼쪽 열 맨 위는 선종 찾기 카드(사용자 결정), 그 바로 아래가 선종 */
+     assert(r['#quiz-card'].y <= r['.news'].y && r['#quiz-card'].y <= r['.fav'].y, 'quiz card not top: '+JSON.stringify(r));
+     assert(r['#quiz-card'].y < r['.types'].y && r['#quiz-card'].x === r['.types'].x, 'types not right under quiz card');
      assert(r['.types'].x < r['.news'].x, 'types not left');
    });
    await withPage({width:390,height:844}, async p => {

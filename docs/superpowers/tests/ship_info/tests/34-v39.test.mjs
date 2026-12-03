@@ -68,7 +68,7 @@ export default [
  })},
  {name:'quiz-home-cta', fn: () => withPage({}, async (p, errors) => {
    assert(!(await p.$('.types #quiz-cta')), 'cta must not sit inside the 선종 card');
-   const t = await p.$eval('.home-side #quiz-card', e => e.textContent);
+   const t = await p.$eval('.home-main #quiz-card', e => e.textContent);
    assert(t.includes('나에게 어울리는 선종 찾기') && t.includes('12문항'), t);
    const [bg, fbg] = await p.evaluate(() => [getComputedStyle(document.querySelector('#quiz-card')).backgroundColor, getComputedStyle(document.querySelector('.fav')).backgroundColor]);
    assert(bg !== fbg, 'quiz card should look different from 즐겨찾기 '+bg);
@@ -171,5 +171,10 @@ export default [
  {name:'quiz-card-mobile-first', fn: () => withPage({width:390, height:844}, async p => {
    const [q, t] = await p.evaluate(() => [document.querySelector('#quiz-card').getBoundingClientRect().top, document.querySelector('.types').getBoundingClientRect().top]);
    assert(q < t, 'quiz card should come before 선종 on phones '+q+' '+t);
+ })},
+ {name:'quiz-card-above-types-desktop', fn: () => withPage({}, async p => {
+   const r = await p.evaluate(() => { const q = document.querySelector('#quiz-card').getBoundingClientRect(), t = document.querySelector('.types').getBoundingClientRect(); return {qb:q.bottom, tt:t.top, ql:q.left, tl:t.left, qw:q.width, tw:t.width}; });
+   assert(r.qb <= r.tt && r.tt - r.qb < 40, 'card right above 선종 '+JSON.stringify(r));
+   assert(Math.abs(r.ql - r.tl) < 2 && Math.abs(r.qw - r.tw) < 2, 'same column '+JSON.stringify(r));
  })},
 ];
