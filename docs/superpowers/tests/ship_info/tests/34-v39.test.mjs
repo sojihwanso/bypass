@@ -1,10 +1,11 @@
 import { withPage, assert, contrast } from '../lib.mjs';
+const Z = '0'.repeat(12);
 
 export default [
  {name:'quiz-data-refs', fn: () => withPage({}, async (p, errors) => {
    const bad = await p.evaluate(() => {
      const out = [];
-     if (QUIZ.length !== 9) out.push('axes '+QUIZ.length);
+     if (QUIZ.length !== 12) out.push('axes '+QUIZ.length);
      QUIZ.forEach((ax, ai) => {
        if (ax.qs.length !== 2) out.push(ax.k+' qs '+ax.qs.length);
        ax.qs.forEach((q, qi) => {
@@ -28,11 +29,11 @@ export default [
    assert(errors.length === 0, errors.join(' | '));
  })},
  {name:'quiz-score-basic', fn: () => withPage({}, async p => {
-   const r = await p.evaluate(() => ({
-     ok: quizValid('000000000'), short: quizValid('00000000'), z: quizValid('00000000z'), eight: quizValid('800000000'),
-     nul: quizScore('zz'), s: quizScore('000000000')
-   }));
-   assert(r.ok && !r.short && !r.z && !r.eight, 'valid');
+   const r = await p.evaluate(Z => ({
+     ok: quizValid(Z), short: quizValid(Z.slice(1)), z: quizValid(Z.slice(1)+'z'), eight: quizValid('8'+Z.slice(1)),
+     old9: quizValid('000000000'), nul: quizScore('zz'), s: quizScore(Z)
+   }), Z);
+   assert(r.ok && !r.short && !r.z && !r.eight && !r.old9, 'valid');
    assert(r.nul === null, 'null');
    assert(r.s.length === 9, 'len '+r.s.length);
    for (let i = 0; i < r.s.length; i++){
@@ -45,7 +46,7 @@ export default [
      const cnt = {}; let seed = 7;
      const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
      for (let n = 0; n < 20000; n++){
-       let a = ''; for (let i = 0; i < 9; i++) a += Math.floor(rnd() * 8);
+       let a = ''; for (let i = 0; i < QUIZ.length; i++) a += Math.floor(rnd() * 8);
        const id = quizScore(a)[0].id; cnt[id] = (cnt[id] || 0) + 1;
      }
      return cnt;
@@ -55,30 +56,35 @@ export default [
    ids.forEach(id => assert(c[id] < 8000, 'too often: '+id+' '+JSON.stringify(c)));
  })},
  {name:'quiz-evidence', fn: () => withPage({}, async p => {
-   const r = await p.evaluate(() => {
-     const id = quizScore('000000000')[0].id, t = TYPE_BY_ID[id];
-     const e = quizEvidence('000000000', id);
+   const r = await p.evaluate(Z => {
+     const id = quizScore(Z)[0].id, t = TYPE_BY_ID[id];
+     const e = quizEvidence(Z, id);
      return { e, okP: e.pros.every(x => t.pros.includes(x)), okC: e.cons.every(x => t.cons.includes(x)) };
-   });
+   }, Z);
    assert(r.e.cons.length === 2, 'cons '+r.e.cons.length);
    assert(r.e.pros.length >= 1 && r.e.pros.length <= 3, 'pros '+r.e.pros.length);
    assert(r.e.picks.length >= 1 && r.e.picks.length <= 3, 'picks');
    assert(r.okP && r.okC, 'sentences not from TYPES');
  })},
  {name:'quiz-home-cta', fn: () => withPage({}, async (p, errors) => {
-   const t = await p.$eval('.types #quiz-cta', e => e.textContent);
-   assert(t.includes('나에게 어울리는 선종 찾기') && t.includes('9문항'), t);
+   assert(!(await p.$('.types #quiz-cta')), 'cta must not sit inside the 선종 card');
+   const t = await p.$eval('.home-side #quiz-card', e => e.textContent);
+   assert(t.includes('나에게 어울리는 선종 찾기') && t.includes('12문항'), t);
+   const [bg, fbg] = await p.evaluate(() => [getComputedStyle(document.querySelector('#quiz-card')).backgroundColor, getComputedStyle(document.querySelector('.fav')).backgroundColor]);
+   assert(bg !== fbg, 'quiz card should look different from 즐겨찾기 '+bg);
+   const [bf, bb] = await p.$eval('#quiz-cta', e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
+   assert(contrast(bf, bb) >= 4.5, 'cta contrast '+bf+' '+bb);
    assert(await p.$eval('#quiz-cta', e => e.getAttribute('href')) === '#quiz', 'href');
  })},
  {name:'quiz-flow', fn: () => withPage({hash:'#quiz'}, async (p, errors) => {
    await p.click('#qz-start');
-   for (let i = 1; i <= 9; i++){
-     assert((await p.textContent('#qz-prog')).includes(i+' / 9'), 'prog '+i);
+   for (let i = 1; i <= 12; i++){
+     assert((await p.textContent('#qz-prog')).includes(i+' / 12'), 'prog '+i);
      await p.click('.qz-o >> nth=0');
    }
    await p.waitForTimeout(150);
    const h = await p.evaluate(() => location.hash);
-   assert(/^#quiz\?a=[0-7]{9}$/.test(h), h);
+   assert(/^#quiz\?a=[0-7]{12}$/.test(h), h);
    const exp = await p.evaluate(h => TYPE_BY_ID[quizScore(h.slice(8))[0].id].name, h);
    assert((await p.textContent('.qz-top h2')).includes(exp), 'top');
    assert((await p.$$('.qz-cons li')).length >= 2, 'cons');
@@ -86,8 +92,8 @@ export default [
    assert((await p.$eval('a.qz-go', e => e.getAttribute('href'))).startsWith('#type-'), 'go');
    assert(errors.length === 0, errors.join(' | '));
  })},
- {name:'quiz-share', fn: () => withPage({hash:'#quiz?a=000000000'}, async p => {
-   const exp = await p.evaluate(() => TYPE_BY_ID[quizScore('000000000')[0].id].name);
+ {name:'quiz-share', fn: () => withPage({hash:'#quiz?a='+Z}, async p => {
+   const exp = await p.evaluate(z => TYPE_BY_ID[quizScore(z)[0].id].name, Z);
    assert((await p.textContent('.qz-top h2')).includes(exp), 'share');
    assert((await p.$$('.qz-more a[href^="#type-"]')).length === 2, 'more');
  })},
@@ -97,24 +103,24 @@ export default [
  })},
  {name:'quiz-back', fn: () => withPage({hash:'#quiz'}, async p => {
    await p.click('#qz-start'); await p.click('.qz-o >> nth=1');
-   assert((await p.textContent('#qz-prog')).includes('2 / 9'), 'at 2');
+   assert((await p.textContent('#qz-prog')).includes('2 / 12'), 'at 2');
    await p.click('#qz-back');
-   assert((await p.textContent('#qz-prog')).includes('1 / 9'), 'back');
+   assert((await p.textContent('#qz-prog')).includes('1 / 12'), 'back');
  })},
  {name:'quiz-keys', fn: () => withPage({hash:'#quiz'}, async p => {
    await p.click('#qz-start'); await p.keyboard.press('2');
-   assert((await p.textContent('#qz-prog')).includes('2 / 9'), 'key');
+   assert((await p.textContent('#qz-prog')).includes('2 / 12'), 'key');
  })},
- {name:'quiz-last-result', fn: () => withPage({hash:'#quiz?a=000000000'}, async p => {
+ {name:'quiz-last-result', fn: () => withPage({hash:'#quiz?a='+Z}, async p => {
    await p.evaluate(() => location.hash = '#home'); await p.waitForTimeout(200);
-   assert(!(await p.textContent('#quiz-cta')).includes('지난 결과'), 'shared link must not count as mine');
+   assert(!(await p.textContent('#quiz-card')).includes('지난 결과'), 'shared link must not count as mine');
    await p.evaluate(() => location.hash = '#quiz'); await p.waitForTimeout(150);
    await p.click('#qz-start');
-   for (let i = 0; i < 9; i++) await p.click('.qz-o >> nth=0');
+   for (let i = 0; i < 12; i++) await p.click('.qz-o >> nth=0');
    await p.waitForTimeout(150);
    const name = await p.textContent('.qz-top h2');
    await p.evaluate(() => location.hash = '#home'); await p.waitForTimeout(200);
-   const t = await p.textContent('#quiz-cta');
+   const t = await p.textContent('#quiz-card');
    assert(t.includes('지난 결과: '+name), t);
  })},
  {name:'quiz-mobile', fn: () => withPage({width:390, height:844, hash:'#quiz'}, async p => {
@@ -122,14 +128,14 @@ export default [
    assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'step overflow');
    const hs = await p.$$eval('.qz-o', bs => bs.map(b => b.getBoundingClientRect().height));
    assert(hs.every(h => h >= 40), 'tap '+hs);
-   await p.evaluate(() => location.hash = '#quiz?a=432104321'); await p.waitForTimeout(200);
+   await p.evaluate(() => location.hash = '#quiz?a=432104321047'); await p.waitForTimeout(200);
    assert(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'result overflow');
  })},
  {name:'quiz-dark-contrast', fn: () => withPage({theme:'dark', hash:'#quiz'}, async p => {
    await p.click('#qz-start');
    const [fg, bg] = await p.$eval('.qz-o', e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
    assert(contrast(fg, bg) >= 4.5, 'opt '+fg+' '+bg);
-   await p.evaluate(() => location.hash = '#quiz?a=000000000'); await p.waitForTimeout(200);
+   await p.evaluate(() => location.hash = '#quiz?a='+'0'.repeat(12)); await p.waitForTimeout(200);
    const [f2, b2] = await p.evaluate(() => [getComputedStyle(document.querySelector('.qz-cons li')).color, getComputedStyle(document.querySelector('.qz-res')).backgroundColor]);
    assert(contrast(f2, b2) >= 4.5, 'cons '+f2+' '+b2);
    const [f3, b3] = await p.$eval('.qz-go', e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
@@ -137,11 +143,11 @@ export default [
  })},
  {name:'quiz-version', fn: () => withPage({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v]);
-   assert(r[0] === '3.9.0' && r[1] === '3.9.0', r.join(','));
+   assert(r[0] === '3.10.0' && r[1] === '3.10.0', r.join(','));
  })},
  {name:'quiz-result-focus', fn: () => withPage({hash:'#quiz'}, async p => {
    await p.click('#qz-start');
-   for (let i = 0; i < 9; i++) await p.keyboard.press('1');
+   for (let i = 0; i < 12; i++) await p.keyboard.press('1');
    await p.waitForTimeout(200);
    assert(await p.evaluate(() => document.activeElement && document.activeElement.id) === 'qz-res-h', 'focus');
  })},
@@ -154,12 +160,16 @@ export default [
  {name:'quiz-key-repeat', fn: () => withPage({hash:'#quiz'}, async p => {
    await p.click('#qz-start');
    await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.down('2'); await p.keyboard.up('2');
-   assert((await p.textContent('#qz-prog')).includes('2 / 9'), await p.textContent('#qz-prog'));
+   assert((await p.textContent('#qz-prog')).includes('2 / 12'), await p.textContent('#qz-prog'));
  })},
  {name:'quiz-copy-grounded', fn: () => withPage({}, async p => {
    const txt = await p.evaluate(() => JSON.stringify(QUIZ));
-   ['연안선 타면 돼', '급여는 보통', '검사가 적고', '탱커와 가스선은'].forEach(b => assert(!txt.includes(b), 'unsupported copy: '+b));
+   ['연안선 타면 돼', '급여는 보통', '검사가 적고', '탱커와 가스선은', '두 자리', '높은 배의 조선이 궁금', '담담하다', '어디로 갈지 나도 몰라', '연안선이었으면'].forEach(b => assert(!txt.includes(b), 'unsupported copy: '+b));
    const pctcFew = await p.evaluate(() => QUIZ.find(a => a.k === 'pace').qs[1].o.find(o => o.t.startsWith('한두 번')).w.pctc);
    assert(!pctcFew, 'pctc on few port calls');
+ })},
+ {name:'quiz-card-mobile-first', fn: () => withPage({width:390, height:844}, async p => {
+   const [q, t] = await p.evaluate(() => [document.querySelector('#quiz-card').getBoundingClientRect().top, document.querySelector('.types').getBoundingClientRect().top]);
+   assert(q < t, 'quiz card should come before 선종 on phones '+q+' '+t);
  })},
 ];
