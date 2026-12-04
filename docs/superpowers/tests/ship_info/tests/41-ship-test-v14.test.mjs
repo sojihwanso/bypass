@@ -59,7 +59,7 @@ export default [
        assert((await p.textContent('#co-box h3')).includes(await ip.evaluate(id => companiesOf(id).length+'곳', id)), 'count');
        assert(await p.$$eval('#app a[href^="/apps/ship_info/"]', l => l.length) === 1, 'one 선사록 link');
        assert(await p.$('#co-box a[href^="/apps/ship_info/#type-'+id+'"]'), 'link inside box');
-       if (width < 1024) assert(await before(p, '.fit', '#co-box') && await before(p, '#co-box', '.acts'), 'mobile order');
+       if (width < 1024) assert(await before(p, '.radar', '#co-box') && await before(p, '#co-box', '.acts'), 'mobile order');
      }
      await p.close();
    }

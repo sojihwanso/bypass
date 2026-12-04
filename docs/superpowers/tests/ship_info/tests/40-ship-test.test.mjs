@@ -101,7 +101,7 @@ export default [
    const t = await p.textContent('#ticket');
    assert(t.includes('BOARDING PERMIT') && !t.includes('승선권') && t.includes('궁합'), t.slice(0, 80));
    assert(await p.$('#app svg.radar polygon'), 'radar');
-   assert(await p.$$eval('.fit li', l => l.length) === 8, 'bars for the other 8');
+   assert(await p.$$eval('#cmp .cmp-card', l => l.length) === 9, 'nine ranked ships');
    assert(await p.evaluate(() => document.activeElement && document.activeElement.id) === 'res-h', 'focus');
    const name = await p.textContent('#res-h');
    await p.click('#again'); await p.waitForTimeout(150);
@@ -148,9 +148,9 @@ export default [
  }},
  {name:'st-version-egg', fn: () => withApp({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent, document.querySelector('#ver-foot').textContent, document.querySelector('.home-logo').href, !!document.querySelector('link[rel=icon]')]);
-   assert(r[0] === '1.4.2' && r[1] === '1.4.2' && r[2].includes('1.4.2') && r[3].includes('1.4.2') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
+   assert(r[0] === '1.5.0' && r[1] === '1.5.0' && r[2].includes('1.5.0') && r[3].includes('1.5.0') && r[4].startsWith('https://teambypass.vercel.app') && r[5], r.join(','));
    for (let i = 0; i < 5; i++) await p.click('#ver-top');
-   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.4.2'), 'patch notes');
+   await p.click('.egg-pn'); assert((await p.textContent('.pn-b')).includes('v1.5.0'), 'patch notes');
  })},
  {name:'st-theme-toggle', fn: () => withApp({}, async p => {
    const th = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -181,11 +181,11 @@ export default [
    const r = await p.evaluate(() => { const c = s => getComputedStyle(document.querySelector(s)); return {share: c('#share').backgroundColor, again: c('#again').backgroundColor, againFg: c('#again').color, page: getComputedStyle(document.body).backgroundColor, h: document.querySelector('#again').getBoundingClientRect().height, link: !!document.querySelector('a.btn[href^="/apps/ship_info/#type-"]'), first: document.querySelector('.acts .btn').id, note: document.querySelectorAll('.note').length}; });
    assert(r.share !== 'rgba(0, 0, 0, 0)' && r.again === 'rgba(0, 0, 0, 0)' && r.h >= 44 && r.link && r.first === 'share' && r.note === 0, JSON.stringify(r));
    assert(contrast(r.againFg, r.page) >= 4.5, 'again contrast');
-   const rank = await p.textContent('.rank'); assert(rank.includes('9척 중 1위'), rank);
+   const rank = await p.textContent('.pct'); assert(rank.includes('9척 중 1위'), rank);
    const words = await p.$$eval('.radar tspan', ts => ts.map(t => t.textContent));
    assert(words.length === 6 && words.every(w => w === '해당 없음' || /^\d{1,3}$/.test(w)), words.join(','));
    assert(await p.$$eval('.pros li', l => l.length) >= 2, 'two pros');
-   const fits = await p.$$eval('.fit b', l => l.map(e => e.textContent)); assert(fits.length === 8 && fits.every(f => /^\d{1,3}%$/.test(f)), fits.join(','));
+   const fits = await p.$$eval('#cmp .cmp-card span', l => l.map(e => e.textContent)); assert(fits.length === 9 && fits.every(f => /^\d위 · \d{1,3}%$/.test(f)), fits.join(','));
  })},
  {name:'st-resume-after-reload', fn: () => withApp({}, async p => {
    await p.click('#go'); for (let i = 0; i < 3; i++){ await p.click('.opt >> nth=1'); await p.waitForTimeout(300); }

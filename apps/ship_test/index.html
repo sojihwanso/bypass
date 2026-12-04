@@ -149,8 +149,17 @@ button{font:inherit;color:inherit}
 .cmp-card[aria-expanded="true"]{border-color:var(--orange);background:var(--orange-t)}
 .cmp-exp{grid-column:1/-1;border:1.5px solid var(--orange);border-radius:12px;padding:10px 12px;font-size:13.5px;animation:in .2s ease-out}
 .cmp-exp p{margin:4px 0 0}
-.cmp-exp .cmp-g{color:var(--muted);font-size:12.5px}
+.cmp-exp .cmp-g{display:grid;grid-template-columns:auto 1fr 54px;gap:5px 8px;align-items:center;margin:8px 0 6px;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.cmp-exp .cmp-g li{display:contents}
+.cmp-exp .cmp-g i{display:block;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.cmp-exp .cmp-g em{display:block;height:100%;background:var(--orange)}
+.cmp-exp .cmp-g b{text-align:right;color:var(--ink);font-weight:700}
+.cmp-exp .cmp-g b.na{color:var(--muted);font-weight:500;font-size:11.5px}
+.cmp-hint{margin:-4px 0 10px;font-size:12.5px;color:var(--muted)}
+.gl{color:var(--muted);font-size:.9em}
 .cmp-exp .pl{color:var(--sea)}.cmp-exp .mi{color:var(--minus)}
+.cmp-exp .pl,.cmp-exp .mi{display:block}
+.rank .r2{display:block}
 #hist ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 #hist a{display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center;padding:4px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:13.5px}
 @media (hover:hover){#hist a:hover{background:var(--sea3)}}
@@ -190,6 +199,8 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   .fleet-sec{display:block;margin-top:40px}
   .q-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
   .side{display:block;margin-top:6px}
+  #q{font-size:23px;margin:8px 0 16px}
+  .opt{min-height:60px;padding:12px 16px;font-size:16px}
   .res-grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}
   .res-grid .ticket{margin-top:0}
   .res-grid .tk-body .acts{margin-top:0}
@@ -236,21 +247,27 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.4.2</button>
+    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.5.0</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.4.2 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.5.0 · TEAM BYPASS</button>
 </footer>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="/apps/ship_info/data/companies.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.4.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.5.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.5.0', d:'2026-12-04', i:[
+    '승선권에 \'9척 중 1위\'를 먼저 크게 보여 주고 궁합 %는 그 아래에 둡니다. 2위와 3%p 이하로 차이 나면 \'2위도 거의 같이 맞아요\'라고 알려 줍니다.',
+    '\'다른 선종 궁합\' 막대와 \'9척과 비교해 보기\'를 \'9척 궁합 순위\' 하나로 합쳤습니다. 궁합 높은 순으로 놓이고, 배를 누르면 묶음별 점수를 막대로 보여 줍니다.',
+    '육각형에서 점수가 걸린 문항이 없는 묶음(해당 없음)은 축을 점선으로 그립니다.',
+    '회사 칸 제목에 \'규모 순 6곳 / 전체 N곳\'처럼 보이는 수와 전체 수를 함께 적었습니다. VLCC·VLGC·IGF코드·DP는 처음 나올 때 짧게 풀어 씁니다.',
+    'PC 문항 화면에서 오른쪽의 겹치는 진행 표시를 빼고, 문항 글자와 선택지를 키웠습니다.']},
   {v:'1.4.2', d:'2026-12-04', i:[
     '날씨·선교 문항에서 특정 선종이 떠오르던 표현(바람을 많이 받는 높은 배)을 바꿨습니다.']},
   {v:'1.4.1', d:'2026-12-04', i:[
@@ -303,7 +320,11 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 문장 단위 줄바꿈: 마침표·물음표 뒤와 ' · ' 뒤에서 나눠 각 마디를 한 덩어리로 묶는다 */
 const SPLIT = /(?<=[.?!"”]|\s·)\s+/;
-const sent = str => String(str).split(SPLIT).map(x => '<span class="s">'+esc(x)+'</span>').join(' ');
+/* 결과 장단점에 나오는 약어는 그 화면에서 처음 나올 때 한 번만 짧게 풀어 쓴다(선사록 문장은 그대로) */
+const GLOSS = [['VLCC', '초대형 원유운반선'], ['VLGC', '초대형 가스운반선'], ['IGF코드', '가스 같은 새 연료를 쓰는 배의 안전 규정'], ['DP', '배를 한 자리에 세워 두는 장치']];
+let glossSeen = null;
+const gloss = h => { if (!glossSeen) return h; GLOSS.forEach(([w, m]) => { if (glossSeen.has(w)) return; const re = new RegExp('(^|[^A-Za-z])'+w+'(?![A-Za-z(])'); if (re.test(h)){ glossSeen.add(w); h = h.replace(re, '$1'+w+'<span class="gl">('+m+')</span>'); } }); return h; };
+const sent = str => String(str).split(SPLIT).map(x => '<span class="s">'+gloss(esc(x))+'</span>').join(' ');
 const TYPES = window.SHIP_TYPES, QUIZ = window.SHIP_QUIZ, GROUPS = window.SHIP_GROUPS;
 const TYPE_BY_ID = Object.fromEntries(TYPES.map(t => [t.id, t]));
 const N = 18, CAREER = QUIZ.findIndex(a => a.k === 'career');
@@ -459,7 +480,7 @@ function renderStep(){
     '<div class="opts">'+p.order.map((oi, n) => '<button type="button" class="opt" data-o="'+oi+'"><span class="num" aria-hidden="true">'+(n + 1)+'</span><span>'+sent(q.o[oi].t)+'</span></button>').join('')+'</div></article>'+
     '<div class="nav">'+(i ? '<button type="button" class="link" id="back">← 이전 문항</button>' : '<span></span>')+'<button type="button" class="link" id="quit">그만두기</button></div></div>'+
     /* PC에서만 보이는 오른쪽 칸 */
-    '<aside class="side" id="side" aria-label="진행 상황"><div class="panel"><h3>진행 '+(i + 1)+' / '+N+'</h3>'+routeSVG(i, true)+'<div class="rmeta"><span>출항</span><span>입항</span></div></div>'+
+    '<aside class="side" id="side" aria-label="지금까지 고른 답">'+
     '<div class="panel"><h3>지금까지 고른 답 · '+i+'개</h3>'+(i ? '<ol id="picked">'+picked+'</ol>' : '<p class="empty">아직 고른 답이 없어요.</p>')+'</div>'+
     '<p class="panel keyhint" aria-hidden="true"><span><kbd>1</kbd>~<kbd>4</kbd> 답 고르기</span><span><kbd>←</kbd> 이전</span><span><kbd>Esc</kbd> 그만두기</span></p></aside></section>';
   $('#q').focus({preventScroll: true});
@@ -508,7 +529,7 @@ function radarSVG(vals){
   const poly = vs => vs.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
   let s = '<svg class="radar" viewBox="-46 -14 312 226" role="img" aria-labelledby="rad-t"><title id="rad-t">묶음별 궁합(100점 만점): '+GROUPS.map((g, i) => g+' '+vals[i].word+(vals[i].v === null ? '' : '점')).join(', ')+'</title>';
   [25, 50, 75, 100].forEach(k => { s += '<polygon points="'+poly(GROUPS.map(() => radR(k)))+'" fill="none" stroke="var(--line)"/>'; });
-  GROUPS.forEach((g, i) => { const [x, y] = pt(i, 100); s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"/>'; });
+  GROUPS.forEach((g, i) => { const [x, y] = pt(i, 100); s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"'+(vals[i].v === null ? ' stroke-dasharray="3 4" class="na-axis"' : '')+'/>'; });
   s += '<polygon points="'+poly(vals.map(v => v.shape))+'" style="fill:var(--orange-fill);stroke:var(--orange)" stroke-width="2" stroke-linejoin="round"/>';
   vals.forEach((v, i) => { const [x, y] = pt(i, v.shape); s += v.v === null ? '<circle class="na" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" style="fill:var(--card);stroke:var(--orange)" stroke-width="1.5"/>' : '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" style="fill:var(--orange)"/>'; });
   GROUPS.forEach((g, i) => { const [x, y] = pt(i, 124), anc = Math.abs(x - cx) < 5 ? 'middle' : (x > cx ? 'start' : 'end');
@@ -532,43 +553,45 @@ function companiesFor(id){
   });
 }
 function renderResult(code, picks){
+  glossSeen = new Set();
   const s = score(picks), top = s[0], t = TYPE_BY_ID[top.id], ev = evidence(picks, top.id), g = groupFit(picks, top.id, top.pct);
   const mine = isMine(code), sec = s[1], secName = TYPE_BY_ID[sec.id].name.split('/')[0], gap = top.pct - sec.pct;
-  const rank = TYPES.length+'척 중 1위 · '+(gap > 0 ? '2위 '+secName+'보다 '+gap+'%p 높아요' : '2위 '+secName+'과 같은 점수예요');
+  /* 순위를 먼저 크게, %는 작게. 2위와 3%p 이하면 두 배가 거의 같이 맞는다고 알려 준다 */
+  const rank = '궁합 '+top.pct+'% · '+(gap === 0 ? '2위 '+secName+'과 같은 점수예요' : gap <= 3 ? '2위 '+secName+'도 거의 같이 맞아요('+gap+'%p 차이)' : '2위 '+secName+'보다 '+gap+'%p 높아요');
   const short = t.name.split('/')[0], pc = mqPC.matches;
   current = {code, picks, s, t, ev, g, mine, rank, pc};
   setTitle(t.name+' 결과');
   const notice = mine ? '' : '<p class="notice">'+sent('친구가 보낸 결과인가요? '+N+'문항에 답하면 나와 맞는 배도 찾을 수 있어요.')+' <button type="button" class="try-top" id="try-top">나도 해 보기 →</button></p>';
   const head = '<div class="tk-top"><span>BOARDING PERMIT</span><span>No.'+permitNo(code)+'</span></div>'+
     '<div class="tk-main"><div class="mascot"><img src="assets/m-'+t.id+'.webp" alt="'+esc(t.name)+' 캐릭터" width="320" height="240"></div>'+
-    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h2 id="res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">궁합 '+top.pct+'%</span><p class="rank">'+sent(rank)+'</p></div></div>'+
+    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h2 id="res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p></div></div>'+
     '<div class="perf" aria-hidden="true"></div>';
   const prosHtml = '<p class="pct-note">'+sent('궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p>'+
     '<div class="pc"><div><h3>이래서 잘 맞아요</h3><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div>'+
     '<div><h3 class="minus">감수할 점</h3><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div></div>';
   const radarHtml = '<h3>'+esc(t.name)+'과 어디가 잘 맞았나</h3>'+radarSVG(g);
-  const fitHtml = '<h3>다른 선종 궁합</h3><ul class="fit">'+s.slice(1).map(x => '<li><span>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</span><i style="width:'+Math.max(x.pct, 2)+'%" aria-hidden="true"></i><b>'+x.pct+'%</b></li>').join('')+'</ul>';
   const infoBtn = '<a class="btn o wide" href="/apps/ship_info/#type-'+t.id+'">선사록에서 '+esc(t.name)+' 자세히 보기 →</a>';
   const cos = companiesFor(t.id);
-  const coHtml = cos ? '<section class="res-panel" id="co-box" aria-labelledby="co-h"><h3 id="co-h">'+esc(short)+'을 운항·관리하는 회사 · '+cos.length+'곳</h3>'+
+  const coHtml = cos ? '<section class="res-panel" id="co-box" aria-labelledby="co-h"><h3 id="co-h">'+esc(short)+'을 운항·관리하는 회사 · '+(cos.length > 6 ? '규모 순 6곳 / 전체 '+cos.length+'곳' : cos.length+'곳')+'</h3>'+
     (cos.length ? '<ul class="co-list">'+cos.slice(0, 6).map(c => '<li data-n="'+esc(c.n)+'">'+esc(c.n)+'<i>'+(c.kind === 'owner' ? '선주' : '관리')+'</i></li>').join('')+'</ul>' : '')+infoBtn+'</section>' : infoBtn;
   const actsHtml = mine ? '<div class="acts"><button type="button" class="btn" id="share">링크 공유</button><button type="button" class="btn o" id="save">이미지로 저장</button></div>'
                         : '<button type="button" class="go alt" id="try">나도 해 보기</button>';
   const againHtml = mine ? '<button type="button" class="btn q wide" id="again">다시 하기</button>' : '';
-  const pctOf = id => s.find(x => x.id === id).pct;
-  const cmpHtml = '<section class="res-panel" aria-labelledby="cmp-h"><h3 id="cmp-h">9척과 비교해 보기</h3><div class="cmp" id="cmp">'+
-    TYPES.map(x => '<button type="button" class="cmp-card" data-id="'+x.id+'" aria-expanded="false"'+(x.id === top.id ? ' data-top' : '')+'><img src="assets/m-'+x.id+'.webp" alt="" width="320" height="240" loading="lazy"><b>'+esc(x.name.split('/')[0])+'</b><span>궁합 '+pctOf(x.id)+'%'+(x.id === top.id ? ' · 1위' : '')+'</span></button>').join('')+
+  /* 9척 궁합 순위: 궁합 높은 순. 누르면 그 선종의 묶음별 점수와 장단점을 펼친다 */
+  const cmpHtml = '<section class="res-panel" aria-labelledby="cmp-h"><h3 id="cmp-h">9척 궁합 순위</h3><p class="cmp-hint">배를 누르면 묶음별 점수와 장단점을 볼 수 있어요.</p><div class="cmp" id="cmp">'+
+    s.map((x, k) => '<button type="button" class="cmp-card" data-id="'+x.id+'" aria-expanded="false"'+(k === 0 ? ' data-top' : '')+'><img src="assets/m-'+x.id+'.webp" alt="" width="320" height="240" loading="lazy"><b>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</b><span>'+(k + 1)+'위 · '+x.pct+'%</span></button>').join('')+
     '</div></section>';
   const hl = mine ? historyList() : [];
   const histHtml = hl.length >= 2 ? '<section class="res-panel" id="hist" aria-labelledby="hist-h"><h3 id="hist-h">내 기록</h3><ul>'+hl.map(h => {
     const sc = score(decode(h.r))[0], cur = h.r === code;
     return '<li'+(cur ? ' aria-current="true"' : '')+'><a href="#r='+h.r+'"><span>'+(h.t ? dateTxt(h.t) : '이전 기록')+' · '+esc(TYPE_BY_ID[sc.id].name.split('/')[0])+(cur ? ' (지금 결과)' : '')+'</span><span>'+sc.pct+'%</span></a></li>'; }).join('')+'</ul></section>' : '';
   /* 휴대폰: 지금까지의 한 줄 순서를 지키고 새 칸만 붙인다. PC(1024px 이상): 왼쪽 내 결과, 오른쪽 더 알아보기 */
+  glossSeen = null;
   app.innerHTML = '<section aria-labelledby="res-h">'+notice+(pc
     ? '<div class="res-grid"><div class="res-l"><article class="ticket" id="ticket">'+head+'<div class="tk-body">'+actsHtml+againHtml+'</div></article>'+
       '<section class="res-panel" id="radar-box">'+radarHtml+'</section>'+histHtml+'</div>'+
-      '<div class="res-r"><section class="res-panel" id="pros-box">'+prosHtml+'</section><section class="res-panel" id="fit-box">'+fitHtml+'</section>'+coHtml+cmpHtml+'</div></div>'
-    : '<article class="ticket" id="ticket">'+head+'<div class="tk-body"><div id="pros-box">'+prosHtml+'</div><div id="radar-box">'+radarHtml+'</div><div id="fit-box">'+fitHtml+'</div></div></article>'+
+      '<div class="res-r"><section class="res-panel" id="pros-box">'+prosHtml+'</section>'+coHtml+cmpHtml+'</div></div>'
+    : '<article class="ticket" id="ticket">'+head+'<div class="tk-body"><div id="pros-box">'+prosHtml+'</div><div id="radar-box">'+radarHtml+'</div></div></article>'+
       coHtml+actsHtml+againHtml+cmpHtml+histHtml)+
     '</section>';
   if (reveal){ reveal = false; $('#ticket').classList.add('stamp'); }
@@ -590,10 +613,12 @@ function toggleCmp(b){
   const id = b.dataset.id, tt = TYPE_BY_ID[id], x = current.s.find(r => r.id === id), e = evidence(current.picks, id), gg = groupFit(current.picks, id, x.pct);
   const d = document.createElement('div');
   d.id = 'cmp-exp'; d.className = 'cmp-exp'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', tt.name+' 비교');
+  glossSeen = new Set();
   d.innerHTML = '<b>'+esc(tt.name.split('/')[0])+' · 궁합 '+x.pct+'%</b>'+
-    '<p class="cmp-g">'+GROUPS.map((gn, k) => '<span class="s">'+esc(gn)+' '+gg[k].word+'</span>').join(' · ')+'</p>'+
+    '<ul class="cmp-g" aria-label="묶음별 궁합(100점 만점)">'+GROUPS.map((gn, k) => '<li><span>'+esc(gn)+'</span><i aria-hidden="true"><em style="width:'+(gg[k].v === null ? 0 : Math.max(gg[k].v, 2))+'%"></em></i><b'+(gg[k].v === null ? ' class="na"' : '')+'>'+gg[k].word+'</b></li>').join('')+'</ul>'+
     '<p><b class="pl">잘 맞는 점</b> '+e.pros.slice(0, 2).map(sent).join(' ')+'</p>'+
     '<p><b class="mi">감수할 점</b> '+e.cons.slice(0, 2).map(sent).join(' ')+'</p>';
+  glossSeen = null;
   end.after(d); b.setAttribute('aria-controls', 'cmp-exp'); b.setAttribute('aria-expanded', 'true');
 }
 
@@ -638,7 +663,7 @@ async function saveImage(){
   ctx.fillStyle = '#55657a'; ctx.font = '500 32px '+F; ctx.fillText('나와 가장 잘 맞는 배', 450, 280);
   ctx.fillStyle = '#12263d'; ctx.font = '800 70px '+F; ctx.fillText(t.name, 450, 365);
   ctx.fillStyle = '#55657a'; ctx.font = '500 28px '+F; wrapLines(ctx, t.short, W - 560).slice(0, 2).forEach((l, i) => ctx.fillText(l, 450, 415 + i * 38));
-  ctx.font = '800 36px '+F; const pt = '궁합 '+s[0].pct+'%  ·  '+TYPES.length+'척 중 1위', pw = ctx.measureText(pt).width + 44;
+  ctx.font = '800 36px '+F; const pt = TYPES.length+'척 중 1위  ·  궁합 '+s[0].pct+'%', pw = ctx.measureText(pt).width + 44;
   card(450, 470, pw, 60, 30); ctx.fillStyle = '#fff1e6'; ctx.fill(); ctx.fillStyle = '#b04a16'; ctx.fillText(pt, 472, 513);
   ctx.setLineDash([10, 10]); ctx.strokeStyle = '#d9e3ee'; ctx.beginPath(); ctx.moveTo(100, 590); ctx.lineTo(W - 100, 590); ctx.stroke(); ctx.setLineDash([]);
   let y = 660;
