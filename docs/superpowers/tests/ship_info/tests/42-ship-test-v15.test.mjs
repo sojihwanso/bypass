@@ -74,7 +74,8 @@ export default [
  })},
  {name:'v15-mobile-question-same', fn: () => withApp({width: 390, height: 844}, async p => {
    await p.click('#go');
-   const r = await p.evaluate(() => [parseFloat(getComputedStyle(document.querySelector('#q')).fontSize), document.querySelector('.opt').getBoundingClientRect().height]);
-   assert(r[0] === 19 && r[1] >= 54 && r[1] < 80, r.join(','));
+   /* 문항은 무작위라 선택지 줄 수가 달라 높이 대신 스타일 값을 본다(PC 값 60px·16px이 아니어야 함) */
+   const r = await p.evaluate(() => { const o = getComputedStyle(document.querySelector('.opt')); return [parseFloat(getComputedStyle(document.querySelector('#q')).fontSize), o.minHeight, o.fontSize]; });
+   assert(r[0] === 19 && r[1] === '54px' && r[2] === '15px', r.join(','));
  })},
 ];

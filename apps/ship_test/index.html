@@ -23,6 +23,8 @@
   --plus:#1d7a4c; --minus:#b3261e; --sky:#d4eafc; --bar:#3d7cc0;
   /* 테마와 상관없이 같은 색: 표 머리·주 버튼의 짙은 바다색, 육각형 주황 채움 */
   --navy:#1f5a96; --orange-fill:rgba(210,98,42,.22);
+  /* 누르는 칸(선택지·순위 카드)의 테두리: 바탕과 3:1 이상 */
+  --line-ctl:#7f91a8;
   --font:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -30,7 +32,7 @@
 :root[data-theme="dark"]{
     --cream:#0d1b2e; --card:#14273f; --ink:#e8f0fa; --muted:#a9bad0; --line:#2a4366;
     --sea:#9fd0ff; --sea2:#3f7fbf; --sea3:#1b3558; --orange:#d2622a; --orange-d:#b04a16; --orange-t:#3a2518;
-    --plus:#5cc28d; --minus:#f59187; --sky:#16314f; --bar:#6fb2f0;
+    --plus:#5cc28d; --minus:#f59187; --sky:#16314f; --bar:#6fb2f0; --line-ctl:#5a7aa3;
     color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -58,7 +60,7 @@ button{font:inherit;color:inherit}
 .mver,.theme-btn,.brand{position:relative}
 .mver::after,.theme-btn::after,.home-logo::after{content:'';position:absolute;inset:-6px}
 .brand::after{content:'';position:absolute;inset:-10px -6px}
-.try-top{display:inline-block;margin-left:2px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--orange);color:#fff;font:inherit;font-weight:700;cursor:pointer;vertical-align:middle}
+.try-top{display:inline-block;margin-left:2px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--orange-d);color:#fff;font:inherit;font-weight:700;cursor:pointer;vertical-align:middle}
 .sub-note{margin:6px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
 .home-logo img{display:block;width:30px;height:30px;transition:transform .15s}
 .home-logo:hover img{transform:scale(1.08)}
@@ -84,8 +86,8 @@ button{font:inherit;color:inherit}
 .hint{font-size:13.5px;color:var(--muted);background:var(--sea3);border-radius:10px;padding:9px 11px;margin:0 0 14px}
 .hint b{display:block;color:var(--sea);margin:0 0 2px}
 .opts{display:grid;gap:9px}
-.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;line-height:1.5;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-@media (hover:hover){.opt:hover{border-color:var(--sea2)}}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 12px;border:1.5px solid var(--line-ctl);border-radius:12px;background:var(--card);font-size:15px;line-height:1.5;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.opt:hover{border-color:var(--sea)}}
 .num{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--sea);background:var(--sea3)}
 .opt.sel{border-color:var(--orange);background:var(--orange-t)}
 .opt.sel .num{background:var(--orange-d);color:#fff}
@@ -105,19 +107,14 @@ button{font:inherit;color:inherit}
 .perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--cream);border:1.5px solid var(--line)}
 .perf::before{left:-26px;clip-path:inset(0 0 0 50%)}.perf::after{right:-26px;clip-path:inset(0 50% 0 0)}
 .tk-body{padding:14px 16px 18px;font-size:14px}
-.tk-body h3{margin:16px 0 6px;font-size:13.5px;color:var(--sea)}
-.tk-body > h3:first-child{margin-top:4px}
-.tk-body h3.minus{color:var(--minus)}
+.tk-body h2{margin:16px 0 6px;font-size:13.5px;color:var(--sea)}
+.tk-body > h2:first-child{margin-top:4px}
+.tk-body h2.minus{color:var(--minus)}
 .tk-body ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .radar{display:block;width:100%;max-width:340px;margin:0 auto}
-.fit{display:grid;grid-template-columns:84px 1fr 42px;gap:7px 8px;align-items:center;font-size:13px;margin:0;padding:0;list-style:none}
-.fit li{display:contents}
-.fit i{display:block;height:8px;border-radius:4px;background:var(--bar)}
-.fit b{text-align:right;font-weight:700}
 .acts{display:flex;gap:8px;margin:14px 0 0}
 .btn{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:15px;background:var(--navy);color:#fff;border:1.5px solid var(--navy);cursor:pointer}
 .btn.o{background:var(--card);color:var(--sea);border-color:var(--sea)}
-.more{margin:14px 0 0;text-align:center;font-size:14px}
 .btn.wide{display:flex;align-items:center;justify-content:center;width:100%;margin:12px 0 0;padding:0 14px;text-decoration:none;text-align:center}
 .btn.q{background:none;border-color:var(--line);color:var(--muted);font-weight:600}
 .btn.q:hover{border-color:var(--muted)}
@@ -132,19 +129,19 @@ button{font:inherit;color:inherit}
 .note{margin:14px 0 0;font-size:12.5px;color:var(--muted);text-align:center}
 /* v1.4: 결과 새 칸(회사·9척 비교판·내 기록) */
 .res-panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:14px;font-size:14px}
-.res-panel h3{margin:0 0 10px;font-size:13.5px;color:var(--sea)}
-.res-panel h3.minus{color:var(--minus)}
+.res-panel h2{margin:0 0 10px;font-size:13.5px;color:var(--sea)}
+.res-panel h2.minus{color:var(--minus)}
 .co-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .co-list li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .co-list li i{font-style:normal;color:var(--muted);font-size:11.5px;margin-left:4px}
 #co-box .btn.wide{margin-top:12px}
 .cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cmp-card{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:44px;padding:8px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
-@media (hover:hover){.cmp-card:hover{border-color:var(--sea2)}}
+.cmp-card{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:44px;padding:8px 4px;border:1.5px solid var(--line-ctl);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.cmp-card:hover{border-color:var(--sea)}}
 .cmp-card img{width:64px;height:48px;object-fit:contain}
 .cmp-card b{font-size:13px}
 .cmp-card span{color:var(--muted)}
-.cmp-card[data-top]{border-color:var(--navy)}
+.cmp-card[data-top]{border-color:var(--sea)}
 .cmp-card[data-top] span{color:var(--sea);font-weight:700}
 .cmp-card[aria-expanded="true"]{border-color:var(--orange);background:var(--orange-t)}
 .cmp-exp{grid-column:1/-1;border:1.5px solid var(--orange);border-radius:12px;padding:10px 12px;font-size:13.5px;animation:in .2s ease-out}
@@ -178,7 +175,7 @@ button{font:inherit;color:inherit}
 #fleet span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.45;color:var(--muted);margin-top:2px}
 .side .panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:0}
 .side .panel + .panel{margin-top:14px}
-.side h3{margin:0 0 8px;font-size:13.5px;color:var(--sea)}
+.side h2{margin:0 0 8px;font-size:13.5px;color:var(--sea)}
 .route.big{margin:0}
 #picked{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #picked li{min-width:0}
@@ -247,21 +244,27 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 1.5.0</button>
+    <button type="button" class="mver" id="ver-top" title="버전">v. 1.5.1</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 1.5.0 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전">v. 1.5.1 · TEAM BYPASS</button>
 </footer>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="/apps/ship_info/data/companies.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.5.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '1.5.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'1.5.1', d:'2026-12-04', i:[
+    '친구가 보낸 결과의 \'나도 해 보기\' 버튼 색을 진하게 해 글자가 잘 보이게 했습니다. 선택지와 순위 카드 테두리도 더 또렷하게 했습니다.',
+    '작은 휴대폰에서 아래로 내려 답을 고르면 다음 문항이 위가 잘린 채 나오던 것을 고쳤습니다.',
+    '화면 읽기 프로그램을 위해 화면마다 제목을 하나씩 두고, 복사·저장 알림을 읽어 주게 했습니다. 버전 버튼은 보이는 글자 그대로 읽힙니다.',
+    '9척 궁합 순위를 펼쳤을 때 0점 묶음은 막대를 비워 둡니다.']},
   {v:'1.5.0', d:'2026-12-04', i:[
     '승선권에 \'9척 중 1위\'를 먼저 크게 보여 주고 궁합 %는 그 아래에 둡니다. 2위와 3%p 이하로 차이 나면 \'2위도 거의 같이 맞아요\'라고 알려 줍니다.',
     '\'다른 선종 궁합\' 막대와 \'9척과 비교해 보기\'를 \'9척 궁합 순위\' 하나로 합쳤습니다. 궁합 높은 순으로 놓이고, 배를 누르면 묶음별 점수를 막대로 보여 줍니다.',
@@ -373,7 +376,7 @@ function score(picks){
 /* 육각형: 묶음마다 그 선종이 받은 점수 ÷ 그 묶음에서 받을 수 있던 최대(v, 0~100). 글자는 실제 값 그대로.
    그림은 0점도 중심에 몰리지 않게 바닥을 둔다: 반지름 = 12 + 0.88 × v (기준선도 같은 규칙). 점수가 걸린 문항이 없으면 '해당 없음'(빈 점, 반지름 12). */
 const radR = v => v === null ? 12 : 12 + .88 * v;
-function groupFit(picks, id, pct){
+function groupFit(picks, id){
   return GROUPS.map((g, gi) => {
     let r = 0, m = 0;
     picks.filter(p => QUIZ[p.ai].g === gi).forEach(p => { const q = qOf(p); m += Math.max(0, ...q.o.map(x => x.w[id] || 0)); r += q.o[p.o].w[id] || 0; });
@@ -475,15 +478,17 @@ function renderStep(){
   app.innerHTML = '<section class="q-grid" aria-labelledby="q"><div class="q-main">'+routeSVG(i)+
     '<div class="rmeta"><span>출항</span><span id="prog"><b>'+(i + 1)+'</b> / '+N+'</span><span id="port">입항</span></div>'+
     '<article class="log"><p class="lognum">항해일지 No.'+String(i + 1).padStart(2, '0')+' · '+esc(ax.name)+'</p>'+
-    '<h2 id="q" tabindex="-1">'+sent(q.q)+'</h2>'+
+    '<h1 id="q" tabindex="-1">'+sent(q.q)+'</h1>'+
     (q.h ? '<p class="hint"><b>풀이</b>'+sent(q.h)+'</p>' : '')+
     '<div class="opts">'+p.order.map((oi, n) => '<button type="button" class="opt" data-o="'+oi+'"><span class="num" aria-hidden="true">'+(n + 1)+'</span><span>'+sent(q.o[oi].t)+'</span></button>').join('')+'</div></article>'+
     '<div class="nav">'+(i ? '<button type="button" class="link" id="back">← 이전 문항</button>' : '<span></span>')+'<button type="button" class="link" id="quit">그만두기</button></div></div>'+
     /* PC에서만 보이는 오른쪽 칸 */
     '<aside class="side" id="side" aria-label="지금까지 고른 답">'+
-    '<div class="panel"><h3>지금까지 고른 답 · '+i+'개</h3>'+(i ? '<ol id="picked">'+picked+'</ol>' : '<p class="empty">아직 고른 답이 없어요.</p>')+'</div>'+
+    '<div class="panel"><h2>지금까지 고른 답 · '+i+'개</h2>'+(i ? '<ol id="picked">'+picked+'</ol>' : '<p class="empty">아직 고른 답이 없어요.</p>')+'</div>'+
     '<p class="panel keyhint" aria-hidden="true"><span><kbd>1</kbd>~<kbd>4</kbd> 답 고르기</span><span><kbd>←</kbd> 이전</span><span><kbd>Esc</kbd> 그만두기</span></p></aside></section>';
   $('#q').focus({preventScroll: true});
+  /* 작은 화면에서 아래로 내려 답을 고른 뒤에도 다음 문항이 위에서부터 보이게 */
+  if ($('.q-main').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
 }
 /* '지금까지 고른 답'에서 앞 문항으로: 바로 앞 문항은 바로 가고, 더 앞이면 지워지는 답 수를 알려 주고 묻는다 */
 function jumpTo(k, sure){
@@ -554,7 +559,7 @@ function companiesFor(id){
 }
 function renderResult(code, picks){
   glossSeen = new Set();
-  const s = score(picks), top = s[0], t = TYPE_BY_ID[top.id], ev = evidence(picks, top.id), g = groupFit(picks, top.id, top.pct);
+  const s = score(picks), top = s[0], t = TYPE_BY_ID[top.id], ev = evidence(picks, top.id), g = groupFit(picks, top.id);
   const mine = isMine(code), sec = s[1], secName = TYPE_BY_ID[sec.id].name.split('/')[0], gap = top.pct - sec.pct;
   /* 순위를 먼저 크게, %는 작게. 2위와 3%p 이하면 두 배가 거의 같이 맞는다고 알려 준다 */
   const rank = '궁합 '+top.pct+'% · '+(gap === 0 ? '2위 '+secName+'과 같은 점수예요' : gap <= 3 ? '2위 '+secName+'도 거의 같이 맞아요('+gap+'%p 차이)' : '2위 '+secName+'보다 '+gap+'%p 높아요');
@@ -564,25 +569,25 @@ function renderResult(code, picks){
   const notice = mine ? '' : '<p class="notice">'+sent('친구가 보낸 결과인가요? '+N+'문항에 답하면 나와 맞는 배도 찾을 수 있어요.')+' <button type="button" class="try-top" id="try-top">나도 해 보기 →</button></p>';
   const head = '<div class="tk-top"><span>BOARDING PERMIT</span><span>No.'+permitNo(code)+'</span></div>'+
     '<div class="tk-main"><div class="mascot"><img src="assets/m-'+t.id+'.webp" alt="'+esc(t.name)+' 캐릭터" width="320" height="240"></div>'+
-    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h2 id="res-h" tabindex="-1">'+esc(t.name)+'</h2><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p></div></div>'+
+    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h1 id="res-h" tabindex="-1">'+esc(t.name)+'</h1><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p></div></div>'+
     '<div class="perf" aria-hidden="true"></div>';
   const prosHtml = '<p class="pct-note">'+sent('궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p>'+
-    '<div class="pc"><div><h3>이래서 잘 맞아요</h3><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div>'+
-    '<div><h3 class="minus">감수할 점</h3><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div></div>';
-  const radarHtml = '<h3>'+esc(t.name)+'과 어디가 잘 맞았나</h3>'+radarSVG(g);
+    '<div class="pc"><div><h2>이래서 잘 맞아요</h2><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div>'+
+    '<div><h2 class="minus">감수할 점</h2><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div></div>';
+  const radarHtml = '<h2>'+esc(t.name)+'과 어디가 잘 맞았나</h2>'+radarSVG(g);
   const infoBtn = '<a class="btn o wide" href="/apps/ship_info/#type-'+t.id+'">선사록에서 '+esc(t.name)+' 자세히 보기 →</a>';
   const cos = companiesFor(t.id);
-  const coHtml = cos ? '<section class="res-panel" id="co-box" aria-labelledby="co-h"><h3 id="co-h">'+esc(short)+'을 운항·관리하는 회사 · '+(cos.length > 6 ? '규모 순 6곳 / 전체 '+cos.length+'곳' : cos.length+'곳')+'</h3>'+
+  const coHtml = cos ? '<section class="res-panel" id="co-box" aria-labelledby="co-h"><h2 id="co-h">'+esc(short)+'을 운항·관리하는 회사 · '+(cos.length > 6 ? '규모 순 6곳 / 전체 '+cos.length+'곳' : cos.length+'곳')+'</h2>'+
     (cos.length ? '<ul class="co-list">'+cos.slice(0, 6).map(c => '<li data-n="'+esc(c.n)+'">'+esc(c.n)+'<i>'+(c.kind === 'owner' ? '선주' : '관리')+'</i></li>').join('')+'</ul>' : '')+infoBtn+'</section>' : infoBtn;
   const actsHtml = mine ? '<div class="acts"><button type="button" class="btn" id="share">링크 공유</button><button type="button" class="btn o" id="save">이미지로 저장</button></div>'
                         : '<button type="button" class="go alt" id="try">나도 해 보기</button>';
   const againHtml = mine ? '<button type="button" class="btn q wide" id="again">다시 하기</button>' : '';
   /* 9척 궁합 순위: 궁합 높은 순. 누르면 그 선종의 묶음별 점수와 장단점을 펼친다 */
-  const cmpHtml = '<section class="res-panel" aria-labelledby="cmp-h"><h3 id="cmp-h">9척 궁합 순위</h3><p class="cmp-hint">배를 누르면 묶음별 점수와 장단점을 볼 수 있어요.</p><div class="cmp" id="cmp">'+
+  const cmpHtml = '<section class="res-panel" aria-labelledby="cmp-h"><h2 id="cmp-h">'+TYPES.length+'척 궁합 순위</h2><p class="cmp-hint">배를 누르면 묶음별 점수와 장단점을 볼 수 있어요.</p><div class="cmp" id="cmp">'+
     s.map((x, k) => '<button type="button" class="cmp-card" data-id="'+x.id+'" aria-expanded="false"'+(k === 0 ? ' data-top' : '')+'><img src="assets/m-'+x.id+'.webp" alt="" width="320" height="240" loading="lazy"><b>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</b><span>'+(k + 1)+'위 · '+x.pct+'%</span></button>').join('')+
     '</div></section>';
   const hl = mine ? historyList() : [];
-  const histHtml = hl.length >= 2 ? '<section class="res-panel" id="hist" aria-labelledby="hist-h"><h3 id="hist-h">내 기록</h3><ul>'+hl.map(h => {
+  const histHtml = hl.length >= 2 ? '<section class="res-panel" id="hist" aria-labelledby="hist-h"><h2 id="hist-h">내 기록</h2><ul>'+hl.map(h => {
     const sc = score(decode(h.r))[0], cur = h.r === code;
     return '<li'+(cur ? ' aria-current="true"' : '')+'><a href="#r='+h.r+'"><span>'+(h.t ? dateTxt(h.t) : '이전 기록')+' · '+esc(TYPE_BY_ID[sc.id].name.split('/')[0])+(cur ? ' (지금 결과)' : '')+'</span><span>'+sc.pct+'%</span></a></li>'; }).join('')+'</ul></section>' : '';
   /* 휴대폰: 지금까지의 한 줄 순서를 지키고 새 칸만 붙인다. PC(1024px 이상): 왼쪽 내 결과, 오른쪽 더 알아보기 */
@@ -610,19 +615,20 @@ function toggleCmp(b){
   cards.forEach(c => c.setAttribute('aria-expanded', 'false'));
   if (open || !current) return;
   const i = cards.indexOf(b), end = cards[Math.min(cards.length - 1, Math.floor(i / 3) * 3 + 2)];
-  const id = b.dataset.id, tt = TYPE_BY_ID[id], x = current.s.find(r => r.id === id), e = evidence(current.picks, id), gg = groupFit(current.picks, id, x.pct);
+  const id = b.dataset.id, tt = TYPE_BY_ID[id], x = current.s.find(r => r.id === id), e = evidence(current.picks, id), gg = groupFit(current.picks, id);
   const d = document.createElement('div');
   d.id = 'cmp-exp'; d.className = 'cmp-exp'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', tt.name+' 비교');
   glossSeen = new Set();
   d.innerHTML = '<b>'+esc(tt.name.split('/')[0])+' · 궁합 '+x.pct+'%</b>'+
-    '<ul class="cmp-g" aria-label="묶음별 궁합(100점 만점)">'+GROUPS.map((gn, k) => '<li><span>'+esc(gn)+'</span><i aria-hidden="true"><em style="width:'+(gg[k].v === null ? 0 : Math.max(gg[k].v, 2))+'%"></em></i><b'+(gg[k].v === null ? ' class="na"' : '')+'>'+gg[k].word+'</b></li>').join('')+'</ul>'+
+    '<ul class="cmp-g" aria-label="묶음별 궁합(100점 만점)">'+GROUPS.map((gn, k) => '<li><span>'+esc(gn)+'</span><i aria-hidden="true"><em style="width:'+(gg[k].v === null ? 0 : gg[k].v)+'%"></em></i><b'+(gg[k].v === null ? ' class="na"' : '')+'>'+gg[k].word+'</b></li>').join('')+'</ul>'+
     '<p><b class="pl">잘 맞는 점</b> '+e.pros.slice(0, 2).map(sent).join(' ')+'</p>'+
     '<p><b class="mi">감수할 점</b> '+e.cons.slice(0, 2).map(sent).join(' ')+'</p>';
   glossSeen = null;
   end.after(d); b.setAttribute('aria-controls', 'cmp-exp'); b.setAttribute('aria-expanded', 'true');
 }
 
-function toast(msg){ const o = $('.toast'); if (o) o.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2400); }
+/* 알림: 화면의 토스트는 보이기만 하고, 읽어 주기는 처음부터 있던 #live 영역이 맡는다 */
+function toast(msg){ const o = $('.toast'); if (o) o.remove(); const live = $('#live'); live.textContent = ''; live.textContent = msg; const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('aria-hidden', 'true'); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2400); }
 async function share(){
   const url = location.href, title = '나에게 어울리는 선종: '+current.t.name;
   if (navigator.share){ try{ await navigator.share({title, url}); return; }catch(e){ if (e && e.name === 'AbortError') return; } }
