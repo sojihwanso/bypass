@@ -76,13 +76,13 @@ export default [
    assert(await p.$$eval('#cmp .cmp-card[data-top]', l => l.length) === 1, 'one top');
    const cards = () => p.$$('#cmp .cmp-card');
    await (await cards())[0].click();
-   const st = await p.evaluate(() => { const e = document.querySelector('#cmp-exp'), cs = [...document.querySelectorAll('#cmp .cmp-card')]; return [cs[0].getAttribute('aria-expanded'), e && e.previousElementSibling === cs[2], e && e.textContent, cs[0].dataset.id]; });
+   const st = await p.evaluate(() => { const below = (k) => { const e = document.querySelector('#cmp-exp').getBoundingClientRect(), cs = [...document.querySelectorAll('#cmp .cmp-card')].map(c => c.getBoundingClientRect()), row = Math.floor(k / 3) * 3; return cs.slice(row, row + 3).every(c => e.top >= c.bottom - 1) && cs.slice(row + 3).every(c => c.top >= e.bottom - 1); }; const e = document.querySelector('#cmp-exp'), cs = [...document.querySelectorAll('#cmp .cmp-card')]; return [cs[0].getAttribute('aria-expanded'), e && below(0), e && e.textContent, cs[0].dataset.id]; });
    assert(st[0] === 'true' && st[1], 'opens after row end '+st);
    const ok = await p.evaluate(([txt, id]) => { const t = TYPE_BY_ID[id]; return [...t.pros, ...t.cons].some(s => txt.includes(s)); }, [st[2], st[3]]);
    assert(ok, 'sentences from 선사록 data');
    await (await cards())[7].click();
    assert(await p.$$eval('#cmp-exp', l => l.length) === 1, 'only one open');
-   assert(await p.evaluate(() => document.querySelector('#cmp-exp').previousElementSibling === document.querySelectorAll('#cmp .cmp-card')[8]), 'row 3');
+   assert(await p.evaluate(() => { const below = (k) => { const e = document.querySelector('#cmp-exp').getBoundingClientRect(), cs = [...document.querySelectorAll('#cmp .cmp-card')].map(c => c.getBoundingClientRect()), row = Math.floor(k / 3) * 3; return cs.slice(row, row + 3).every(c => e.top >= c.bottom - 1) && cs.slice(row + 3).every(c => c.top >= e.bottom - 1); }; return below(7); }), 'row 3 (visually under the row)');
    await (await cards())[7].click();
    assert(!(await p.$('#cmp-exp')), 'closes');
    assert(await before(p, '#again', '#cmp'), 'mobile: after 다시 하기');
