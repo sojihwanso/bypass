@@ -1334,7 +1334,7 @@ textarea.in { resize: vertical; min-height: 120px; line-height: 1.7; }
   // 로그인 안 한 손님: 결과물 둘러보기 화면 (community/guest.js, supabase/034_guest_showcase.sql)
   if (!session) {
     document.documentElement.classList.add('guest');
-    const g = document.createElement('script'); g.src = '/community/guest.js?v=2'; document.body.append(g);
+    const g = document.createElement('script'); g.src = '/community/guest.js?v=3'; document.body.append(g);
     return;
   }
   document.documentElement.classList.remove('guest');
