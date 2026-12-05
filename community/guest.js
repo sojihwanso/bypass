@@ -283,6 +283,12 @@
     const back = el('a', 'crumb'); back.href = '#showcase'; back.append(svgEl('<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'), el('span', null, '결과물'));
     const art = el('article', 'panel art');
     if (!rows) { art.append(stateP('불러오는 중…')); sPost.replaceChildren(back, art); return; }
+    if (!r && loadErr) {
+      // 목록을 못 불러온 것: '지워진 글'로 보이면 안 된다 → 다시 시도 안내
+      const box = el('div', 'g-lockbox'); box.append(el('b', null, '결과물을 불러오지 못했어요'), el('p', null, '인터넷 연결이 잠깐 끊겼을 수 있어요. 새로고침해 주세요.'));
+      const rb = el('a', 'btn btn-dark', '새로고침'); rb.href = location.href; box.append(rb);
+      art.append(box); sPost.replaceChildren(back, art); return;
+    }
     if (!r) {
       // 게시판 글·숨긴 글은 손님에게 안 보여서 '지워진 글'과 구별할 수 없다 → 로그인 안내 (로그인하면 그 글로 바로 감)
       const box = el('div', 'g-lockbox'); box.append(el('b', null, '볼 수 없는 글이에요'), el('p', null, '회원만 볼 수 있는 글이거나 지워진 결과물이에요.'), loginRow(loginTo(id)));
@@ -358,5 +364,7 @@
   route();
   if (!sb) { loadErr = { message: 'no client' }; rows = []; route(); return; }
   try { await load(); } catch (e) { loadErr = e; rows = []; }
+  // 한 번 실패하면 1초 뒤 한 번 더 (느린 데이터·카톡 안 브라우저에서 첫 요청이 끊기는 경우)
+  if (loadErr) { await new Promise((ok) => setTimeout(ok, 1000)); loadErr = null; try { await load(); } catch (e) { loadErr = e; rows = []; } }
   route();
 })();
