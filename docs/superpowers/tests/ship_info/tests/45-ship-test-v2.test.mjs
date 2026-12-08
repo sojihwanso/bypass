@@ -133,4 +133,13 @@ export default [
    assert((await p.textContent('#res-h')) === name, 'old opens');
    assert(!(await p.$('#traits')), 'no trait line on old result');
  })},
+ {name:'v2-version', fn: () => withApp({}, async p => {
+   assert((await p.textContent('#ver-top')).includes('2.0.0'), 'ver');
+   assert(!(await p.content()).includes('승선 장면'), 'old copy');
+   assert((await p.textContent('.desc')).includes('일상 질문 18개'), 'start copy');
+ })},
+ {name:'v2-sasarok-card', fn: async () => { const b = await getBrowser(), ctx = await b.newContext(), p = await ctx.newPage();
+   await p.goto(BASE + '#home'); await p.waitForTimeout(300);
+   const t = await p.textContent('#quiz-card'); await ctx.close();
+   assert(t.includes('18문항 · 약 5분') && t.includes('일상 질문') && !t.includes('승선 장면'), t); }},
 ];

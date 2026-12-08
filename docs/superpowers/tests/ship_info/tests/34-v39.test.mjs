@@ -4,7 +4,7 @@ export default [
  {name:'quiz-home-cta', fn: () => withPage({}, async (p, errors) => {
    assert(!(await p.$('.types #quiz-cta')), 'cta must not sit inside the 선종 card');
    const t = await p.$eval('.home-main #quiz-card', e => e.textContent);
-   assert(t.includes('나에게 어울리는 선종 찾기') && t.includes('12문항'), t);
+   assert(t.includes('나에게 어울리는 선종 찾기') && t.includes('18문항'), t);
    const [bg, fbg] = await p.evaluate(() => [getComputedStyle(document.querySelector('#quiz-card')).backgroundColor, getComputedStyle(document.querySelector('.fav')).backgroundColor]);
    assert(bg !== fbg, 'quiz card should look different from 즐겨찾기 '+bg);
    const [bf, bb] = await p.$eval('#quiz-cta', e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
@@ -21,7 +21,7 @@ export default [
  })},
  {name:'quiz-version', fn: () => withPage({}, async p => {
    const r = await p.evaluate(() => [VERSION, PATCH_NOTES[0].v, document.querySelector('#ver-top').textContent]);
-   assert(r[0] === '3.12.1' && r[1] === '3.12.1' && r[2].includes('3.12.1'), r.join(','));
+   assert(r[0] === '3.12.2' && r[1] === '3.12.2' && r[2].includes('3.12.2'), r.join(','));
  })},
  {name:'quiz-card-mobile-first', fn: () => withPage({width:390, height:844}, async p => {
    const [q, t] = await p.evaluate(() => [document.querySelector('#quiz-card').getBoundingClientRect().top, document.querySelector('.types').getBoundingClientRect().top]);

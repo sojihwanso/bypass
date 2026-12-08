@@ -123,6 +123,7 @@ button{font:inherit;color:inherit}
 .go.alt{margin-top:14px}
 .rank{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--ink)}
 .traits{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.traits span{white-space:nowrap}
 .pct-note{margin:0 0 12px;font-size:12.5px;color:var(--muted);background:var(--sea3);border-radius:10px;padding:8px 10px}
 .notice{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--orange-t);color:var(--ink);font-size:14px}
 .quitq{margin:0 0 8px;font-size:14px;color:var(--ink)}
@@ -247,14 +248,14 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-label="다크모드로 바꾸기">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전">v. 1.5.2</button>
+    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.0</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전">v. 1.5.2 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.0 · TEAM BYPASS</button>
 </footer>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <script src="/apps/ship_info/data/types.js"></script>
@@ -262,8 +263,13 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
 <script src="quiz-data-v1.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '1.5.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '2.0.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'2.0.0', d:'2026-12-08', i:[
+    '문항을 배와 관계없는 일상 질문 60개로 바꿨습니다. 한 번에 18문항을 풀고, 고른 답에 담긴 성향을 각 선종의 일과 생활 특성에 맞춰 점수로 바꿉니다.',
+    '결과에 내 답에서 많이 나온 성향 세 가지를 보여 줍니다. 육각형 묶음도 쉬는 날, 하루 리듬, 일하는 방식, 배움과 도전, 사람과 관계, 돈과 앞날로 바꿨습니다.',
+    '예전에 공유한 결과 링크와 내 기록은 예전 문항 기준 그대로 열립니다.'
+  ]},
   {v:'1.5.2', d:'2026-12-04', i:[
     '화면 읽기 프로그램에서 9척 궁합 순위를 펼치면 누른 배 바로 다음에 그 내용을 읽어 줍니다. 다크모드 버튼은 누르면 무엇으로 바뀌는지만 알려 줍니다.',
     '시작 화면 바다의 반짝임이 끝없이 반복되지 않고 세 번 반짝인 뒤 멈춥니다.',
@@ -596,7 +602,7 @@ function renderResult(code, picks){
   const notice = mine ? '' : '<p class="notice">'+sent('친구가 보낸 결과인가요? '+N+'문항에 답하면 나와 맞는 배도 찾을 수 있어요.')+' <button type="button" class="try-top" id="try-top">나도 해 보기 →</button></p>';
   const head = '<div class="tk-top"><span>BOARDING PERMIT</span><span>No.'+permitNo(code)+'</span></div>'+
     '<div class="tk-main"><div class="mascot"><img src="assets/m-'+t.id+'.webp" alt="'+esc(t.name)+' 캐릭터" width="320" height="240"></div>'+
-    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h1 id="res-h" tabindex="-1">'+esc(t.name)+'</h1><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p>'+(tt.length ? '<p class="traits" id="traits">내 답에서 많이 나온 성향: '+tt.map(esc).join(' · ')+'</p>' : '')+'</div></div>'+
+    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h1 id="res-h" tabindex="-1">'+esc(t.name)+'</h1><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p>'+(tt.length ? '<p class="traits" id="traits"><span>내 답에서 많이 나온 성향:</span> '+tt.map((x, k) => '<span>'+esc(x)+(k < tt.length - 1 ? ' ·' : '')+'</span>').join(' ')+'</p>' : '')+'</div></div>'+
     '<div class="perf" aria-hidden="true"></div>';
   const prosHtml = '<p class="pct-note">'+sent('궁합 %는 고른 답에 담긴 성향이 이 배의 일과 생활 특성과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p>'+
     '<div class="pc"><div><h2>이래서 잘 맞아요</h2><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div>'+
