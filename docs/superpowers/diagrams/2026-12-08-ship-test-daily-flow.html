@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>선종 테스트 v2 점수 흐름</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper:#f5f5f5; --color-ink:#2d3142; --color-muted:#4f5d75; --color-accent:#bf4520;
+      --font-sans:'Geist','Noto Sans KR',system-ui,sans-serif; --font-serif:'Instrument Serif','Noto Serif','Noto Serif KR',serif; --font-mono:'Geist Mono',ui-monospace,monospace; }
+    body { font-family:var(--font-sans); background:var(--color-paper); color:var(--color-ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:3rem 2rem; }
+    .frame { max-width:1200px; width:100%; }
+    .diagram-container { width:100%; overflow-x:auto; }
+    .eyebrow { font-family:var(--font-mono); font-size:.66rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:var(--color-muted); margin-bottom:.5rem; }
+    h1 { font-family:var(--font-serif); font-size:clamp(1.5rem,2.4vw + .75rem,2rem); font-weight:400; letter-spacing:-.02em; line-height:1.15; margin-bottom:1.5rem; }
+    svg { width:100%; min-width:960px; display:block; }
+    @media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data flow · ship_test v2.0.0</p>
+    <h1>일상 답이 선종 점수가 되는 길</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 88 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ship-test-daily-flow-title ship-test-daily-flow-desc">
+        <title id="ship-test-daily-flow-title">일상 답이 선종 점수가 되는 길</title>
+        <desc id="ship-test-daily-flow-desc">고른 일상 답의 성향 점수가 성향표 배점을 거쳐 9개 선종 점수가 되고, 결과의 근거 문장은 선사록 장단점에서 온다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+        <rect x="0" y="88" width="960" height="336" fill="#f5f5f5"/>
+
+        <!-- arrows first -->
+        <g fill="none" stroke="#4f5d75" stroke-width="1.2">
+          <line x1="156" y1="156" x2="214" y2="156" marker-end="url(#arrow)"/>
+          <line x1="352" y1="156" x2="410" y2="156" marker-end="url(#arrow)"/>
+          <line x1="548" y1="156" x2="606" y2="156" marker-end="url(#arrow)"/>
+          <line x1="744" y1="156" x2="802" y2="156" marker-end="url(#arrow)"/>
+          <line x1="548" y1="356" x2="606" y2="356" marker-end="url(#arrow)"/>
+          <path d="M744 356 H864 Q872 356 872 348 V194" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        </g>
+        <line x1="676" y1="320" x2="676" y2="194" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- arrow labels -->
+        <g font-family="'Geist','Noto Sans KR',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">
+          <rect x="688" y="248" width="36" height="16" fill="#f5f5f5"/><text x="692" y="260">배점</text>
+          <rect x="550" y="328" width="56" height="16" fill="#f5f5f5"/><text x="578" y="340" text-anchor="middle">근거 번호</text>
+          <rect x="882" y="262" width="60" height="16" fill="#f5f5f5"/><text x="886" y="274">근거 문장</text>
+        </g>
+
+        <!-- nodes -->
+        <g font-family="'Geist','Noto Sans KR',sans-serif">
+          <rect x="20" y="120" width="136" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="88" y="152" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">일상 문항 풀</text>
+          <text x="88" y="172" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#4f5d75">60 · quiz-data.js</text>
+
+          <rect x="216" y="120" width="136" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="284" y="152" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">고른 답</text>
+          <text x="284" y="172" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#4f5d75">18 picks · 6 groups</text>
+
+          <rect x="412" y="120" width="136" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="480" y="152" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">성향 점수</text>
+          <text x="480" y="172" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#4f5d75">o.tr · 14 traits</text>
+
+          <rect x="608" y="120" width="136" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="676" y="152" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">선종 점수</text>
+          <text x="676" y="172" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#4f5d75">o.w · 9 types · pct</text>
+
+          <rect x="804" y="120" width="136" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <text x="872" y="152" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">결과 화면</text>
+          <text x="872" y="172" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#4f5d75">#r=d + 36 chars</text>
+
+          <rect x="412" y="320" width="136" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="480" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">선사록 장단점</text>
+          <text x="480" y="372" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#4f5d75">ship_info/data/types.js</text>
+
+          <rect x="608" y="320" width="136" height="72" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.4"/>
+          <text x="676" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#2d3142">성향표</text>
+          <text x="676" y="372" text-anchor="middle" font-family="'Geist Mono',monospace" font-size="9" fill="#bf4520">SHIP_TRAITS 14×9</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
