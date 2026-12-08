@@ -34,4 +34,21 @@ export default [
    const r = await p.evaluate(() => ['x'.repeat(37), 'd'+'00'.repeat(18), 'd'+'zz'.repeat(18), 'e'+'0'.repeat(36)].map(decode));
    assert(r.every(x => x === null), JSON.stringify(r));
  })},
+ {name:'v2-traits', fn: () => withApp({}, async p => {
+   const r = await p.evaluate(() => { const out = [];
+     if (Object.keys(SHIP_TRAITS).length !== 14) out.push('count');
+     Object.entries(SHIP_TRAITS).forEach(([k, tr]) => Object.entries(tr.ships).forEach(([id, s]) => {
+       const t = TYPE_BY_ID[id]; if (!t){ out.push('ship '+k+id); return; }
+       if (![1, 2].includes(s.w)) out.push('w '+k+id);
+       [].concat(s.ev).forEach(x => { const a = x[0] === 'p' ? t.pros : x[0] === 'c' ? t.cons : null; if (!a || !a[+x.slice(1)]) out.push('ref '+k+id+x); });
+     }));
+     TYPES.forEach(t => { if (!Object.values(SHIP_TRAITS).some(tr => tr.ships[t.id])) out.push('orphan '+t.id); });
+     return out; });
+   assert(r.length === 0, r.join(','));
+ })},
+ {name:'v2-compile', fn: () => withApp({}, async p => {
+   const r = await p.evaluate(() => { const q = {g: 0, q: 't', o: [{t: 'a', tr: {explore: 2}}, {t: 'b', tr: {alone: 1, plan: 1}}, {t: 'c', tr: {home: 2}}, {t: 'd', tr: {easy: 2}}]};
+     compileQuiz([q]); return [q.o[0].w.container, q.o[0].ev.container, q.o[1].w.crude, q.o[1].ev.crude]; });
+   assert(JSON.stringify(r) === JSON.stringify([4, ['p2'], 4, ['c2', 'p4']]), JSON.stringify(r));
+ })},
 ];
