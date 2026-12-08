@@ -258,6 +258,7 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <script src="/apps/ship_info/data/types.js"></script>
 <script src="/apps/ship_info/data/companies.js"></script>
+<script src="quiz-data-v1.js"></script>
 <script src="quiz-data.js"></script>
 <script>
 const VERSION = '1.5.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
@@ -335,38 +336,53 @@ let glossSeen = null;
 const gloss = h => { if (!glossSeen) return h; GLOSS.forEach(([w, m]) => { if (glossSeen.has(w)) return; const re = new RegExp('(^|[^A-Za-z])'+w+'(?![A-Za-z(])'); if (re.test(h)){ glossSeen.add(w); h = h.replace(re, '$1'+w+'<span class="gl">('+m+')</span>'); } }); return h; };
 const sent = str => String(str).split(SPLIT).map(x => '<span class="s">'+gloss(esc(x))+'</span>').join(' ');
 const TYPES = window.SHIP_TYPES, QUIZ = window.SHIP_QUIZ, GROUPS = window.SHIP_GROUPS;
+const QUIZ1 = window.SHIP_QUIZ_V1, GROUPS1 = window.SHIP_GROUPS_V1;
 const TYPE_BY_ID = Object.fromEntries(TYPES.map(t => [t.id, t]));
-const N = 18, CAREER = QUIZ.findIndex(a => a.k === 'career');
-/* 장면 번호: 축 순서대로 장면을 이어 붙인 번호(0~49). 앞 40개는 v1.2 이전과 같아 옛 결과 링크도 읽힌다 */
-const SCENES = []; QUIZ.forEach((ax, ai) => ax.qs.forEach((q, qi) => SCENES.push({ai, qi})));
+const N = 18, CAREER = QUIZ1.findIndex(a => a.k === 'career');
+/* 옛(v1) 장면 번호: 축 순서대로 장면을 이어 붙인 번호(0~49). 옛 결과 링크(24·36글자) 해석에만 쓴다 */
+const SCENES = []; QUIZ1.forEach((ax, ai) => ax.qs.forEach((q, qi) => SCENES.push({ai, qi})));
 const sceneOf = (ai, qi) => SCENES.findIndex(s => s.ai === ai && s.qi === qi);
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* 추첨: 육각형 6묶음에서 서로 다른 축 3개씩(모두 18문항). career는 경력 묶음의 한 자리로 늘 마지막, 축마다 장면 하나 */
 function drawAxes(){
-  const pick = [], cg = QUIZ[CAREER].g;
-  GROUPS.forEach((g, gi) => {
-    const c = shuffle(QUIZ.map((a, i) => i).filter(i => QUIZ[i].g === gi && i !== CAREER));
+  const pick = [], cg = QUIZ1[CAREER].g;
+  GROUPS1.forEach((g, gi) => {
+    const c = shuffle(QUIZ1.map((a, i) => i).filter(i => QUIZ1[i].g === gi && i !== CAREER));
     pick.push(...c.slice(0, gi === cg ? 2 : 3));
   });
-  return shuffle(pick).concat(CAREER).map(ai => ({ai, qi: rnd(QUIZ[ai].qs.length), order: shuffle([0, 1, 2, 3])}));
+  return shuffle(pick).concat(CAREER).map(ai => ({ai, qi: rnd(QUIZ1[ai].qs.length), order: shuffle([0, 1, 2, 3])}));
 }
 /* 결과 코드: 문항마다 (장면 번호*4 + 고른 답 번호)를 36진수 두 글자로 */
 const encode = picks => picks.map(p => (sceneOf(p.ai, p.qi) * 4 + p.o).toString(36).padStart(2, '0')).join('');
-function decode(code){
-  /* 18문항(36글자)과 v1.2 이전 12문항(24글자) 링크를 함께 읽는다 */
-  if (typeof code !== 'string' || !/^[0-9a-z]+$/.test(code) || (code.length !== N * 2 && code.length !== 24)) return null;
-  const picks = [], n = code.length / 2;
+/* pick 모양(결과 쪽): {set: 1 옛 문항 | 2 일상 문항, q: 문항, g: 묶음 번호, o: 고른 답, key: 옛 장면 번호 | 새 문항 번호} */
+function decodeV1(code){
+  /* 18문항(36글자)과 v1.2 이전 12문항(24글자) 링크. 마지막은 늘 career 축 */
+  const picks = [], n = code.length / 2, axes = [];
   for (let i = 0; i < n; i++){
-    const n = parseInt(code.slice(i * 2, i * 2 + 2), 36), s = SCENES[n >> 2];
-    if (!s) return null;
-    if (picks.some(p => p.ai === s.ai)) return null;
-    picks.push({ai: s.ai, qi: s.qi, o: n & 3});
+    const v = parseInt(code.slice(i * 2, i * 2 + 2), 36), k = v >> 2, s = SCENES[k];
+    if (!s || axes.includes(s.ai)) return null;
+    axes.push(s.ai);
+    picks.push({set: 1, q: QUIZ1[s.ai].qs[s.qi], g: QUIZ1[s.ai].g, o: v & 3, key: k});
   }
-  return picks[n - 1].ai === CAREER ? picks : null;
+  return axes[n - 1] === CAREER ? picks : null;
 }
-const qOf = p => QUIZ[p.ai].qs[p.qi];
+function decode(code){
+  if (typeof code !== 'string') return null;
+  if (/^d[0-9a-z]{36}$/.test(code)){
+    const picks = [];
+    for (let i = 0; i < N; i++){
+      const v = parseInt(code.slice(1 + i * 2, 3 + i * 2), 36), k = v >> 2, q = QUIZ[k];
+      if (!q || picks.some(p => p.key === k)) return null;
+      picks.push({set: 2, q, g: q.g, o: v & 3, key: k});
+    }
+    return picks;
+  }
+  return /^[0-9a-z]+$/.test(code) && (code.length === 36 || code.length === 24) ? decodeV1(code) : null;
+}
+const qOf = p => p.q;
+const groupsOf = picks => picks[0].set === 1 ? GROUPS1 : GROUPS;
 function score(picks){
   const raw = {}, max = {};
   TYPES.forEach(t => { raw[t.id] = 0; max[t.id] = 0; });
@@ -374,7 +390,7 @@ function score(picks){
     const q = qOf(p), o = q.o[p.o];
     TYPES.forEach(t => { max[t.id] += Math.max(0, ...q.o.map(x => x.w[t.id] || 0)); raw[t.id] += o.w[t.id] || 0; });
   });
-  const last = qOf(picks[picks.length - 1]).o[picks[picks.length - 1].o].w;
+  const lp = picks[picks.length - 1], last = qOf(lp).o[lp.o].w;
   return TYPES.map((t, idx) => ({id: t.id, raw: raw[t.id], max: max[t.id], pct: max[t.id] ? Math.round(raw[t.id] / max[t.id] * 100) : 0, idx}))
     .sort((x, y) => (y.pct - x.pct) || ((last[y.id] ? 1 : 0) - (last[x.id] ? 1 : 0)) || (x.idx - y.idx))
     .map(({idx, ...r}) => r);
@@ -383,9 +399,9 @@ function score(picks){
    그림은 0점도 중심에 몰리지 않게 바닥을 둔다: 반지름 = 12 + 0.88 × v (기준선도 같은 규칙). 점수가 걸린 문항이 없으면 '해당 없음'(빈 점, 반지름 12). */
 const radR = v => v === null ? 12 : 12 + .88 * v;
 function groupFit(picks, id){
-  return GROUPS.map((g, gi) => {
+  return groupsOf(picks).map((g, gi) => {
     let r = 0, m = 0;
-    picks.filter(p => QUIZ[p.ai].g === gi).forEach(p => { const q = qOf(p); m += Math.max(0, ...q.o.map(x => x.w[id] || 0)); r += q.o[p.o].w[id] || 0; });
+    picks.filter(p => p.g === gi).forEach(p => { const q = qOf(p); m += Math.max(0, ...q.o.map(x => x.w[id] || 0)); r += q.o[p.o].w[id] || 0; });
     const v = m ? Math.round(r / m * 100) : null;
     /* 그림과 글자가 같은 값: 묶음에서 받은 점수 ÷ 그 묶음 최대(0~100). 그 선종에 점수가 걸린 문항이 없으면 '해당 없음' */
     return {v, shape: radR(v), word: v === null ? '해당 없음' : String(v)};
@@ -415,7 +431,7 @@ function loadRun(){
   try{
     const v = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
     if (!v || !(Date.now() - v.t < 864e5) || !Array.isArray(v.draw) || v.draw.length !== N || !Array.isArray(v.ans) || v.ans.length >= N) return null;
-    if (!v.draw.every(p => QUIZ[p.ai] && QUIZ[p.ai].qs[p.qi] && Array.isArray(p.order) && p.order.length === 4)) return null;
+    if (!v.draw.every(p => QUIZ1[p.ai] && QUIZ1[p.ai].qs[p.qi] && Array.isArray(p.order) && p.order.length === 4)) return null;
     if (!v.ans.every(a => Number.isInteger(a) && a >= 0 && a < 4)) return null;
     return {draw: v.draw, ans: v.ans};
   }catch(e){ return null; }
@@ -477,10 +493,10 @@ function routeSVG(i, big){
       '<path d="M-14 1.5 H13.5" stroke="var(--orange)" stroke-width="2"/></g></svg>';
 }
 function renderStep(){
-  const i = run.ans.length, p = run.draw[i], ax = QUIZ[p.ai], q = qOf(p);
+  const i = run.ans.length, p = run.draw[i], ax = QUIZ1[p.ai], q = ax.qs[p.qi];
   setTitle((i + 1)+'번 문항');
-  const picked = run.ans.map((a, k) => { const pk = run.draw[k], qq = qOf(pk);
-    return '<li><button type="button" class="pk" data-n="'+k+'"><b>No.'+String(k + 1).padStart(2, '0')+'</b> <span class="g">'+esc(GROUPS[QUIZ[pk.ai].g])+'</span> <span class="a">'+esc(qq.o[a].t)+'</span></button></li>'; }).join('');
+  const picked = run.ans.map((a, k) => { const pk = run.draw[k], qq = QUIZ1[pk.ai].qs[pk.qi];
+    return '<li><button type="button" class="pk" data-n="'+k+'"><b>No.'+String(k + 1).padStart(2, '0')+'</b> <span class="g">'+esc(GROUPS1[QUIZ1[pk.ai].g])+'</span> <span class="a">'+esc(qq.o[a].t)+'</span></button></li>'; }).join('');
   app.innerHTML = '<section class="q-grid" aria-labelledby="q"><div class="q-main">'+routeSVG(i)+
     '<div class="rmeta"><span>출항</span><span id="prog"><b>'+(i + 1)+'</b> / '+N+'</span><span id="port">입항</span></div>'+
     '<article class="log"><p class="lognum">항해일지 No.'+String(i + 1).padStart(2, '0')+' · '+esc(ax.name)+'</p>'+
@@ -517,8 +533,7 @@ function choose(btn){
     const done = () => {
       picking = false;
       if (run !== r0 || run.ans.length !== N) return;
-      const picks = run.draw.map((p, k) => ({ai: p.ai, qi: p.qi, o: run.ans[k]}));
-      const r = encode(picks);
+      const r = encode(run.draw.map((p, k) => ({ai: p.ai, qi: p.qi, o: run.ans[k]}))), picks = decode(r);
       try{ localStorage.setItem(LAST_KEY, JSON.stringify({r, id: score(picks)[0].id})); }catch(e){}
       markMine(r); clearRun();
       run = null; focusResult = true; reveal = !still;
@@ -535,7 +550,7 @@ function choose(btn){
   }, still ? 0 : 250);
 }
 
-function radarSVG(vals){
+function radarSVG(vals, GROUPS){
   const cx = 110, cy = 98, R = 72, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; };
   const poly = vs => vs.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
   let s = '<svg class="radar" viewBox="-46 -14 312 226" role="img" aria-labelledby="rad-t"><title id="rad-t">묶음별 궁합(100점 만점): '+GROUPS.map((g, i) => g+' '+vals[i].word+(vals[i].v === null ? '' : '점')).join(', ')+'</title>';
@@ -580,7 +595,7 @@ function renderResult(code, picks){
   const prosHtml = '<p class="pct-note">'+sent('궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p>'+
     '<div class="pc"><div><h2>이래서 잘 맞아요</h2><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div>'+
     '<div><h2 class="minus">감수할 점</h2><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div></div>';
-  const radarHtml = '<h2>'+esc(t.name)+'과 어디가 잘 맞았나</h2>'+radarSVG(g);
+  const radarHtml = '<h2>'+esc(t.name)+'과 어디가 잘 맞았나</h2>'+radarSVG(g, groupsOf(picks));
   const infoBtn = '<a class="btn o wide" href="/apps/ship_info/#type-'+t.id+'">선사록에서 '+esc(t.name)+' 자세히 보기 →</a>';
   const cos = companiesFor(t.id);
   const coHtml = cos ? '<section class="res-panel" id="co-box" aria-labelledby="co-h"><h2 id="co-h">'+esc(short)+'을 운항·관리하는 회사 · '+(cos.length > 6 ? '규모 순 6곳 / 전체 '+cos.length+'곳' : cos.length+'곳')+'</h2>'+
@@ -627,7 +642,7 @@ function toggleCmp(b){
   d.id = 'cmp-exp'; d.className = 'cmp-exp'; d.style.order = end * 2 + 1; d.setAttribute('role', 'region'); d.setAttribute('aria-label', tt.name+' 비교');
   glossSeen = new Set();
   d.innerHTML = '<b>'+esc(tt.name.split('/')[0])+' · 궁합 '+x.pct+'%</b>'+
-    '<ul class="cmp-g" aria-label="묶음별 궁합(100점 만점)">'+GROUPS.map((gn, k) => '<li><span>'+esc(gn)+'</span><i aria-hidden="true"><em style="width:'+(gg[k].v === null ? 0 : gg[k].v)+'%"></em></i><b'+(gg[k].v === null ? ' class="na"' : '')+'>'+gg[k].word+'</b></li>').join('')+'</ul>'+
+    '<ul class="cmp-g" aria-label="묶음별 궁합(100점 만점)">'+groupsOf(current.picks).map((gn, k) => '<li><span>'+esc(gn)+'</span><i aria-hidden="true"><em style="width:'+(gg[k].v === null ? 0 : gg[k].v)+'%"></em></i><b'+(gg[k].v === null ? ' class="na"' : '')+'>'+gg[k].word+'</b></li>').join('')+'</ul>'+
     '<p><b class="pl">잘 맞는 점</b> '+e.pros.slice(0, 2).map(sent).join(' ')+'</p>'+
     '<p><b class="mi">감수할 점</b> '+e.cons.slice(0, 2).map(sent).join(' ')+'</p>';
   glossSeen = null;
@@ -691,11 +706,11 @@ async function saveImage(){
   /* 육각형 */
   const cx = W / 2, cy = y + 250, R = 190, P = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + R * v / 100 * Math.cos(a), cy + R * v / 100 * Math.sin(a)]; };
   ctx.strokeStyle = '#d9e3ee'; ctx.lineWidth = 2;
-  [25, 50, 75, 100].forEach(k => { ctx.beginPath(); GROUPS.forEach((_, i) => { const [x, yy] = P(i, radR(k)); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath(); ctx.stroke(); });
+  [25, 50, 75, 100].forEach(k => { ctx.beginPath(); groupsOf(current.picks).forEach((_, i) => { const [x, yy] = P(i, radR(k)); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath(); ctx.stroke(); });
   ctx.beginPath(); g.forEach((v, i) => { const [x, yy] = P(i, v.shape); i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }); ctx.closePath();
   ctx.fillStyle = 'rgba(210,98,42,.22)'; ctx.fill(); ctx.strokeStyle = '#d2622a'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '600 28px '+F; ctx.fillStyle = '#55657a';
-  GROUPS.forEach((name, i) => { const [x, yy] = P(i, 128); ctx.textAlign = Math.abs(x - cx) < 5 ? 'center' : (x > cx ? 'left' : 'right'); ctx.fillText(name+' '+g[i].word, x, yy + 10); });
+  groupsOf(current.picks).forEach((name, i) => { const [x, yy] = P(i, 128); ctx.textAlign = Math.abs(x - cx) < 5 ? 'center' : (x > cx ? 'left' : 'right'); ctx.fillText(name+' '+g[i].word, x, yy + 10); });
   ctx.textAlign = 'center'; ctx.fillStyle = '#55657a'; ctx.font = '500 26px '+F;
   ctx.fillText('teambypass.vercel.app/apps/ship_test', W / 2, H - 50);
   c.toBlob(b => {
