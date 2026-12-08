@@ -183,7 +183,7 @@ export default [
      else await p.keyboard.press(act);
      await p.waitForTimeout(1400);
      const h = await p.evaluate(() => location.hash);
-     const ok = /^#r=[0-9a-z]{36}$/.test(h) || /^#q=\d+$/.test(h);
+     const ok = /^#r=d[0-9a-z]{36}$/.test(h) || /^#q=\d+$/.test(h);
      assert(ok && !h.includes('NaN'), act+' hash '+h);
      const mine = await p.evaluate(() => localStorage.getItem('shiptest-mine-v1') || '');
      assert(!mine.includes('NaN'), act+' garbage saved');

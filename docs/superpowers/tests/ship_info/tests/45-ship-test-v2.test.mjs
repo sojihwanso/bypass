@@ -73,4 +73,64 @@ export default [
      return out; }, [SEA, OLD_BANNED]);
    assert(r.length === 0, r.join(', '));
  })},
+ {name:'v2-draw', fn: () => withApp({}, async p => {
+   const bad = await p.evaluate(() => { const out = [];
+     for (let n = 0; n < 300; n++){ const d = drawAxes(), qs = d.map(x => x.qi);
+       if (d.length !== 18 || new Set(qs).size !== 18) out.push('len');
+       if (!d.every(x => x.order.length === 4 && new Set(x.order).size === 4)) out.push('order');
+       SHIP_GROUPS.forEach((g, gi) => { if (qs.filter(i => SHIP_QUIZ[i].g === gi).length !== 3) out.push('three '+g); });
+       const os = d.map(() => Math.floor(Math.random() * 4));
+       const c = encode(d.map((x, i) => ({set: 2, key: x.qi, o: os[i]})));
+       if (c.length !== 37 || c[0] !== 'd') out.push('code'); const k = decode(c); if (!k || k.some((x, i) => x.key !== d[i].qi || x.o !== os[i] || x.q !== SHIP_QUIZ[d[i].qi])) out.push('round'); }
+     return [...new Set(out)]; });
+   assert(bad.length === 0, bad.join(','));
+ })},
+ {name:'v2-balance', fn: () => withApp({}, async p => {
+   const c = await p.evaluate(() => { const cnt = {}; let zero = 0;
+     for (let n = 0; n < 20000; n++){ const picks = drawAxes().map(x => ({set: 2, q: SHIP_QUIZ[x.qi], g: SHIP_QUIZ[x.qi].g, key: x.qi, o: Math.floor(Math.random() * 4)}));
+       const s = score(picks); if (s.some(x => x.max === 0)) zero++; cnt[s[0].id] = (cnt[s[0].id] || 0) + 1; }
+     return {cnt, zero}; });
+   assert(c.zero === 0, 'max 0 in '+c.zero);
+   ['lng','lpg','crude','container','pctc','bulk','product','cement','heavy'].forEach(id => assert(c.cnt[id] >= 1000 && c.cnt[id] <= 4000, 'share '+id+' '+JSON.stringify(c.cnt)));
+ })},
+ {name:'v2-persona', fn: () => withApp({}, async p => {
+   const miss = await p.evaluate(() => { let m = 0;
+     TYPES.forEach(t => { for (let n = 0; n < 100; n++){ const picks = drawAxes().map(x => { const q = SHIP_QUIZ[x.qi]; let o = 0; q.o.forEach((op, i) => { if ((op.w[t.id] || 0) > (q.o[o].w[t.id] || 0)) o = i; }); return {set: 2, q, g: q.g, key: x.qi, o}; });
+       if (score(picks)[0].id !== t.id) m++; } });
+     return m; });
+   assert(miss <= 90, 'persona misses '+miss+' / 900');
+ })},
+ {name:'v2-flow', fn: () => withApp({}, async p => {
+   await p.click('#go');
+   for (let i = 1; i <= 18; i++){ assert((await p.textContent('#prog')).replace(/\s/g, '') === i+'/18', 'prog '+i); assert(!(await p.isVisible('.hint')), 'no hint'); await p.click('.opt >> nth=0'); await p.waitForTimeout(300); }
+   await p.waitForTimeout(1100);
+   assert(/^#r=d[0-9a-z]{36}$/.test(await p.evaluate(() => location.hash)), 'code');
+   const tl = await p.textContent('#traits');
+   assert(/^내 답에서 많이 나온 성향: \S.* · .* · .*$/.test(tl), tl);
+   assert((await p.textContent('.radar')).includes('쉬는 날'), 'new groups');
+   assert((await p.textContent('.pct-note')).includes('성향'), 'pct note');
+ })},
+ {name:'v2-top-traits', fn: () => withApp({}, async p => {
+   /* 0번 2번 답(home 2), 13번 2번 답(home 2), 1번 0번 답(plan 2), 2번 0번 답(study 2): 집 가까이 4점, 계획대로·파고드는 공부 2점은 성향표 순서 */
+   const r = await p.evaluate(old => { const q = i => SHIP_QUIZ[i];
+     const picks = [[0, 2], [13, 2], [1, 0], [2, 0]].map(([i, o]) => ({set: 2, q: q(i), g: q(i).g, key: i, o}));
+     return [topTraits(picks), topTraits(decode(old))]; }, OLD_CASES[2].code);
+   assert(JSON.stringify(r) === JSON.stringify([['집 가까이', '계획대로', '파고드는 공부'], []]), JSON.stringify(r));
+ })},
+ {name:'v2-old-run', fn: () => withApp({}, async p => {
+   await p.evaluate(() => { localStorage.setItem('shiptest-run-v1', JSON.stringify({draw: [{ai: 0, qi: 0, order: [0,1,2,3]}], ans: [1], t: Date.now()})); location.reload(); });
+   await p.waitForTimeout(400);
+   assert(!(await p.isVisible('#resume')), 'no resume from v1 run');
+   await p.click('#go'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '1/18', 'fresh');
+ })},
+ {name:'v2-history-mixed', fn: () => withApp({}, async p => {
+   const code = await p.evaluate(old => { const c = encode(drawAxes().map(x => ({key: x.qi, o: 1})));
+     localStorage.setItem('shiptest-mine-v1', JSON.stringify([{r: c, t: Date.now()}, {r: old, t: Date.now() - 864e5}])); return c; }, OLD_CASES[2].code);
+   await p.evaluate(c => { location.hash = '#r='+c; }, code); await p.waitForTimeout(300);
+   assert(await p.$$eval('#hist li', l => l.length) === 2, 'two records');
+   await p.click('#hist li:not([aria-current]) a'); await p.waitForTimeout(300);
+   const name = await p.evaluate(id => TYPE_BY_ID[id].name, OLD_CASES[2].id);
+   assert((await p.textContent('#res-h')) === name, 'old opens');
+   assert(!(await p.$('#traits')), 'no trait line on old result');
+ })},
 ];

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나에게 어울리는 선종 찾기 | 선종 테스트</title>
-<meta name="description" content="승선 장면 18개에 답하면 9개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드립니다.">
+<meta name="description" content="일상 질문 18개에 답하면 9개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드립니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="나에게 어울리는 선종 찾기">
-<meta property="og:description" content="승선 장면 18개로 알아보는 나와 잘 맞는 배. 할 때마다 문항이 바뀝니다.">
+<meta property="og:description" content="일상 질문 18개로 알아보는 나와 잘 맞는 배. 할 때마다 문항이 바뀝니다.">
 <meta property="og:image" content="https://teambypass.vercel.app/apps/ship_test/assets/og.jpg">
 <meta property="og:url" content="https://teambypass.vercel.app/apps/ship_test/">
 <meta name="twitter:card" content="summary_large_image">
@@ -122,6 +122,7 @@ button{font:inherit;color:inherit}
 .btn.q:hover{border-color:var(--muted)}
 .go.alt{margin-top:14px}
 .rank{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--ink)}
+.traits{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted);word-break:keep-all}
 .pct-note{margin:0 0 12px;font-size:12.5px;color:var(--muted);background:var(--sea3);border-radius:10px;padding:8px 10px}
 .notice{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--orange-t);color:var(--ink);font-size:14px}
 .quitq{margin:0 0 8px;font-size:14px;color:var(--ink)}
@@ -345,17 +346,14 @@ const sceneOf = (ai, qi) => SCENES.findIndex(s => s.ai === ai && s.qi === qi);
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* 추첨: 육각형 6묶음에서 서로 다른 축 3개씩(모두 18문항). career는 경력 묶음의 한 자리로 늘 마지막, 축마다 장면 하나 */
+/* 추첨: 육각형 6묶음에서 서로 다른 문항 3개씩(모두 18문항)을 뽑아 섞는다. 선택지 순서도 문항마다 섞는다 */
 function drawAxes(){
-  const pick = [], cg = QUIZ1[CAREER].g;
-  GROUPS1.forEach((g, gi) => {
-    const c = shuffle(QUIZ1.map((a, i) => i).filter(i => QUIZ1[i].g === gi && i !== CAREER));
-    pick.push(...c.slice(0, gi === cg ? 2 : 3));
-  });
-  return shuffle(pick).concat(CAREER).map(ai => ({ai, qi: rnd(QUIZ1[ai].qs.length), order: shuffle([0, 1, 2, 3])}));
+  const pick = [];
+  GROUPS.forEach((g, gi) => pick.push(...shuffle(QUIZ.map((q, i) => i).filter(i => QUIZ[i].g === gi)).slice(0, 3)));
+  return shuffle(pick).map(qi => ({qi, order: shuffle([0, 1, 2, 3])}));
 }
-/* 결과 코드: 문항마다 (장면 번호*4 + 고른 답 번호)를 36진수 두 글자로 */
-const encode = picks => picks.map(p => (sceneOf(p.ai, p.qi) * 4 + p.o).toString(36).padStart(2, '0')).join('');
+/* 결과 코드: 'd' + 문항마다 (문항 번호*4 + 고른 답 번호)를 36진수 두 글자로(37글자). 옛 코드(24·36글자)와 겹치지 않는다 */
+const encode = picks => 'd'+picks.map(p => (p.key * 4 + p.o).toString(36).padStart(2, '0')).join('');
 /* pick 모양(결과 쪽): {set: 1 옛 문항 | 2 일상 문항, q: 문항, g: 묶음 번호, o: 고른 답, key: 옛 장면 번호 | 새 문항 번호} */
 function decodeV1(code){
   /* 18문항(36글자)과 v1.2 이전 12문항(24글자) 링크. 마지막은 늘 career 축 */
@@ -383,6 +381,14 @@ function decode(code){
 }
 const qOf = p => p.q;
 const groupsOf = picks => picks[0].set === 1 ? GROUPS1 : GROUPS;
+/* 고른 답의 성향 점수 합 상위 3개 이름(같으면 성향표 순서). 옛 결과에는 성향이 없다 */
+function topTraits(picks){
+  if (picks[0].set !== 2) return [];
+  const sum = {};
+  picks.forEach(p => Object.entries(p.q.o[p.o].tr).forEach(([k, v]) => { sum[k] = (sum[k] || 0) + v; }));
+  const keys = Object.keys(window.SHIP_TRAITS);
+  return keys.filter(k => sum[k]).sort((a, b) => (sum[b] - sum[a]) || (keys.indexOf(a) - keys.indexOf(b))).slice(0, 3).map(k => window.SHIP_TRAITS[k].name);
+}
 function score(picks){
   const raw = {}, max = {};
   TYPES.forEach(t => { raw[t.id] = 0; max[t.id] = 0; });
@@ -424,14 +430,14 @@ function evidence(picks, id){
 const permitNo = code => { let h = 7; for (const c of code) h = (h * 31 + c.charCodeAt(0)) % 9973; return String(h).padStart(4, '0'); };
 
 /* 저장소: 직접 끝낸 결과만 남긴다. 푸는 중인 답은 하루 동안 이 기기에 두고 이어 하기를 연다 */
-const RUN_KEY = 'shiptest-run-v1', MINE_KEY = 'shiptest-mine-v1';
+const RUN_KEY = 'shiptest-run-v2', MINE_KEY = 'shiptest-mine-v1';
 function saveRun(){ try{ localStorage.setItem(RUN_KEY, JSON.stringify({draw: run.draw, ans: run.ans, t: Date.now()})); }catch(e){} }
 function clearRun(){ try{ localStorage.removeItem(RUN_KEY); }catch(e){} }
 function loadRun(){
   try{
     const v = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
     if (!v || !(Date.now() - v.t < 864e5) || !Array.isArray(v.draw) || v.draw.length !== N || !Array.isArray(v.ans) || v.ans.length >= N) return null;
-    if (!v.draw.every(p => QUIZ1[p.ai] && QUIZ1[p.ai].qs[p.qi] && Array.isArray(p.order) && p.order.length === 4)) return null;
+    if (!v.draw.every(p => Number.isInteger(p.qi) && QUIZ[p.qi] && Array.isArray(p.order) && p.order.length === 4)) return null;
     if (!v.ans.every(a => Number.isInteger(a) && a >= 0 && a < 4)) return null;
     return {draw: v.draw, ans: v.ans};
   }catch(e){ return null; }
@@ -465,7 +471,7 @@ function renderStart(){
     '<div class="hero"><img src="assets/hero.webp" width="780" height="600" alt="맑은 날 바다 위에 떠 있는 컨테이너선 캐릭터">'+
     glints.map(([x, y, w, d]) => '<span class="glint" aria-hidden="true" style="left:'+x+'%;top:'+y+'%;width:'+w+'px;animation-delay:'+d+'s"></span>').join('')+'</div>'+
     '<div class="start-txt"><h1 class="ttl" id="ttl">나에게 어울리는 선종 찾기</h1>'+
-    '<p class="desc">'+sent('승선 장면 '+N+'개에 답하면 '+TYPES.length+'개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드려요.')+'</p>'+
+    '<p class="desc">'+sent('일상 질문 '+N+'개에 답하면 '+TYPES.length+'개 선종 가운데 나와 잘 맞는 배와 그 이유, 감수할 점을 알려 드려요.')+'</p>'+
     (bad ? '<p class="notice" role="status">'+sent('결과 링크를 읽을 수 없어요. 주소가 잘렸거나 예전 링크일 수 있어요. 새로 해 보세요.')+'</p>' : '')+
     (savedOk ? '<button type="button" class="go" id="resume">이어 하기 · '+(savedOk.ans.length + 1)+'번 문항부터</button>'+
       '<button type="button" class="btn o wide" id="go">처음부터 다시 하기</button><p class="sub-note">'+sent('처음부터 하면 지금까지 고른 '+savedOk.ans.length+'개 답은 지워져요.')+'</p>'
@@ -493,13 +499,13 @@ function routeSVG(i, big){
       '<path d="M-14 1.5 H13.5" stroke="var(--orange)" stroke-width="2"/></g></svg>';
 }
 function renderStep(){
-  const i = run.ans.length, p = run.draw[i], ax = QUIZ1[p.ai], q = ax.qs[p.qi];
+  const i = run.ans.length, p = run.draw[i], q = QUIZ[p.qi];
   setTitle((i + 1)+'번 문항');
-  const picked = run.ans.map((a, k) => { const pk = run.draw[k], qq = QUIZ1[pk.ai].qs[pk.qi];
-    return '<li><button type="button" class="pk" data-n="'+k+'"><b>No.'+String(k + 1).padStart(2, '0')+'</b> <span class="g">'+esc(GROUPS1[QUIZ1[pk.ai].g])+'</span> <span class="a">'+esc(qq.o[a].t)+'</span></button></li>'; }).join('');
+  const picked = run.ans.map((a, k) => { const qq = QUIZ[run.draw[k].qi];
+    return '<li><button type="button" class="pk" data-n="'+k+'"><b>No.'+String(k + 1).padStart(2, '0')+'</b> <span class="g">'+esc(GROUPS[qq.g])+'</span> <span class="a">'+esc(qq.o[a].t)+'</span></button></li>'; }).join('');
   app.innerHTML = '<section class="q-grid" aria-labelledby="q"><div class="q-main">'+routeSVG(i)+
     '<div class="rmeta"><span>출항</span><span id="prog"><b>'+(i + 1)+'</b> / '+N+'</span><span id="port">입항</span></div>'+
-    '<article class="log"><p class="lognum">항해일지 No.'+String(i + 1).padStart(2, '0')+' · '+esc(ax.name)+'</p>'+
+    '<article class="log"><p class="lognum">항해일지 No.'+String(i + 1).padStart(2, '0')+' · '+esc(GROUPS[q.g])+'</p>'+
     '<h1 id="q" tabindex="-1">'+sent(q.q)+'</h1>'+
     (q.h ? '<p class="hint"><b>풀이</b>'+sent(q.h)+'</p>' : '')+
     '<div class="opts">'+p.order.map((oi, n) => '<button type="button" class="opt" data-o="'+oi+'"><span class="num" aria-hidden="true">'+(n + 1)+'</span><span>'+sent(q.o[oi].t)+'</span></button>').join('')+'</div></article>'+
@@ -533,7 +539,7 @@ function choose(btn){
     const done = () => {
       picking = false;
       if (run !== r0 || run.ans.length !== N) return;
-      const r = encode(run.draw.map((p, k) => ({ai: p.ai, qi: p.qi, o: run.ans[k]}))), picks = decode(r);
+      const r = encode(run.draw.map((p, k) => ({key: p.qi, o: run.ans[k]}))), picks = decode(r);
       try{ localStorage.setItem(LAST_KEY, JSON.stringify({r, id: score(picks)[0].id})); }catch(e){}
       markMine(r); clearRun();
       run = null; focusResult = true; reveal = !still;
@@ -584,15 +590,15 @@ function renderResult(code, picks){
   const mine = isMine(code), sec = s[1], secName = TYPE_BY_ID[sec.id].name.split('/')[0], gap = top.pct - sec.pct;
   /* 순위를 먼저 크게, %는 작게. 2위와 3%p 이하면 두 배가 거의 같이 맞는다고 알려 준다 */
   const rank = '궁합 '+top.pct+'% · '+(gap === 0 ? '2위 '+secName+'과 같은 점수예요' : gap <= 3 ? '2위 '+secName+'도 거의 같이 맞아요('+gap+'%p 차이)' : '2위 '+secName+'보다 '+gap+'%p 높아요');
-  const short = t.name.split('/')[0], pc = mqPC.matches;
+  const short = t.name.split('/')[0], pc = mqPC.matches, tt = topTraits(picks);
   current = {code, picks, s, t, ev, g, mine, rank, pc};
   setTitle(t.name+' 결과');
   const notice = mine ? '' : '<p class="notice">'+sent('친구가 보낸 결과인가요? '+N+'문항에 답하면 나와 맞는 배도 찾을 수 있어요.')+' <button type="button" class="try-top" id="try-top">나도 해 보기 →</button></p>';
   const head = '<div class="tk-top"><span>BOARDING PERMIT</span><span>No.'+permitNo(code)+'</span></div>'+
     '<div class="tk-main"><div class="mascot"><img src="assets/m-'+t.id+'.webp" alt="'+esc(t.name)+' 캐릭터" width="320" height="240"></div>'+
-    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h1 id="res-h" tabindex="-1">'+esc(t.name)+'</h1><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p></div></div>'+
+    '<div><p class="tk-tag">'+(mine ? '나와 가장 잘 맞는 배' : '이 결과에서 가장 잘 맞는 배')+'</p><h1 id="res-h" tabindex="-1">'+esc(t.name)+'</h1><p class="tk-tag">'+sent(t.short)+'</p><span class="pct">'+TYPES.length+'척 중 1위</span><p class="rank"><span>궁합 '+top.pct+'%</span><span class="r2">'+sent(rank.replace(/^궁합 \d+% · /, ''))+'</span></p>'+(tt.length ? '<p class="traits" id="traits">내 답에서 많이 나온 성향: '+tt.map(esc).join(' · ')+'</p>' : '')+'</div></div>'+
     '<div class="perf" aria-hidden="true"></div>';
-  const prosHtml = '<p class="pct-note">'+sent('궁합 %는 고른 답이 이 배의 장단점과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p>'+
+  const prosHtml = '<p class="pct-note">'+sent('궁합 %는 고른 답에 담긴 성향이 이 배의 일과 생활 특성과 얼마나 맞았는지예요. 같은 선종이라도 회사와 배마다 사정이 달라요.')+'</p>'+
     '<div class="pc"><div><h2>이래서 잘 맞아요</h2><ul class="pros">'+ev.pros.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div>'+
     '<div><h2 class="minus">감수할 점</h2><ul class="cons">'+ev.cons.map(x => '<li>'+sent(x)+'</li>').join('')+'</ul></div></div>';
   const radarHtml = '<h2>'+esc(t.name)+'과 어디가 잘 맞았나</h2>'+radarSVG(g, groupsOf(picks));

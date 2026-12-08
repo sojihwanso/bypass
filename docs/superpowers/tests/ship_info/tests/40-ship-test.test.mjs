@@ -16,11 +16,11 @@ export default [
  {name:'st-data', fn: () => withApp({}, async (p, errors) => {
    const r = await p.evaluate(BANNED => {
      const out = []; let scenes = 0;
-     if (SHIP_QUIZ.length !== 18) out.push('axes '+SHIP_QUIZ.length);
-     SHIP_GROUPS.forEach((g, gi) => { if (SHIP_QUIZ.filter(a => a.g === gi).length !== 3) out.push('three axes '+g); });
-     if (SHIP_QUIZ.findIndex(a => a.k === 'career') !== 14) out.push('career index moved (old links)');
-     SHIP_GROUPS.forEach((g, gi) => { if (!SHIP_QUIZ.some(a => a.g === gi && a.k !== 'career')) out.push('empty group '+g); });
-     SHIP_QUIZ.forEach(ax => ax.qs.forEach((q, qi) => {
+     if (SHIP_QUIZ_V1.length !== 18) out.push('axes '+SHIP_QUIZ_V1.length);
+     SHIP_GROUPS_V1.forEach((g, gi) => { if (SHIP_QUIZ_V1.filter(a => a.g === gi).length !== 3) out.push('three axes '+g); });
+     if (SHIP_QUIZ_V1.findIndex(a => a.k === 'career') !== 14) out.push('career index moved (old links)');
+     SHIP_GROUPS_V1.forEach((g, gi) => { if (!SHIP_QUIZ_V1.some(a => a.g === gi && a.k !== 'career')) out.push('empty group '+g); });
+     SHIP_QUIZ_V1.forEach(ax => ax.qs.forEach((q, qi) => {
        scenes++;
        if (q.o.length !== 4) out.push(ax.k+qi+' opts');
        const txt = [q.q, q.h || '', ...q.o.map(o => o.t)].join(' ');
@@ -40,46 +40,12 @@ export default [
    assert(r.length === 0, r.join(', '));
    assert(errors.length === 0, errors.join(' | '));
  })},
- {name:'st-draw', fn: () => withApp({}, async p => {
-   const bad = await p.evaluate(() => {
-     const out = [];
-     for (let n = 0; n < 300; n++){
-       const d = drawAxes(), axes = d.map(x => x.ai);
-       if (d.length !== 18) out.push('len'); if (new Set(axes).size !== 18) out.push('dup');
-       if (axes[17] !== CAREER) out.push('career');
-       SHIP_GROUPS.forEach((g, gi) => { if (axes.filter(a => SHIP_QUIZ[a].g === gi).length !== 3) out.push('three per group '+g); });
-       const picks = d.map(x => ({...x, o: Math.floor(Math.random() * 4)}));
-       const back = decode(encode(picks));
-       if (!back || back.some((b, i) => b.ai !== picks[i].ai || b.qi !== picks[i].qi || b.o !== picks[i].o)) out.push('code');
-     }
-     return [...new Set(out)];
-   });
-   assert(bad.length === 0, bad.join(','));
- })},
- {name:'st-balance', fn: () => withApp({}, async p => {
-   const c = await p.evaluate(() => {
-     const cnt = {};
-     for (let n = 0; n < 20000; n++){ const picks = drawAxes().map(x => ({...x, o: Math.floor(Math.random() * 4)})); const id = score(picks)[0].id; cnt[id] = (cnt[id] || 0) + 1; }
-     return cnt;
-   });
-   ['lng','lpg','crude','container','pctc','bulk','product','cement','heavy'].forEach(id => assert(c[id] > 600 && c[id] < 5000, 'share '+id+' '+JSON.stringify(c)));
- })},
- {name:'st-persona', fn: () => withApp({}, async p => {
-   const miss = await p.evaluate(() => {
-     const out = [];
-     TYPES.forEach(t => { for (let n = 0; n < 40; n++){
-       const picks = drawAxes().map(x => { const q = SHIP_QUIZ[x.ai].qs[x.qi]; let o = 0; q.o.forEach((op, i) => { if ((op.w[t.id] || 0) > (q.o[o].w[t.id] || 0)) o = i; }); return {...x, o}; });
-       const s = score(picks); if (s[0].id !== t.id) out.push(t.id+'→'+s[0].id);
-     } });
-     return out;
-   });
-   assert(miss.length <= 6, 'persona misses '+miss.length+' '+miss.slice(0, 12).join(','));
- })},
+ /* st-draw·st-balance·st-persona는 v2.0.0 일상 문항으로 바뀌어 45번 v2-draw·v2-balance·v2-persona로 옮김 */
  {name:'st-evidence', fn: () => withApp({}, async p => {
    const bad = await p.evaluate(() => {
      const out = [];
      for (let n = 0; n < 200; n++){
-       const picks = drawAxes().map(x => ({...x, o: Math.floor(Math.random() * 4)})), id = score(picks)[0].id, t = TYPE_BY_ID[id], e = evidence(picks, id);
+       const picks = drawAxes().map(x => ({set: 2, q: SHIP_QUIZ[x.qi], g: SHIP_QUIZ[x.qi].g, key: x.qi, o: Math.floor(Math.random() * 4)})), id = score(picks)[0].id, t = TYPE_BY_ID[id], e = evidence(picks, id);
        if (e.cons.length !== 2 || !e.cons.every(x => t.cons.includes(x))) out.push('cons');
        if (e.pros.length < 2 || e.pros.length > 3 || !e.pros.every(x => t.pros.includes(x))) out.push('pros');
        const g = groupFit(picks, id); if (g.length !== 6 || g.some(x => x.v === null ? (x.word !== '해당 없음' || x.shape !== 12) : (x.v < 0 || x.v > 100 || x.word !== String(x.v) || Math.abs(x.shape - (12 + .88 * x.v)) > 1e-9))) out.push('group');
@@ -97,7 +63,7 @@ export default [
      await p.click('.opt >> nth='+(i % 4)); await p.waitForTimeout(300);
    }
    await p.waitForTimeout(1100);
-   assert(/^#r=[0-9a-z]{36}$/.test(await p.evaluate(() => location.hash)), 'hash');
+   assert(/^#r=d[0-9a-z]{36}$/.test(await p.evaluate(() => location.hash)), 'hash');
    const t = await p.textContent('#ticket');
    assert(t.includes('BOARDING PERMIT') && !t.includes('승선권') && t.includes('궁합'), t.slice(0, 80));
    assert(await p.$('#app svg.radar polygon'), 'radar');
@@ -168,11 +134,11 @@ export default [
    assert(await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'dark', 'follows device when unset');
  })},
  {name:'st-payslip-wording', fn: () => withApp({}, async p => {
-   const t = await p.evaluate(() => { const q = SHIP_QUIZ.find(a => a.k === 'pay').qs.find(q => q.q.includes('명세서')); return [q.q, ...q.o.map(o => o.t)].join(' '); });
+   const t = await p.evaluate(() => { const q = SHIP_QUIZ_V1.find(a => a.k === 'pay').qs.find(q => q.q.includes('명세서')); return [q.q, ...q.o.map(o => o.t)].join(' '); });
    assert(!/근무지|휴가|상륙|교대/.test(t), t);
  })},
  {name:'st-wording', fn: () => withApp({}, async p => {
-   const all = await p.evaluate(() => SHIP_QUIZ.flatMap(a => a.qs.flatMap(q => [q.q, q.h || '', ...q.o.map(o => o.t)])).join(' '));
+   const all = await p.evaluate(() => SHIP_QUIZ_V1.flatMap(a => a.qs.flatMap(q => [q.q, q.h || '', ...q.o.map(o => o.t)])).join(' '));
    ['브리지', '배멀미', '조선은', '석유회사', '집밥', '선대', '가스 프리', '화물 화재'].forEach(w => assert(!all.includes(w), w));
    assert(all.includes('뱃멀미') && all.includes('선교에서'), 'fixed words');
  })},
@@ -206,7 +172,7 @@ export default [
    assert(p.url().includes('/apps/ship_test/'), 'still in app');
  })},
  {name:'st-friend-link', fn: async () => {
-   const code = await withApp({}, p => p.evaluate(() => encode(drawAxes().map(x => ({...x, o: 1})))));
+   const code = await withApp({}, p => p.evaluate(() => encode(drawAxes().map(x => ({key: x.qi, o: 1})))));
    await withApp({hash: '#r='+code}, async p => {
      assert((await p.textContent('.notice')).includes('친구가 보낸'), 'friend notice');
      assert((await p.textContent('.tk-tag')).includes('이 결과에서'), 'neutral tag');
@@ -216,7 +182,7 @@ export default [
    });
  }},
  {name:'st-legacy-link', fn: () => withApp({}, async p => {
-   const code = await p.evaluate(() => { const ax = SHIP_QUIZ.map((a, i) => i).filter(i => i < CAREER).slice(0, 11); return ax.concat(CAREER).map(ai => (sceneOf(ai, 0) * 4 + 1).toString(36).padStart(2, '0')).join(''); });
+   const code = await p.evaluate(() => { const ax = SHIP_QUIZ_V1.map((a, i) => i).filter(i => i < CAREER).slice(0, 11); return ax.concat(CAREER).map(ai => (sceneOf(ai, 0) * 4 + 1).toString(36).padStart(2, '0')).join(''); });
    assert(code.length === 24, code);
    await p.evaluate(c => { location.hash = '#r='+c; }, code); await p.waitForTimeout(250);
    assert(await p.$('#res-h'), 'old 12-question link opens');
