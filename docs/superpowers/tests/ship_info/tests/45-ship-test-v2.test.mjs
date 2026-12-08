@@ -67,6 +67,7 @@ export default [
        if (!/\?$/.test(q.q)) out.push('qmark '+i);
        const used = q.o.map(o => Object.keys(o.tr).sort().join('+'));
        if (new Set(used).size !== 4) out.push('same traits '+i);
+       const flat = q.o.flatMap(o => Object.keys(o.tr)); if (new Set(flat).size !== flat.length) out.push('shared trait '+i);
        q.o.forEach((o, oi) => { const k = Object.keys(o.tr); if (k.length < 1 || k.length > 2 || k.some(x => !SHIP_TRAITS[x] || ![1, 2].includes(o.tr[x]))) out.push('tr '+i+oi); if (/[.。]$/.test(o.t)) out.push('period '+i+oi); });
      });
      Object.keys(SHIP_TRAITS).forEach(k => { const n = SHIP_QUIZ.reduce((a, q) => a + q.o.filter(o => o.tr[k]).length, 0); if (n < 8) out.push('few '+k+' '+n); });
@@ -142,4 +143,9 @@ export default [
    await p.goto(BASE + '#home'); await p.waitForTimeout(300);
    const t = await p.textContent('#quiz-card'); await ctx.close();
    assert(t.includes('18문항 · 약 5분') && t.includes('일상 질문') && !t.includes('승선 장면'), t); }},
+ {name:'v2-friend-traits', fn: () => withApp({}, async p => {
+   const code = await p.evaluate(() => encode(drawAxes().map(x => ({key: x.qi, o: 0}))));
+   await p.evaluate(c => { location.hash = '#r='+c; }, code); await p.waitForTimeout(300);
+   assert((await p.textContent('#traits')).startsWith('이 결과에서 많이 나온 성향:'), await p.textContent('#traits'));
+ })},
 ];
