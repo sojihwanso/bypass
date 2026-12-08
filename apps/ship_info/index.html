@@ -733,7 +733,7 @@ footer .readme-h{display:block;margin-bottom:10px}
         <span id="m-count"></span>
         <a class="cmp-top" href="#compare" id="cmp-top">비교 <small id="cmp-n"></small></a>
         <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.12.2</button>
+        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.12.3</button>
         <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
       </div>
     </div>
@@ -754,14 +754,14 @@ footer .readme-h{display:block;margin-bottom:10px}
     <img class="hero-bg" data-src="assets/hero-day-bg.webp" alt="" width="1376" height="614">
     <img class="ship" data-src="assets/hero-day-ship1.webp" alt="" width="334" height="67" style="left:71.37%;top:63.19%;width:24.27%;--d:0s;--b:4.6s">
     <img class="ship" data-src="assets/hero-day-ship2.webp" alt="" width="465" height="98" style="left:32.56%;top:64.50%;width:33.79%;--d:0.35s;--b:5.4s">
-    <img class="ship" data-src="assets/hero-day-ship3.webp" alt="" width="345" height="87" style="left:71.08%;top:75.57%;width:25.07%;--d:0.15s;--b:4.2s">
+    <img class="ship" data-src="assets/hero-day-ship3.webp" alt="" width="345" height="89" style="left:71.08%;top:75.57%;width:25.07%;--d:0.15s;--b:4.2s">
     <img class="ship" data-src="assets/hero-day-ship4.webp" alt="" width="408" height="76" style="left:36.63%;top:85.67%;width:29.65%;--d:0.5s;--b:5.8s">
   </div></div>
   <div class="hero-art hero-night" style="--ar:2.2407" aria-hidden="true"><div class="hero-stage">
     <img class="hero-bg" data-src="assets/hero-night-bg.webp" alt="" width="1024" height="457">
     <img class="ship" data-src="assets/hero-night-ship1.webp" alt="" width="253" height="57" style="left:71.09%;top:62.14%;width:24.71%;--d:0s;--b:4.6s">
     <img class="ship" data-src="assets/hero-night-ship2.webp" alt="" width="348" height="74" style="left:32.42%;top:64.77%;width:33.98%;--d:0.35s;--b:5.4s">
-    <img class="ship" data-src="assets/hero-night-ship3.webp" alt="" width="259" height="68" style="left:71.00%;top:75.27%;width:25.29%;--d:0.15s;--b:4.2s">
+    <img class="ship" data-src="assets/hero-night-ship3.webp" alt="" width="259" height="67" style="left:71.00%;top:75.27%;width:25.29%;--d:0.15s;--b:4.2s">
     <img class="ship" data-src="assets/hero-night-ship4.webp" alt="" width="311" height="62" style="left:36.13%;top:84.90%;width:30.37%;--d:0.5s;--b:5.8s">
   </div></div>
   <div class="wrap hero-in">
@@ -1055,7 +1055,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <li><span class="lines"><span>이 사이트는 개인이 만든 자료 모음이며 회사나 학교와 관계가 없습니다.</span><span>틀린 내용은 정보 제보 게시판으로 알려 주시기 바랍니다.</span></span></li>
     </ul>
     </div>
-    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.12.2 · TEAM BYPASS</button></p>
+    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.12.3 · TEAM BYPASS</button></p>
   </div>
 </footer>
 
@@ -2609,8 +2609,11 @@ $('#nf-from').addEventListener('change', e => { const w = newsWindow(); state.ne
 $('#nf-to').addEventListener('change', e => { const w = newsWindow(); state.newsFrom = w.from; state.newsTo = e.target.value; state.newsRange = 'custom'; renderNews(); });
 
 /* ---------- 버전, 패치노트, 이스터에그 ---------- */
-const VERSION = '3.12.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '3.12.3';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'3.12.3', d:'2026-12-08', i:[
+    '첫 화면 그림의 자동차운반선을 실제 최신 배처럼 앞이 둥글고 날렵한 모양으로 바꿨습니다.'
+  ]},
   {v:'3.12.2', d:'2026-12-08', i:[
     '선종 테스트 카드 설명을 일상 질문 18문항에 맞게 고쳤습니다.'
   ]},
