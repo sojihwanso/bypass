@@ -248,14 +248,14 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-label="다크모드로 바꾸기">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.0</button>
+    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.1</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.0 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.1 · TEAM BYPASS</button>
 </footer>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <script src="/apps/ship_info/data/types.js"></script>
@@ -263,8 +263,12 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
 <script src="quiz-data-v1.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '2.0.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '2.0.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'2.0.1', d:'2026-12-08', i:[
+    '어색하거나 고르기 망설여지던 문항과 보기 문구를 다듬었습니다. 성향 이름 일부도 알아보기 쉽게 바꿨습니다.',
+    '풀던 기록이 망가져 있으면 이어 풀기를 띄우지 않고 새로 시작합니다. 개편 전에 풀다 만 기록도 지웁니다.'
+  ]},
   {v:'2.0.0', d:'2026-12-08', i:[
     '문항을 배와 관계없는 일상 질문 60개로 바꿨습니다. 한 번에 18문항을 풀고, 고른 답에 담긴 성향을 각 선종의 일과 생활 특성에 맞춰 점수로 바꿉니다.',
     '결과에 내 답에서 많이 나온 성향 세 가지를 보여 줍니다. 육각형 묶음도 쉬는 날, 하루 리듬, 일하는 방식, 배움과 도전, 사람과 관계, 돈과 앞날로 바꿨습니다.',
@@ -359,6 +363,7 @@ function drawAxes(){
   return shuffle(pick).map(qi => ({qi, order: shuffle([0, 1, 2, 3])}));
 }
 /* 결과 코드: 'd' + 문항마다 (문항 번호*4 + 고른 답 번호)를 36진수 두 글자로(37글자). 옛 코드(24·36글자)와 겹치지 않는다 */
+/* 문항 하나가 2글자(문항 번호×4+답, 36진수)라 문항은 324개(36×36÷4)까지만 쓸 수 있다 */
 const encode = picks => 'd'+picks.map(p => (p.key * 4 + p.o).toString(36).padStart(2, '0')).join('');
 /* pick 모양(결과 쪽): {set: 1 옛 문항 | 2 일상 문항, q: 문항, g: 묶음 번호, o: 고른 답, key: 옛 장면 번호 | 새 문항 번호} */
 function decodeV1(code){
@@ -437,13 +442,15 @@ const permitNo = code => { let h = 7; for (const c of code) h = (h * 31 + c.char
 
 /* 저장소: 직접 끝낸 결과만 남긴다. 푸는 중인 답은 하루 동안 이 기기에 두고 이어 하기를 연다 */
 const RUN_KEY = 'shiptest-run-v2', MINE_KEY = 'shiptest-mine-v1';
+try{ localStorage.removeItem('shiptest-run-v1'); }catch(e){}  /* 개편 전(v1) 풀다 만 기록은 더 읽지 않는다 */
 function saveRun(){ try{ localStorage.setItem(RUN_KEY, JSON.stringify({draw: run.draw, ans: run.ans, t: Date.now()})); }catch(e){} }
 function clearRun(){ try{ localStorage.removeItem(RUN_KEY); }catch(e){} }
 function loadRun(){
   try{
     const v = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
     if (!v || !(Date.now() - v.t < 864e5) || !Array.isArray(v.draw) || v.draw.length !== N || !Array.isArray(v.ans) || v.ans.length >= N) return null;
-    if (!v.draw.every(p => Number.isInteger(p.qi) && QUIZ[p.qi] && Array.isArray(p.order) && p.order.length === 4)) return null;
+    if (!v.draw.every(p => Number.isInteger(p.qi) && QUIZ[p.qi] && Array.isArray(p.order) && p.order.length === 4 && [0, 1, 2, 3].every(i => p.order.includes(i)))) return null;
+    if (new Set(v.draw.map(p => p.qi)).size !== N) return null;
     if (!v.ans.every(a => Number.isInteger(a) && a >= 0 && a < 4)) return null;
     return {draw: v.draw, ans: v.ans};
   }catch(e){ return null; }

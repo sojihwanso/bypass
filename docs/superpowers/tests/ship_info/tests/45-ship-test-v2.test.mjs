@@ -123,6 +123,21 @@ export default [
    await p.waitForTimeout(400);
    assert(!(await p.isVisible('#resume')), 'no resume from v1 run');
    await p.click('#go'); assert((await p.textContent('#prog')).replace(/\s/g, '') === '1/18', 'fresh');
+   assert((await p.evaluate(() => localStorage.getItem('shiptest-run-v1'))) === null, 'v1 run key removed');
+ })},
+ {name:'v2-bad-run', fn: () => withApp({}, async p => {
+   /* 저장값을 손으로 고쳐 같은 문항이 두 번 들어간 기록은 이어 풀기를 보이지 않는다 */
+   await p.evaluate(() => { const d = drawAxes(); d[1].qi = d[0].qi;
+     localStorage.setItem('shiptest-run-v2', JSON.stringify({draw: d, ans: [0, 0], t: Date.now()})); location.reload(); });
+   await p.waitForTimeout(400);
+   assert(!(await p.isVisible('#resume')), 'no resume from duplicated run');
+ })},
+ {name:'v2-wording', fn: () => withApp({}, async p => {
+   const r = await p.evaluate(() => { const txt = SHIP_QUIZ.map(q => [q.q, ...q.o.map(o => o.t)].join(' / ')).join('\n'), out = [];
+     ['부담스럽다. 편한 일', '사 들고 간다', '집중이 잘 된다', '몇 곳 다니고', '일 잘한다는 말을 들을 때', '했어야 했다며'].forEach(w => { if (txt.includes(w)) out.push(w); });
+     ['그때그때', '함께하기', '새것 찾기'].forEach(n => { if (!Object.values(SHIP_TRAITS).some(t => t.name === n)) out.push('name '+n); });
+     return out; });
+   assert(r.length === 0, r.join(', '));
  })},
  {name:'v2-history-mixed', fn: () => withApp({}, async p => {
    const code = await p.evaluate(old => { const c = encode(drawAxes().map(x => ({key: x.qi, o: 1})));
@@ -135,7 +150,7 @@ export default [
    assert(!(await p.$('#traits')), 'no trait line on old result');
  })},
  {name:'v2-version', fn: () => withApp({}, async p => {
-   assert((await p.textContent('#ver-top')).includes('2.0.0'), 'ver');
+   assert((await p.textContent('#ver-top')).includes('2.0.1'), 'ver');
    assert(!(await p.content()).includes('승선 장면'), 'old copy');
    assert((await p.textContent('.desc')).includes('일상 질문 18개'), 'start copy');
  })},
