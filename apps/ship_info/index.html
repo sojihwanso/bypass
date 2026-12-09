@@ -1574,7 +1574,7 @@ function renderDir(qs){
       types: new Set((q0.get('type') || '').split(',').filter(x => T.includes(x))),
       r: regions.includes(q0.get('r')) ? q0.get('r') : '',
       co: q0.get('co') === '1',
-      sort: q0.get('sort') === 'name' ? 'name' : 'ships', shown: 50
+      sort: ['name', 'tsel', 'biz', 'region'].includes(q0.get('sort')) ? q0.get('sort') : 'ships', shown: 50
     };
     const total = k.firms.reduce((a, f) => a + f.ships.length, 0);
     el.innerHTML =
@@ -1588,13 +1588,16 @@ function renderDir(qs){
       '<div class="filters dir-filters" id="dir-filters">'+
         '<div class="fgroup"><label for="dir-biz"><span class="note">업종 (등록 업체 기준)</span></label><select id="dir-biz"><option value="">전체</option>'+bizUsed.map(b => '<option>'+esc(b)+'</option>').join('')+'</select></div>'+
         '<div class="fgroup"><label for="dir-r"><span class="note">지역 (주소 기준)</span></label><select id="dir-r"><option value="">전체</option>'+regions.map(r => '<option>'+esc(r)+'</option>').join('')+'</select></div>'+
-        '<div class="fgroup"><label for="dir-sort"><span class="note">정렬</span></label><select id="dir-sort"><option value="ships">등록 선박 많은 순</option><option value="name">이름 순</option></select></div>'+
+        '<div class="fgroup"><label for="dir-sort"><span class="note">정렬</span></label><select id="dir-sort"><option value="ships">등록 선박 많은 순</option><option value="tsel">고른 선종 척수 많은 순</option><option value="name">이름 순 (가나다 → ABC)</option><option value="biz">업종 순</option><option value="region">지역 순</option></select></div>'+
         '<div class="fgroup dir-types"><span>등록 선박 선종 (하나라도 있으면 표시)</span><div class="chips" id="dir-types">'+
           T.map((n, i) => '<button type="button" class="chip" data-dtype="'+esc(n)+'" aria-pressed="false">'+esc(n)+'<small>'+typeCount[i]+'</small></button>').join('')+'</div></div>'+
       '</div>'+
       '<p class="note" id="dir-count" aria-live="polite"></p><ul class="dir-list" id="dir-list"></ul><div id="dir-foot"></div>';
     const qi = $('#dir-q'), bs = $('#dir-biz'), rs = $('#dir-r'), ss = $('#dir-sort'), cc = $('#dir-co');
     const sync = () => {
+      if (st.sort === 'tsel' && !st.types.size) st.sort = 'ships';
+      ss.querySelector('[value="tsel"]').disabled = !st.types.size;
+      ss.querySelector('[value="tsel"]').textContent = st.types.size ? '고른 선종 척수 많은 순' : '고른 선종 척수 많은 순 (선종을 고르면)';
       qi.value = st.q; bs.value = st.biz; rs.value = st.r; ss.value = st.sort; cc.checked = st.co;
       el.querySelectorAll('[data-dtype]').forEach(b => b.setAttribute('aria-pressed', String(st.types.has(b.dataset.dtype))));
     };
@@ -1629,8 +1632,20 @@ function renderDir(qs){
         }
         return {u, hit};
       }).filter(Boolean);
-      if (st.sort === 'name') list.sort((a, b) => a.u.n.localeCompare(b.u.n, 'ko'));
-      else list = list.map((x, i) => [x, i]).sort((a, b) => (b[0].u.ships ?? -1) - (a[0].u.ships ?? -1) || a[1] - b[1]).map(x => x[0]);
+      const tcount = u => u.firm ? u.firm.ships.filter(s => ti.has(s[3])).length : null;
+      const bizOf = u => u.firm ? BN[u.firm.b] : (u.co.kind === 'owner' ? '선주사' : '관리선사');
+      const key = {
+        name: x => [x.u.n],
+        tsel: x => [x.t, x.u.ships],
+        biz: x => [bizOf(x.u), x.u.ships],
+        region: x => [regOf(x.u) === '기타' ? '힣힣' : regOf(x.u), x.u.ships],
+        ships: x => [x.u.ships]
+      }[st.sort === 'tsel' && !ti.size ? 'ships' : st.sort];
+      const asc0 = ['name', 'biz', 'region'].includes(st.sort);
+      list.forEach((x, i) => { x.i = i; if (ti.size) x.t = tcount(x.u); });
+      list.sort((a, b) => { const ka = key(a), kb = key(b);
+        for (let j = 0; j < ka.length; j++){ const d = sortCmp(ka[j], kb[j], !(j === 0 && asc0)); if (d) return d; }
+        return a.i - b.i; });
       $('#dir-count').textContent = list.length.toLocaleString('ko-KR')+'곳 · 등록 선박 '+list.reduce((a, x) => a + (x.u.ships || 0), 0).toLocaleString('ko-KR')+'척';
       if (!list.length){
         $('#dir-list').innerHTML = '';
@@ -1638,13 +1653,14 @@ function renderDir(qs){
         $('#dir-empty button').addEventListener('click', () => { st.q = ''; st.biz = ''; st.types.clear(); st.r = ''; st.co = false; st.shown = 50; sync(); toHash(); draw(); });
         return;
       }
-      $('#dir-list').innerHTML = list.slice(0, st.shown).map(({u, hit}) => {
+      $('#dir-list').innerHTML = list.slice(0, st.shown).map(x => { const {u, hit} = x;
         const f = u.firm;
         const biz = f ? BN[f.b] : (u.co.kind === 'owner' ? '선주사' : '관리선사');
         const tops = f ? firmTopTypes(f).map(([i, n]) => esc(T[i])+' '+n).join(', ') : esc(u.types.map(id => TYPE_BY_ID[id].name).slice(0, 3).join(', '));
         return '<li class="firm" data-ships="'+(u.ships ?? '')+'">'+
           '<div class="fl"><a class="fn" href="'+coHref(u.n)+'">'+esc(u.n)+'</a>'+
             (u.co ? '<span class="fk">선사 자료</span>' : '<span class="ctag r">등록</span>')+
+            (st.sort === 'tsel' && x.t != null ? '<span class="fhit fsel">고른 선종 '+x.t+'척</span>' : '')+
             (hit ? '<span class="fhit">선박: '+esc(hit.slice(0, 3).join(', '))+(hit.length > 3 ? ' 외 '+(hit.length - 3)+'척' : '')+'</span>' : '')+'</div>'+
           '<span class="fb">'+esc(biz)+'</span>'+
           '<span class="fs mono">'+(u.ships == null ? '-' : u.ships+'척')+'</span>'+
@@ -1662,7 +1678,7 @@ function renderDir(qs){
     ss.addEventListener('change', () => { st.sort = ss.value; st.shown = 50; toHash(); draw(); });
     cc.addEventListener('change', () => { st.co = cc.checked; st.shown = 50; toHash(); draw(); });
     el.querySelectorAll('[data-dtype]').forEach(b => b.addEventListener('click', () => {
-      const n = b.dataset.dtype; st.types.has(n) ? st.types.delete(n) : st.types.add(n); st.shown = 50; sync(); toHash(); draw();
+      const n = b.dataset.dtype; st.types.has(n) ? st.types.delete(n) : st.types.add(n); st.shown = 50; sync(); toHash(); draw();   /* sync가 tsel을 선종 없을 때 ships로 되돌림 */
     }));
     $('#dir-ftoggle').addEventListener('click', e => { const open = $('#dir-filters').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', String(open)); });
     sync(); draw();

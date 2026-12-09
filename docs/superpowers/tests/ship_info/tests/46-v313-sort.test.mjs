@@ -172,4 +172,32 @@ export default [
    assert((await p.$$eval('#co-ships tbody tr:not(.grp)', t => t.length)) === 128, 'filter off');
    assert(errors.length === 0, errors.join('; '));
  })},
+ {name:'dir-tsel', fn: () => withPage({hash:'#dir?type='+encodeURIComponent('LNG')}, async (p, errors) => {
+   await p.waitForSelector('#dir-list li');
+   assert(!(await p.$eval('#dir-sort option[value="tsel"]', o => o.disabled)), 'enabled');
+   await p.selectOption('#dir-sort', 'tsel'); await p.waitForTimeout(200);
+   assert((await p.evaluate(() => location.hash)).includes('sort=tsel'), 'hash');
+   const v = await p.$$eval('#dir-list li', t => t.map(li => { const m = (li.querySelector('.fsel') || {}).textContent; return m ? Number(m.replace(/[^\d]/g, '')) : null; }));
+   const nn = v.filter(x => x != null);
+   assert(nn.length > 3 && isDesc(nn), 'tsel desc '+v);
+   await p.click('[data-dtype="LNG"]'); await p.waitForTimeout(200);
+   assert(await p.$eval('#dir-sort', s => s.value) === 'ships', 'falls back');
+   assert(errors.length === 0, errors.join('; '));
+ })},
+ {name:'dir-region-biz', fn: () => withPage({hash:'#dir?sort=region'}, async p => {
+   await p.waitForSelector('#dir-list li');
+   assert(await p.$eval('#dir-sort', s => s.value) === 'region', 'value');
+   await p.selectOption('#dir-sort', 'biz'); await p.waitForTimeout(200);
+   const b = await p.$$eval('#dir-list li .fb', t => t.map(x => x.textContent.trim()));
+   assert(koAsc(b), JSON.stringify(b.slice(0, 20)));
+   await p.selectOption('#dir-sort', 'name'); await p.waitForTimeout(200);
+   const n = await p.$$eval('#dir-list li .fn', t => t.map(x => x.textContent.trim()));
+   assert(koAsc(n), 'name');
+ })},
+ {name:'dir-tsel-disabled-without-type', fn: () => withPage({hash:'#dir?sort=tsel'}, async (p, errors) => {
+   await p.waitForSelector('#dir-list li');
+   assert(await p.$eval('#dir-sort', s => s.value) === 'ships', 'fallback');
+   assert(await p.$eval('#dir-sort option[value="tsel"]', o => o.disabled), 'disabled');
+   assert(errors.length === 0, errors.join('; '));
+ })},
 ];
