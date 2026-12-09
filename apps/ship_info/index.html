@@ -344,6 +344,15 @@ dl.kv.kv-side{grid-template-columns:3em 1fr;font-size:14px}
 .wt .th-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wt th[aria-sort] .th-btn{color:var(--ink);font-weight:600}
 .wt th[aria-sort="descending"] .th-btn::after{content:" ↓"}
+.wt th[aria-sort="ascending"] .th-btn::after{content:" ↑"}
+.wt .th-btn{text-decoration:underline dotted;text-underline-offset:3px}
+.wt th[aria-sort] .th-btn{text-decoration:none}
+.sort-bar{display:none}
+@media (max-width: 640px){
+  .sort-bar{display:flex;align-items:center;margin:0 0 10px}
+  .sort-bar label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);width:100%}
+  .sort-bar select{flex:1;min-height:40px}
+}
 .wt tr.sumall td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
 .wt td a{color:var(--ink)}
 #wage-sum{min-width:0}
@@ -1323,9 +1332,92 @@ const smallSample = (vessels, n) => vessels < 10 || n < 10;
 let WAGE_RIDX = null;
 const ridx = (w, k) => (WAGE_RIDX || (WAGE_RIDX = Object.fromEntries(w.ranks.map((r, i) => [r[0], i]))))[k];
 const fmtN = v => v == null ? '-' : v.toLocaleString('ko-KR');
+/* ---------- 표 정렬 (v3.13.0) ----------
+   머리글 3단계: 첫 클릭은 그 열의 기본 방향(숫자 큰 순, 글자 가나다순), 둘째는 반대, 셋째는 원래 순서.
+   빈 값은 방향과 관계없이 맨 아래, 같은 값은 원래 순서. */
+const SORT_COLL = new Intl.Collator('ko', {numeric:true});
+const isNil = v => v == null || v === '' || (typeof v === 'number' && !Number.isFinite(v));
+function sortCmp(a, b, desc){
+  const an = isNil(a), bn = isNil(b);
+  if (an || bn) return an - bn;
+  const d = typeof a === 'number' && typeof b === 'number' ? a - b : SORT_COLL.compare(String(a), String(b));
+  return desc ? -d : d;
+}
+/* 다음 상태: 다른 열 → 기본 방향, 같은 열 기본 → 반대, 반대 → 원래 순서(null) */
+function sortNext(cur, k){ return !cur || cur.k !== k ? {k, rev:false} : (!cur.rev ? {k, rev:true} : null); }
+/* 셀 값: data-v 우선, '1,053'·'12척'·'43,004톤'처럼 숫자+단위면 숫자, '-'는 빈 값 */
+function cellVal(td){
+  if (!td) return null;
+  if (td.dataset.v != null){ if (td.dataset.v === '') return null; const n = Number(td.dataset.v); return isNaN(n) ? td.dataset.v : n; }
+  const s = (td.querySelector('.wbtn') || td).textContent.trim();
+  if (!s || s === '-') return null;
+  const m = s.match(/^(-?[\d,]+(?:\.\d+)?)\s*(척|톤|명|곳|%|만 원|천 원)?$/);
+  return m ? Number(m[1].replace(/,/g, '')) : s;
+}
+/* 휴대폰 정렬 선택 칸. cols: [[값, 이름, 숫자 열이면 true]] */
+function sortOptions(cols, defLabel = '기본 순서'){
+  return '<option value="">'+esc(defLabel)+'</option>'+cols.map(([k, l, num]) =>
+    '<option value="'+k+'">'+esc(l)+(num ? ' 큰 순' : ' 가나다순')+'</option><option value="'+k+'.r">'+esc(l)+(num ? ' 작은 순' : ' 역순')+'</option>').join('');
+}
+function sortBarHtml(attr, cols, defLabel){
+  return '<div class="sort-bar"><label><span>정렬</span><select '+attr+'>'+sortOptions(cols, defLabel)+'</select></label></div>';
+}
+const sortBarVal = s => s ? s.k + (s.rev ? '.r' : '') : '';
+const sortBarParse = v => v ? {k: v.replace(/\.r$/, ''), rev: /\.r$/.test(v)} : null;
+/* 그려 둔 표(data-sort-key)를 줄 단위로 재배치. 펼침 줄(tr.wdet)은 앞줄에 붙어 다니고, 합계 줄(tr.tot)은 맨 위 고정 */
+const TBL_SORT = {};
+function tblUnits(tb){
+  const units = [];
+  [...tb.rows].forEach(tr => { if (tr.classList.contains('wdet') && units.length) units[units.length - 1].push(tr); else units.push([tr]); });
+  return units;
+}
+function tblApply(t, s){
+  const tb = t.tBodies[0], head = t.tHead.rows[0].cells;
+  const th = s ? head[s.k] : null;
+  const desc = th ? (th.dataset.nat === 'desc') !== s.rev : false;
+  const oi = u => +u[0].dataset.oi;
+  const units = tblUnits(tb), pin = units.filter(u => u[0].classList.contains('tot')), rest = units.filter(u => !u[0].classList.contains('tot'));
+  pin.sort((a, b) => oi(a) - oi(b));
+  rest.sort((a, b) => (th ? sortCmp(cellVal(a[0].cells[s.k]), cellVal(b[0].cells[s.k]), desc) : 0) || oi(a) - oi(b));
+  [...pin, ...rest].forEach(u => u.forEach(r => tb.appendChild(r)));
+  [...head].forEach(c => { if (c === th) c.setAttribute('aria-sort', desc ? 'descending' : 'ascending'); else c.removeAttribute('aria-sort'); });
+  t._sort = s;
+  if (t.dataset.sortKey !== 'sub') TBL_SORT[t.dataset.sortKey] = s;
+  const sel = t._bar; if (sel) sel.value = s ? s.k + (s.rev ? '.r' : '') : '';
+}
+function tblSortInit(root){
+  root.querySelectorAll('table[data-sort-key]').forEach(t => {
+    if (t._sortReady || !t.tBodies[0] || !t.tHead) return;
+    t._sortReady = true;
+    const units = tblUnits(t.tBodies[0]);
+    units.forEach((u, i) => { u[0].dataset.oi = i; });
+    const body = units.filter(u => !u[0].classList.contains('tot'));
+    const cols = [];
+    [...t.tHead.rows[0].cells].forEach((th, i) => {
+      if (th.hasAttribute('data-nosort')) return;
+      const num = body.every(u => { const v = cellVal(u[0].cells[i]); return isNil(v) || typeof v === 'number'; });
+      th.dataset.nat = num ? 'desc' : 'asc';
+      cols.push([i, th.textContent.trim(), num]);
+      th.innerHTML = '<button type="button" class="th-btn" data-tk="'+i+'">'+th.innerHTML+'</button>';
+    });
+    if (t.classList.contains('wcards')){
+      const wrap = t.closest('.table-scroll') || t;
+      wrap.insertAdjacentHTML('beforebegin', sortBarHtml('aria-label="표 정렬"', cols));
+      t._bar = wrap.previousElementSibling.querySelector('select');
+      t._bar.addEventListener('change', () => tblApply(t, sortBarParse(t._bar.value) && {k: +sortBarParse(t._bar.value).k, rev: sortBarParse(t._bar.value).rev}));
+    }
+    const m = TBL_SORT[t.dataset.sortKey];
+    if (m && t.dataset.sortKey !== 'sub') tblApply(t, m);
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.th-btn[data-tk]'); if (!b) return;
+  const t = b.closest('table');
+  tblApply(t, sortNext(t._sort, +b.dataset.tk));
+});
 /* 21직책 원값 표(천 원) */
 function wageRowsHtml(rows, ranks){
-  return '<table class="wt sub"><thead><tr><th>직책</th><th>승선원(명)</th><th>계</th><th>기본임금</th><th>시간외수당</th><th>상여금</th><th>기타</th></tr></thead><tbody>'+
+  return '<table class="wt sub" data-sort-key="sub"><thead><tr><th>직책</th><th>승선원(명)</th><th>계</th><th>기본임금</th><th>시간외수당</th><th>상여금</th><th>기타</th></tr></thead><tbody>'+
     rows.map((r, i) => '<tr'+(/total|off|rat/.test(ranks[i][0]) ? ' class="tot"' : '')+'><td>'+esc(ranks[i][1])+'</td>'+r.map(v => '<td>'+fmtN(v)+'</td>').join('')+'</tr>').join('')+
     '</tbody></table><p class="note" style="margin:6px 0 0">단위 천 원. 원본 표 그대로입니다. '+WAGE_SAME_NOTE+'</p>';
 }
@@ -1371,11 +1463,12 @@ function renderTypeWage(id){
     const dirHref = '#dir?type='+m.kos.map(kosOf).join(',')+(id === 'cement' ? '&biz='+KOS_BIZ.coastal : '');
     el.innerHTML = '<h2>월평균 임금 · '+esc(typeLabel(id))+' <span class="ctag s">통계</span></h2><div class="in">'+
       '<p class="note">업종별 평균입니다. 단위 만 원, 줄을 누르면 직책별 원값(천 원)이 펼쳐집니다.</p>'+
-      '<div class="table-scroll"><table class="wt wcards">'+wageHead('업종 · 통계 선종')+'<tbody>'+lines.join('')+'</tbody></table></div>'+
+      '<div class="table-scroll"><table class="wt wcards" data-sort-key="tw">'+wageHead('업종 · 통계 선종')+'<tbody>'+lines.join('')+'</tbody></table></div>'+
       '<div class="wage-foot">'+(m.shared ? '<p>'+esc(m.shared)+'</p>' : '')+
       '<p class="note">2026년 한국선원통계연보 임금현황. 월평균 임금은 업종별 총승선원의 평균값이며 회사별 급여가 아닙니다.</p>'+
       '<p><a href="#wage?biz='+m.biz[0]+'">임금 화면에서 다른 선종과 비교</a> · <a href="'+esc(dirHref)+'">이 선종 배를 등록한 업체 보기</a></p></div></div>';
     bindWageToggle(el);
+    tblSortInit(el);
   });
 }
 /* 통계 선종 → 그 선종을 쓰는 앱 선종 이름 */
@@ -1399,7 +1492,7 @@ function renderWage(qs, focusSel){
     const val = t => sort === 'vessels' ? t.vessels : t.rows[ridx(w, sort)][1];
     const items = Object.entries(B.types).map(([s, t]) => ({s, t, v: val(t)}))
       .sort((a, b) => (b.v ?? -1) - (a.v ?? -1) || a.s.localeCompare(b.s, 'ko'));
-    const sum = '<table class="wt" id="wage-sum"><thead><tr><th>업종</th><th>척수</th><th>승선원(명)</th><th>전체 평균</th></tr></thead><tbody>'+
+    const sum = '<table class="wt" id="wage-sum" data-sort-key="ws"><thead><tr><th>업종</th><th>척수</th><th>승선원(명)</th><th>전체 평균</th></tr></thead><tbody>'+
       BIZ_KEYS.map(k => { const x = w.biz[k]; return '<tr><td>'+(k === biz ? '<b>'+esc(x.name)+'</b>' : '<a href="#wage?biz='+k+'">'+esc(x.name)+'</a>')+'</td><td>'+fmtN(x.vessels)+'</td><td>'+fmtN(x.rows[0][0])+'</td><td>'+man(x.rows[0][1])+'</td></tr>'; }).join('')+
       '</tbody><tfoot><tr class="sumall"><td>전체</td><td>'+fmtN(w.overall.vessels)+'</td><td>'+fmtN(w.overall.rows[0][0])+'</td><td>'+man(w.overall.rows[0][1])+'</td></tr></tfoot></table>';
     const th = k => { const on = k === sort; const label = k === 'vessels' ? '척수' : WAGE_COL_NAME[k];
@@ -1419,6 +1512,7 @@ function renderWage(qs, focusSel){
         '<div class="table-scroll">'+main+'</div>'+
         '<div class="wage-foot"><p class="note">'+esc('2026년 한국선원통계연보 임금현황('+w.source.pages+'), 원본 단위 천 원. 월평균 임금은 업종별 총승선원의 평균값이며 회사별 급여가 아닙니다. '+WAGE_SAME_NOTE)+'</p></div></div></section>';
     bindWageToggle(el);
+    tblSortInit(el);
     markAllOverflow();
     /* 같은 화면 안에서 바꿀 때는 주소만 바꾸고 다시 그림 (맨 위로 튀지 않게, 포커스 유지) */
     const go = (q, sel) => { history.replaceState(null, '', '#wage?'+q); lastHash = location.hash; renderWage(q, sel); };
@@ -1602,7 +1696,7 @@ function coWageHtml(u, k, w){
   if (!combos.length) return '';
   return '<h2>이 회사 배의 월평균 임금 <span class="ctag s">통계</span></h2><div class="in">'+
     '<p class="note">'+(u.firm ? '등록 선박의 업종·선종에 해당하는 통계입니다.' : '이 회사 선종에 해당하는 통계입니다.')+' 업종·선종 평균이며 이 회사 급여가 아닙니다. 단위 만 원.</p>'+
-    '<div class="table-scroll"><table class="wt wcards">'+wageHead('업종 · 통계 선종')+'<tbody>'+
+    '<div class="table-scroll"><table class="wt wcards" data-sort-key="cw">'+wageHead('업종 · 통계 선종')+'<tbody>'+
     combos.map(([b, s], i) => wageLine(w, w.biz[b].name+' · '+s, w.biz[b].types[s], 'c-'+i)).join('')+
     '</tbody></table></div><div class="wage-foot"><p><a href="#wage?biz='+combos[0][0]+'">임금 화면에서 다른 선종과 비교</a></p></div></div>';
 }
@@ -1635,7 +1729,7 @@ function fillCoWage(name, u){
   loadData('wage').then(w => {
     if (curCoName() !== name) return;
     fillSec('#co-wage', coWageHtml(u, UNI_K, w));
-    const el = $('#co-wage'); if (el) bindWageToggle(el);
+    const el = $('#co-wage'); if (el){ bindWageToggle(el); tblSortInit(el); }
   }, () => {});
 }
 /* 선사 자료 회사: 본문은 바로, 등록·임금·연락처 칸은 등록 자료를 불러온 뒤 */
