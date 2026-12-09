@@ -407,6 +407,13 @@ dl.kv.kv-side{grid-template-columns:3em 1fr;font-size:14px}
 #dir-foot{margin-top:14px}
 #dir-foot .more{min-height:40px;cursor:pointer}
 #co-ships td:first-child{color:var(--muted)}
+#co-ships tr.grp th{text-align:left;background:var(--paper);color:var(--ink);font-weight:700;font-size:13px;padding:10px}
+#co-ships tr.grp th span{font-weight:500;color:var(--muted);margin-left:4px}
+.ship-tools{display:flex;flex-wrap:wrap;gap:10px 24px;margin:4px 0 8px}
+.ship-tools .fgroup{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ship-tools .sl-k{font-size:13px;font-weight:700;color:var(--ink)}
+.ship-tools .chip{min-height:34px}
+.ship-hint{margin:0 0 8px}
 #co-ships td,#co-ships th{text-align:left}
 #co-ships td:nth-child(3),#co-ships th:nth-child(3){text-align:right}
 @media (max-width:640px){
@@ -1668,13 +1675,58 @@ function curCoName(){
   if (currentView() !== 'co') return null;
   try{ return decodeURIComponent((location.hash || '').slice(4).split('?')[0]); }catch(e){ return ''; }
 }
+/* 회사 화면 등록 선박 표 (v3.13.0): 선종 골라 보기 · 묶기 · 묶음 안 열 정렬. 회사가 바뀌면 처음 상태로 */
+const SHIP_COLS = [['name', '선박명', false], ['gt', '총톤수', true], ['biz', '업종', false], ['type', '선종', false], ['flag', '선박 국적', false], ['owner', '선주 국적', false]];
+const SHIP_GROUPS = [['none', '묶지 않음'], ['type', '선종별'], ['biz', '업종별'], ['flag', '선박 국적별']];
+let coShip = {f:null, k:null, g:'none', s:null, only:null, open:false};
+function coShipVal(s, key, k){
+  return {name: s[0], gt: s[1], biz: k.bizNames[s[2]], type: k.typeNames[s[3]], flag: s[4] || null, owner: s[5] || null}[key];
+}
+function coShipsInner(){
+  const {f, k} = coShip, T = k.typeNames, BN = k.bizNames;
+  let rows = f.ships.map((s, i) => ({s, i}));
+  if (coShip.only != null) rows = rows.filter(r => r.s[3] === coShip.only);
+  if (coShip.s){
+    const desc = SHIP_COLS.find(c => c[0] === coShip.s.k)[2] !== coShip.s.rev;
+    rows.sort((a, b) => sortCmp(coShipVal(a.s, coShip.s.k, k), coShipVal(b.s, coShip.s.k, k), desc) || a.i - b.i);
+  }
+  let groups = [{name: null, rows}];
+  if (coShip.g !== 'none'){
+    const m = new Map();
+    rows.forEach(r => { const g = coShipVal(r.s, coShip.g, k) || '미상'; if (!m.has(g)) m.set(g, []); m.get(g).push(r); });
+    groups = [...m].map(([name, rows]) => ({name, rows})).sort((a, b) => b.rows.length - a.rows.length || SORT_COLL.compare(a.name, b.name));
+  }
+  const lim = coShip.open ? Infinity : SHIPS_SHOW;
+  let n = 0;
+  const body = groups.map(g => {
+    const first = n;
+    const trs = g.rows.map(({s, i}) => '<tr'+(n++ >= lim ? ' hidden' : '')+'><td class="mono">'+(i + 1)+'</td><td>'+esc(s[0])+'</td><td>'+(s[1] == null ? '-' : s[1].toLocaleString('ko-KR')+'톤')+'</td><td>'+esc(BN[s[2]])+'</td><td>'+esc(T[s[3]])+'</td><td>'+esc(s[4])+'</td><td>'+esc(s[5])+'</td></tr>').join('');
+    return (g.name != null ? '<tr class="grp"'+(first >= lim ? ' hidden' : '')+'><th colspan="7" scope="colgroup">'+esc(g.name)+' <span>'+g.rows.length+'척</span></th></tr>' : '')+trs;
+  }).join('');
+  const tops = firmTopTypes(f, 99);
+  const th = ([key, l, num]) => { const on = coShip.s && coShip.s.k === key;
+    return '<th'+(on ? ' aria-sort="'+((num !== coShip.s.rev) ? 'descending' : 'ascending')+'"' : '')+'><button type="button" class="th-btn" data-ssort="'+key+'">'+l+'</button></th>'; };
+  return '<div class="ship-tools">'+
+      (tops.length > 1 ? '<div class="fgroup"><span class="sl-k" id="ship-only-k">선종만 보기</span><div class="chips" role="group" aria-labelledby="ship-only-k">'+
+        tops.map(([i, c]) => '<button type="button" class="chip" data-coship-only="'+i+'" aria-pressed="'+(coShip.only === i)+'">'+esc(T[i])+'<small>'+c+'</small></button>').join('')+'</div></div>'
+        : '<p class="note">'+tops.map(([i, c]) => esc(T[i])+' '+c).join(', ')+'</p>')+
+      '<div class="fgroup"><span class="sl-k" id="ship-g-k">묶기</span><div class="seg-scroll"><div class="seg" role="group" aria-labelledby="ship-g-k">'+
+        SHIP_GROUPS.map(([g, l]) => '<button type="button" data-coship-g="'+g+'" aria-pressed="'+(coShip.g === g)+'">'+l+'</button>').join('')+'</div></div></div>'+
+    '</div>'+
+    '<p class="note ship-hint">'+(coShip.only != null ? esc(T[coShip.only])+' '+rows.length+'척만 보는 중. ' : '')+'열 머리를 누르면 '+(coShip.g !== 'none' ? '묶음 안에서 ' : '')+'정렬합니다(총톤수는 큰 순, 이름은 가나다 다음 ABC 순, 세 번 누르면 등록 순서).</p>'+
+    '<div class="table-scroll"><table class="wt" id="co-ships">'+
+    '<thead><tr><th title="등록 순서">#</th>'+SHIP_COLS.map(th).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
+    (rows.length > SHIPS_SHOW ? '<button type="button" class="linkbtn more ships-more" data-ships-more aria-expanded="'+coShip.open+'" aria-controls="co-ships">'+(coShip.open ? '접기' : '나머지 '+(rows.length - SHIPS_SHOW)+'척 보기')+'</button>' : '');
+}
 function coShipsHtml(f, k){
-  const T = k.typeNames, BN = k.bizNames;
-  return '<div class="table-scroll"><table class="wt" id="co-ships">'+
-    '<thead><tr><th>#</th><th>선박명</th><th>총톤수</th><th>업종</th><th>선종</th><th>선박 국적</th><th>선주 국적</th></tr></thead><tbody>'+
-    f.ships.map((s, i) => '<tr'+(i >= SHIPS_SHOW ? ' hidden' : '')+'><td class="mono">'+(i + 1)+'</td><td>'+esc(s[0])+'</td><td>'+(s[1] == null ? '-' : s[1].toLocaleString('ko-KR')+'톤')+'</td><td>'+esc(BN[s[2]])+'</td><td>'+esc(T[s[3]])+'</td><td>'+esc(s[4])+'</td><td>'+esc(s[5])+'</td></tr>').join('')+
-    '</tbody></table></div>'+
-    (f.ships.length > SHIPS_SHOW ? '<button type="button" class="linkbtn more ships-more" data-ships-more aria-expanded="false" aria-controls="co-ships">나머지 '+(f.ships.length - SHIPS_SHOW)+'척 보기</button>' : '');
+  if (coShip.f !== f) coShip = {f, k, g:'none', s:null, only:null, open:false};
+  return '<div id="co-ships-box">'+coShipsInner()+'</div>';
+}
+function rerenderCoShips(focusSel){
+  const box = $('#co-ships-box'); if (!box || !coShip.f) return;
+  box.innerHTML = coShipsInner();
+  markAllOverflow();
+  const el = focusSel && box.querySelector(focusSel); if (el) el.focus({preventScroll:true});
 }
 const SHIPS_SHOW = 10;
 function coRegHtml(u, k){
@@ -1682,7 +1734,6 @@ function coRegHtml(u, k){
     const f = u.firm;
     return '<h2>등록 선박 '+f.ships.length+'척 <span class="ctag r">등록</span></h2><div class="in">'+
       '<p>'+(u.co ? '선단 규모(위 숫자)와 기준이 다릅니다. 한국선원복지고용센터에 등록된 배만 셉니다.' : '한국선원복지고용센터에 등록된 배입니다.')+'</p>'+
-      '<p class="note">'+firmTopTypes(f, 99).map(([i, n]) => esc(k.typeNames[i])+' '+n).join(', ')+'</p>'+
       coShipsHtml(f, k)+'<p class="note" style="margin-top:10px">'+esc(KOS_SRC)+'</p></div>';
   }
   if (u.mgr) return '<h2>등록 선박 <span class="ctag r">등록</span></h2><div class="in">'+
@@ -2632,13 +2683,13 @@ document.addEventListener('click', e => {
   const fo = t.closest('#f-chips button[data-foff]');
   if (fo){ const f = FILTERS.find(x => x.k === fo.dataset.foff); if (f){ f.off(state); syncFilterUI(); renderTable(currentType); } return; }
   const sm = t.closest('button[data-ships-more]');
-  if (sm){
-    const open = sm.getAttribute('aria-expanded') !== 'true';
-    document.querySelectorAll('#co-ships tbody tr').forEach((tr, i) => { tr.hidden = !open && i >= SHIPS_SHOW; });
-    sm.setAttribute('aria-expanded', String(open));
-    sm.textContent = open ? '접기' : '나머지 '+(document.querySelectorAll('#co-ships tbody tr').length - SHIPS_SHOW)+'척 보기';
-    return;
-  }
+  if (sm){ coShip.open = !coShip.open; rerenderCoShips('[data-ships-more]'); return; }
+  const so = t.closest('[data-coship-only]');
+  if (so){ const i = +so.dataset.coshipOnly; coShip.only = coShip.only === i ? null : i; coShip.open = false; rerenderCoShips('[data-coship-only="'+i+'"]'); return; }
+  const sg = t.closest('[data-coship-g]');
+  if (sg){ coShip.g = sg.dataset.coshipG; coShip.open = false; rerenderCoShips('[data-coship-g="'+coShip.g+'"]'); return; }
+  const ss = t.closest('[data-ssort]');
+  if (ss){ coShip.s = sortNext(coShip.s, ss.dataset.ssort); rerenderCoShips('[data-ssort="'+ss.dataset.ssort+'"]'); return; }
   const tl = t.closest('#reg-body tr.row a[href^="#co-"]');
   if (tl) markFromTable(tl.closest('tr.row').dataset.co);
   const rl = t.closest('#reg-list a[data-from-reg]');

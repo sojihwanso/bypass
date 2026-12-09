@@ -145,4 +145,31 @@ export default [
    assert(isAsc(v2), 'n asc');
    assert(errors.length === 0, errors.join('; '));
  })},
+ {name:'co-ships-group-sort-filter', fn: () => withPage({hash:'#co-'+encodeURIComponent('포스에스엠')}, async (p, errors) => {
+   await p.waitForSelector('#co-ships [data-ssort="gt"]', {timeout:8000});
+   const vis = () => p.$$eval('#co-ships tbody tr:not(.grp):not([hidden])', t => t.length);
+   assert(await vis() === 10, 'fold 10');
+   await p.click('[data-coship-g="type"]');
+   const groups = await p.$$eval('#co-ships tr.grp th', t => t.map(x => x.textContent.trim()));
+   assert(groups[0].startsWith('잡화') && groups[0].includes('83척'), JSON.stringify(groups));
+   assert(await vis() === 10, 'fold 10 grouped');
+   await p.click('[data-ships-more]');
+   assert(await vis() === 128, 'open all');
+   assert((await p.$$eval('#co-ships tr.grp:not([hidden])', t => t.length)) === 5, 'all groups');
+   await p.click('#co-ships [data-ssort="gt"]');
+   const ok = await p.$$eval('#co-ships tbody tr', trs => { const out = []; let cur = null; trs.forEach(tr => { if (tr.classList.contains('grp')){ cur = []; out.push(cur); } else cur.push(tr.cells[2].textContent.trim() === '-' ? null : Number(tr.cells[2].textContent.replace(/[^\d]/g, ''))); }); return out; });
+   assert(ok.length === 5 && ok.every(g => { const v = g.filter(x => x != null); return v.every((x, i) => i === 0 || v[i-1] >= x) && g.slice(v.length).every(x => x == null); }), 'gt desc within groups');
+   assert(await p.evaluate(() => document.activeElement && document.activeElement.dataset.ssort) === 'gt', 'focus kept');
+   await p.click('#co-ships [data-ssort="name"]');
+   const nm = await p.$$eval('#co-ships tbody tr', trs => { const out = []; let cur; trs.forEach(tr => { if (tr.classList.contains('grp')){ cur = []; out.push(cur); } else cur.push(tr.cells[1].textContent.trim()); }); return out; });
+   assert(nm.every(koAsc), 'name asc in groups');
+   const flat = nm.flat(); const firstLatin = nm[0].findIndex(x => /^[A-Z]/.test(x)); const lastHangul = nm[0].map(x => /^[가-힣]/.test(x)).lastIndexOf(true);
+   assert(firstLatin < 0 || lastHangul < firstLatin, 'hangul before latin');
+   await p.click('[data-coship-only]:has-text("LNG")');
+   assert((await p.$$eval('#co-ships tbody tr:not(.grp)', t => t.map(r => r.cells[4].textContent.trim()))).every(x => x === 'LNG'), 'only LNG');
+   assert(await vis() === 10 && !(await p.$('[data-ships-more]')) === false, 'LNG 11 -> fold');
+   await p.click('[data-coship-only]:has-text("LNG")');
+   assert((await p.$$eval('#co-ships tbody tr:not(.grp)', t => t.length)) === 128, 'filter off');
+   assert(errors.length === 0, errors.join('; '));
+ })},
 ];
