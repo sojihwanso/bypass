@@ -1487,18 +1487,24 @@ function renderWage(qs, focusSel){
   const el = $('#v-wage');
   const q = new URLSearchParams(qs || '');
   const biz = BIZ_KEYS.includes(q.get('biz')) ? q.get('biz') : 'ocean';
-  const sort = WAGE_SORTS.includes(q.get('sort')) ? q.get('sort') : 'total';
+  const sort = WAGE_SORTS.includes(q.get('sort')) || q.get('sort') === 'name' ? q.get('sort') : 'total';
+  const rev = q.get('rev') === '1';
+  const desc = (sort !== 'name') !== rev;
+  const cur = sort === 'total' && !rev ? null : {k: sort, rev};
+  const sortQ = s => !s || (s.k === 'total' && !s.rev) ? '' : '&sort='+s.k+(s.rev ? '&rev=1' : '');
   dataBox(el, 'wage', w => {
     const B = w.biz[biz];
-    const val = t => sort === 'vessels' ? t.vessels : t.rows[ridx(w, sort)][1];
-    const items = Object.entries(B.types).map(([s, t]) => ({s, t, v: val(t)}))
-      .sort((a, b) => (b.v ?? -1) - (a.v ?? -1) || a.s.localeCompare(b.s, 'ko'));
+    const val = (s, t) => sort === 'name' ? wageName(biz, s) : (t.note ? null : (sort === 'vessels' ? t.vessels : t.rows[ridx(w, sort)][1]));
+    const items = Object.entries(B.types).map(([s, t]) => ({s, t, v: val(s, t)}))
+      .sort((a, b) => sortCmp(a.v, b.v, desc) || a.s.localeCompare(b.s, 'ko'));
     const sum = '<table class="wt" id="wage-sum" data-sort-key="ws"><thead><tr><th>업종</th><th>척수</th><th>승선원(명)</th><th>전체 평균</th></tr></thead><tbody>'+
       BIZ_KEYS.map(k => { const x = w.biz[k]; return '<tr><td>'+(k === biz ? '<b>'+esc(x.name)+'</b>' : '<a href="#wage?biz='+k+'">'+esc(x.name)+'</a>')+'</td><td>'+fmtN(x.vessels)+'</td><td>'+fmtN(x.rows[0][0])+'</td><td>'+man(x.rows[0][1])+'</td></tr>'; }).join('')+
       '</tbody><tfoot><tr class="sumall"><td>전체</td><td>'+fmtN(w.overall.vessels)+'</td><td>'+fmtN(w.overall.rows[0][0])+'</td><td>'+man(w.overall.rows[0][1])+'</td></tr></tfoot></table>';
-    const th = k => { const on = k === sort; const label = k === 'vessels' ? '척수' : WAGE_COL_NAME[k];
-      return '<th'+(on ? ' aria-sort="descending"' : '')+'><button type="button" class="th-btn" data-wsort="'+k+'">'+label+'</button></th>'; };
-    const main = '<table class="wt wcards" id="wage-main"><thead><tr><th>선종 (통계 이름)</th>'+WAGE_COLS.map(th).join('')+th('vessels')+'</tr></thead><tbody>'+
+    const th = k => { const on = k === sort; const label = k === 'vessels' ? '척수' : (k === 'name' ? '선종 (통계 이름)' : WAGE_COL_NAME[k]);
+      return '<th'+(on ? ' aria-sort="'+(desc ? 'descending' : 'ascending')+'"' : '')+'><button type="button" class="th-btn" data-wsort="'+k+'">'+label+'</button></th>'; };
+    const bar = sortBarHtml('data-wsort-sel aria-label="임금 표 정렬"', [['name', '선종 이름', false], ...WAGE_COLS.filter(k => k !== 'total').map(k => [k, WAGE_COL_NAME[k], true]), ['vessels', '척수', true]], '전체 평균 큰 순 (기본)')
+      .replace('</option>', '</option><option value="total.r">전체 평균 작은 순</option>');
+    const main = '<table class="wt wcards" id="wage-main"><thead><tr>'+th('name')+WAGE_COLS.map(th).join('')+th('vessels')+'</tr></thead><tbody>'+
       items.map(({s, t}, i) => t.note
         ? '<tr class="wrow"><td>'+esc(wageName(biz, s))+'<span class="note">'+esc(t.note)+'</span></td>'+WAGE_COLS.map(() => '<td class="nil">-</td>').join('')+'<td data-l="척수">'+fmtN(t.vessels)+'</td></tr>'
         : wageLine(w, wageName(biz, s), t, 'w-'+biz+'-'+i, wageTypeLinks(biz, s))).join('')+'</tbody></table>';
@@ -1509,16 +1515,22 @@ function renderWage(qs, focusSel){
         '<p class="note" style="margin-top:8px">전체 평균은 그 업종 승선원 전체의 평균, 단위 만 원.</p></div></section>'+
       '<section class="sheet blk" style="margin-top:16px"><h2>선종별 · 직책별</h2><div class="in">'+
         '<div class="seg-scroll"><div class="seg" role="group" aria-label="업종">'+BIZ_KEYS.map(k => '<button type="button" data-wbiz="'+k+'" aria-pressed="'+(k === biz)+'">'+esc(w.biz[k].name)+'</button>').join('')+'</div></div>'+
-        '<p class="note" style="margin:10px 0">'+esc(B.name)+' '+fmtN(B.vessels)+'척 기준. 단위 만 원, 열 머리를 누르면 그 열이 큰 순으로, 줄을 누르면 직책별 원값(천 원)이 펼쳐집니다. 승선원이나 척수가 10 미만이면 표본 적음으로 표시합니다.</p>'+
-        '<div class="table-scroll">'+main+'</div>'+
+        '<p class="note" style="margin:10px 0">'+esc(B.name)+' '+fmtN(B.vessels)+'척 기준. 단위 만 원, 열 머리를 한 번 누르면 큰 순(이름은 가나다순), 두 번 누르면 반대, 세 번 누르면 처음 순서로 바뀌고, 줄을 누르면 직책별 원값(천 원)이 펼쳐집니다. 승선원이나 척수가 10 미만이면 표본 적음으로 표시합니다.</p>'+
+        bar+'<div class="table-scroll">'+main+'</div>'+
         '<div class="wage-foot"><p class="note">'+esc('2026년 한국선원통계연보 임금현황('+w.source.pages+'), 원본 단위 천 원. 월평균 임금은 업종별 총승선원의 평균값이며 회사별 급여가 아닙니다. '+WAGE_SAME_NOTE)+'</p></div></div></section>';
     bindWageToggle(el);
     tblSortInit(el);
     markAllOverflow();
     /* 같은 화면 안에서 바꿀 때는 주소만 바꾸고 다시 그림 (맨 위로 튀지 않게, 포커스 유지) */
     const go = (q, sel) => { history.replaceState(null, '', '#wage?'+q); lastHash = location.hash; renderWage(q, sel); };
-    el.querySelectorAll('[data-wbiz]').forEach(b => b.addEventListener('click', () => go('biz='+b.dataset.wbiz+(sort !== 'total' ? '&sort='+sort : ''), '[data-wbiz="'+b.dataset.wbiz+'"]')));
-    el.querySelectorAll('[data-wsort]').forEach(b => b.addEventListener('click', () => go('biz='+biz+'&sort='+b.dataset.wsort, '[data-wsort="'+b.dataset.wsort+'"]')));
+    el.querySelectorAll('[data-wbiz]').forEach(b => b.addEventListener('click', () => go('biz='+b.dataset.wbiz+sortQ(cur), '[data-wbiz="'+b.dataset.wbiz+'"]')));
+    el.querySelectorAll('[data-wsort]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.wsort, nx = k === 'total' ? {k, rev: sort === 'total' ? !rev : false} : sortNext(cur, k);
+      go('biz='+biz+sortQ(nx), '[data-wsort="'+k+'"]');
+    }));
+    const sel = el.querySelector('[data-wsort-sel]');
+    sel.value = sortBarVal(cur);
+    sel.addEventListener('change', () => go('biz='+biz+sortQ(sortBarParse(sel.value)), '[data-wsort-sel]'));
     if (focusSel){ const f = el.querySelector(focusSel); if (f) f.focus({preventScroll:true}); }
   });
 }

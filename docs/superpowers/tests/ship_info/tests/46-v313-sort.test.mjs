@@ -103,4 +103,30 @@ export default [
    await p.click('#sort-seg [data-sort="rank"]');
    assert(await p.$eval('#reg-sort-sel', s => s.value) === '', 'bar synced');
  })},
+ {name:'wage-main-3-step', fn: () => withPage({hash:'#wage'}, async (p, errors) => {
+   await p.waitForSelector('#wage-main [data-wsort="ce"]');
+   const h = () => p.evaluate(() => location.hash);
+   await p.click('#wage-main [data-wsort="ce"]'); await p.waitForTimeout(200);
+   assert((await h()) === '#wage?biz=ocean&sort=ce', await h());
+   await p.click('#wage-main [data-wsort="ce"]'); await p.waitForTimeout(200);
+   assert((await h()) === '#wage?biz=ocean&sort=ce&rev=1', await h());
+   const i = await p.$$eval('#wage-main thead th', ths => ths.findIndex(th => th.textContent.includes('기관장')));
+   const v = (await p.$$eval('#wage-main > tbody > tr.wrow', (trs, i) => trs.map(tr => tr.cells[i].textContent.trim()), i)).map(num).filter(x => x != null);
+   assert(isAsc(v), 'asc '+v);
+   assert(await p.$eval('#wage-main th[aria-sort]', th => th.getAttribute('aria-sort')) === 'ascending', 'aria');
+   await p.click('#wage-main [data-wsort="ce"]'); await p.waitForTimeout(200);
+   assert((await h()) === '#wage?biz=ocean', await h());
+   assert(errors.length === 0, errors.join('; '));
+ })},
+ {name:'wage-main-name-col', fn: () => withPage({hash:'#wage?biz=ocean&sort=name'}, async p => {
+   await p.waitForSelector('#wage-main tbody tr.wrow');
+   const names = await p.$$eval('#wage-main > tbody > tr.wrow', trs => trs.map(tr => (tr.querySelector('.wbtn') || tr.cells[0].firstChild).textContent.trim()));
+   assert(koAsc(names), JSON.stringify(names));
+ })},
+ {name:'wage-main-mobile-bar', fn: () => withPage({hash:'#wage', width:390, height:844}, async p => {
+   await p.waitForSelector('[data-wsort-sel]');
+   await p.selectOption('[data-wsort-sel]', 'vessels.r'); await p.waitForTimeout(250);
+   assert((await p.evaluate(() => location.hash)) === '#wage?biz=ocean&sort=vessels&rev=1', await p.evaluate(() => location.hash));
+   assert(await p.$eval('[data-wsort-sel]', s => s.value) === 'vessels.r', 'kept');
+ })},
 ];
