@@ -2240,10 +2240,11 @@ function syncHash(){
 }
 /* ---------- 선종 표 아래: 등록 선박만 있는 회사 (기본 접힘) ---------- */
 const REG_BLOCK_FILTERS = ['kind','fleet','routes','cadet','reserve'];
-let regShown = 20, regShownFor = '';
+let regShown = 20, regShownFor = '', regSort = null;   /* regSort: {k:'name'|'biz'|'n'|'total', rev}, null = 이 선종 척수 큰 순 */
+const REG_COLS = [['name', '회사', false], ['biz', '업종', false], ['n', '이 선종', true], ['total', '전체 등록', true]];
 function renderRegGroup(typeId, topCount){
   const el = $('#reg-group');
-  if (regShownFor !== typeId){ regShown = 20; regShownFor = typeId; }
+  if (regShownFor !== typeId){ regShown = 20; regShownFor = typeId; regSort = null; }
   if (!UNI_K){ el.hidden = true; uniReady().then(() => { if (currentType === typeId && currentView() === 'type'){ renderRegGroup(typeId, topCount); renderTypeHead(TYPE_BY_ID[typeId]); } }, () => {}); return; }
   const all = regOnlyFor(typeId);
   if (!all.length){ el.hidden = true; el.innerHTML = ''; return; }
@@ -2253,17 +2254,31 @@ function renderRegGroup(typeId, topCount){
     return;
   }
   const q = state.q.trim().toLowerCase();
-  const list = q ? all.filter(u => u.n.toLowerCase().includes(q)) : all;
+  const list = q ? all.filter(u => u.n.toLowerCase().includes(q)) : all.slice();
+  if (regSort){
+    const val = {name: u => u.n, biz: u => UNI_K.bizNames[u.firm.b], n: u => typeShipCount(u, typeId), total: u => u.ships}[regSort.k];
+    const desc = REG_COLS.find(c => c[0] === regSort.k)[2] !== regSort.rev, oi = new Map(all.map((u, i) => [u, i]));
+    list.sort((a, b) => sortCmp(val(a), val(b), desc) || oi.get(a) - oi.get(b));
+  }
+  const rth = ([k, l, num]) => { const on = regSort ? regSort.k === k : k === 'n';
+    const d = on ? (regSort ? num !== regSort.rev : true) : null;
+    return '<th'+(on ? ' aria-sort="'+(d ? 'descending' : 'ascending')+'"' : '')+'><button type="button" class="th-btn" data-rsort="'+k+'">'+l+'</button></th>'; };
   /* more: 1 펼침, -1 직접 접음, 0 자동(검색에 걸리면 펼침) */
   const open = state.more === 1 || (state.more !== -1 && !!q && list.length > 0);
   el.innerHTML =
     '<div class="rg-head"><button type="button" class="rg-btn" aria-expanded="'+open+'" aria-controls="reg-list">등록 선박만 있는 회사 '+all.length+'곳</button>'+
       (q ? '<span class="note">검색어에 맞는 회사 '+list.length+'곳</span>' : '')+'</div>'+
-    '<p class="note rg-desc">선사 자료 없이 한국선원복지고용센터 등록 선박만 있는 회사입니다. 이 선종 등록 척수가 많은 순이며, 위 필터 가운데 회사 이름 검색만 이 묶음에 적용됩니다. <span class="ctag r">등록</span></p>'+
-    (list.length ? '<div class="table-scroll" id="reg-list"'+(open ? '' : ' hidden')+'><table class="wt"><thead><tr><th>회사</th><th>업종</th><th>이 선종</th><th>전체 등록</th><th>전화</th></tr></thead><tbody>'+
+    '<p class="note rg-desc">선사 자료 없이 한국선원복지고용센터 등록 선박만 있는 회사입니다. 기본은 이 선종 등록 척수가 많은 순이고 열 머리를 눌러 바꿀 수 있으며, 위 필터 가운데 회사 이름 검색만 이 묶음에 적용됩니다. <span class="ctag r">등록</span></p>'+
+    (list.length ? '<div class="table-scroll" id="reg-list"'+(open ? '' : ' hidden')+'><table class="wt"><thead><tr>'+REG_COLS.map(rth).join('')+'<th>전화</th></tr></thead><tbody>'+
       list.map((u, i) => { const n = typeShipCount(u, typeId);
         return '<tr data-n="'+n+'"'+(i >= regShown ? ' hidden' : '')+'><td><a href="'+coHref(u.n)+'" data-from-reg="'+esc(u.n)+'">'+esc(u.n)+'</a></td><td>'+esc(UNI_K.bizNames[u.firm.b])+'</td><td>'+n+'척</td><td>'+u.ships+'척</td><td class="mono">'+esc(u.firm.tel || '')+'</td></tr>'; }).join('')+
       '</tbody></table>'+(list.length > regShown ? '<button type="button" class="linkbtn more ships-more" data-reg-more>나머지 '+(list.length - regShown)+'곳 보기</button>' : '')+'</div>' : '<div id="reg-list" hidden></div>');
+  el.querySelectorAll('[data-rsort]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.rsort;
+    regSort = k !== 'n' ? sortNext(regSort, k) : (!regSort || (regSort.k === 'n' && !regSort.rev) ? {k, rev:true} : null);   /* '이 선종'은 기본 열: 기본 ↔ 반대 */
+    renderRegGroup(typeId, topCount);
+    const f = el.querySelector('[data-rsort="'+k+'"]'); if (f) f.focus();
+  }));
   const rmb = el.querySelector('[data-reg-more]');
   if (rmb) rmb.addEventListener('click', () => { regShown += 50; renderRegGroup(typeId, topCount); const b = el.querySelector('[data-reg-more]'); (b || el.querySelector('.rg-btn')).focus(); });
   el.querySelector('.rg-btn').addEventListener('click', () => {

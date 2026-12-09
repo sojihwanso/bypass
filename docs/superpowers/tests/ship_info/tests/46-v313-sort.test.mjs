@@ -129,4 +129,20 @@ export default [
    assert((await p.evaluate(() => location.hash)) === '#wage?biz=ocean&sort=vessels&rev=1', await p.evaluate(() => location.hash));
    assert(await p.$eval('[data-wsort-sel]', s => s.value) === 'vessels.r', 'kept');
  })},
+ {name:'reg-list-sort', fn: () => withPage({hash:'#type-bulk?more=1'}, async (p, errors) => {
+   await p.waitForSelector('#reg-list [data-rsort="name"]');
+   assert(await p.$eval('#reg-list th[aria-sort]', th => th.textContent.trim()) === '이 선종', 'default aria');
+   await p.click('#reg-list [data-rsort="name"]');
+   let names = await p.$$eval('#reg-list tbody tr:not([hidden]) td:first-child', t => t.map(x => x.textContent.trim()));
+   assert(koAsc(names), JSON.stringify(names));
+   const more = await p.$('#reg-list [data-reg-more]');
+   if (more){ await more.click(); names = await p.$$eval('#reg-list tbody tr:not([hidden]) td:first-child', t => t.map(x => x.textContent.trim())); assert(koAsc(names) && names.length > 20, 'after more'); }
+   await p.click('#reg-list [data-rsort="n"]');
+   const v = (await p.$$eval('#reg-list tbody tr td:nth-child(3)', t => t.map(x => x.textContent.trim()))).map(num);
+   assert(isDesc(v), 'n desc '+v);
+   await p.click('#reg-list [data-rsort="n"]');
+   const v2 = (await p.$$eval('#reg-list tbody tr td:nth-child(3)', t => t.map(x => x.textContent.trim()))).map(num);
+   assert(isAsc(v2), 'n asc');
+   assert(errors.length === 0, errors.join('; '));
+ })},
 ];
