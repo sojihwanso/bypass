@@ -749,7 +749,7 @@ footer .readme-h{display:block;margin-bottom:10px}
         <span id="m-count"></span>
         <a class="cmp-top" href="#compare" id="cmp-top">비교 <small id="cmp-n"></small></a>
         <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.12.3</button>
+        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.13.0</button>
         <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
       </div>
     </div>
@@ -1071,7 +1071,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <li><span class="lines"><span>이 사이트는 개인이 만든 자료 모음이며 회사나 학교와 관계가 없습니다.</span><span>틀린 내용은 정보 제보 게시판으로 알려 주시기 바랍니다.</span></span></li>
     </ul>
     </div>
-    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.12.3 · TEAM BYPASS</button></p>
+    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.13.0 · TEAM BYPASS</button></p>
   </div>
 </footer>
 
@@ -2392,7 +2392,7 @@ function renderTable(typeId){
   };
   $('#sort-why').textContent = why[state.sort] || basis+'입니다.';
   const rsb = $('#reg-sort-bar');
-  if (!rsb.firstChild) rsb.innerHTML = sortBarHtml('id="reg-sort-sel" aria-label="선사 표 정렬"', REG_SORT_OPTS.slice(1), '규모 순 (기본)').replace('<option value="">규모 순 (기본)</option>', '<option value="">규모 순 (기본)</option><option value="rank.r">규모 작은 순</option>');
+  if (!rsb.firstChild) rsb.innerHTML = sortBarHtml('id="reg-sort-sel" aria-label="선사 표 정렬"', REG_SORT_OPTS.slice(1), '규모 순 (기본)').replace('<option value="">규모 순 (기본)</option>', '<option value="">규모 순 (기본)</option><option value="rank.r">규모 작은 순</option>').replace('<span>정렬</span>', '<span>다른 정렬</span>');
   $('#reg-sort-sel').value = sortBarVal(regSortCur());
   document.querySelectorAll('#sort-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort && !state.rev)));
   $('.th-sort[data-sort="rank"]').textContent = state.sort === 'rank' ? '순위' : '규모 순위';
@@ -2832,8 +2832,14 @@ $('#nf-from').addEventListener('change', e => { const w = newsWindow(); state.ne
 $('#nf-to').addEventListener('change', e => { const w = newsWindow(); state.newsFrom = w.from; state.newsTo = e.target.value; state.newsRange = 'custom'; renderNews(); });
 
 /* ---------- 버전, 패치노트, 이스터에그 ---------- */
-const VERSION = '3.12.3';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '3.13.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'3.13.0', d:'2026-12-10', i:[
+    '표 머리를 눌러 정렬할 수 있습니다. 한 번 누르면 큰 순(글자는 가나다순), 두 번 누르면 반대, 세 번 누르면 처음 순서로 돌아갑니다. 값이 없는 줄은 늘 아래에 둡니다.',
+    '선사 표는 구분, 규모, 주요 항로 수, 다른 선종 수로도 정렬합니다. 임금 표는 선종 이름과 모든 열, 업종별 총괄 표와 직책별 원값 표도 정렬합니다(합계 줄은 위에 고정).',
+    '회사 화면 등록 선박 표에 선종만 보기, 선종별·업종별·선박 국적별 묶기를 넣었습니다. 묶은 상태에서 총톤수나 선박명(가나다 다음 ABC)으로 묶음 안을 정렬합니다.',
+    '선사 목록 정렬에 고른 선종 척수 많은 순, 업종 순, 지역 순을 더했습니다. 휴대폰에서는 표 위 정렬 칸으로 같은 정렬을 고릅니다.'
+  ]},
   {v:'3.12.3', d:'2026-12-08', i:[
     '첫 화면 그림의 자동차운반선을 실제 최신 배처럼 앞이 둥글고 날렵한 모양으로 바꿨습니다.'
   ]},
