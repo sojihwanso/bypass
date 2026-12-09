@@ -904,7 +904,7 @@ footer .readme-h{display:block;margin-bottom:10px}
     </div>
 
     <div class="result-line"><span><span id="r-count"></span> <span id="f-active" class="f-active"></span></span><span class="rl-acts"><button type="button" id="f-pickall">표에 나온 회사 비교에 담기</button><button type="button" id="f-reset">필터 초기화</button></span></div>
-    <div class="sort-line"><span class="sl-k" id="sort-k">정렬</span><div class="seg" id="sort-seg" role="group" aria-labelledby="sort-k"><button type="button" data-sort="rank" aria-pressed="true">규모 순</button><button type="button" data-sort="job" aria-pressed="false">실습생 선발 우선</button></div><span class="sort-why" id="sort-why"></span></div>
+    <div class="sort-line"><span class="sl-k" id="sort-k">정렬</span><div class="seg" id="sort-seg" role="group" aria-labelledby="sort-k"><button type="button" data-sort="rank" aria-pressed="true">규모 순</button><button type="button" data-sort="job" aria-pressed="false">실습생 선발 우선</button></div><span class="sort-why" id="sort-why"></span><div id="reg-sort-bar"></div></div>
     <p id="cap-legend">규모 옆 표시:<span class="ctag p">보도</span>발표 수치<span class="ctag c">환산</span>선박 수 × 대표 선형<span class="ctag e">추정</span>대략적인 짐작</p>
     <details class="th-explain"><summary>표 머리 설명</summary><dl>
       <dt>규모</dt><dd>컨테이너선은 총 선복량(TEU, 20피트 컨테이너 몇 개를 실을 수 있는지), 나머지는 재화중량(dwt, 실을 수 있는 무게 톤)입니다. 옆 표시는 수치가 어디서 왔는지(보도, 환산, 추정)를 뜻합니다.</dd>
@@ -914,7 +914,7 @@ footer .readme-h{display:block;margin-bottom:10px}
     </dl></details>
     <div class="table-scroll">
       <table class="reg" aria-label="선사 목록">
-        <thead><tr><th>담기</th><th data-col="rank" aria-sort="ascending"><button type="button" class="th-sort" data-sort="rank">순위</button></th><th data-col="name"><button type="button" class="th-sort" data-sort="name">회사</button></th><th>구분</th><th id="th-cap" class="th-help" title="컨테이너선은 총 선복량(TEU), 나머지는 재화중량(dwt). 옆 표시는 수치가 어디서 왔는지(보도, 환산, 추정)">규모</th><th data-col="fleet" class="th-help" title="회사가 운영하거나 관리하는 배의 수. 기준 시점과 집계 방식이 회사마다 다릅니다"><button type="button" class="th-sort" data-sort="fleet">선단</button></th><th>주요 항로</th><th data-col="job" class="th-help" title="각 회사가 공개한 2027년 실습생 선발, 승선근무예비역 계획 기준"><button type="button" class="th-sort" data-sort="job">실습, 병역</button></th><th>이 회사의 다른 선종</th></tr></thead>
+        <thead><tr><th>담기</th><th data-col="rank" aria-sort="ascending"><button type="button" class="th-sort" data-sort="rank">순위</button></th><th data-col="name"><button type="button" class="th-sort" data-sort="name">회사</button></th><th data-col="kind"><button type="button" class="th-sort" data-sort="kind">구분</button></th><th id="th-cap" data-col="cap" class="th-help" title="컨테이너선은 총 선복량(TEU), 나머지는 재화중량(dwt). 옆 표시는 수치가 어디서 왔는지(보도, 환산, 추정)"><button type="button" class="th-sort" data-sort="cap">규모</button></th><th data-col="fleet" class="th-help" title="회사가 운영하거나 관리하는 배의 수. 기준 시점과 집계 방식이 회사마다 다릅니다"><button type="button" class="th-sort" data-sort="fleet">선단</button></th><th data-col="routes"><button type="button" class="th-sort" data-sort="routes">주요 항로</button></th><th data-col="job" class="th-help" title="각 회사가 공개한 2027년 실습생 선발, 승선근무예비역 계획 기준"><button type="button" class="th-sort" data-sort="job">실습, 병역</button></th><th data-col="other"><button type="button" class="th-sort" data-sort="other">이 회사의 다른 선종</button></th></tr></thead>
         <tbody id="reg-body"></tbody>
       </table>
     </div>
@@ -1356,8 +1356,9 @@ function cellVal(td){
 }
 /* 휴대폰 정렬 선택 칸. cols: [[값, 이름, 숫자 열이면 true]] */
 function sortOptions(cols, defLabel = '기본 순서'){
-  return '<option value="">'+esc(defLabel)+'</option>'+cols.map(([k, l, num]) =>
-    '<option value="'+k+'">'+esc(l)+(num ? ' 큰 순' : ' 가나다순')+'</option><option value="'+k+'.r">'+esc(l)+(num ? ' 작은 순' : ' 역순')+'</option>').join('');
+  return '<option value="">'+esc(defLabel)+'</option>'+cols.map(([k, l, num]) => {
+    const [a, b] = Array.isArray(num) ? num : [l+(num ? ' 큰 순' : ' 가나다순'), l+(num ? ' 작은 순' : ' 역순')];
+    return '<option value="'+k+'">'+esc(a)+'</option><option value="'+k+'.r">'+esc(b)+'</option>'; }).join('');
 }
 function sortBarHtml(attr, cols, defLabel){
   return '<div class="sort-bar"><label><span>정렬</span><select '+attr+'>'+sortOptions(cols, defLabel)+'</select></label></div>';
@@ -1766,7 +1767,7 @@ function renderRegOnly(u){
   fillCoNews(u.n);
 }
 const LIMIT = 5;
-const state = {more:0, kind:'all', fleet:'all', foreign:true, q:'', routes:new Set(), cadet:false, reserve:false, newsCat:'all', newsRange:'all', newsFrom:'', newsTo:'', newsQ:'', cmpTab:'co', sort:'rank'};
+const state = {more:0, kind:'all', fleet:'all', foreign:true, q:'', routes:new Set(), cadet:false, reserve:false, newsCat:'all', newsRange:'all', newsFrom:'', newsTo:'', newsQ:'', cmpTab:'co', sort:'rank', rev:false};
 const cmp = {co:[], ty:[]};
 const CMP_KEY = 'sasarok-cmp-v1';
 function loadCmp(){
@@ -2167,13 +2168,27 @@ function emptyHint(full){
   });
   return best ? '조건에 맞는 회사가 없습니다. '+best.label+' 조건을 풀면 '+best.n+'곳이 보입니다.' : '조건에 맞는 회사가 없습니다. 필터를 하나씩 풀어 보시기 바랍니다.';
 }
-const SORTS = {
-  rank:  null,
-  name:  (a,b) => a.n.localeCompare(b.n,'ko'),
-  fleet: (a,b) => (b.fleet == null ? -1 : b.fleet) - (a.fleet == null ? -1 : a.fleet),
-  job:   (a,b) => ((b.job&&b.job.yes?1:0) - (a.job&&a.job.yes?1:0)) || ((b.job&&b.job.reserve?1:0) - (a.job&&a.job.reserve?1:0))
+/* 선사 표 정렬 (v3.13.0): 값 함수 + 기본 방향(true = 큰 순). rank는 규모 순위 그대로 */
+const SORT_VAL = {
+  name:   c => c.n,
+  kind:   c => (c.kind === 'owner' ? '선주사' : '관리선사') + (c.foreign ? ' 외국계' : ''),
+  cap:    c => { if (currentType === 'heavy') return c.fleet; const x = capOf(currentType, c); return x ? x.v : null; },
+  fleet:  c => c.fleet,
+  routes: c => c.routes.length || null,
+  job:    c => (c.job && c.job.yes ? 2 : 0) + (c.job && c.job.reserve ? 1 : 0),
+  other:  c => c.types.length - 1 || null
 };
-const SORT_DIR = {rank:'ascending', name:'ascending', fleet:'descending', job:'descending'};
+const SORT_DESC = {name:false, kind:false, cap:true, fleet:true, routes:true, job:true, other:true};
+const REG_SORT_OPTS = [
+  ['rank', '규모', ['규모 순 (기본)', '규모 작은 순']], ['name', '회사', false], ['kind', '구분', false],
+  ['fleet', '선단', ['선단 많은 순', '선단 적은 순']], ['routes', '주요 항로', ['항로 많은 순', '항로 적은 순']],
+  ['job', '실습, 병역', ['실습생 선발 우선', '실습생 선발 나중']], ['other', '다른 선종', ['다른 선종 많은 순', '다른 선종 적은 순']]
+];
+const regSortCur = () => state.sort === 'rank' && !state.rev ? null : {k: state.sort, rev: state.rev};
+function setRegSort(k){
+  if (k === 'rank'){ state.rev = state.sort === 'rank' ? !state.rev : false; state.sort = 'rank'; }
+  else { const s = sortNext(regSortCur(), k); state.sort = s ? s.k : 'rank'; state.rev = s ? s.rev : false; }
+}
 let shownList = [];
 let fMoreOpen = false;
 /* 주소에 담는 필터: 기본값은 생략 */
@@ -2187,6 +2202,7 @@ function filterQuery(){
   if (state.q) q.push('q='+encodeURIComponent(state.q));
   if (state.routes.size) q.push('r='+[...state.routes].map(encodeURIComponent).join(','));
   if (state.sort !== 'rank') q.push('sort='+state.sort);   /* 기본은 규모 순 (v3.8.0) */
+  if (state.rev) q.push('rev=1');
   if (state.more === 1) q.push('more=1');
   return q.join('&');
 }
@@ -2200,7 +2216,8 @@ function applyQuery(qs){
   state.reserve = p.get('reserve') === '1';
   state.q = p.get('q') || '';
   state.routes = new Set((p.get('r') || '').split(',').filter(r => ROUTES.includes(r)));
-  if (SORTS.hasOwnProperty(p.get('sort'))) state.sort = p.get('sort');
+  if (SORT_VAL.hasOwnProperty(p.get('sort'))) state.sort = p.get('sort');
+  state.rev = p.get('rev') === '1';
   state.more = p.get('more') === '1' ? 1 : 0;
 }
 function typeHash(){ const q = filterQuery(); return '#type-'+currentType+(q ? '?'+q : ''); }
@@ -2247,7 +2264,9 @@ function renderTable(typeId){
   const full = sortedFor(typeId);
   const rank = new Map(full.map((c,i) => [c.n, i+1]));
   const list = filterList(full, state);
-  if (SORTS[state.sort]) list.sort((a,b) => SORTS[state.sort](a,b) || rank.get(a.n) - rank.get(b.n));
+  if (SORT_VAL[state.sort]){ const g = SORT_VAL[state.sort], desc = SORT_DESC[state.sort] !== state.rev;
+    list.sort((a,b) => sortCmp(g(a), g(b), desc) || rank.get(a.n) - rank.get(b.n)); }
+  else if (state.rev) list.reverse();
   shownList = list;
   renderRegGroup(typeId, list.length);
   const nOn = FILTERS.filter(f => f.on(state)).length;
@@ -2261,14 +2280,27 @@ function renderTable(typeId){
   $('#f-chips').innerHTML = FILTERS.filter(f => f.on(state)).map(f => '<button type="button" class="chip" data-foff="'+f.k+'" aria-label="'+esc(f.label)+' 조건 풀기" aria-pressed="true">'+esc(f.label)+' <span aria-hidden="true">×</span></button>').join('');
   document.querySelectorAll('.reg th[data-col]').forEach(th => {
     const on = th.dataset.col === state.sort;
-    if (on) th.setAttribute('aria-sort', SORT_DIR[state.sort]); else th.removeAttribute('aria-sort');
+    if (on) th.setAttribute('aria-sort', (state.sort === 'rank' ? state.rev : SORT_DESC[state.sort] !== state.rev) ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort');
   });
   if (typeId === currentType && currentView() === 'type') syncHash();
-  $('#th-cap').textContent = typeId === 'container' ? '선복량 (TEU)' : (typeId === 'heavy' ? '운영 척수' : '재화중량 (dwt)');
+  $('#th-cap .th-sort').textContent = typeId === 'container' ? '선복량 (TEU)' : (typeId === 'heavy' ? '운영 척수' : '재화중량 (dwt)');
   $('#r-count').textContent = full.length+'곳 중 '+list.length+'곳 표시';
   const basis = typeId === 'container' ? '총 선복량(TEU)이 큰 순서' : (typeId === 'heavy' ? '운영 척수 순서(중량물선·특수선은 규모를 한 수치로 비교하기 어렵습니다)' : '재화중량(dwt)이 큰 순서');
-  $('#sort-why').textContent = state.sort === 'job' ? '2027 실습생 선발 회사, 그다음 승선근무예비역 가능 회사가 먼저 나옵니다. 같은 묶음 안에서는 '+basis+'입니다.' : (state.sort === 'name' ? '회사 이름 가나다순입니다.' : (state.sort === 'fleet' ? '선단 척수가 많은 순서입니다.' : basis+'입니다.'));
-  document.querySelectorAll('#sort-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
+  const R = state.rev, why = {
+    rank: R ? basis.replace('큰 순서', '작은 순서').replace(/운영 척수 순서/, '운영 척수가 적은 순서')+'입니다.' : basis+'입니다.',
+    job: R ? '실습생 선발과 승선근무예비역이 없는 회사부터 나옵니다.' : '2027 실습생 선발 회사, 그다음 승선근무예비역 가능 회사가 먼저 나옵니다. 같은 묶음 안에서는 '+basis+'입니다.',
+    name: R ? '회사 이름 가나다 역순입니다.' : '회사 이름 가나다순입니다.',
+    kind: '구분(관리선사·선주사)'+(R ? ' 역순' : ' 가나다순')+'이며, 같은 구분 안에서는 규모 순입니다.',
+    cap: (typeId === 'heavy' ? '운영 척수' : '규모 수치')+(R ? '가 작은' : '가 큰')+' 순서입니다. 수치가 없는 회사는 아래에 둡니다.',
+    fleet: '선단 척수가 '+(R ? '적은' : '많은')+' 순서입니다.',
+    routes: '주요 항로 수가 '+(R ? '적은' : '많은')+' 순서입니다. 항로가 확인되지 않은 회사는 아래에 둡니다.',
+    other: '이 회사가 다루는 다른 선종이 '+(R ? '적은' : '많은')+' 순서입니다.'
+  };
+  $('#sort-why').textContent = why[state.sort] || basis+'입니다.';
+  const rsb = $('#reg-sort-bar');
+  if (!rsb.firstChild) rsb.innerHTML = sortBarHtml('id="reg-sort-sel" aria-label="선사 표 정렬"', REG_SORT_OPTS.slice(1), '규모 순 (기본)').replace('<option value="">규모 순 (기본)</option>', '<option value="">규모 순 (기본)</option><option value="rank.r">규모 작은 순</option>');
+  $('#reg-sort-sel').value = sortBarVal(regSortCur());
+  document.querySelectorAll('#sort-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort && !state.rev)));
   $('.th-sort[data-sort="rank"]').textContent = state.sort === 'rank' ? '순위' : '규모 순위';
   $('#sort-note').innerHTML = '<span class="lines">' +
     '<span>규모 값을 찾지 못한 회사는 아래쪽에 선단 척수 순서로 둡니다.</span><span>선단 숫자는 기준 시점과 집계 방식이 회사마다 달라 대략적인 규모로 봐 주시기 바랍니다.</span><span>회사 이름이나 줄을 누르면 자세한 화면으로 이동합니다.</span></span>';
@@ -2489,11 +2521,11 @@ function setupBoard(){
 
 /* ---------- 라우팅 ---------- */
 function resetFilters(){
-  Object.assign(state, {kind:'all', fleet:'all', foreign:true, q:'', cadet:false, reserve:false, sort:'rank', more:0});
+  Object.assign(state, {kind:'all', fleet:'all', foreign:true, q:'', cadet:false, reserve:false, sort:'rank', rev:false, more:0});
   state.routes = new Set();
 }
 /* 선종을 옮길 때: 선종과 상관없는 조건(회사 구분, 국적, 실습생 선발, 예비역)은 두고 나머지만 비움 */
-function resetTypeOnly(){ state.more = 0; state.q = ''; state.fleet = 'all'; state.routes = new Set(); state.sort = 'rank'; }
+function resetTypeOnly(){ state.more = 0; state.q = ''; state.fleet = 'all'; state.routes = new Set(); state.sort = 'rank'; state.rev = false; }
 function setReadme(open){ $('#readme').hidden = !open; const b = $('#readme-toggle'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '접기' : '펼치기'; }
 
 function route(){
@@ -2663,11 +2695,14 @@ $('#f-pickall').addEventListener('click', () => {
 });
 $('#sort-seg').addEventListener('click', e => {
   const b = e.target.closest('button[data-sort]'); if (!b) return;
-  state.sort = b.dataset.sort; renderTable(currentType);
+  state.sort = b.dataset.sort; state.rev = false; renderTable(currentType);
 });
 document.querySelector('.reg thead').addEventListener('click', e => {
   const b = e.target.closest('.th-sort'); if (!b) return;
-  state.sort = b.dataset.sort; renderTable(currentType);
+  setRegSort(b.dataset.sort); renderTable(currentType);
+});
+$('#reg-sort-bar').addEventListener('change', e => {
+  const s = sortBarParse(e.target.value); state.sort = s ? s.k : 'rank'; state.rev = s ? s.rev : false; renderTable(currentType);
 });
 $('#hero-cta').addEventListener('click', () => {
   const sec = $('#v-home .types'); sec.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});

@@ -65,4 +65,42 @@ export default [
    await p.waitForSelector('#type-wage .sort-bar', {state:'attached'});
    assert(await p.$eval('#type-wage .sort-bar', e => getComputedStyle(e).display === 'none'), 'bar shown on PC');
  })},
+ {name:'reg-routes-3-step', fn: () => withPage({hash:'#type-container'}, async (p, errors) => {
+   const orig = await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co));
+   const rc = () => p.$$eval('#reg-body tr.row td.routes', t => t.map(td => td.querySelector('.none') ? null : td.textContent.split(',').length));
+   await p.click('.th-sort[data-sort="routes"]');
+   let v = await rc(); const nn = v.filter(x => x != null);
+   assert(isDesc(nn) && v.indexOf(null) === -1 || v.slice(v.indexOf(null)).every(x => x == null), 'desc '+v);
+   assert((await p.evaluate(() => location.hash)).includes('sort=routes') && !(await p.evaluate(() => location.hash)).includes('rev=1'), 'hash1');
+   await p.click('.th-sort[data-sort="routes"]');
+   v = await rc(); assert(isAsc(v.filter(x => x != null)), 'asc '+v);
+   assert(v.slice(v.indexOf(null) < 0 ? v.length : v.indexOf(null)).every(x => x == null), 'nil last '+v);
+   assert((await p.evaluate(() => location.hash)).includes('rev=1'), 'hash2');
+   assert(await p.$eval('th[data-col="routes"]', th => th.getAttribute('aria-sort')) === 'ascending', 'aria');
+   await p.click('.th-sort[data-sort="routes"]');
+   assert(JSON.stringify(await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co))) === JSON.stringify(orig), 'original');
+   assert(!(await p.evaluate(() => location.hash)).includes('sort='), 'hash3');
+   assert(errors.length === 0, errors.join('; '));
+ })},
+ {name:'reg-name-rev-url', fn: () => withPage({hash:'#type-container?sort=name&rev=1'}, async p => {
+   const names = await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co));
+   assert(names.every((v, i) => i === 0 || ko.compare(names[i-1], v) >= 0), JSON.stringify(names));
+   assert((await p.$eval('#sort-why', e => e.textContent)).includes('역순'), 'why');
+ })},
+ {name:'reg-rank-click-reverses', fn: () => withPage({hash:'#type-bulk'}, async p => {
+   const orig = await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co));
+   await p.click('.th-sort[data-sort="rank"]');
+   assert(JSON.stringify(await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co))) === JSON.stringify([...orig].reverse()), 'reversed');
+   await p.click('.th-sort[data-sort="rank"]');
+   assert(JSON.stringify(await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co))) === JSON.stringify(orig), 'back');
+ })},
+ {name:'reg-mobile-bar', fn: () => withPage({hash:'#type-container', width:390, height:844}, async p => {
+   await p.waitForSelector('#reg-sort-sel');
+   await p.selectOption('#reg-sort-sel', 'name');
+   const names = await p.$$eval('#reg-body tr.row', t => t.map(r => r.dataset.co));
+   assert(koAsc(names), JSON.stringify(names));
+   assert((await p.evaluate(() => location.hash)).includes('sort=name'), 'hash');
+   await p.click('#sort-seg [data-sort="rank"]');
+   assert(await p.$eval('#reg-sort-sel', s => s.value) === '', 'bar synced');
+ })},
 ];
