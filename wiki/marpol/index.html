@@ -15,11 +15,11 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="누구나 무엇이든. BYPASS">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}#app:empty~footer{visibility:hidden}</style>
 <title>MARPOL 학습 위키</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Gothic:wght@800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Gothic:wght@800&display=swap"></noscript>
 <style>
 /* Layout: sticky chart-room header, wiki body = sidebar index + article column; annex colors code every doc. */
 :root{
@@ -43,15 +43,9 @@
   --oil:#E3A55C; --oil-bg:#2A1F12; --sew:#5BC4AE; --sew-bg:#10261F; --gar:#9EA8F2; --gar-bg:#1A1D33; --ov:#A9B6C0; --ov-bg:#1B252C;
   --nls:#E59AD3; --nls-bg:#2A1526; --pkg:#D6D27E; --pkg-bg:#24230F; --code:#F29D8C; --code-bg:#2C1612; --air:#74C6E6; --air-bg:#0F2530; --bw:#86D08C; --bw-bg:#13261A; --etc:#CDBBA8; --etc-bg:#26201A;
   --ok:#6BD18A; --ok-bg:#12291A; --bad:#F2867E; --bad-bg:#2E1513; --warn:#E8BC5E; --warn-bg:#2B2210; --kr:#86BCE6; --kr-bg:#122230; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#0D1419; --surface:#141E25; --ink:#E3EAEE; --muted:#93A2AD; --rule:#25333D; --soft:#1A262E;
-  --navy:#0F2A3F; --navy-ink:#E3EAEE;
-  --oil:#E3A55C; --oil-bg:#2A1F12; --sew:#5BC4AE; --sew-bg:#10261F; --gar:#9EA8F2; --gar-bg:#1A1D33; --ov:#A9B6C0; --ov-bg:#1B252C;
-  --nls:#E59AD3; --nls-bg:#2A1526; --pkg:#D6D27E; --pkg-bg:#24230F; --code:#F29D8C; --code-bg:#2C1612; --air:#74C6E6; --air-bg:#0F2530; --bw:#86D08C; --bw-bg:#13261A; --etc:#CDBBA8; --etc-bg:#26201A;
-  --ok:#6BD18A; --ok-bg:#12291A; --bad:#F2867E; --bad-bg:#2E1513; --warn:#E8BC5E; --warn-bg:#2B2210; --kr:#86BCE6; --kr-bg:#122230; color-scheme:dark}
-
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px;scroll-padding-bottom:80px}
+@media (max-height:420px){header.top,.ljump{position:static!important}html{scroll-padding-top:8px}}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
 a{color:inherit}
@@ -91,7 +85,6 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--surface);padding:8px 14px;border-radius:7px;cursor:pointer;text-decoration:none;font-size:14.5px;font-weight:500}
 @media (hover:hover){.btn:hover{border-color:var(--muted)}}
 .btn.pri{background:var(--navy);color:var(--navy-ink);border-color:var(--navy);font-weight:700}
-:root[data-theme="dark"] .btn.pri{background:#2F6A98;border-color:#2F6A98}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.pri{background:#2F6A98;border-color:#2F6A98}}
 .btn.ghost{background:transparent}
 .btn.danger{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
@@ -179,7 +172,7 @@ aside.side h4:first-child{margin-top:0}
 aside.side a{display:flex;gap:8px;text-decoration:none;padding:4px 8px;border-radius:5px;color:var(--muted);line-height:1.45}
 aside.side a:hover{background:var(--soft);color:var(--ink)}
 aside.side a.on{background:var(--acbg);color:var(--ink);font-weight:600}
-aside.side a .r{font-family:var(--f-mono);font-size:11px;flex:none;width:64px;opacity:.8;padding-top:1px}
+aside.side a .r{font-family:var(--f-mono);font-size:11px;flex:none;width:64px;color:var(--muted);padding-top:1px}
 aside.side a.read::after{content:"✓";margin-left:auto;color:var(--ok);font-size:11px}
 
 article.doc{max-width:760px;min-width:0}
@@ -247,6 +240,8 @@ article.doc{max-width:760px;min-width:0}
 .qwrap{max-width:720px}
 .qbox{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:22px;margin-top:16px}
 .qmeta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.skip{position:fixed;left:8px;top:-60px;z-index:300;padding:10px 14px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);font:inherit;font-weight:600}.skip:focus{top:8px}
+#app:focus,#app h1:focus,.qtext:focus{outline:none}#app h1:focus-visible,.qtext:focus-visible{outline:2px solid var(--gar);outline-offset:4px;border-radius:4px}
 .qtext{font-size:17.5px;font-weight:600;margin:12px 0 16px;line-height:1.55}
 .opts{display:grid;gap:8px}
 .opt{text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:11px 14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;line-height:1.5}
@@ -272,7 +267,6 @@ article.doc{max-width:760px;min-width:0}
 .grid-nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .grid-nums button{width:40px;height:40px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);font-family:var(--f-mono);font-size:12px;cursor:pointer}
 .grid-nums button.done{background:var(--navy);color:var(--navy-ink);border-color:var(--navy);font-weight:600}
-:root[data-theme="dark"] .grid-nums button.done{background:#2B5A80;border-color:#2B5A80}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .grid-nums button.done{background:#2B5A80;border-color:#2B5A80}}
 .grid-nums button.cur{outline:2px solid var(--ink);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -307,7 +301,7 @@ article.doc{max-width:760px;min-width:0}
 .panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px;display:grid;gap:16px}
 .panel label.h{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
 select,input[type=number]{width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:7px;background:var(--paper)}
-input[type=range]{width:100%;accent-color:var(--navy)}
+input[type=range]{width:100%;accent-color:var(--navy);touch-action:pan-y}
 .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;flex-wrap:wrap}
 .seg button{flex:1;white-space:nowrap;padding:8px 10px;border:0;background:var(--paper);cursor:pointer;font-size:13.5px;border-right:1px solid var(--rule);min-width:80px}
 .seg button:last-child{border-right:0}
@@ -330,6 +324,7 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 .sea.nodist .mk{opacity:.3}.sea.nodist .ship{display:none}.dimd input[type=range]{opacity:.35;cursor:not-allowed}.dimd .dist>span{opacity:.35}.sea-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--muted)}.sea-cap{margin-top:6px;font-size:12px;color:var(--muted)}
 .sea .mk{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted);font-size:11px;color:var(--muted);padding-left:4px}
 .sea .ship{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--navy);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--navy);transition:left .2s}
+@media (prefers-color-scheme: dark){.sea .ship{background:var(--kr);box-shadow:0 0 0 1px var(--kr)}}
 
 footer{border-top:1px solid var(--rule);padding-block:20px;font-size:12.5px;color:var(--muted)}
 footer .ver-row{display:flex;justify-content:center;margin-top:12px}footer .ver-row .ver{opacity:1;color:var(--muted)}#nextQ{margin-left:auto}
@@ -484,7 +479,7 @@ header.top .ver{margin-left:auto;flex:none}
 .mk.I{color:var(--oil);border-color:var(--oil)} .mk.IV{color:var(--sew);border-color:var(--sew)} .mk.V{color:var(--gar);border-color:var(--gar)}
 .mk.I.on{background:var(--oil);color:var(--surface)} .mk.IV.on{background:var(--sew);color:var(--surface)} .mk.V.on{background:var(--gar);color:var(--surface)}
 .mk.off{border-style:dashed;background:transparent}
-.sa.dim{opacity:.28}
+.sa.dim{background:transparent;border-style:dashed}.sa.dim b{color:var(--muted);font-weight:500}.sa.dim .mk{color:var(--muted);border-color:var(--rule);background:transparent}
 .sa-land{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);letter-spacing:.2em}
 .sam-leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
 /* garbage rule table */
@@ -496,7 +491,7 @@ header.top .ver{margin-left:auto;flex:none}
 .gt td.w{background:var(--soft);font-weight:600}
 .gt td.w small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
 .gt td.k{text-align:center;font-weight:700}
-.gt td.k small{display:block;font-weight:400;font-size:11px;opacity:.85;margin-top:2px}
+.gt td.k small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
 .gt .k-ok{background:var(--ok-bg);color:var(--ok)}
 .gt .k-3{background:var(--sew-bg);color:var(--sew)}
 .gt .k-12{background:var(--gar-bg);color:var(--gar)}
@@ -578,6 +573,7 @@ header.top .ver{margin-left:auto;flex:none}
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<button type="button" class="skip" onclick="(document.querySelector('#app h1')||document.getElementById('app')).focus()">본문으로 건너뛰기</button>
 
 <header class="top">
   <div class="wrap">
@@ -590,11 +586,11 @@ header.top .ver{margin-left:auto;flex:none}
       <a href="#exam" data-r="exam" class="star">★ 시험 모드</a>
       <a href="#wrong" data-r="wrong">오답 노트</a>
     </nav>
-    <button class="ver" type="button" aria-label="버전 2.10.0">v2.10.0</button>
+    <button class="ver" type="button" aria-label="버전 2.11.0">v2.11.0</button>
     <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
   </div>
 </header>
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app" tabindex="-1"></main>
 <nav class="tabbar" id="tabbar" aria-label="주요 메뉴">
   <a href="#home" data-r="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>홈</span></a>
   <a href="#list" data-r="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14"/></svg><span>목록</span></a>
@@ -602,7 +598,7 @@ header.top .ver{margin-left:auto;flex:none}
   <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>시험</span></a>
   <a href="#wrong" data-r="wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>오답</span></a>
 </nav>
-<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.10.0">v2.10.0</button></div></div></footer>
+<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.0">v2.11.0</button></div></div></footer>
 
 <script>
 /* ================= DATA ================= */
@@ -3657,7 +3653,7 @@ function vDoc(id){
 /* ---------- practice quiz ---------- */
 let P=null;
 function vQuiz(){
-  const ch=(k,l,n,on,cls="")=>`<button class="chip${on?" on":""}${cls}" data-k="${k}">${l} <span class="mono" style="opacity:.6">${n}</span></button>`;
+  const ch=(k,l,n,on,cls="")=>`<button class="chip${on?" on":""}${cls}" data-k="${k}">${l} <span class="mono" style="color:var(--muted)">${n}</span></button>`;
   app.innerHTML = `<div class="qwrap"><h1 class="disp" style="font-size:32px">무작위 퀴즈</h1>
   <p class="muted">한 문제씩 풀고 바로 해설을 확인합니다. 틀린 문제는 오답 노트에 저장됩니다.</p>
   <details class="scopebox" id="scopeBox"><summary><span>범위</span> <b id="scopeLbl">기말 전체</b> <span class="mono" id="scopeN">${QF.length}</span><span class="fold-ic" aria-hidden="true"></span></summary><div id="scope"><div class="chips">${ch("fin","기말 전체",QF.length,true)}${FIN_KEYS.map(a=>ch(a,aLabel(a),QF.filter(q=>q.annex===a).length,false)).join("")}</div>
@@ -3686,7 +3682,7 @@ function renderQ(){
   }
   const q=P.list[P.i], order=q.c.length===2&&q.c[0]==="O"?[0,1]:shuffle(q.c.map((_,i)=>i)), d=docById(q.doc);
   area.innerHTML=`<div class="qbox c${q.annex}"><div class="qmeta"><span>${q.mid?`<span class="tag tmid">중간 예상 ${q.n}번</span> `:q.ex==="mid"?`<span class="tag tmid">중간 범위</span> `:""}${tagHtml(q.annex)} <span style="margin-left:6px">${d.title}</span></span><span>${P.i+1}번째 문제 · 맞힘 <b id="pRight">${P.right}</b>/<span id="pDone">${P.i}</span>${P.list.length<=50?` · 전체 ${P.list.length}`:""}</span></div>
-    <div class="qtext">${q.q}</div><div class="opts">${order.map((oi,k)=>`<button class="opt" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
+    <div class="qtext" tabindex="-1">${q.q}</div><div class="opts">${order.map((oi,k)=>`<button class="opt" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
     <div id="exp" aria-live="polite"></div><div class="qnav"><span class="kbd-hint">키보드: ${q.c.length===2&&q.c[0]==="O"?"O · X":"1~"+q.c.length} 선택 · Enter 다음</span><button class="btn pri" id="nextQ" hidden>다음 문제 →</button></div></div>`;
   area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const o=+b.dataset.o, ok=o===q.a;
@@ -3698,7 +3694,7 @@ function renderQ(){
     const n=document.getElementById("nextQ"); n.hidden=false; n.textContent=P.i+1>=P.list.length?"결과 보기":"다음 문제 →"; n.focus({preventScroll:true});
     {const tb=document.getElementById("tabbar"), cover=(tb&&getComputedStyle(tb).display!=="none"?tb.offsetHeight:0)+56, r=n.getBoundingClientRect(), lim=innerHeight-cover;
      if(r.bottom>lim) window.scrollBy({top:r.bottom-lim+8,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
-    n.onclick=()=>{P.i++;renderQ()};
+    n.onclick=()=>{P.i++;renderQ();app.querySelector(".qtext")?.focus({preventScroll:true})};
   });
 }
 
@@ -3715,7 +3711,7 @@ function vExam(){
   <div class="exseg" role="tablist" aria-label="시험 종류"><button type="button" role="tab" data-p="mcq" aria-selected="${exPane==="mcq"}">객관식</button><button type="button" role="tab" data-p="ess" aria-selected="${exPane==="ess"}">서술형</button></div>
   <div class="qbox setup" data-pane="mcq"${exPane==="mcq"?"":" hidden"}>
     <details class="scopebox" id="exScopeBox"><summary><span>범위</span> <b id="exScopeLbl">기말 전체</b> <span class="mono" id="exScopeN">${QF.length}문제</span><span class="fold-ic" aria-hidden="true"></span></summary><div class="chips" id="exScope">${ch("fin","기말 전체",true)}${FIN_KEYS.map(a=>ch(a,aLabel(a),false)).join("")}</div></details>
-    <div><label class="h">문항 수</label><div class="chips" id="exN">${[10,20,30].map((n,i)=>`<button class="chip${i===1?" on":""}" data-n="${n}">${n}문항</button>`).join("")}</div></div>
+    <div><span class="h" id="exNL">문항 수</span><div class="chips" id="exN" role="group" aria-labelledby="exNL">${[10,20,30].map((n,i)=>`<button class="chip${i===1?" on":""}" data-n="${n}">${n}문항</button>`).join("")}</div></div>
     <div><button class="btn pri" id="exGo">시험 시작</button></div>
   </div>
   <div class="qbox mid-card" data-pane="ess"${exPane==="ess"?"":" hidden"}>
@@ -3737,7 +3733,7 @@ function vExam(){
     <div style="margin-top:14px"><button class="btn pri" id="midGo">서술형 시험 시작</button></div>
   </div>
   <div class="qbox setup" style="margin-top:14px">
-    <div><label class="h">중간 범위 객관식</label><div class="chips" id="exScopeM">${ch("mall","중간 범위 전체",false)}${ch("mOV","총론",false)}${ch("mI","Annex I",false)}</div></div>
+    <div><span class="h" id="exSML">중간 범위 객관식</span><div class="chips" id="exScopeM" role="group" aria-labelledby="exSML">${ch("mall","중간 범위 전체",false)}${ch("mOV","총론",false)}${ch("mI","Annex I",false)}</div></div>
     <p class="muted" style="font-size:13px;margin:0">범위를 고르고 위의 문항 수로 '시험 시작'을 누르면 중간 범위 객관식 시험이 됩니다.</p>
   </div></div></details></div>`;
   const sg=app.querySelector(".exseg"), setPane=b=>{exPane=b.dataset.p;sg.querySelectorAll("button").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1});app.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==exPane)};
@@ -3767,27 +3763,28 @@ function renderExam(){
   <details class="exnums" id="exNums"${window._numsOpen??!matchMedia("(max-width:640px)").matches?" open":""}><summary>번호판 보기</summary>
   <div class="grid-nums" id="nums">${E.list.map((_,k)=>`<button class="${E.ans[k]!==null?"done":""}${k===E.i?" cur":""}" data-k="${k}" aria-label="${k+1}번${E.ans[k]!==null?" (답함)":""}"${k===E.i?' aria-current="step"':""}>${k+1}</button>`).join("")}</div></details>
   <div class="qbox c${q.annex}"><div class="qmeta"><span>${tagHtml(q.annex)}</span></div>
-  <div class="qtext">${q.q}</div><div class="opts">${q.order.map((oi,k)=>`<button class="opt${E.ans[E.i]===oi?" sel":""}" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
+  <div class="qtext" tabindex="-1">${q.q}</div><div class="opts">${q.order.map((oi,k)=>`<button class="opt${E.ans[E.i]===oi?" sel":""}" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
   <div class="qnav"><button class="btn" id="pv" ${E.i?"":"disabled"}>← 이전</button><span class="kbd-hint">키보드: 숫자·O·X 선택 · ← →</span>
   ${E.i<E.list.length-1?`<button class="btn pri" id="nx">다음 →</button>`:""}</div></div>
   <div class="qnav" style="margin-top:20px">${E.qconfirm?`<span class="confirm" role="alertdialog" aria-label="확인">푼 답 ${quitMsg(answered)}</span>`:`<button class="btn ghost" id="quit">시험 그만두기</button>`}
   <span id="subArea">${E.qconfirm?"":E.confirm?`<span class="confirm" role="alertdialog" aria-label="확인">${answered<E.list.length?`안 푼 문제 ${E.list.length-answered}개는 0점 처리됩니다(오답 노트에는 넣지 않음).`:"제출할까요?"} <button class="btn pri" id="subYes">채점하기</button><button class="btn" id="subNo">취소</button></span>`:`<button class="btn pri" id="sub">채점하기</button>`}</span></div></div>`;
   const tick=()=>{const el=document.getElementById("tm");if(!el)return;const s=clk(E);saveE();el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};tick();
   clearInterval(window._tm);window._tm=setInterval(tick,1000);
-  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{E.ans[E.i]=+b.dataset.o; const at=E.i; renderExam(); clearTimeout(window._adv);
-    if(at<E.list.length-1) window._adv=setTimeout(()=>{if(E&&!E.submitted&&!E.confirm&&!E.qconfirm&&E.i===at&&document.getElementById("nums")){E.i++;renderExam();exSay(`${E.i+1}번 문제`)}},380)});
-  document.getElementById("nums").onclick=e=>{const b=e.target.closest("button");if(!b)return;clearTimeout(window._adv);E.i=+b.dataset.k;if(matchMedia("(max-width:640px)").matches)window._numsOpen=false;renderExam();exSay(`${E.i+1}번 문제`)};
-  document.getElementById("pv").onclick=()=>{clearTimeout(window._adv);E.i--;renderExam();exSay(`${E.i+1}번 문제`)};
-  const nx=document.getElementById("nx"); if(nx) nx.onclick=()=>{clearTimeout(window._adv);E.i++;renderExam();exSay(`${E.i+1}번 문제`)};
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{E.ans[E.i]=+b.dataset.o; const at=E.i, o=b.dataset.o; renderExam(); app.querySelector(`.opt[data-o="${o}"]`)?.focus({preventScroll:true}); clearTimeout(window._adv);
+    if(at<E.list.length-1) window._adv=setTimeout(()=>{if(E&&!E.submitted&&!E.confirm&&!E.qconfirm&&E.i===at&&document.getElementById("nums")){E.i++;renderExam();exQ();exSay(`${E.i+1}번 문제`)}},380)});
+  document.getElementById("nums").onclick=e=>{const b=e.target.closest("button");if(!b)return;clearTimeout(window._adv);E.i=+b.dataset.k;if(matchMedia("(max-width:640px)").matches)window._numsOpen=false;renderExam();exQ();exSay(`${E.i+1}번 문제`)};
+  document.getElementById("pv").onclick=()=>{clearTimeout(window._adv);E.i--;renderExam();exQ();exSay(`${E.i+1}번 문제`)};
+  const nx=document.getElementById("nx"); if(nx) nx.onclick=()=>{clearTimeout(window._adv);E.i++;renderExam();exQ();exSay(`${E.i+1}번 문제`)};
   const quitNow=()=>{E=null;saveE();clearInterval(window._tm);vExam()};
   const qb=document.getElementById("quit"); if(qb) qb.onclick=()=>{if(!answered)return quitNow();E.qconfirm=true;E.confirm=false;renderExam();document.getElementById("qNo").focus({preventScroll:true});cfView()};
   {const xn=document.getElementById("exNums"); if(xn) xn.addEventListener("toggle",()=>{if(matchMedia("(max-width:640px)").matches)window._numsOpen=xn.open});}
   const qy=document.getElementById("qYes"); if(qy) qy.onclick=quitNow;
-  const qn=document.getElementById("qNo"); if(qn) qn.onclick=()=>{E.qconfirm=false;renderExam()};
-  const sub=document.getElementById("sub"); if(sub) sub.onclick=()=>{E.confirm=true;renderExam();cfView()};
+  const qn=document.getElementById("qNo"); if(qn) qn.onclick=()=>{E.qconfirm=false;renderExam();document.getElementById("quit")?.focus({preventScroll:true})};
+  const sub=document.getElementById("sub"); if(sub) sub.onclick=()=>{E.confirm=true;renderExam();document.getElementById("subNo")?.focus({preventScroll:true});cfView()};
   const sy=document.getElementById("subYes"); if(sy) sy.onclick=gradeExam;
-  const sn=document.getElementById("subNo"); if(sn) sn.onclick=()=>{E.confirm=false;renderExam()};
+  const sn=document.getElementById("subNo"); if(sn) sn.onclick=()=>{E.confirm=false;renderExam();document.getElementById("sub")?.focus({preventScroll:true})};
 }
+const exQ=()=>app.querySelector(".qtext")?.focus({preventScroll:true});
 function gradeExam(){
   document.body.classList.remove("exam-run"); clearInterval(window._tm); clk(E); E.submitted=true; E.qconfirm=false; saveE();
   let right=0; E.list.forEach((q,k)=>{if(E.ans[k]===q.a){right++; if(wrongSet.has(q.id))wrongSet.delete(q.id)} else if(E.ans[k]!==null){wrongSet.delete(q.id);wrongSet.add(q.id);wrongAns[q.id]=E.ans[k]}}); saveWrong();
@@ -3844,7 +3841,7 @@ function renderEssay(){
   <div class="ess-bar" id="ebar"><span class="ess-timer" id="etm"></span><span class="ess-cnt" id="ecnt"></span><span class="ess-save" id="esave" aria-live="polite"></span></div>
   <p class="muted" style="font-size:13.5px;margin:6px 0 0">문항당 ${qPts(ES.qs[0])}점. 답안은 쓰는 대로 이 브라우저에 저장되어, 새로고침하거나 창을 닫았다가 와도 이어서 쓸 수 있습니다. 창을 닫아 둔 동안에는 시간이 멈춥니다. 채점은 항목마다 정해진 핵심어가 답안에 들어 있는지로 합니다.</p>
   ${ES.qs.map((q,i)=>`<div class="qbox"><div class="qmeta"><span>${essTag(q)}</span><span>${qPts(q)}점</span></div>
-   <div class="qtext">${i+1}. ${q.q}</div><textarea class="ess-ta" id="ea${i}" rows="7" placeholder="답안을 입력하세요">${esc(ES.ans[i])}</textarea></div>`).join("")}
+   <div class="qtext" id="eqt${i}">${i+1}. ${q.q}</div><textarea class="ess-ta" id="ea${i}" rows="7" aria-labelledby="eqt${i}" placeholder="답안을 입력하세요">${esc(ES.ans[i])}</textarea></div>`).join("")}
   <div class="qnav" style="margin-top:18px">${ES.qconfirm?`<span class="confirm" role="alertdialog" aria-label="확인">작성한 답안 ${quitMsg(ES.ans.filter(a=>a.trim()).length)}</span>`:`<button class="btn ghost" id="eQuit">시험 그만두기</button>`}
   <span>${ES.qconfirm?"":ES.confirm?`<span class="confirm" role="alertdialog" aria-label="확인">${ES.ans.filter(a=>!a.trim()).length?`빈 답안 ${ES.ans.filter(a=>!a.trim()).length}개가 있습니다. 제출할까요?`:"제출할까요?"} <button class="btn pri" id="eYes">채점하기</button><button class="btn" id="eNo">취소</button></span>`:`<button class="btn pri" id="eSub">채점하기</button>`}</span></div></div>`;
   ES.qs.forEach((_,i)=>{const t=document.getElementById("ea"+i);t.oninput=()=>{ES.ans[i]=t.value;eCnt();const sv=document.getElementById("esave");if(sv){sv.textContent="저장 중…";sv.className="ess-save"}clearTimeout(window._esv);window._esv=setTimeout(()=>{const ok=saveES(),el=document.getElementById("esave");if(!el)return;const d=new Date();el.textContent=ok?`저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"저장 안 됨: 이 브라우저가 저장을 막고 있습니다";el.className="ess-save "+(ok?"ok":"bad")},300)}});
@@ -3975,18 +3972,19 @@ function vCheck(){
   <div class="checker">
     <div class="panel">
       <div><label class="h" for="cItem">무엇을 버리나요?</label><select id="cItem">${["Annex I","Annex IV","Annex V"].map(g=>`<optgroup label="${g}">${ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.k}">${i.l}</option>`).join("")}</optgroup>`).join("")}</select></div>
-      <div><label class="h">해역</label><div class="seg" id="cArea"><button data-v="gen">일반 해역</button><button data-v="sa">특별해역</button><button data-v="ant">남극해역</button></div></div>
+      <div><span class="h" id="cAreaL">해역</span><div class="seg" id="cArea" role="group" aria-labelledby="cAreaL"><button type="button" data-v="gen">일반 해역</button><button type="button" data-v="sa">특별해역</button><button type="button" data-v="ant">남극해역</button></div></div>
       <div><label class="h" for="cDist">가장 가까운 육지(영해기선)로부터 거리</label><input type="range" id="cDist" min="0" max="30" step="0.5"><div class="dist"><span>0</span><b id="cDistV"></b><span>30해리</span></div></div>
       <div><label class="h" for="cSpeed">선속</label><input type="range" id="cSpeed" min="0" max="20" step="1"><div class="dist"><span>정지</span><b id="cSpeedV"></b><span>20노트</span></div></div>
       <div id="cExtra" style="display:grid;gap:10px"></div>
     </div>
-    <div><div id="verdict"></div></div>
+    <div><div id="verdict"></div><p class="sr-only" role="status" id="vSay"></p></div>
   </div>
   <button class="vmini" id="vmini" hidden></button>`;
   const sel=document.getElementById("cItem"), dist=document.getElementById("cDist"), sp=document.getElementById("cSpeed");
   sel.value=C.item; dist.value=C.dist; sp.value=C.speed;
   const upd=()=>{
     document.querySelectorAll("#cArea button").forEach(b=>b.classList.toggle("on",b.dataset.v===C.area));
+    dist.setAttribute("aria-valuetext",C.dist+"해리"); sp.setAttribute("aria-valuetext",C.speed?C.speed+"노트, 항행 중":"정지 또는 정박");
     const nd=NODIST.has(C.item); dist.disabled=nd; dist.parentElement.classList.toggle("dimd",nd);
     document.getElementById("cDistV").textContent=nd?"이 항목은 거리와 상관없음":C.dist+"해리";
     document.getElementById("cSpeedV").textContent=C.speed?C.speed+"노트 (항행 중)":"정지 / 정박";
@@ -4000,6 +3998,7 @@ function vCheck(){
     const b3=document.getElementById("xPorts"); if(b3) b3.onchange=()=>{C.saPorts=b3.checked;upd()};
     const r=judge(), cls=r.v==="배출 가능"?"ok":r.v==="배출 금지"?"no":"cd";
     const x=Math.min(C.dist,30)/30*92+8;
+    {const vs=document.getElementById("vSay"),say=`${it.l}: ${r.v}`; clearTimeout(window._vs); window._vs=setTimeout(()=>{if(vs&&vs.textContent!==say)vs.textContent=say},500)}
     document.getElementById("verdict").innerHTML=`<div class="verdict ${cls}"><div class="eyebrow">${it.g} · ${it.l}</div><div class="v">${r.v}</div><ul>${r.why.map(w=>`<li>${w}</li>`).join("")}</ul>
       <div class="sea${NODIST.has(C.item)?" nodist":""}" aria-hidden="true"><div class="land">육지</div><div class="mk" style="left:${3/30*92+8}%">3해리</div><div class="mk" style="left:${12/30*92+8}%">12해리</div><div class="ship" style="left:${x}%"></div></div>
       <div class="sea-cap">${NODIST.has(C.item)?"<b>이 항목은 거리 조건이 없습니다.</b> 거리와 상관없이 위 판정이 적용됩니다.":`● 내 배 위치: 육지에서 ${C.dist}해리 · 점선은 3·12해리 기준선`}</div>
@@ -4014,6 +4013,12 @@ function vCheck(){
   sel.onchange=()=>{C.item=sel.value;upd()};
   dist.oninput=()=>{C.dist=+dist.value;upd()};
   sp.oninput=()=>{C.speed=+sp.value;upd()};
+  /* 터치로 세로 스크롤하다 슬라이더 값이 바뀌면 되돌림 */
+  [[dist,"dist"],[sp,"speed"]].forEach(([el,key])=>{let v0=null,y0=0,x0=0,moved=false;
+    el.addEventListener("touchstart",e=>{v0=el.value;y0=e.touches[0].clientY;x0=e.touches[0].clientX;moved=false},{passive:true});
+    el.addEventListener("touchmove",e=>{const t=e.touches[0];if(!moved&&Math.abs(t.clientY-y0)>8&&Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0))moved=true},{passive:true});
+    el.addEventListener("touchend",()=>{if(moved&&v0!==null&&el.value!==v0){el.value=v0;C[key]=+v0;upd()}v0=null});
+    el.addEventListener("touchcancel",()=>{if(v0!==null&&el.value!==v0){el.value=v0;C[key]=+v0;upd()}v0=null})});
   document.getElementById("cArea").onclick=e=>{const b=e.target.closest("button");if(!b)return;C.area=b.dataset.v;upd()};
   upd();
 }
@@ -4023,6 +4028,7 @@ document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
   if(document.querySelector(".egg")) return;
+  if(e.key==="Escape"&&E&&!E.submitted&&(E.confirm||E.qconfirm)&&document.getElementById("nums")){e.preventDefault();document.getElementById(E.confirm?"subNo":"qNo")?.click();return}
   const opts=[...app.querySelectorAll(".opts .opt")]; if(!opts.length) return;
   const k=e.key.toLowerCase(); let idx=-1;
   if(/^[1-9]$/.test(k)) idx=+k-1;
@@ -4030,13 +4036,15 @@ document.addEventListener("keydown",e=>{
   else if(k==="x") idx=opts.findIndex(o=>o.querySelector("i")?.textContent==="X");
   if(idx>=0&&opts[idx]&&!opts[idx].disabled){e.preventDefault();opts[idx].click();return}
   const inExam=!!document.getElementById("nums");
+  if(k==="enter"&&t&&t.closest&&t.closest("a,button,summary,[role=tab],[tabindex]")) return;
   if(k==="enter"||k==="arrowright"){const nx=document.getElementById(inExam?"nx":"nextQ"); if(nx&&!nx.hidden){e.preventDefault();nx.click()}}
   else if(k==="arrowleft"&&inExam){const pv=document.getElementById("pv"); if(pv&&!pv.disabled){e.preventDefault();pv.click()}}
 });
 
 /* ================= EASTER EGG ================= */
-const VERSION="2.10.0";
+const VERSION="2.11.0";
 const PATCH=[
+ ["2.11.0","2026-12-11",["키보드로 시험·퀴즈를 풀 때 Enter가 무엇을 누르든 '다음 문제'로 넘어가던 문제 수정: 보기·버튼·링크 위에서는 그 항목이 눌림","답을 고르거나 문제가 바뀌면 포커스가 그 자리에 남고, 화면을 옮기면 탭 제목이 바뀜. '본문으로 건너뛰기' 버튼, 채점 확인 창은 Esc로 닫힘","화면 읽기 프로그램용: 범위·문항 수·해역 칩의 선택 상태, 판정기 거리·선속 단위와 판정 결과 알림, 서술형 답안 칸과 문제 연결","흐리게 보이던 글자(문서 옆 규칙 번호, 퀴즈 범위 숫자, 폐기물 표 보조 글자, 특별해역 지도의 해당 없는 해역)를 또렷하게, 다크 모드 판정기 배 위치 점을 밝게","글꼴 굵기를 줄이고 글꼴을 받는 동안에도 화면이 먼저 보이게, 느린 회선에서 하단 안내문이 튀던 문제 수정","판정기 슬라이더 위를 세로로 밀어 스크롤해도 값이 바뀌지 않게, 키보드 이동 때 위아래 고정 막대가 포커스를 가리지 않게"]],
  ["2.10.0","2026-12-10",["일부만 풀고 채점하면 '전체 기준' 점수와 '푼 문제 기준' 점수를 같은 크기로 나란히 보여 줌","휴대폰에서 영역별 막대 길이를 모두 같게 맞추고 숫자는 막대 아래로 (2.9.0에서 막대 길이가 줄마다 달라지던 문제 수정)","배출 판정기에서 거리 조건이 없는 항목은 거리 슬라이더를 잠그고 배 위치 점을 숨김","문서 제목·홈 접힘 제목에 남아 있던 '부속서 Ⅳ' 같은 표기를 Annex IV로 통일","결과 카드의 '안 푼 영역'·'문제 번호로 보기' 간격을 맞춤"]],
  ["2.9.0","2026-12-10",["부속서 표기를 Annex I~VI로 바꿔 어느 화면에서나 같은 모양으로 보이게 함 (2.8.0에서 화면마다 다르게 보이던 문제 수정)","일부만 풀고 채점하면 '푼 8문제 중 5개 맞음'을 함께 보여 주고, 하나도 안 푼 영역은 한 줄로 접음","시험 중 제목과 진행 정보(번호·답한 수·시간)를 한 줄로 합쳐 문제가 더 위에 보이게","오답 노트에서 기말·중간을 골라 둔 채 비우면 그 범위만 지울지 전체를 지울지 고를 수 있음","서술형 문항 점수를 잘함(초록)·보통(노랑)·부족(빨강)으로 구분, 결과 막대 바탕과 하단 버전 글씨를 더 또렷하게","배출 판정기에서 거리 조건 없음 안내가 기준선 글자를 가리지 않게, 퀴즈 '다음 문제' 버튼을 오른쪽으로"]],
  ["2.8.0","2026-12-10",["시험 결과에서 안 푼 문제를 틀린 것처럼 보이던 문제 수정: 영역마다 맞음(초록)·틀림(빨강)·안 풂을 따로 보여 주고 틀린 문제가 많은 영역부터","퀴즈 위쪽 표시를 '3번째 문제 · 맞힘 2/3'처럼 알아보기 쉽게","배출 판정기 그림에 육지·3해리·12해리와 내 배 위치를 적고, 거리와 상관없는 항목은 흐리게. 휴대폰 아래 요약 막대가 판정 제목을 가리지 않게","휴대폰 시험 화면의 번호판을 한 줄로 접어 문제가 바로 보이게","부속서 이름을 'Annex I' 표기로 맞추고 규칙 번호 글꼴 정리, 다크 모드의 주요 버튼을 더 또렷하게"]],
@@ -4085,12 +4093,18 @@ function route(){
   clearInterval(window._tm);
   const base=h.startsWith("d-")?"list":h==="quiz-run"?"quiz":h;
   document.querySelectorAll("#nav a,#tabbar a").forEach(a=>{const on=a.dataset.r===base;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  if(h.startsWith("d-")) return vDoc(h.slice(2));
+  if(h.startsWith("d-")){vDoc(h.slice(2));return setTitle()}
   if(h==="quiz-run"){ if(P&&document.getElementById("qarea")) return; return vQuiz(); }
   ({home:vHome,list:vList,quiz:vQuiz,exam:vExam,wrong:()=>vWrong(),check:vCheck}[h]||vHome)();
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); setTitle();
 }
+function setTitle(focus=window._routed){const h1=app.querySelector("h1"); const t=h1?h1.textContent.replace(/^★\s*/,"").trim():"";
+  document.title=t&&t!=="MARPOL 학습 위키"?`${t} · MARPOL 학습 위키`:"MARPOL 학습 위키";
+  if(focus&&h1){h1.tabIndex=-1;h1.focus({preventScroll:true})} window._routed=true}
 window.addEventListener("hashchange",route);
+/* 선택 칩의 상태를 화면 읽기 프로그램에 전달 */
+const syncPressed=()=>{document.querySelectorAll(".chips,.sam-f,.seg,#areaChips").forEach(g=>{if(g.closest(".ljump"))return;const bs=[...g.querySelectorAll(":scope>button.chip:not([role]),:scope>button:not([role]):not(.chip)")];if(!bs.some(b=>b.classList.contains("on")))return;bs.forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("on")))})};
+new MutationObserver(()=>{if(!window._sp){window._sp=1;queueMicrotask(()=>{window._sp=0;syncPressed()})}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 document.addEventListener("click",e=>{const a=e.target.closest("#nav a,#tabbar a");if(!a||a.getAttribute("href")!==location.hash)return;e.preventDefault();
   if(a.dataset.r==="exam"){if(E&&E.submitted)E=null;if(ES&&ES.done)ES=null}
   if(a.dataset.r==="quiz")P=null;
