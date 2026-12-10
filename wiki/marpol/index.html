@@ -35,7 +35,7 @@
   --kr:#1F5E8C; --kr-bg:#E8F0F7;
   --f-disp:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-mono:"IBM Plex Mono","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#0D1419; --surface:#141E25; --ink:#E3EAEE; --muted:#93A2AD; --rule:#25333D; --soft:#1A262E;
@@ -77,7 +77,7 @@ main{padding-block:28px 64px}
 /* type */
 h1,h2,h3{text-wrap:balance;margin:0}
 .disp{font-family:var(--f-disp);font-weight:800;letter-spacing:-.01em}
-.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--muted)}
 .muted{color:var(--muted)}
 .mono{font-family:var(--f-mono)}
 
@@ -131,6 +131,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .acard .num{font-family:var(--f-disp);font-size:26px;font-weight:800;color:var(--ac);line-height:1}
 .acard h3{font-size:16.5px;font-weight:600}
 .acard p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6}
+.acard .stats .wr{color:var(--bad);font-weight:600}.midsec .mid-wr{color:var(--bad)}
 .acard .stats{display:flex;gap:14px;font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-top:auto;padding-top:6px;border-top:1px dashed var(--rule)}
 .bar{height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ac)}
@@ -187,7 +188,7 @@ article.doc{max-width:760px;min-width:0}
 .doc-head h1{font-size:clamp(26px,4vw,36px);line-height:1.25}
 .doc-head .en{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
 .summary{margin:20px 0 6px;padding:14px 16px;background:var(--acbg);border-radius:7px;font-size:15px}
-.summary h2{margin:0;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:var(--ac);display:block;margin-bottom:2px}
+.summary h2{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--ac);display:block;margin-bottom:2px}
 .body{font-size:15.5px}
 .body h3{font-size:18px;margin:28px 0 8px;font-weight:700}
 .body p{margin:10px 0;max-width:40em}
@@ -201,7 +202,7 @@ article.doc{max-width:760px;min-width:0}
 .body .note{border-left:3px solid var(--warn);background:var(--warn-bg);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14px;margin:14px 0}
 .body .note b{color:var(--warn)}
 .body .krcon{border-left:3px solid var(--kr);background:var(--kr-bg);padding:10px 14px 12px;border-radius:0 6px 6px 0;font-size:14px;margin:14px 0}
-.body .krcon > b:first-child{display:block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;color:var(--kr);margin-bottom:4px}
+.body .krcon > b:first-child{display:block;font-size:12.5px;letter-spacing:.02em;color:var(--kr);margin-bottom:4px}
 .body .krcon ul{margin:4px 0 0}
 .body .krcon p{margin:4px 0}
 .body .key{border-left:3px solid var(--ac);padding:2px 0 2px 14px;margin:14px 0}
@@ -218,7 +219,7 @@ article.doc{max-width:760px;min-width:0}
 .body .steps li{counter-increment:s;padding-left:34px;position:relative;margin:8px 0}
 .body .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--acbg);color:var(--ac);font-family:var(--f-mono);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .points{margin:24px 0 0;padding:16px 18px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
-.points h4{margin:0 0 8px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;color:var(--ac)}
+.points h4{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ac)}
 .points ul{margin:0;padding-left:1.2em}
 .points li{margin:3px 0;font-size:14.5px}
 .src{margin-top:18px;font-size:12.5px;color:var(--muted);font-family:var(--f-mono);line-height:1.7}
@@ -231,7 +232,8 @@ article.doc{max-width:760px;min-width:0}
 
 /* list */
 .search{width:100%;max-width:420px;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--surface)}
-.lgroup{margin-top:26px}
+.lgroup{margin-top:26px;scroll-margin-top:118px}#midList{scroll-margin-top:118px}
+.ljump{position:sticky;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:4;background:var(--paper);padding:10px 0;margin-top:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ljump::-webkit-scrollbar{display:none}.ljump .chip{flex:none;text-decoration:none;color:var(--ink)}
 .lgroup h2{font-size:16px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .litem{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:11px 4px;border-bottom:1px solid var(--rule);text-decoration:none}
 @media (hover:hover){.litem:hover{background:var(--surface)}}
@@ -244,11 +246,12 @@ article.doc{max-width:760px;min-width:0}
 /* quiz */
 .qwrap{max-width:720px}
 .qbox{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:22px;margin-top:16px}
-.qmeta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.qmeta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .qtext{font-size:17.5px;font-weight:600;margin:12px 0 16px;line-height:1.55}
 .opts{display:grid;gap:8px}
 .opt{text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:11px 14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;line-height:1.5}
 @media (hover:hover){.opt:hover:not([disabled]){border-color:var(--muted)}}
+.opt i.ox{font-family:var(--f-body);font-weight:700;font-size:14px}
 .opt i{font-style:normal;font-family:var(--f-mono);font-size:12px;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;margin-top:1px}
 .opt.sel,.opt.sel:hover{border-color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
 .opt.sel i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -274,6 +277,7 @@ article.doc{max-width:760px;min-width:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grid-nums button.r{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
 .grid-nums button.w{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.grid-nums button.r::after{content:"✓";font-size:9px;margin-left:1px}.grid-nums button.w::after{content:"✗";font-size:9px;margin-left:1px}
 .grid-nums button.u{background:transparent;border-style:dashed;border-color:var(--muted);color:var(--muted)}
 .tally{margin:8px 0 0;font-size:14px;font-weight:600}.tally .c{color:var(--ok)}.tally .y{color:var(--bad)}
 .setup{display:grid;gap:16px}
@@ -299,7 +303,7 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 .seg button.on{background:var(--ink);color:var(--paper);font-weight:600}
 .cb{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
 .cb input{margin-top:5px;accent-color:var(--navy)}
-.dist{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.dist{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .dist b{color:var(--ink);font-size:16px}
 .verdict{border-radius:10px;padding:20px;border:1px solid var(--rule);background:var(--surface)}
 .verdict .v{font-family:var(--f-disp);font-size:30px;font-weight:800;line-height:1.2}
@@ -307,7 +311,7 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 .verdict.no{border-color:var(--bad)} .verdict.no .v{color:var(--bad)}
 .verdict.cd{border-color:var(--warn)} .verdict.cd .v{color:var(--warn)}
 .verdict ul{margin:10px 0 0;padding-left:1.2em;font-size:14.5px}
-.verdict .eyebrow{text-transform:none;letter-spacing:.04em}
+.verdict .eyebrow{font-size:13.5px}
 .verdict .ref{margin-top:12px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .sea{margin-top:14px;position:relative;height:46px;border-radius:6px;overflow:hidden;border:1px solid var(--rule);background:linear-gradient(90deg,var(--soft),var(--surface))}
 .sea .land{position:absolute;left:0;top:0;bottom:0;width:8%;background:var(--muted);opacity:.35}
@@ -347,13 +351,14 @@ header.top .ver{margin-left:auto;flex:none}
 .midsec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;color:var(--ink)}
 .midsec>summary::-webkit-details-marker{display:none}
 .midsec>summary small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-.midsec>summary .mid-lb{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;color:var(--warn)}
+.midsec>summary .mid-lb{font-size:12.5px;font-weight:600;color:var(--warn)}
 .midsec[open]>summary .fold-ic{transform:rotate(-135deg)}
 .midsec>.mid-body{padding:0 18px 18px}
 .midsec .annexes{grid-template-columns:repeat(2,1fr);margin-top:6px}
 .side .midsec{margin-top:14px;border-radius:6px}
 .side .midsec>summary{padding:8px 10px;font-size:12.5px;font-weight:600}
 .side .midsec>.mid-body{padding:0 4px 8px}
+.rvf{margin-top:22px}.review[data-f="w"] .rv:not(.w),.review[data-f="u"] .rv:not(.u),.review[data-f="r"] .rv:not(.r){display:none}
 .chips .chip-sep{flex-basis:100%;height:0}
 .pn{margin-top:14px;text-align:left;max-height:min(46vh,calc(100dvh - 500px));min-height:120px;overflow:auto;border-top:1px solid #D3DBE0;padding-top:10px}
 .pn h5{font-family:var(--f-mono);font-size:13px;margin:10px 0 2px;color:#12202A}
@@ -366,7 +371,8 @@ header.top .ver{margin-left:auto;flex:none}
 .mid-meta{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
 .mid-meta b{color:var(--ink);font-weight:600}
 .ess-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
-.ess-side{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ess-bar{position:sticky;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0;padding:8px 0;background:var(--paper);border-bottom:1px solid var(--rule)}
+.ess-cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ess-save{font-size:12.5px;color:var(--muted)} .ess-save.ok{color:var(--ok)} .ess-save.bad{color:var(--bad)}
 .ess-timer{font-family:var(--f-mono);font-size:14px;font-weight:600;background:var(--soft);padding:6px 12px;border-radius:7px;font-variant-numeric:tabular-nums}
 .ess-timer.warn{background:var(--warn-bg);color:var(--warn)} .ess-timer.over{background:var(--bad-bg);color:var(--bad)}
@@ -546,7 +552,8 @@ header.top .ver{margin-left:auto;flex:none}
 .scopebox .chips{padding:0 14px 14px}
 .qbox.setup .scopebox{margin-top:0}
 .f-short{display:none}
-@media (max-width:640px){.h-more,.f-long{display:none}.f-short{display:inline}}
+@media (max-width:640px){.h-more,.f-long{display:none}.f-short{display:inline}
+ .annexes,.midsec .annexes{grid-template-columns:1fr 1fr;gap:10px}.acard{padding:12px 12px 10px;gap:6px}.acard p{display:none}.acard .num{font-size:20px}.acard h3{font-size:14.5px;line-height:1.35}.acard .stats{gap:4px 8px;flex-wrap:wrap;font-size:11.5px}}
 @media (max-width:640px){.quick{display:grid;grid-template-columns:1fr 1fr}.quick .btn{justify-content:center}.quick .btn.pri,.quick .btn:last-child:nth-child(4){grid-column:1/-1}.hero .meta{display:none}}
 
 </style>
@@ -565,7 +572,7 @@ header.top .ver{margin-left:auto;flex:none}
       <a href="#exam" data-r="exam" class="star">★ 시험 모드</a>
       <a href="#wrong" data-r="wrong">오답 노트</a>
     </nav>
-    <button class="ver" type="button" aria-label="버전 2.5.0">v2.5.0</button>
+    <button class="ver" type="button" aria-label="버전 2.6.0">v2.6.0</button>
     <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
   </div>
 </header>
@@ -577,7 +584,7 @@ header.top .ver{margin-left:auto;flex:none}
   <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>시험</span></a>
   <a href="#wrong" data-r="wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>오답</span></a>
 </nav>
-<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.5.0">v2.5.0</button></div></div></footer>
+<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.6.0">v2.6.0</button></div></div></footer>
 
 <script>
 /* ================= DATA ================= */
@@ -3151,7 +3158,8 @@ const store = {
 };
 let wrongSet = new Set(store.get("wrong",[]));
 let readSet = new Set(store.get("read",[]));
-const saveWrong=()=>store.set("wrong",[...wrongSet]);
+let wrongAns = store.get("wrongAns",{});
+const saveWrong=()=>{for(const k in wrongAns) if(!wrongSet.has(k)) delete wrongAns[k]; store.set("wrong",[...wrongSet]); store.set("wrongAns",wrongAns)};
 const saveRead=()=>store.set("read",[...readSet]);
 
 DOCS.forEach(d=>{if(!d.ex) d.ex=(d.annex==="OV"||d.annex==="I")?"mid":"fin"});
@@ -3490,10 +3498,10 @@ function vHome(){
     const qs=Q.filter(q=>q.annex===a&&q.ex===ex), rd=ds.filter(d=>readSet.has(d.id)).length, wr=qs.filter(q=>wrongSet.has(q.id)).length;
     const nm=a==="OV"?"총론":isAnnex(a)?"Annex "+ROM[a]:ANNEX[a].short==="코드"?"IBC·IMDG":ROM[a];
     const ttl=ex==="mid"&&a==="I"?"기름 (정의·검사·기관구역)":ex==="fin"&&a==="I"?"기름 (유탱커 화물구역)":isAnnex(a)?(ANNEX[a].name.split(" · ")[1]||ANNEX[a].name):a==="CODE"?"위험화학품 · 위험물 코드":ANNEX[a].name;
-    return `<a class="acard c${a}" href="#d-${ds[0].id}">
+    return `<a class="acard c${a}${wr?" haswr":""}" href="#d-${ds[0].id}">
       <div class="num">${nm}</div><h3>${ttl}</h3><p>${ex==="fin"&&a==="I"?"유탱커 화물구역 요건, 배출통제, 기름기록부 Ⅱ부, 비상계획":ANNEX[a].desc}</p>
       <div class="bar"><i style="width:${Math.round(rd/ds.length*100)}%"></i></div>
-      <div class="stats"><span>문서 ${rd}/${ds.length}</span><span>문제 ${qs.length}</span><span>오답 ${wr}</span></div></a>`;
+      <div class="stats"><span>문서 ${rd}/${ds.length}</span><span>문제 ${qs.length}</span><span${wr?' class="wr"':""}>오답 ${wr}</span></div></a>`;
   };
   const nFin=ORDER.filter(d=>d.ex==="fin").length, goOn=(E&&!E.submitted)||(ES&&!ES.done), hws=ALLQ().filter(q=>wrongSet.has(q.id));
   app.innerHTML = `
@@ -3507,7 +3515,7 @@ function vHome(){
     ${goOn?`<a class="btn pri" href="#exam">▶ 이어서 풀기 <small>${ES&&!ES.done?"서술형 "+ES.ans.filter(a=>a.trim()).length+"/"+ES.qs.length:"객관식 "+E.ans.filter(a=>a!==null).length+"/"+E.list.length}</small></a>`:hws.length?`<button class="btn pri" id="homeRedo">오답 ${hws.length}문제 다시 풀기</button>`:`<a class="btn pri" href="#exam">★ 시험 모드</a>`}
     <a class="btn" href="#quiz">무작위 퀴즈</a>${goOn||hws.length?`<a class="btn" href="#exam">★ 시험 모드</a>`:""}<a class="btn" href="#wrong">오답 노트 <small>${hws.length}</small></a><a class="btn" href="#check">배출 판정기</a>
   </nav>
-  <div class="sh" style="margin-top:26px"><div><div class="eyebrow">FINAL</div><h2 class="disp">기말 시험 범위</h2></div><a class="btn ghost" href="#list">전체 문서 목록 →</a></div>
+  <div class="sh" style="margin-top:26px"><div><h2 class="disp">기말 시험 범위</h2></div><a class="btn ghost" href="#list">전체 문서 목록 →</a></div>
   <div class="annexes" style="margin-top:12px">${FIN_KEYS.map(a=>card(a,"fin")).join("")}</div>
   <div class="section">
   ${fold("iopp","MARPOL 관련 증서(예시: IOPP, IAPP 등) 타임라인","최초 → 연차 → 중간 → 갱신검사",!matchMedia("(max-width:640px)").matches,`<div class="viz" data-viz="iopp"></div>`)}
@@ -3518,14 +3526,14 @@ function vHome(){
   <section class="section">
     <div class="sh"><div><h2 class="disp">학습 도구</h2></div></div>
     <div class="tools">
-      <a class="tool" href="#check"><em>SIMULATE</em><b>배출 판정기</b><span>물질·해역·거리·속력을 고르면 배출 가능 여부와 근거 규칙을 보여 줍니다.</span></a>
-      <a class="tool" href="#quiz"><em>PRACTICE</em><b>무작위 퀴즈</b><span>한 문제씩 풀고 바로 해설을 확인합니다. 기본은 기말 범위이고, 부속서·협약별로 골라 풀 수 있습니다.</span></a>
-      <a class="tool" href="#exam"><em>TEST</em><b>★ 시험 모드</b><span>기말 범위 객관식 10·20·30문항, 또는 기말 서술형 연습 문제를 풀고 한 번에 채점합니다.</span></a>
-      <a class="tool" href="#wrong"><em>REVIEW</em><b>오답 노트</b><span>틀린 문제 ${wrongSet.size}개. 다시 맞히면 목록에서 빠집니다.</span></a>
+      <a class="tool" href="#check"><b>배출 판정기</b><span>물질·해역·거리·속력을 고르면 배출 가능 여부와 근거 규칙을 보여 줍니다.</span></a>
+      <a class="tool" href="#quiz"><b>무작위 퀴즈</b><span>한 문제씩 풀고 바로 해설을 확인합니다. 기본은 기말 범위이고, 부속서·협약별로 골라 풀 수 있습니다.</span></a>
+      <a class="tool" href="#exam"><b>★ 시험 모드</b><span>기말 범위 객관식 10·20·30문항, 또는 기말 서술형 연습 문제를 풀고 한 번에 채점합니다.</span></a>
+      <a class="tool" href="#wrong"><b>오답 노트</b><span>틀린 문제 ${wrongSet.size}개. 다시 맞히면 목록에서 빠집니다.</span></a>
     </div>
   </section>
   <details class="midsec" data-f="midhome"${store.get("fold.midhome",false)?" open":""}>
-    <summary><span><span class="mid-lb">MIDTERM · 지난 시험</span><span class="disp" style="display:block;font-size:20px">중간 시험 범위 (총론 · 부속서 Ⅰ 정의·검사·기관구역)</span><small>문서 ${ORDER.filter(d=>d.ex==="mid").length}편 · 문제 ${QM.length}개 · 중간 예상 객관식 ${MQ.length} · 서술형 ${ESSAY.length}</small></span><span class="fold-ic" aria-hidden="true"></span></summary>
+    <summary><span><span class="mid-lb">지난 시험</span><span class="disp" style="display:block;font-size:20px">중간 시험 범위 (총론 · 부속서 Ⅰ 정의·검사·기관구역)</span><small>문서 ${ORDER.filter(d=>d.ex==="mid").length}편 · 문제 ${QM.length}개 · 중간 예상 객관식 ${MQ.length} · 서술형 ${ESSAY.length}${(()=>{const n=ALLQ().filter(q=>q.ex!=="fin"&&wrongSet.has(q.id)).length;return n?` · <b class="mid-wr">오답 ${n}</b>`:""})()}</small></span><span class="fold-ic" aria-hidden="true"></span></summary>
     <div class="mid-body">
       <div class="annexes">${MID_KEYS.map(a=>card(a,"mid")).join("")}</div>
       <div class="section" style="margin-top:16px">
@@ -3582,22 +3590,26 @@ function listItem(d){
   return `<a class="litem c${d.annex}${readSet.has(d.id)?" read":""}" href="#d-${d.id}"><span class="r">${d.reg}</span><span class="t">${d.title}<small>${d.sum}</small></span><span class="s">문제 ${d.q.length}</span></a>`;
 }
 function vList(){
-  app.innerHTML = `<div class="sh"><div><div class="eyebrow">INDEX</div><h1 class="disp" style="font-size:32px">문서 목록</h1><p>기말 ${ORDER.filter(d=>d.ex==="fin").length}편 · 중간 ${ORDER.filter(d=>d.ex==="mid").length}편 · 읽은 문서 ${[...readSet].filter(id=>docById(id)).length}편</p></div><a class="btn ghost" href="#check">배출 판정기 →</a></div>
+  app.innerHTML = `<div class="sh"><div><h1 class="disp" style="font-size:32px">문서 목록</h1><p>기말 ${ORDER.filter(d=>d.ex==="fin").length}편 · 중간 ${ORDER.filter(d=>d.ex==="mid").length}편 · 읽은 문서 ${[...readSet].filter(id=>docById(id)).length}편</p></div><a class="btn ghost" href="#check">배출 판정기 →</a></div>
   <input class="search" id="q" type="search" placeholder="검색: 15ppm, NLS, Tier, D-2, AFS, 12해리…" aria-label="문서 검색">
+  <nav class="chips ljump" aria-label="부속서로 바로 가기">${FIN_KEYS.map(a=>`<a class="chip" href="#d-${(docsOf(a,"fin")[0]||{}).id}" data-a="${a}">${a==="OV"?"총론":isAnnex(a)?ROM[a]:ANNEX[a].short==="코드"?"IBC·IMDG":ROM[a]}</a>`).join("")}<a class="chip" href="#list" data-a="mid">중간</a></nav>
   <div id="groups"></div>`;
   let midOpen=store.get("fold.midlist",false);
   const render = term=>{
     const t=term.trim().toLowerCase();
     const match = d=>!t||(d.title+d.en+d.sum+d.reg+d.body+d.pts.join(" ")).toLowerCase().includes(t);
     const grp=(a,ex)=>{const ds=docsOf(a,ex).filter(match); if(!ds.length) return "";
-      return `<div class="lgroup c${a}"><h2>${tagHtml(a)} ${ex==="mid"&&a==="I"?"부속서 Ⅰ · 기름 (정의·검사·기관구역)":ex==="fin"&&a==="I"?"부속서 Ⅰ · 기름 (유탱커 화물구역)":ANNEX[a].name}</h2>${ds.map(listItem).join("")}</div>`};
+      return `<div class="lgroup c${a}" id="lg-${ex}-${a}"><h2>${tagHtml(a)} ${ex==="mid"&&a==="I"?"부속서 Ⅰ · 기름 (정의·검사·기관구역)":ex==="fin"&&a==="I"?"부속서 Ⅰ · 기름 (유탱커 화물구역)":ANNEX[a].name}</h2>${ds.map(listItem).join("")}</div>`};
     const fin=FIN_KEYS.map(a=>grp(a,"fin")).join(""), mid=MID_KEYS.map(a=>grp(a,"mid")).join("");
     const nMid=ORDER.filter(d=>d.ex==="mid"&&match(d)).length;
-    document.getElementById("groups").innerHTML = (fin||mid) ? fin + (mid?`<details class="midsec" id="midList"${midOpen||t?" open":""}><summary><span><span class="mid-lb">MIDTERM · 지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위 문서 ${nMid}편</span><small>총론 · 부속서 Ⅰ 정의·검사·기관구역</small></span><span class="fold-ic" aria-hidden="true"></span></summary><div class="mid-body">${mid}</div></details>`:"")
+    document.getElementById("groups").innerHTML = (fin||mid) ? fin + (mid?`<details class="midsec" id="midList"${midOpen||t?" open":""}><summary><span><span class="mid-lb">지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위 문서 ${nMid}편</span><small>총론 · 부속서 Ⅰ 정의·검사·기관구역</small></span><span class="fold-ic" aria-hidden="true"></span></summary><div class="mid-body">${mid}</div></details>`:"")
       : `<div class="empty" style="margin-top:20px">'${esc(term)}'에 해당하는 문서가 없습니다.</div>`;
     const md=document.getElementById("midList"); if(md) md.addEventListener("toggle",()=>{if(!t){midOpen=md.open;store.set("fold.midlist",md.open)}});
   };
   const inp=document.getElementById("q"); inp.oninput=()=>render(inp.value); render("");
+  app.querySelectorAll(".ljump .chip").forEach(c=>c.onclick=e=>{e.preventDefault();const a=c.dataset.a;let el;
+    if(a==="mid"){el=document.getElementById("midList");if(el&&!el.open)el.open=true}else{if(inp.value){inp.value="";render("")}el=document.getElementById("lg-fin-"+a)}
+    if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
 }
 
 function vDoc(id){
@@ -3626,10 +3638,10 @@ function vDoc(id){
 let P=null;
 function vQuiz(){
   const ch=(k,l,n,on,cls="")=>`<button class="chip${on?" on":""}${cls}" data-k="${k}">${l} <span class="mono" style="opacity:.6">${n}</span></button>`;
-  app.innerHTML = `<div class="qwrap"><div class="eyebrow">PRACTICE</div><h1 class="disp" style="font-size:32px">무작위 퀴즈</h1>
+  app.innerHTML = `<div class="qwrap"><h1 class="disp" style="font-size:32px">무작위 퀴즈</h1>
   <p class="muted">한 문제씩 풀고 바로 해설을 확인합니다. 틀린 문제는 오답 노트에 저장됩니다.</p>
   <details class="scopebox" id="scopeBox"><summary><span>범위</span> <b id="scopeLbl">기말 전체</b> <span class="mono" id="scopeN">${QF.length}</span><span class="fold-ic" aria-hidden="true"></span></summary><div id="scope"><div class="chips">${ch("fin","기말 전체",QF.length,true)}${FIN_KEYS.map(a=>ch(a,aLabel(a),QF.filter(q=>q.annex===a).length,false)).join("")}</div>
-  <details class="midsec" style="margin-top:12px"><summary><span><span class="mid-lb">MIDTERM · 지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위로 풀기</span></span><span class="fold-ic" aria-hidden="true"></span></summary>
+  <details class="midsec" style="margin-top:12px"><summary><span><span class="mid-lb">지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위로 풀기</span></span><span class="fold-ic" aria-hidden="true"></span></summary>
   <div class="mid-body"><div class="chips">${ch("mall","중간 범위 전체",QM.length,false)}${ch("mOV","총론",QM.filter(q=>q.annex==="OV").length,false)}${ch("mI","부속서 Ⅰ (정의·검사·기관구역)",QM.filter(q=>q.annex==="I").length,false)}${ch("mid","★ 중간 시험 예상문제",MQ.length,false," mid")}</div></div></details></div></details>
   <div id="midNote" class="mid-note" hidden>중간 시험 예상문제 6개(1강~5강)와 관련된 4지선다 문제만 나옵니다. 서술형 연습은 <a href="#exam">시험 모드</a>에서 할 수 있습니다.</div>
   <div id="qarea"></div></div>`;
@@ -3642,7 +3654,7 @@ function vQuiz(){
 function startPractice(pool,label,inPlace,fromWrong){
   if(!inPlace){location.hash="quiz-run";}
   P={list:shuffle(pool),i:0,right:0,done:0,label,fromWrong};
-  if(!inPlace){app.innerHTML=`<div class="qwrap"><div class="eyebrow">${fromWrong?"REVIEW":"PRACTICE"}</div><h1 class="disp" style="font-size:28px">${esc(label||"무작위 퀴즈")}</h1><div id="qarea"></div></div>`;}
+  if(!inPlace){app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:28px">${esc(label||"무작위 퀴즈")}</h1><div id="qarea"></div></div>`;}
   renderQ();
 }
 function renderQ(){
@@ -3653,14 +3665,14 @@ function renderQ(){
     document.getElementById("again").onclick=()=>{P.list=shuffle(P.list);P.i=0;P.right=0;P.done=0;renderQ()};return;
   }
   const q=P.list[P.i], order=q.c.length===2&&q.c[0]==="O"?[0,1]:shuffle(q.c.map((_,i)=>i)), d=docById(q.doc);
-  area.innerHTML=`<div class="qbox c${q.annex}"><div class="qmeta"><span>${q.mid?`<span class="tag tmid">중간 예상 ${q.n}번</span> `:q.ex==="mid"?`<span class="tag tmid">중간 범위</span> `:""}${tagHtml(q.annex)} <span style="margin-left:6px">${d.title}</span></span><span>${P.i+1} / ${P.list.length} · 정답 ${P.right}</span></div>
-    <div class="qtext">${q.q}</div><div class="opts">${order.map((oi,k)=>`<button class="opt" data-o="${oi}"><i>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
+  area.innerHTML=`<div class="qbox c${q.annex}"><div class="qmeta"><span>${q.mid?`<span class="tag tmid">중간 예상 ${q.n}번</span> `:q.ex==="mid"?`<span class="tag tmid">중간 범위</span> `:""}${tagHtml(q.annex)} <span style="margin-left:6px">${d.title}</span></span><span>${P.i+1} / ${P.list.length} · 정답 <b id="pRight">${P.right}</b></span></div>
+    <div class="qtext">${q.q}</div><div class="opts">${order.map((oi,k)=>`<button class="opt" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
     <div id="exp" aria-live="polite"></div><div class="qnav"><span class="kbd-hint">키보드: ${q.c.length===2&&q.c[0]==="O"?"O · X":"1~"+q.c.length} 선택 · Enter 다음</span><button class="btn pri" id="nextQ" hidden>다음 문제 →</button></div></div>`;
   area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const o=+b.dataset.o, ok=o===q.a;
     area.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add("right")});
     if(!ok)b.classList.add("wrong");
-    if(ok){P.right++; if(wrongSet.has(q.id)){wrongSet.delete(q.id);saveWrong()}} else {wrongSet.add(q.id);saveWrong()}
+    if(ok){P.right++; const pr=document.getElementById("pRight"); if(pr) pr.textContent=P.right; if(wrongSet.has(q.id)){wrongSet.delete(q.id);saveWrong()}} else {wrongSet.add(q.id);wrongAns[q.id]=o;saveWrong()}
     document.getElementById("exp").innerHTML=`<div class="explain ${ok?"ok":"no"}"><b>${ok?"정답입니다.":"오답입니다. 정답: "+esc(cTxt(q,q.a))}</b>${q.e}${ok&&P.fromWrong?" <span class='muted'>(오답 노트에서 제외됨)</span>":""}<div style="margin-top:6px"><a href="#d-${q.doc}">관련 문서: ${d.title} →</a></div></div>`;
     const n=document.getElementById("nextQ"); n.hidden=false; n.textContent=P.i+1>=P.list.length?"결과 보기":"다음 문제 →"; n.focus({preventScroll:true});
     {const tb=document.getElementById("tabbar"), cover=(tb&&getComputedStyle(tb).display!=="none"?tb.offsetHeight:0)+56, r=n.getBoundingClientRect(), lim=innerHeight-cover;
@@ -3677,7 +3689,7 @@ function vExam(){
   if(ES&&!ES.done){return renderEssay()}
   if(E&&!E.submitted&&E.list.length){return renderExam()}
   const ch=(k,l,on)=>`<button class="chip${on?" on":""}" data-k="${k}">${l}</button>`;
-  app.innerHTML=`<div class="qwrap"><div class="eyebrow">TEST</div><h1 class="disp" style="font-size:32px">★ 시험 모드</h1>
+  app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:32px">★ 시험 모드</h1>
   <p class="muted">모든 문제를 푼 뒤 한 번에 채점합니다. 풀이 중에는 정답이 보이지 않습니다.</p>
   <div class="exseg" role="tablist" aria-label="시험 종류"><button type="button" role="tab" data-p="mcq" aria-selected="${exPane==="mcq"}">객관식</button><button type="button" role="tab" data-p="ess" aria-selected="${exPane==="ess"}">서술형</button></div>
   <div class="qbox setup" data-pane="mcq"${exPane==="mcq"?"":" hidden"}>
@@ -3693,7 +3705,7 @@ function vExam(){
     <div class="chips" id="finSet"><button class="chip on" data-s="r">무작위 4문항</button>${[...new Set(FESSAY.map(q=>q.set))].map(s=>`<button class="chip" data-s="${s}">예시 ${s}세트</button>`).join("")}<button class="chip" data-s="all">전체 ${FESSAY.length}문항</button></div>
     <div style="margin-top:14px"><button class="btn pri" id="finGo">서술형 시험 시작</button></div>
   </div>
-  <details class="midsec"><summary><span><span class="mid-lb">MIDTERM · 지난 시험</span><span style="display:block;font-weight:600">${MID_INFO.title} · 서술형 · 객관식</span><small>범위 ${MID_INFO.range}</small></span><span class="fold-ic" aria-hidden="true"></span></summary>
+  <details class="midsec"><summary><span><span class="mid-lb">지난 시험</span><span style="display:block;font-weight:600">${MID_INFO.title} · 서술형 · 객관식</span><small>범위 ${MID_INFO.range}</small></span><span class="fold-ic" aria-hidden="true"></span></summary>
   <div class="mid-body">
   <div class="qbox mid-card">
     <div class="eyebrow" style="color:var(--warn)">★ ${MID_INFO.title} · 서술형</div>
@@ -3730,10 +3742,10 @@ function vExam(){
 function renderExam(){
   saveE(); document.body.classList.add("exam-run");
   const q=E.list[E.i], answered=E.ans.filter(a=>a!==null).length;
-  app.innerHTML=`<div class="qwrap"><div class="eyebrow">TEST · ${E.list.length}문항 · 자동 저장</div><h1 class="disp" style="font-size:28px">★ 시험 모드</h1>
+  app.innerHTML=`<div class="qwrap"><div class="eyebrow">${E.list.length}문항 · 자동 저장</div><h1 class="disp" style="font-size:28px">★ 시험 모드</h1>
   <div class="grid-nums" id="nums">${E.list.map((_,k)=>`<button class="${E.ans[k]!==null?"done":""}${k===E.i?" cur":""}" data-k="${k}" aria-label="${k+1}번${E.ans[k]!==null?" (답함)":""}"${k===E.i?' aria-current="step"':""}>${k+1}</button>`).join("")}</div>
   <div class="qbox c${q.annex}"><div class="qmeta"><span>${tagHtml(q.annex)}</span><span>${E.i+1} / ${E.list.length} · 답함 ${answered} · <span id="tm"></span></span></div>
-  <div class="qtext">${q.q}</div><div class="opts">${q.order.map((oi,k)=>`<button class="opt${E.ans[E.i]===oi?" sel":""}" data-o="${oi}"><i>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
+  <div class="qtext">${q.q}</div><div class="opts">${q.order.map((oi,k)=>`<button class="opt${E.ans[E.i]===oi?" sel":""}" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
   <div class="qnav"><button class="btn" id="pv" ${E.i?"":"disabled"}>← 이전</button><span class="kbd-hint">키보드: 숫자·O·X 선택 · ← →</span>
   ${E.i<E.list.length-1?`<button class="btn pri" id="nx">다음 →</button>`:""}</div></div>
   <div class="qnav" style="margin-top:20px">${E.qconfirm?`<span class="confirm">푼 답 ${quitMsg(answered)}</span>`:`<button class="btn ghost" id="quit">시험 그만두기</button>`}
@@ -3755,19 +3767,24 @@ function renderExam(){
 }
 function gradeExam(){
   document.body.classList.remove("exam-run"); clearInterval(window._tm); clk(E); E.submitted=true; E.qconfirm=false; saveE();
-  let right=0; E.list.forEach((q,k)=>{if(E.ans[k]===q.a){right++; if(wrongSet.has(q.id))wrongSet.delete(q.id)} else if(E.ans[k]!==null) wrongSet.add(q.id)}); saveWrong();
+  let right=0; E.list.forEach((q,k)=>{if(E.ans[k]===q.a){right++; if(wrongSet.has(q.id))wrongSet.delete(q.id)} else if(E.ans[k]!==null){wrongSet.add(q.id);wrongAns[q.id]=E.ans[k]}}); saveWrong();
   const s=Math.floor(E.el||0), pct=Math.round(right/E.list.length*100);
+  const nW=E.list.filter((q,k)=>E.ans[k]!==null&&E.ans[k]!==q.a).length, nU=E.ans.filter(a=>a===null).length, f0=nW?"w":nU?"u":"all";
   const byA={}; E.list.forEach((q,k)=>{byA[q.annex]=byA[q.annex]||[0,0];byA[q.annex][1]++;if(E.ans[k]===q.a)byA[q.annex][0]++});
-  app.innerHTML=`<div class="qwrap"><div class="eyebrow">RESULT</div><h1 class="disp" style="font-size:28px">채점 결과</h1>
+  app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:28px">채점 결과</h1>
   <div class="qbox"><div class="score"><span class="big">${right}/${E.list.length}</span><span style="font-size:18px;font-weight:600">${pct}점</span><span class="muted mono">소요 ${Math.floor(s/60)}분 ${s%60}초</span></div>
   <p class="tally"><span class="c">맞음 ${right}</span> · <span class="y">틀림 ${E.list.filter((q,k)=>E.ans[k]!==null&&E.ans[k]!==q.a).length}</span> · <span class="muted">안 풂 ${E.ans.filter(a=>a===null).length}</span></p>
   <div class="chips" style="margin-top:14px">${Object.entries(byA).map(([a,[r,t]])=>`<span class="tag t${a}">${aLabel(a)} ${r}/${t}</span>`).join("")}</div>
-  <div class="grid-nums">${E.list.map((q,k)=>`<button class="${E.ans[k]===q.a?"r":E.ans[k]===null?"u":"w"}" aria-label="${k+1}번 ${E.ans[k]===q.a?"정답":E.ans[k]===null?"안 풂":"오답"}" onclick="document.getElementById('rv${k}').scrollIntoView({behavior:'smooth',block:'center'})">${k+1}</button>`).join("")}</div>
+  <div class="grid-nums">${E.list.map((q,k)=>`<button class="${E.ans[k]===q.a?"r":E.ans[k]===null?"u":"w"}" aria-label="${k+1}번 ${E.ans[k]===q.a?"정답":E.ans[k]===null?"안 풂":"오답"}" onclick="rvGo(${k})">${k+1}</button>`).join("")}</div>
   <div class="qnav"><button class="btn pri" id="reEx">새 시험</button><a class="btn" href="#wrong">오답 노트 (${wrongSet.size})</a></div></div>
-  <div class="review">${E.list.map((q,k)=>{const ok=E.ans[k]===q.a;return `<div class="rv" id="rv${k}"><div class="q">${k+1}. ${q.q}</div>
+  <div class="chips rvf" role="group" aria-label="해설 보기">${[["w","틀림",nW],["u","안 풂",nU],["r","맞음",right],["all","전체",E.list.length]].map(([f,l,n])=>`<button class="chip${f===f0?" on":""}" data-f="${f}" aria-pressed="${f===f0}">${l} ${n}</button>`).join("")}</div>
+  <div class="review" id="rvList" data-f="${f0}">${E.list.map((q,k)=>{const ok=E.ans[k]===q.a;return `<div class="rv ${ok?"r":E.ans[k]===null?"u":"w"}" id="rv${k}"><div class="q">${k+1}. ${q.q}</div>
    <div class="a">${ok?`<span class="c">✓ ${esc(cTxt(q,q.a))}</span>`:`${E.ans[k]===null?'<span class="muted">안 풂</span>':`<span class="y">✗ 내 답: ${esc(cTxt(q,E.ans[k]))}</span>`} · <span class="c">정답: ${esc(cTxt(q,q.a))}</span>`}</div>
    <div class="muted" style="margin-top:4px">${q.e} <a href="#d-${q.doc}">문서 →</a></div></div>`}).join("")}</div></div>`;
   document.getElementById("reEx").onclick=()=>{E=null;saveE();vExam()};
+  const rl=document.getElementById("rvList"), setF=f=>{rl.dataset.f=f;app.querySelectorAll(".rvf .chip").forEach(c=>{const on=c.dataset.f===f;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})};
+  app.querySelectorAll(".rvf .chip").forEach(c=>c.onclick=()=>setF(c.dataset.f));
+  window.rvGo=k=>{const el=document.getElementById("rv"+k);if(rl.dataset.f!=="all"&&!el.classList.contains(rl.dataset.f))setF("all");el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})};
   window.scrollTo(0,0);
 }
 
@@ -3779,18 +3796,32 @@ const saveES=()=>store.set("essay",ES&&!ES.done?ES:null);
 const clk=o=>{const now=Date.now();if(o.el==null){o.el=0;o.last=now}const d=(now-o.last)/1000;if(d>0&&d<=120)o.el+=d;o.last=now;return Math.floor(o.el)};
 const exSay=t=>{let l=document.getElementById("exLive");if(!l){l=document.createElement("div");l.id="exLive";l.className="sr-only";l.setAttribute("aria-live","polite");document.body.appendChild(l)}l.textContent="";setTimeout(()=>l.textContent=t,30)};
 const quitMsg=n=>`${n}개가 지워지고 되돌릴 수 없습니다. 그만둘까요? <button class="btn danger" id="qYes">그만두기</button><button class="btn" id="qNo">계속 풀기</button>`;
+const kwShow=w=>{let m;
+  if(m=w.match(/^part([a-z])$/i))return "Part "+m[1].toUpperCase();
+  if(m=w.match(/^ch\.?(.+)$/i))return "Ch."+m[1].toUpperCase();
+  if(m=w.match(/^reg\.?(\d+.*)$/i))return "Reg."+m[1];
+  if(m=w.match(/^(\d{4})(\d{2})(\d{2})$/))return `${m[1]}.${+m[2]}.${+m[3]}`;
+  if(m=w.match(/^(\d+(?:\.\d+)?)(dwt|gt)$/i))return (+m[1]).toLocaleString("en")+" "+m[2].toUpperCase();
+  if(m=w.match(/^(\d{5,})$/))return (+m[1]).toLocaleString("en");
+  if(m=w.match(/^(\d+)l$/))return m[1]+"L";
+  if(m=w.match(/^(\d)(\d\d)%$/))return m[1]+"."+m[2]+"%";
+  if(/^[a-z.\-]{2,6}$/.test(w))return w.toUpperCase();
+  return w};
 const qPts=q=>q.items.reduce((s,it)=>s+it[1],0);
 const essTag=q=>q.set?`<span class="tag tmid">예시 ${q.set}세트</span>`:`<span class="tag tmid">예상 ${q.n}번</span>`;
 function renderEssay(){
   clearInterval(window._tm); saveES(); document.body.classList.add("exam-run");
   app.innerHTML=`<div class="qwrap"><div class="eyebrow" style="color:var(--warn)">★ ${ES.title} · 서술형 ${ES.qs.length}문항</div>
-  <div class="ess-top"><h1 class="disp" style="font-size:26px">서술형 시험</h1><span class="ess-side"><span class="ess-save" id="esave" aria-live="polite"></span><span class="ess-timer" id="etm"></span></span></div>
-  <p class="muted" style="font-size:13.5px;margin:6px 0 0">문항당 ${qPts(ES.qs[0])}점. 답안은 쓰는 대로 이 브라우저에 저장되어, 새로고침하거나 창을 닫았다가 와도 이어서 쓸 수 있습니다. 창을 닫아 둔 동안에는 시간이 멈춥니다.</p>
+  <div class="ess-top"><h1 class="disp" style="font-size:26px">서술형 시험</h1></div>
+  <div class="ess-bar" id="ebar"><span class="ess-timer" id="etm"></span><span class="ess-cnt" id="ecnt"></span><span class="ess-save" id="esave" aria-live="polite"></span></div>
+  <p class="muted" style="font-size:13.5px;margin:6px 0 0">문항당 ${qPts(ES.qs[0])}점. 답안은 쓰는 대로 이 브라우저에 저장되어, 새로고침하거나 창을 닫았다가 와도 이어서 쓸 수 있습니다. 창을 닫아 둔 동안에는 시간이 멈춥니다. 채점은 항목마다 정해진 핵심어가 답안에 들어 있는지로 합니다.</p>
   ${ES.qs.map((q,i)=>`<div class="qbox"><div class="qmeta"><span>${essTag(q)}</span><span>${qPts(q)}점</span></div>
    <div class="qtext">${i+1}. ${q.q}</div><textarea class="ess-ta" id="ea${i}" rows="7" placeholder="답안을 입력하세요">${esc(ES.ans[i])}</textarea></div>`).join("")}
   <div class="qnav" style="margin-top:18px">${ES.qconfirm?`<span class="confirm">작성한 답안 ${quitMsg(ES.ans.filter(a=>a.trim()).length)}</span>`:`<button class="btn ghost" id="eQuit">시험 그만두기</button>`}
   <span>${ES.qconfirm?"":ES.confirm?`<span class="confirm">${ES.ans.filter(a=>!a.trim()).length?`빈 답안 ${ES.ans.filter(a=>!a.trim()).length}개가 있습니다. 제출할까요?`:"제출할까요?"} <button class="btn pri" id="eYes">채점하기</button><button class="btn" id="eNo">취소</button></span>`:`<button class="btn pri" id="eSub">채점하기</button>`}</span></div></div>`;
-  ES.qs.forEach((_,i)=>{const t=document.getElementById("ea"+i);t.oninput=()=>{ES.ans[i]=t.value;const sv=document.getElementById("esave");if(sv){sv.textContent="저장 중…";sv.className="ess-save"}clearTimeout(window._esv);window._esv=setTimeout(()=>{const ok=saveES(),el=document.getElementById("esave");if(!el)return;const d=new Date();el.textContent=ok?`저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"저장 안 됨: 이 브라우저가 저장을 막고 있습니다";el.className="ess-save "+(ok?"ok":"bad")},300)}});
+  ES.qs.forEach((_,i)=>{const t=document.getElementById("ea"+i);t.oninput=()=>{ES.ans[i]=t.value;eCnt();const sv=document.getElementById("esave");if(sv){sv.textContent="저장 중…";sv.className="ess-save"}clearTimeout(window._esv);window._esv=setTimeout(()=>{const ok=saveES(),el=document.getElementById("esave");if(!el)return;const d=new Date();el.textContent=ok?`저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"저장 안 됨: 이 브라우저가 저장을 막고 있습니다";el.className="ess-save "+(ok?"ok":"bad")},300)}});
+  const eCnt=()=>{const c=document.getElementById("ecnt");if(c)c.textContent=`답안 ${ES.ans.filter(a=>a.trim()).length}/${ES.qs.length}`};eCnt();
+  const eb=document.getElementById("ebar"),hd=document.querySelector("header.top");if(eb&&hd)eb.style.top=hd.getBoundingClientRect().height+"px";
   const tick=()=>{const el=document.getElementById("etm");if(!el)return;const left=ES.limit*60-clk(ES);saveES();
     if(left<=0){el.textContent="시간 종료";el.classList.add("over");return}
     el.textContent=`남은 시간 ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;el.classList.toggle("warn",left<300)};
@@ -3816,7 +3847,7 @@ function renderEssayResult(){
   ${ES.qs.map((q,i)=>`<div class="qbox"><div class="qmeta"><span>${essTag(q)}</span><span class="ess-sc">${qs[i]} / ${qPts(q)}</span></div>
    <div class="qtext">${i+1}. ${q.q}</div>
    <div class="ess-ans"><b>내 답안</b>${ES.ans[i].trim()?esc(ES.ans[i]).replace(/\n/g,"<br>"):'<span class="muted">(빈 답안)</span>'}</div>
-   <div class="rub">${res[i].map((g,j)=>`<div class="rb ${g.state}"><span class="ic">${g.state==="full"?"✓":g.state==="part"?"△":"✗"}</span><span class="rl">${g.label}${g.ovr?' <small>직접 인정</small>':""}<span class="kw">${g.groups.map((k,x)=>`<i class="${g.hit[x]?"y":""}">${g.hit[x]?"✓ ":""}${esc(/^[a-z0-9.\- ]+$/.test(k[0])?k[0].toUpperCase():k[0])}</i>`).join("")}${g.groups.length>1?`<em>${g.groups.length}개 중 ${g.need}개면 만점</em>`:""}</span></span><span class="rp">${g.sc} / ${g.pts}</span>${g.state!=="full"?`<button class="btn ghost rbtn" data-k="${i}-${j}">맞음으로 인정</button>`:g.ovr?`<button class="btn ghost rbtn" data-k="${i}-${j}" data-undo="1">인정 취소</button>`:"<span></span>"}</div>`).join("")}</div>
+   <div class="rub">${res[i].map((g,j)=>`<div class="rb ${g.state}"><span class="ic">${g.state==="full"?"✓":g.state==="part"?"△":"✗"}</span><span class="rl">${g.label}${g.ovr?' <small>직접 인정</small>':""}<span class="kw">${g.groups.map((k,x)=>`<i class="${g.hit[x]?"y":""}">${g.hit[x]?"✓ ":""}${esc(kwShow(k[0]))}</i>`).join("")}${g.groups.length>1?`<em>${g.groups.length}개 중 ${g.need}개면 만점</em>`:""}</span></span><span class="rp">${g.sc} / ${g.pts}</span>${g.state!=="full"?`<button class="btn ghost rbtn" data-k="${i}-${j}">맞음으로 인정</button>`:g.ovr?`<button class="btn ghost rbtn" data-k="${i}-${j}" data-undo="1">인정 취소</button>`:"<span></span>"}</div>`).join("")}</div>
    <details class="model"><summary>모범 답안 보기</summary><p>${q.model}</p>${docById(q.doc)?`<a href="#d-${q.doc}">관련 문서: ${docById(q.doc).title} →</a>`:""}</details></div>`).join("")}</div>`;
   app.querySelectorAll(".rbtn").forEach(b=>b.onclick=()=>{const y=window.scrollY;if(b.dataset.undo)delete ES.ovr[b.dataset.k];else ES.ovr[b.dataset.k]=1;window._keepY=1;renderEssayResult();window._keepY=0;window.scrollTo(0,y)});
   document.getElementById("eAgain").onclick=()=>{ES=null;saveES();vExam()};
@@ -3826,11 +3857,11 @@ function renderEssayResult(){
 /* ---------- wrong notes ---------- */
 function vWrong(confirmClear){
   const ws=ALLQ().filter(q=>wrongSet.has(q.id));
-  app.innerHTML=`<div class="qwrap"><div class="eyebrow">REVIEW</div><h1 class="disp" style="font-size:32px">오답 노트</h1>
+  app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:32px">오답 노트</h1>
   <p class="muted">퀴즈나 시험에서 틀린 문제가 모입니다. 다시 맞히면 자동으로 빠집니다. 이 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
   ${ws.length?`<div class="qnav" style="justify-content:flex-start"><button class="btn pri" id="redo">오답 ${ws.length}문제 다시 풀기</button>
    ${confirmClear?`<span class="confirm">정말 모두 지울까요? <button class="btn" id="clrYes">모두 지우기</button><button class="btn ghost" id="clrNo">취소</button></span>`:`<button class="btn ghost" id="clr">비우기</button>`}</div>
-   <div class="review">${[...FIN_KEYS,"OV"].map(a=>{const g=ws.filter(q=>q.annex===a);return g.length?`<div class="eyebrow" style="margin-top:8px">${aLabel(a)} · ${g.length}</div>`+g.map(q=>`<div class="rv"><div class="q">${q.q}</div><div class="a"><span class="c">정답: ${esc(cTxt(q,q.a))}</span></div><div class="muted" style="margin-top:4px">${q.e} <a href="#d-${q.doc}">${docById(q.doc).title} →</a></div></div>`).join(""):""}).join("")}</div>`
+   <div class="review">${[...FIN_KEYS,"OV"].map(a=>{const g=ws.filter(q=>q.annex===a);return g.length?`<div class="eyebrow" style="margin-top:8px">${aLabel(a)} · ${g.length}</div>`+g.map(q=>`<div class="rv"><div class="q">${q.q}</div><div class="a">${wrongAns[q.id]!=null&&q.c[wrongAns[q.id]]!=null?`<span class="y">✗ 내 답: ${esc(cTxt(q,wrongAns[q.id]))}</span> · `:""}<span class="c">정답: ${esc(cTxt(q,q.a))}</span></div><div class="muted" style="margin-top:4px">${q.e} <a href="#d-${q.doc}">${docById(q.doc).title} →</a></div></div>`).join(""):""}).join("")}</div>`
   :`<div class="empty" style="margin-top:20px">아직 틀린 문제가 없습니다.<br><br><a class="btn pri" href="#quiz">무작위 퀴즈 풀기</a></div>`}</div>`;
   const r=document.getElementById("redo"); if(r) r.onclick=()=>startPractice(ws,"오답 다시 풀기",false,true);
   const c=document.getElementById("clr"); if(c) c.onclick=()=>vWrong(true);
@@ -3899,7 +3930,7 @@ function judge(){
     return R(cd,["항해 중, IMO 지침을 고려해 가능한 한 육지에서 멀리"],ref,doc);}
 }
 function vCheck(){
-  app.innerHTML=`<div class="sh"><div><div class="eyebrow">SIMULATE</div><h1 class="disp" style="font-size:32px">배출 판정기</h1><p>상황을 고르면 배출 가능 여부와 근거 규칙을 보여 줍니다. 학습용 단순화이므로 실제 판단은 협약 원문으로 확인하세요.</p></div></div>
+  app.innerHTML=`<div class="sh"><div><h1 class="disp" style="font-size:32px">배출 판정기</h1><p>상황을 고르면 배출 가능 여부와 근거 규칙을 보여 줍니다. 학습용 단순화이므로 실제 판단은 협약 원문으로 확인하세요.</p></div></div>
   <div class="checker">
     <div class="panel">
       <div><label class="h" for="cItem">무엇을 버리나요?</label><select id="cItem">${["부속서 Ⅰ","부속서 Ⅳ","부속서 Ⅴ"].map(g=>`<optgroup label="${g}">${ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.k}">${i.l}</option>`).join("")}</optgroup>`).join("")}</select></div>
@@ -3954,8 +3985,9 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ================= EASTER EGG ================= */
-const VERSION="2.5.0";
+const VERSION="2.6.0";
 const PATCH=[
+ ["2.6.0","2026-12-10",["서술형 시험 중 화면 위에 남은 시간·답안 수·저장 상태 막대가 붙어 따라오고, 시작 전에 핵심어 채점 방식을 안내","오답 노트에 내가 골랐던 답을 정답과 함께 표시, 퀴즈 정답 수가 맞히는 즉시 바뀜, 결과 번호판에 ✓·✗ 표시","휴대폰 홈의 기말 영역 카드를 두 칸으로 줄이고 오답 있는 영역은 빨간 숫자로 강조, 중간 범위 접기에도 오답 수 표시","시험 결과는 틀린 문제 해설만 먼저 보여 주고 틀림·안 풂·맞음·전체로 골라 보기","문서 목록 위에 부속서 바로 가기 줄 추가","영어 머리말(FINAL·TEST 등)을 없애고 한글이 고정폭 글꼴로 벌어져 보이던 곳을 정리, O/X 표시를 또렷하게","서술형 핵심어를 Part B·Reg.7·0.50%처럼 읽기 쉬운 표기로 보여 줌"]],
  ["2.5.0","2026-12-10",["서술형 채점 결과에 항목마다 필요한 핵심어를 보여 주고 내 답에서 찾은 핵심어는 ✓ 표시, 0점 항목은 빨강 대신 회색","휴대폰에서는 떠 있는 커뮤니티 버튼을 숨김(헤더의 bypass 로고로 이동), 이스터에그 창이 열리면 PC에서도 숨김","휴대폰 홈을 짧게: 증서 타임라인·거리 그래프는 접어 두고 소개문·하단 안내문을 줄임","태그를 'Annex Ⅰ'로 통일하고 글자 간격 정리, 확인 버튼 이름을 '채점하기'로 통일","O/X 문제 정답을 'O (맞다)'처럼 함께 표시, 시험에서 고른 답을 굵은 테두리로 확실히 구분","이스터에그 창 닫기 버튼을 카드 오른쪽 위로 옮기고 휴대폰에서 창이 화면을 넘지 않게 함"]],
  ["2.4.0","2026-12-10",["휴대폰 배출 거리 그래프를 화면 폭에 맞추고 줄마다 '3해리 초과·12해리 초과·항상 금지'를 글로 표시(옆으로 밀지 않아도 12해리까지 보임)","서술형 채점 후 맨 위 총점부터 보여 줌","시험 결과에서 안 푼 문제는 회색 점선으로 따로 표시, 맞음·틀림·안 풂 개수 표시","휴대폰에서 터치한 자리에 테두리가 남아 고른 답처럼 보이던 문제 수정, 고른 답은 배경으로 구분","이스터에그 창에 닫기 버튼, 다른 화면으로 가면 자동으로 닫힘, 키보드 포커스가 창 안에 머묾"]],
  ["2.3.0","2026-12-10",["시험 그만두기를 누르면 지워질 답 수를 알려 주고 한 번 더 확인(푼 답이 없으면 바로 나감)","창을 닫아 둔 동안에는 시험 시간이 멈춤: 다음 날 이어 풀어도 남은 시간 그대로","서술형 답안 옆에 '저장됨' 시각 표시, 저장이 막힌 브라우저에서는 경고","휴대폰에서 시험을 푸는 동안 커뮤니티 버튼을 숨겨 채점하기 버튼이 가려지지 않게 함","시험에서 답을 고르면 선택을 잠깐 보여 준 뒤 다음 문제로 넘어감, 답한 번호는 파란색으로 채움","홈 첫 버튼이 상황에 맞게 바뀜(이어서 풀기 → 오답 다시 풀기 → 시험 모드), 휴대폰 홈에서 날짜 표 숨김","PC 메뉴 금색 별은 시험 모드를 열었을 때만, 판정기 '25mm' 표기 바로잡음"]],
