@@ -280,10 +280,13 @@ article.doc{max-width:760px;min-width:0}
 .grid-nums button.r::after{content:"✓";font-size:9px;margin-left:1px}.grid-nums button.w::after{content:"✗";font-size:9px;margin-left:1px}
 .grid-nums button.u{background:transparent;border-style:dashed;border-color:var(--muted);color:var(--muted)}
 .abars{margin-top:16px;display:grid;gap:7px}.ab{display:grid;grid-template-columns:minmax(0,8.5em) 1fr auto;gap:10px;align-items:center;font-size:13.5px}
-.ab .al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ab .at{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;display:flex}.ab .at i{display:block;height:100%}.ab .at i.r{background:var(--ok)}.ab .at i.w{background:var(--bad)}
+.ab .al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ab .at{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;display:flex}.ab .at i{display:block;height:100%}.ab .at i.r{background:var(--ok)}.ab .at i.w{background:var(--bad)}
 .ab .an{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.ab .an small{font-size:12px;font-weight:400;color:var(--muted)}.ab.low .al,.ab.low .an{color:var(--bad);font-weight:600}.ab.good .an{color:var(--ok);font-weight:600}.ab.none .al{color:var(--muted)}
-.exnums{margin-top:10px}.exnums>summary{cursor:pointer;font-size:14px;padding:8px 0;font-variant-numeric:tabular-nums}.exnums>summary .muted{font-size:12.5px;margin-left:4px}
+.exhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}.exhead h1{font-size:22px;margin:0}.exprog{font-size:14px;font-variant-numeric:tabular-nums}
+.exnums{margin-top:6px}.exnums>summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:6px 0;font-variant-numeric:tabular-nums}.exnums>summary .muted{font-size:12.5px;margin-left:4px}
 @media (min-width:641px){.exnums>summary{display:none}}
+.partial{margin:8px 0 0;font-size:15px;color:var(--ink)}.partial b{font-variant-numeric:tabular-nums}
+.abskip>summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:4px 0}.abskip .ab{margin-top:7px}
 .numfold{margin-top:14px}.numfold>summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:6px 0}
 .tally{margin:8px 0 0;font-size:14px;font-weight:600}.tally .c{color:var(--ok)}.tally .y{color:var(--bad)}
 .setup{display:grid;gap:16px}
@@ -320,14 +323,14 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 .verdict .eyebrow{font-size:13.5px}
 .verdict .ref{margin-top:12px;font-size:13px;color:var(--muted)}
 .sea{margin-top:14px;position:relative;height:46px;border-radius:6px;overflow:hidden;border:1px solid var(--rule);background:linear-gradient(90deg,var(--soft),var(--surface))}
-.sea .land{position:absolute;left:0;top:0;bottom:0;width:8%;background:color-mix(in srgb,var(--muted) 35%,transparent);font-size:10.5px;color:var(--ink);writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;letter-spacing:.1em}
+.sea .land{position:absolute;left:0;top:0;bottom:0;width:8%;background:color-mix(in srgb,var(--muted) 35%,transparent);font-size:10.5px;color:var(--ink);min-width:28px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .sea .mk{border:0;border-left:1px dashed var(--muted);border-radius:0;padding:3px 0 0 4px;font-weight:500;background:none}
 .sea.nodist .mk,.sea.nodist .ship{opacity:.3}.sea-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--muted)}.sea-cap{margin-top:6px;font-size:12px;color:var(--muted)}
 .sea .mk{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted);font-size:11px;color:var(--muted);padding-left:4px}
 .sea .ship{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--navy);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--navy);transition:left .2s}
 
 footer{border-top:1px solid var(--rule);padding-block:20px;font-size:12.5px;color:var(--muted)}
-footer .ver-row{display:flex;justify-content:center;margin-top:12px}
+footer .ver-row{display:flex;justify-content:center;margin-top:12px}footer .ver-row .ver{opacity:1;color:var(--muted)}#nextQ{margin-left:auto}
 footer .disclaimer{margin:12px 0 0;padding:10px 14px;border:1px solid var(--warn);background:var(--warn-bg);color:var(--ink);border-radius:7px;font-size:12.5px;line-height:1.6}
 footer .disclaimer b{color:var(--warn);margin-right:6px}
 footer .disclaimer a{color:var(--warn);font-weight:600}
@@ -403,7 +406,7 @@ header.top .ver{margin-left:auto;flex:none}
 .rb .kw em{font-style:normal;color:var(--muted);align-self:center}
 .rb .rp{font-family:var(--f-mono);font-size:12.5px;font-weight:600}
 .rhit>summary{cursor:pointer;font-size:13.5px;color:var(--ok);font-weight:600;padding:6px 10px;border-radius:7px;background:var(--ok-bg)}.rhit .rub{margin-top:6px}
-.eqdoc{display:inline-block;margin-top:12px;font-size:14px}.eqgo{cursor:pointer;border:0}.qbox[id^="eq"]{scroll-margin-top:70px}
+.eqdoc{display:inline-block;margin-top:12px;font-size:14px}.eqgo{cursor:pointer;border:0}.sc-hi{color:var(--ok);background:var(--ok-bg)}.sc-mid{color:var(--warn);background:var(--warn-bg)}.sc-lo{color:var(--bad);background:var(--bad-bg)}.qbox[id^="eq"]{scroll-margin-top:70px}
 .rbtn{padding:3px 10px;font-size:12.5px}
 .model{margin-top:12px;border-top:1px dashed var(--rule);padding-top:10px}
 .model summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--gar)}
@@ -585,7 +588,7 @@ header.top .ver{margin-left:auto;flex:none}
       <a href="#exam" data-r="exam" class="star">★ 시험 모드</a>
       <a href="#wrong" data-r="wrong">오답 노트</a>
     </nav>
-    <button class="ver" type="button" aria-label="버전 2.8.0">v2.8.0</button>
+    <button class="ver" type="button" aria-label="버전 2.9.0">v2.9.0</button>
     <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
   </div>
 </header>
@@ -597,7 +600,7 @@ header.top .ver{margin-left:auto;flex:none}
   <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>시험</span></a>
   <a href="#wrong" data-r="wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>오답</span></a>
 </nav>
-<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.8.0">v2.8.0</button></div></div></footer>
+<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.9.0">v2.9.0</button></div></div></footer>
 
 <script>
 /* ================= DATA ================= */
@@ -1163,7 +1166,7 @@ body:`
 <li><b>15인을 초과</b>하여 사람이 탑승하는 총톤수 400 미만 신선</li>
 <li>현존선은 부속서 발효일로부터 <b>5년 후(2008.9.27)</b>부터 적용</li></ol>
 <p class="muted" style="font-size:13.5px">* 신선: 부속서 발효일 이후 건조계약을 체결했거나, 발효일로부터 3년 이후 인도된 선박</p>
-<div class="key">MARPOL Annex Ⅳ 발효: <span class="num">2003.09.27</span></div>
+<div class="key">MARPOL Annex IV 발효: <span class="num">2003.09.27</span></div>
 <h3>규칙 구성</h3>
 ${tw(`<tr><th>규칙</th><th>내용</th></tr>
 <tr><td>1</td><td>정의 (오수, 특별해역 등)</td></tr><tr><td>2</td><td>적용</td></tr><tr><td>3</td><td>적용제외</td></tr>
@@ -1201,7 +1204,7 @@ ${tw(`<tr><th>대상</th><th>여객선 배출금지 시행</th></tr>
 <tr><td>일부 항로(상트페테르부르크 등 특별해역 동쪽 끝 항구로 직항하는 현존 여객선)</td><td class="mono">2023.6.1</td></tr>`)}
 <div class="note"><b>날짜 주의</b> 오수 배출 기준에는 처음 정한 일정인 '신조 2016.1.1 / 현존 2018.1.1'도 나온다(<a href="#d-a4-discharge">오수의 배출</a> 참고). 시험에서 "최신 기준"을 물으면 위 표의 날짜로 답한다.</div>
 <p>규범은 계속 갱신된다. 2026년 2월 PPR 13에서 오수처리장치(STP) 관련 부속서 Ⅳ 이행지침 개정이 원칙 합의되었다.</p>`,
-pts:["유일한 Annex Ⅳ 특별해역: 발트해","지정 MEPC.200(62), 2011","신조 여객선 2019.6.1 / 현존 2021.6.1 / 일부 항로 2023.6.1"],
+pts:["유일한 Annex IV 특별해역: 발트해","지정 MEPC.200(62), 2011","신조 여객선 2019.6.1 / 현존 2021.6.1 / 일부 항로 2023.6.1"],
 q:[
 {q:"현재 유일한 부속서 Ⅳ 특별해역은?",c:["지중해","북해","발트해","남극해"],a:2,e:"발트해가 2011년 MEPC.200(62)로 지정된 유일한 부속서 Ⅳ 특별해역이다."},
 {q:"발트해 특별해역에서 신조 여객선의 오수 배출금지가 시행된 날은? (최신 개정 기준)",c:["2013.1.1","2016.1.1","2019.6.1","2021.6.1"],a:2,e:"신조 여객선 2019.6.1, 현존 여객선 2021.6.1, 일부 항로 2023.6.1."}
@@ -1290,7 +1293,7 @@ q:[
 {id:"a5-overview",annex:"V",reg:"개요",title:"부속서 Ⅴ 개요와 최신 전략",en:"Regulations for the Prevention of Pollution by Garbage from Ships",
 sum:"1988.12.31 발효, 개정 부속서 Ⅴ(MEPC.201(62))는 2013.1.1 발효. 원칙은 '모든 폐기물 배출 금지, 예외만 허용'이다.",
 body:`
-<div class="key">MARPOL Annex Ⅴ 발효: <span class="num">1988.12.31</span> · 개정 부속서(MEPC.201(62)) 발효: <span class="num">2013.1.1</span></div>
+<div class="key">MARPOL Annex V 발효: <span class="num">1988.12.31</span> · 개정 부속서(MEPC.201(62)) 발효: <span class="num">2013.1.1</span></div>
 <h3>규칙 구성</h3>
 ${tw(`<tr><th>규칙</th><th>내용</th></tr>
 <tr><td>1</td><td>정의</td></tr><tr><td>2</td><td>적용 — 모든 선박</td></tr>
@@ -1306,7 +1309,7 @@ ${tw(`<tr><th>규칙</th><th>내용</th></tr>
 <li>2021년 전략(MEPC.341(77))과 2025년 행동계획(MEPC.404(83))을 통합·대체</li>
 <li>핵심 목표: <b>2030년까지 선박으로부터 해양 플라스틱쓰레기 배출 제로</b></li>
 <li>추진 방향: 항만 수용시설 실효성 제고, 이행·단속 강화, 선원 교육·인식 제고</li></ul>
-<p>Annex Ⅴ는 '배출 금지'라는 정적 규정에 머물지 않고 구체적 감축 목표와 이행 로드맵을 갖춘 정책으로 발전하고 있다.</p>`,
+<p>Annex V는 '배출 금지'라는 정적 규정에 머물지 않고 구체적 감축 목표와 이행 로드맵을 갖춘 정책으로 발전하고 있다.</p>`,
 pts:["발효 1988.12.31 (부속서 Ⅲ·Ⅳ보다 먼저)","개정 부속서 2013.1.1 — 원칙 금지, 예외 허용","2030 플라스틱 배출 제로 목표"],
 q:[
 {q:"MARPOL 부속서 Ⅴ의 최초 발효일은?",c:["1983.10.2","1988.12.31","1992.7.1","2013.1.1"],a:1,e:"1988.12.31 발효. 2013.1.1은 개정 부속서(MEPC.201(62)) 발효일."},
@@ -1758,10 +1761,10 @@ q:[
 {q:"유성잔유물 수용시설의 설치 의무는 선주에게 있다.",c:["O","X"],a:1,e:"Reg.38에 따라 각 당사국이 선적항·수리항 등에 수용시설을 설치한다."}
 ]},
 /* ---------- 기말 L07 ---------- */
-{id:"a2-overview",annex:"II",reg:"개요",title:"Annex Ⅱ 개요와 케미컬탱커",en:"Overview of Annex II · Chemical tankers",ex:"fin",
-sum:"Annex Ⅱ는 산적 유해액체물질(NLS)에 의한 오염을 막는 규칙으로 1987년 4월 6일 발효했다. 주된 대상인 케미컬탱커는 작고 구조가 복잡하며, 화물 자체가 화재·건강·반응 위험을 가진다.",
+{id:"a2-overview",annex:"II",reg:"개요",title:"Annex II 개요와 케미컬탱커",en:"Overview of Annex II · Chemical tankers",ex:"fin",
+sum:"Annex II는 산적 유해액체물질(NLS)에 의한 오염을 막는 규칙으로 1987년 4월 6일 발효했다. 주된 대상인 케미컬탱커는 작고 구조가 복잡하며, 화물 자체가 화재·건강·반응 위험을 가진다.",
 body:`
-<div class="key">Annex Ⅱ = 산적(bulk) 유해액체물질(NLS) 오염방지규칙 · 발효 <span class="num">1987.4.6</span> · <span class="num">10</span>개 장 <span class="num">22</span>개 조문 <span class="num">7</span>개 부록</div>
+<div class="key">Annex II = 산적(bulk) 유해액체물질(NLS) 오염방지규칙 · 발효 <span class="num">1987.4.6</span> · <span class="num">10</span>개 장 <span class="num">22</span>개 조문 <span class="num">7</span>개 부록</div>
 <h3>A. 부속서의 짜임</h3>
 ${tw(`<tr><th>항목</th><th>내용</th></tr>
 <tr><td>정식 명칭</td><td>Regulations for the Control of Pollution by Noxious Liquid Substances in Bulk (산적 유해액체물질에 의한 오염방지 규칙)</td></tr>
@@ -1791,10 +1794,10 @@ ${tw(`<tr><th>구분</th><th>내용</th><th>예</th></tr>
 <tr><td>Fire hazard</td><td>자동발화온도, 인화점, 폭발한계로 정의되는 위험</td><td>—</td></tr>
 <tr><td>Health hazard</td><td>신체 접촉, 가스 흡입, 발암 등</td><td>—</td></tr>
 <tr><td>Reactivity hazard</td><td>다른 물질과 반응하여 폭발·발열 등</td><td>TDI + 물 = 폭발(물과 접촉) · Hexen-1 + 공기 = 오염(공기와 접촉) · 모노머 자체발열 = 오염(화물 자체 반응) · 산 + 염기 = 중성, 가성소다 + 유지 = 비누(다른 화물과 반응)</td></tr>`)}`,
-pts:["Annex Ⅱ 발효 1987.4.6","10장 22조 7부록","분류 X·Y·Z·기타, X류가 가장 위험","케미컬탱커: 화물창별 독립 배관·펌프, 특수도장·스테인리스강","위험성 3가지: Fire·Health·Reactivity"],
+pts:["Annex II 발효 1987.4.6","10장 22조 7부록","분류 X·Y·Z·기타, X류가 가장 위험","케미컬탱커: 화물창별 독립 배관·펌프, 특수도장·스테인리스강","위험성 3가지: Fire·Health·Reactivity"],
 q:[
-{q:"MARPOL Annex Ⅱ의 발효일은?",c:["1983.10.2","1987.4.6","1992.7.6","2007.1.1"],a:1,e:"Annex Ⅱ는 1987년 4월 6일 발효했다."},
-{q:"MARPOL Annex Ⅱ의 구성으로 옳은 것은?",c:["7개 장, 22개 조문, 10개 부록","10개 장, 22개 조문, 7개 부록","10개 장, 17개 조문, 5개 부록","12개 장, 39개 조문, 3개 부록"],a:1,e:"10개의 장, 22개의 조문 및 7개의 부록으로 구성된다."},
+{q:"MARPOL Annex II의 발효일은?",c:["1983.10.2","1987.4.6","1992.7.6","2007.1.1"],a:1,e:"Annex II는 1987년 4월 6일 발효했다."},
+{q:"MARPOL Annex II의 구성으로 옳은 것은?",c:["7개 장, 22개 조문, 10개 부록","10개 장, 22개 조문, 7개 부록","10개 장, 17개 조문, 5개 부록","12개 장, 39개 조문, 3개 부록"],a:1,e:"10개의 장, 22개의 조문 및 7개의 부록으로 구성된다."},
 {q:"TDI가 물과 접촉해 폭발하는 것은 어떤 위험성에 해당하는가?",c:["Fire hazard","Health hazard","Reactivity hazard","Toxic hazard"],a:2,e:"다른 물질과 반응해 폭발·발열하는 것은 Reactivity hazard다."},
 {q:"케미컬탱커에 대한 설명으로 틀린 것은?",c:["화물창마다 독립된 배관과 펌프를 갖춘다","특수도장이나 스테인리스강을 써서 선가가 높다","유조선보다 대형이고 구조가 단순하다","Parcel Tanker가 대표적이다"],a:2,e:"케미컬탱커는 유조선보다 작고 화물창 구획이 많아 구조가 복잡하다."},
 {q:"가성소다와 유지가 섞여 비누가 되는 것은 화물이 다른 화물과 반응하는 예다.",c:["O","X"],a:0,e:"산+염기=중성, 가성소다+유지=비누는 다른 화물과의 반응 예다."}
@@ -1824,14 +1827,14 @@ q:[
 ]},
 
 {id:"a2-def-app",annex:"II",reg:"Reg.1 · Reg.2",title:"정의(선박·평형수·코드)와 적용",en:"Definitions · Application",ex:"fin",
-sum:"케미컬탱커는 IBC Code 제17장 화물을 운송하는 선박, NLS 탱커는 산적 NLS 운송선이다. IBC Code는 1986.7.1 이후, BCH Code는 1986.6.30 이전 건조 케미컬탱커에 적용한다. Annex Ⅱ는 NLS를 산적 운송하는 모든 선박에 적용한다.",
+sum:"케미컬탱커는 IBC Code 제17장 화물을 운송하는 선박, NLS 탱커는 산적 NLS 운송선이다. IBC Code는 1986.7.1 이후, BCH Code는 1986.6.30 이전 건조 케미컬탱커에 적용한다. Annex II는 NLS를 산적 운송하는 모든 선박에 적용한다.",
 body:`
 <h3>A. 정의</h3>
 <div class="defs">
 <dl class="def"><dt>청정평형수<span>Clean ballast</span></dt><dd>SBT가 없는 선박에서, 유해액체물질(X·Y·Z류)을 적재했던 탱크를 <b>완전히 세정</b>하고 적재한 평형수.</dd></dl>
 <dl class="def"><dt>분리평형수<span>Segregated ballast</span></dt><dd>기름 또는 유해액체물질 이외의 물질 적재를 위하여 영구적으로 설치된 탱크에 적재된 평형수로서, <b>화물관 및 연료유관으로부터 완전히 분리</b>된 것.</dd></dl>
 <dl class="def"><dt>케미컬탱커<span>Chemical tanker</span></dt><dd><b>IBC Code 제17장</b>에 등재된 액체화물을 운송하기 위하여 건조 또는 개조된 선박.</dd></dl>
-<dl class="def"><dt>NLS 탱커<span>NLS tanker</span></dt><dd>산적 유해액체물질을 화물로 운송하기 위하여 건조 또는 개조된 선박. 산적 NLS 운송 증서를 받은 경우 Annex Ⅰ에서 정의한 <b>유탱커도 포함</b>한다.</dd></dl>
+<dl class="def"><dt>NLS 탱커<span>NLS tanker</span></dt><dd>산적 유해액체물질을 화물로 운송하기 위하여 건조 또는 개조된 선박. 산적 NLS 운송 증서를 받은 경우 Annex I에서 정의한 <b>유탱커도 포함</b>한다.</dd></dl>
 </div>
 <h3>B. 케미컬 코드</h3>
 ${tw(`<tr><th>코드</th><th>정식 명칭</th><th>적용 대상</th></tr>
@@ -1841,19 +1844,19 @@ ${tw(`<tr><th>코드</th><th>정식 명칭</th><th>적용 대상</th></tr>
 <h3>C. 적용 (Reg.2)</h3>
 <ol class="steps">
 <li>별도의 명문 규정이 없는 한, 이 부속서는 유해액체물질을 <b>산적 운송하는 모든 선박</b>에 적용한다.</li>
-<li>Annex Ⅰ의 적용을 받는 화물을 NLS 탱커의 화물창에 적재하는 경우에는 <b>Annex Ⅰ의 규정도 적용</b>된다.</li>
+<li>Annex I의 적용을 받는 화물을 NLS 탱커의 화물창에 적재하는 경우에는 <b>Annex I의 규정도 적용</b>된다.</li>
 </ol>`,
-pts:["케미컬탱커 = IBC Code 제17장 화물 운송선","NLS 탱커에는 NLS 증서 받은 유탱커 포함","IBC Code 1986.7.1 이후 / BCH Code 1986.6.30 이전 건조","Clean ballast = X·Y·Z류 탱크 완전 세정 후 평형수","NLS 탱커에 Annex Ⅰ 화물 적재 시 Annex Ⅰ도 적용"],
+pts:["케미컬탱커 = IBC Code 제17장 화물 운송선","NLS 탱커에는 NLS 증서 받은 유탱커 포함","IBC Code 1986.7.1 이후 / BCH Code 1986.6.30 이전 건조","Clean ballast = X·Y·Z류 탱크 완전 세정 후 평형수","NLS 탱커에 Annex I 화물 적재 시 Annex I도 적용"],
 q:[
 {q:"IBC Code가 적용되는 케미컬탱커는?",c:["1986.6.30 이전 건조선","1986.7.1 이후 건조선","2007.1.1 이후 인도선","모든 케미컬탱커"],a:1,e:"IBC Code는 1986.7.1 이후, BCH Code는 1986.6.30 이전 건조 케미컬탱커에 적용한다."},
-{q:"'케미컬탱커'의 정의에서 기준이 되는 것은?",c:["IBC Code 제17장 등재 액체화물","IMDG Code 위험물 목록","IGC Code 제19장","Annex Ⅰ 부록 1 기름 목록"],a:0,e:"IBC Code 제17장에 등재된 액체화물을 운송하려고 건조·개조한 선박이다."},
-{q:"NLS 탱커의 화물창에 Annex Ⅰ 적용 화물을 적재하는 경우는?",c:["Annex Ⅱ만 적용","Annex Ⅰ만 적용","Annex Ⅰ의 규정도 적용","어느 부속서도 적용되지 않음"],a:2,e:"Reg.2에 따라 Annex Ⅰ의 규정도 적용된다."},
+{q:"'케미컬탱커'의 정의에서 기준이 되는 것은?",c:["IBC Code 제17장 등재 액체화물","IMDG Code 위험물 목록","IGC Code 제19장","Annex I 부록 1 기름 목록"],a:0,e:"IBC Code 제17장에 등재된 액체화물을 운송하려고 건조·개조한 선박이다."},
+{q:"NLS 탱커의 화물창에 Annex I 적용 화물을 적재하는 경우는?",c:["Annex II만 적용","Annex I만 적용","Annex I의 규정도 적용","어느 부속서도 적용되지 않음"],a:2,e:"Reg.2에 따라 Annex I의 규정도 적용된다."},
 {q:"화물관·연료유관과 완전히 분리된 전용 탱크에 실은 평형수는?",c:["Clean ballast","Segregated ballast","Dirty ballast","Dedicated clean ballast"],a:1,e:"Segregated ballast(분리평형수)의 정의다."},
-{q:"NLS 증서를 받은 Annex Ⅰ의 유탱커는 NLS 탱커에 포함되지 않는다.",c:["O","X"],a:1,e:"산적 NLS 운송 증서를 받은 경우 유탱커도 NLS 탱커에 포함한다."}
+{q:"NLS 증서를 받은 Annex I의 유탱커는 NLS 탱커에 포함되지 않는다.",c:["O","X"],a:1,e:"산적 NLS 운송 증서를 받은 경우 유탱커도 NLS 탱커에 포함한다."}
 ]},
 
 {id:"a2-survey",annex:"II",reg:"Reg.7~10",title:"검사와 NLS 증서",en:"Surveys and Certification",ex:"fin",
-sum:"Annex Ⅱ 선박은 최초·정기·중간·연차·추가 검사를 받고 NLS 증서(유효기간 5년)를 받는다. IBC Code에 따라 검사·증서를 받은 케미컬탱커는 이 부속서에 적합한 것으로 보며, 그 증서는 NLS 증서와 동일한 효력을 갖는다(Reg.7).",
+sum:"Annex II 선박은 최초·정기·중간·연차·추가 검사를 받고 NLS 증서(유효기간 5년)를 받는다. IBC Code에 따라 검사·증서를 받은 케미컬탱커는 이 부속서에 적합한 것으로 보며, 그 증서는 NLS 증서와 동일한 효력을 갖는다(Reg.7).",
 body:`
 <h3>A. 케미컬탱커의 검사·증서 (Reg.7)</h3>
 <p>제8·9·10규칙에도 불구하고, <b>IBC Code에 따라 검사를 받고 증서가 발행된 케미컬탱커</b>는 이 규정에 적합한 것으로 간주한다. 그 코드에 따라 발행된 증서는 제9규칙에 따라 발행된 증서와 <b>동일한 것으로 간주되며 동일한 효력</b>을 갖는다.</p>
@@ -1867,9 +1870,9 @@ ${tw(`<tr><th>최초검사</th><th>정기검사</th><th>중간검사</th><th>연
 </div>`,
 pts:["Reg.7: IBC Code 증서 = Reg.9 증서와 동일 효력","Reg.8 검사: 최초·정기·중간·연차·추가","NLS 증서 유효기간 5년"],
 q:[
-{q:"IBC Code에 따라 발급된 증서가 Annex Ⅱ 증서와 동일한 효력을 갖는다고 정한 규칙은?",c:["Reg.2","Reg.7","Reg.11","Reg.13"],a:1,e:"Reg.7(케미컬탱커의 검사 및 증서)의 내용이다."},
+{q:"IBC Code에 따라 발급된 증서가 Annex II 증서와 동일한 효력을 갖는다고 정한 규칙은?",c:["Reg.2","Reg.7","Reg.11","Reg.13"],a:1,e:"Reg.7(케미컬탱커의 검사 및 증서)의 내용이다."},
 {q:"NLS 증서의 유효기간은?",c:["2년","3년","5년","선박 일생"],a:2,e:"유해액체물질 산적운송 국제오염방지증서의 유효기간은 5년이다."},
-{q:"Annex Ⅱ Reg.8의 검사 종류가 아닌 것은?",c:["최초검사","중간검사","연차검사","임시항해검사"],a:3,e:"최초·정기·중간·연차·추가 검사다."},
+{q:"Annex II Reg.8의 검사 종류가 아닌 것은?",c:["최초검사","중간검사","연차검사","임시항해검사"],a:3,e:"최초·정기·중간·연차·추가 검사다."},
 {q:"NLS 증서의 정식 명칭은?",c:["International Oil Pollution Prevention Certificate","International Pollution Prevention Certificate for the Carriage of Noxious Liquid Substances in Bulk","International Sewage Pollution Prevention Certificate","Certificate of Fitness for the Carriage of Dangerous Goods"],a:1,e:"유해액체물질의 산적운송을 위한 국제오염방지증서다."}
 ]},
 
@@ -1926,7 +1929,7 @@ q:[
 {q:"현 IBC 적용선(1986.7.1 이후~2007.1.1 전)의 Z류 잔류허용량은?",c:["75L","100L + 50L 오차허용","300L + 50L 오차허용","900L + 50L 오차허용"],a:2,e:"현 IBC 적용선은 X·Y 100L+50L, Z 300L+50L이다."},
 {q:"2007.1.1 전 비케미컬탱커의 X·Y류 화물 처리 기준은?",c:["75L","300L + 50L 오차허용","가능한 한 탱크 비우기","운송 금지"],a:3,e:"비케미컬탱커는 X·Y류 운송이 금지되고 Z류는 가능한 한 탱크를 비운다."},
 {q:"신선에서 X류만 추가로 요구되는 것은?",c:["수면 위 배출","예비세정","50L 오차허용","스트리핑 면제"],a:1,e:"신선 X류는 75L에 더해 예비세정을 한다."},
-{q:"펌프·배관·양하장치 및 슬롭탱크를 다루는 Annex Ⅱ 규칙은?",c:["Reg.11","Reg.12","Reg.14","Reg.15"],a:1,e:"Reg.12가 Pumping, piping, unloading arrangements and slop tanks다."}
+{q:"펌프·배관·양하장치 및 슬롭탱크를 다루는 Annex II 규칙은?",c:["Reg.11","Reg.12","Reg.14","Reg.15"],a:1,e:"Reg.12가 Pumping, piping, unloading arrangements and slop tanks다."}
 ]},
 
 {id:"a2-manual-crb",annex:"II",reg:"Reg.14 · Reg.15",title:"지침서(P&A Manual)와 화물기록부",en:"Procedures and Arrangements Manual · Cargo Record Book",ex:"fin",
@@ -1948,8 +1951,8 @@ body:`
 <div class="krcon"><b>실제 규정과 다른 점</b><p>실제: Reg.15.1은 화물기록부를 공식 항해일지의 일부로 두는 것 외에, 주관청이 승인한 전자기록부(MEPC.314(74))나 그 밖의 방법으로 두는 것도 허용한다.</p></div>`,
 pts:["지침서: 주관청 승인, 부록4 표준양식","지침서 내용: 화물취급·탱크세정·슬롭취급·Ballasting/Deballasting","화물기록부: 부록2 양식, 공식 항해일지의 일부","작업 완료 즉시 기록, 배출·유출사고는 상황과 이유","보관 3년"],
 q:[
-{q:"Annex Ⅱ 화물기록부의 보관기간은?",c:["1년","2년","3년","5년"],a:2,e:"화물기록부는 쉽게 검사할 수 있는 장소에 3년간 보관한다."},
-{q:"Annex Ⅱ 지침서(P&A Manual)의 표준양식은 어느 부록에 따르는가?",c:["부록1","부록2","부록4","부록7"],a:2,e:"지침서는 부록4의 표준양식이어야 한다. 부록2는 화물기록부 양식이다."},
+{q:"Annex II 화물기록부의 보관기간은?",c:["1년","2년","3년","5년"],a:2,e:"화물기록부는 쉽게 검사할 수 있는 장소에 3년간 보관한다."},
+{q:"Annex II 지침서(P&A Manual)의 표준양식은 어느 부록에 따르는가?",c:["부록1","부록2","부록4","부록7"],a:2,e:"지침서는 부록4의 표준양식이어야 한다. 부록2는 화물기록부 양식이다."},
 {q:"지침서에 포함되는 내용이 아닌 것은?",c:["화물취급","탱크세정","슬롭취급","선원 근로계약"],a:3,e:"화물취급·탱크세정·슬롭취급·Ballasting/Deballasting 절차가 들어간다."},
 {q:"강의 기준으로 화물기록부는 공식 항해일지의 일부로 비치한다.",c:["O","X"],a:0,e:"부록2 양식의 화물기록부를 공식 항해일지의 일부로 비치한다."},
 {q:"화물기록부 기재 시점은?",c:["항해 종료 후 일괄","부록2 규정 작업 완료 후 즉시","매일 정오","입항 전 24시간 이내"],a:1,e:"작업 완료 후 화물기록부에 즉시 기록한다."}
@@ -1976,16 +1979,16 @@ body:`
 </ul>`,
 pts:["Reg.16 PSC 절차: Res.A.1052(27)","명백한 근거 → 요건 충족 때까지 출항 정지","Reg.17 SMPEP: 산적 NLS 운송 150G/T 이상, 주관청 승인","Reg.18 수용시설: 항구·터미널·수리항"],
 q:[
-{q:"Annex Ⅱ에서 SMPEP를 비치해야 하는 선박은?",c:["산적 NLS 운송 100G/T 이상","산적 NLS 운송 150G/T 이상","모든 400G/T 이상 선박","케미컬탱커 500G/T 이상"],a:1,e:"산적 NLS를 운송하는 150G/T 이상 모든 선박이 SMPEP를 비치한다."},
-{q:"강의에서 Annex Ⅱ Reg.16 항만국통제 절차로 제시한 IMO 결의는?",c:["A.882(21)","A.1052(27)","MEPC.314(74)","MSC.556(108)"],a:1,e:"강의는 Res.A.1052(27)를 제시했다(현행은 A.1206(34))."},
+{q:"Annex II에서 SMPEP를 비치해야 하는 선박은?",c:["산적 NLS 운송 100G/T 이상","산적 NLS 운송 150G/T 이상","모든 400G/T 이상 선박","케미컬탱커 500G/T 이상"],a:1,e:"산적 NLS를 운송하는 150G/T 이상 모든 선박이 SMPEP를 비치한다."},
+{q:"강의에서 Annex II Reg.16 항만국통제 절차로 제시한 IMO 결의는?",c:["A.882(21)","A.1052(27)","MEPC.314(74)","MSC.556(108)"],a:1,e:"강의는 Res.A.1052(27)를 제시했다(현행은 A.1206(34))."},
 {q:"항만국이 출항 정지 조치를 하는 근거는?",c:["증서 유효기간이 1년 이하 남은 경우","선장·선원이 중요한 선상절차를 잘 모른다고 믿을 만한 명백한 근거","화물기록부가 전자식인 경우","선령이 25년을 넘은 경우"],a:1,e:"중요한 선상절차를 잘 모른다는 명백한 근거가 있으면 요건 충족 때까지 출항을 정지한다."},
 {q:"NLS 탱커를 위한 선박수리항도 NLS 잔류물·혼합물 수용시설을 갖추어야 한다.",c:["O","X"],a:0,e:"Reg.18은 항구·터미널뿐 아니라 수리항에도 수용시설을 요구한다."}
 ]},
 
-{id:"a3-def-app",annex:"III",reg:"Reg.1 · Reg.2",title:"Annex Ⅲ 정의·적용과 IMDG Code",en:"Definitions · Application · IMDG Code",ex:"fin",
-sum:"Annex Ⅲ는 포장된 형태로 운송되는 유해물질의 오염방지 규칙이다. 유해물질은 IMDG Code의 해양오염물질 또는 부록 기준을 만족하는 물질이며, 이 부속서를 따르지 않는 유해물질 운송은 금지된다.",
+{id:"a3-def-app",annex:"III",reg:"Reg.1 · Reg.2",title:"Annex III 정의·적용과 IMDG Code",en:"Definitions · Application · IMDG Code",ex:"fin",
+sum:"Annex III는 포장된 형태로 운송되는 유해물질의 오염방지 규칙이다. 유해물질은 IMDG Code의 해양오염물질 또는 부록 기준을 만족하는 물질이며, 이 부속서를 따르지 않는 유해물질 운송은 금지된다.",
 body:`
-<div class="key">Annex Ⅲ = Regulations for the Prevention of Pollution by Harmful Substances Carried by Sea in <b>Packaged Form</b> (포장된 형태로 선박에 의하여 운송되는 유해물질에 의한 오염방지). 세부 기준은 <b>IMDG Code</b>에 맡긴다.</div>
+<div class="key">Annex III = Regulations for the Prevention of Pollution by Harmful Substances Carried by Sea in <b>Packaged Form</b> (포장된 형태로 선박에 의하여 운송되는 유해물질에 의한 오염방지). 세부 기준은 <b>IMDG Code</b>에 맡긴다.</div>
 <h3>A. 정의 (Reg.1)</h3>
 <div class="defs">
 <dl class="def"><dt>유해물질<span>Harmful substances</span></dt><dd>IMDG Code에서 <b>해양오염물질</b>로 정의되거나 이 부속서의 부록에서 정하는 기준을 만족하는 물질.</dd></dl>
@@ -2006,9 +2009,9 @@ body:`
 <p>IMDG 위험물 분류(표찰): Class 1 폭발물 · 2 가스 · 3 인화성 액체 · 4 인화성 고체 등 · 5 산화성 물질 · 6 독성 물질 · 7 방사성 물질 · 8 부식성 물질 · 9 기타.</p>`,
 pts:["유해물질 = IMDG Code의 해양오염물질 또는 부록 기준 만족 물질","포장된 형태 = IMDG Code가 정한 수납 형태","포장 유해물질 운송 모든 선박 적용, 부속서 밖 운송 금지","IMDG Code: 1965.9 채택, SOLAS·MARPOL 강제규정, 선원 보호·해양오염 방지"],
 q:[
-{q:"Annex Ⅲ에서 '유해물질'의 정의 기준은?",c:["IBC Code 제17장 오염분류","IMDG Code의 해양오염물질 또는 부록 기준","Annex Ⅱ의 X·Y·Z류","홍콩협약 IHM 목록"],a:1,e:"IMDG Code에서 해양오염물질로 정의되거나 부록 기준을 만족하는 물질이다."},
+{q:"Annex III에서 '유해물질'의 정의 기준은?",c:["IBC Code 제17장 오염분류","IMDG Code의 해양오염물질 또는 부록 기준","Annex II의 X·Y·Z류","홍콩협약 IHM 목록"],a:1,e:"IMDG Code에서 해양오염물질로 정의되거나 부록 기준을 만족하는 물질이다."},
 {q:"IMDG Code에 대한 설명으로 틀린 것은?",c:["1965년 IMO에서 채택되었다","선원 보호와 해양오염 방지가 목적이다","SOLAS와 MARPOL에 따라 강제 적용된다","산적 액체화학물질 운송선의 구조기준이다"],a:3,e:"산적 액체화학물 운송선의 구조·설비 기준은 IBC Code다."},
-{q:"Annex Ⅲ의 규정에 따르지 않는 유해물질 운송은 금지된다.",c:["O","X"],a:0,e:"Reg.2: 이 부속서의 규정에 따르는 경우를 제외하고 유해물질의 운송은 금지된다."},
+{q:"Annex III의 규정에 따르지 않는 유해물질 운송은 금지된다.",c:["O","X"],a:0,e:"Reg.2: 이 부속서의 규정에 따르는 경우를 제외하고 유해물질의 운송은 금지된다."},
 {q:"IMDG Code의 위험물 분류에서 Class 3은?",c:["가스","인화성 액체","산화성 물질","부식성 물질"],a:1,e:"Class 3은 인화성 액체다."}
 ]},
 
@@ -2020,13 +2023,13 @@ ${tw(`<tr><th>규칙</th><th>내용</th></tr>
 <tr><td><b>Reg.4 표시 및 표찰</b><br>(Marking and labelling)</td><td>① 유해물질을 수납한 포장용기는 IMDG Code 관련 조항에 따라 유해물질임을 나타내는 표식 또는 표찰로 <b>영속적으로</b> 표시한다.<br>② 표시·표찰을 부착하는 방법도 IMDG Code 관련 조항에 따른다.</td></tr>
 <tr><td><b>Reg.5 서류</b><br>(Documentation)</td><td>① 운송정보는 IMDG Code 관련 조항에 따르며, 항만당국이 지정한 자 또는 단체에 전달한다.<br>② 선박은 유해물질과 그 위치를 나타내는 <b>특별목록, 적하목록 또는 적부도</b>를 갖추고, <b>출항 전</b>에 이들 서류 중 하나의 사본을 항만당국에 제출한다.</td></tr>
 <tr><td><b>Reg.6 적재</b><br>(Stowage)</td><td>유해물질은 선박과 승선자의 안전을 해치지 않고 해양환경 위험을 최소로 할 수 있도록 적절히 적부하고 고정한다.</td></tr>`)}
-<div class="key">Annex Ⅲ는 <b>증서가 없다</b>. 대신 서류(특별목록·적하목록·적부도)로 관리한다.</div>`,
-pts:["Reg.3 포장: 내용물 고려, 해양환경 위험 최소화","Reg.4 표시·표찰: IMDG Code에 따라 영속적으로","Reg.5 서류: 특별목록·적하목록 또는 적부도, 출항 전 사본 제출","Reg.6 적재: 적부·고정","Annex Ⅲ는 증서 없음"],
+<div class="key">Annex III는 <b>증서가 없다</b>. 대신 서류(특별목록·적하목록·적부도)로 관리한다.</div>`,
+pts:["Reg.3 포장: 내용물 고려, 해양환경 위험 최소화","Reg.4 표시·표찰: IMDG Code에 따라 영속적으로","Reg.5 서류: 특별목록·적하목록 또는 적부도, 출항 전 사본 제출","Reg.6 적재: 적부·고정","Annex III는 증서 없음"],
 q:[
-{q:"Annex Ⅲ Reg.5에 따라 선박이 갖추어야 하는 서류는?",c:["화물기록부","특별목록, 적하목록 또는 적부도","NLS 증서","SMPEP"],a:1,e:"유해물질과 그 위치를 나타내는 특별목록, 적하목록 또는 적부도를 갖춘다."},
-{q:"Annex Ⅲ 서류 사본을 항만당국에 제출하는 시점은?",c:["입항 후 24시간 이내","출항 전","하역 완료 후","항해 종료 후"],a:1,e:"출항 전에 이들 서류 중 하나의 사본을 항만당국에 제출한다."},
+{q:"Annex III Reg.5에 따라 선박이 갖추어야 하는 서류는?",c:["화물기록부","특별목록, 적하목록 또는 적부도","NLS 증서","SMPEP"],a:1,e:"유해물질과 그 위치를 나타내는 특별목록, 적하목록 또는 적부도를 갖춘다."},
+{q:"Annex III 서류 사본을 항만당국에 제출하는 시점은?",c:["입항 후 24시간 이내","출항 전","하역 완료 후","항해 종료 후"],a:1,e:"출항 전에 이들 서류 중 하나의 사본을 항만당국에 제출한다."},
 {q:"포장용기의 유해물질 표시·표찰에 대한 설명으로 옳은 것은?",c:["임시로 부착해도 된다","IMDG Code에 따라 영속적으로 표시한다","선장이 정한 방법으로 표시한다","표시는 선택사항이다"],a:1,e:"Reg.4: IMDG Code 관련 조항에 따라 영속적으로 표시한다."},
-{q:"Annex Ⅲ 선박은 별도의 국제오염방지증서를 받아야 한다.",c:["O","X"],a:1,e:"Annex Ⅲ에는 증서가 없고 서류로 관리한다."},
+{q:"Annex III 선박은 별도의 국제오염방지증서를 받아야 한다.",c:["O","X"],a:1,e:"Annex III에는 증서가 없고 서류로 관리한다."},
 {q:"유해물질을 선박·승선자의 안전을 해치지 않도록 적절히 적부·고정할 것을 정한 규칙은?",c:["Reg.3","Reg.4","Reg.5","Reg.6"],a:3,e:"Reg.6(적재, Stowage)의 내용이다."}
 ]},
 
@@ -2041,13 +2044,13 @@ body:`
 <li>다른 당사국의 항구에 있는 선박은 이 부속서의 운항요건에 관하여 정당한 권한을 받은 검사관의 검사를 받는다.</li>
 <li>선장 또는 선원이 유해물질 오염방지와 관련된 선내 필수절차에 <b>익숙하지 못하다고 믿을 만한 명백한 근거</b>가 있으면, 당사국은 이 부속서의 요건을 만족할 때까지 그 선박이 <b>출항하지 못하도록</b> 조치한다.</li>
 </ul>
-<div class="krcon"><b>실제 규정과 다른 점</b><p>실제: A.882(21)는 현행 절차가 아니며, 현행 PSC 절차는 A.1206(34)이다(Annex Ⅱ의 A.1052(27)도 마찬가지로 A.1206(34)로 대체).</p></div>`,
+<div class="krcon"><b>실제 규정과 다른 점</b><p>실제: A.882(21)는 현행 절차가 아니며, 현행 PSC 절차는 A.1206(34)이다(Annex II의 A.1052(27)도 마찬가지로 A.1206(34)로 대체).</p></div>`,
 pts:["Reg.8 투하 금지, 예외는 선박 안전 확보·인명 구조뿐","Reg.9 PSC 절차: A.882(21)","판단근거: 필수 선내절차에 익숙하지 못하다는 명백한 근거","요건 만족 때까지 출항 정지"],
 q:[
 {q:"포장 유해물질 투하 금지의 예외로 옳은 것은?",c:["화물 손상 방지","선박 안전 확보 또는 인명 구조","운항 일정 단축","하역 비용 절감"],a:1,e:"해상에서 선박 안전 확보 또는 인명 구조에 필요한 경우만 예외다."},
-{q:"강의에서 Annex Ⅲ Reg.9 항만국통제 절차로 제시한 IMO 결의는?",c:["A.882(21)","A.1052(27)","MSC.550(108)","MEPC.315(74)"],a:0,e:"강의는 A.882(21)를 제시했다(현행은 A.1206(34))."},
-{q:"Annex Ⅲ Reg.9 항만국통제의 판단근거는?",c:["서류 사본 미제출","선장·선원이 필수 선내절차에 익숙하지 못하다고 믿을 만한 명백한 근거","표찰의 색상 불일치","선박의 선령"],a:1,e:"유해물질 오염방지 관련 필수 선내절차에 익숙하지 못하다는 명백한 근거다."},
-{q:"Annex Ⅲ Reg.9에 따라 출항 정지된 선박은 요건을 만족할 때까지 출항할 수 없다.",c:["O","X"],a:0,e:"당사국은 요건을 만족할 때까지 출항하지 못하도록 조치한다."}
+{q:"강의에서 Annex III Reg.9 항만국통제 절차로 제시한 IMO 결의는?",c:["A.882(21)","A.1052(27)","MSC.550(108)","MEPC.315(74)"],a:0,e:"강의는 A.882(21)를 제시했다(현행은 A.1206(34))."},
+{q:"Annex III Reg.9 항만국통제의 판단근거는?",c:["서류 사본 미제출","선장·선원이 필수 선내절차에 익숙하지 못하다고 믿을 만한 명백한 근거","표찰의 색상 불일치","선박의 선령"],a:1,e:"유해물질 오염방지 관련 필수 선내절차에 익숙하지 못하다는 명백한 근거다."},
+{q:"Annex III Reg.9에 따라 출항 정지된 선박은 요건을 만족할 때까지 출항할 수 없다.",c:["O","X"],a:0,e:"당사국은 요건을 만족할 때까지 출항하지 못하도록 조치한다."}
 ]},
 
 {id:"a3-imdg-2024",annex:"III",reg:"IMDG Code",title:"IMDG Code 2024년판과 컨테이너 유실 신고",en:"IMDG Code Amendment 42-24 · Container loss reporting",ex:"fin",
@@ -2068,7 +2071,7 @@ body:`
 <ul>
 <li>SOLAS 등 관련 규정 개정으로 2026.1.1부터 해상 컨테이너 유실 시 <b>즉시 신고</b>가 의무화되었다.</li>
 <li>목적: 항행안전 확보, 유실 컨테이너로 인한 해양환경 피해 최소화.</li>
-<li>포장 유해물질(Annex Ⅲ 대상)을 적재한 컨테이너의 유실은 Annex Ⅲ가 규율하는 해양오염과 직결된다.</li>
+<li>포장 유해물질(Annex III 대상)을 적재한 컨테이너의 유실은 Annex III가 규율하는 해양오염과 직결된다.</li>
 <li>선사는 유실 위치·수량·내용물(위험물 여부, UN번호 포함)을 관계당국에 즉시 보고한다.</li>
 </ul>
 <div class="krcon"><b>실제 규정과 다른 점</b><p>실제: 근거는 SOLAS Ⅴ/31·32 개정(MSC.550(108))이며, 보고 주체는 선장(주변 선박·연안국·기국에 보고)이고 기국이 IMO에 보고한다.</p></div>`,
@@ -2082,9 +2085,9 @@ q:[
 ]},
 
 {id:"a3-trends",annex:"III",reg:"2026 동향",title:"플라스틱 펠릿·홍콩협약·Net-Zero 동향",en:"Plastic pellets · Hong Kong Convention · IMO Net-Zero Framework",ex:"fin",
-sum:"플라스틱 펠릿은 2026년 1월 기준 IMDG Code상 위험물·해양오염물질이 아니다. 홍콩협약은 2025.6.26 발효해 500G/T 이상 국제항해선에 IHM 비치를 요구한다. IHM은 선박에 내재된 유해물질, Annex Ⅲ는 운송되는 유해물질을 다룬다.",
+sum:"플라스틱 펠릿은 2026년 1월 기준 IMDG Code상 위험물·해양오염물질이 아니다. 홍콩협약은 2025.6.26 발효해 500G/T 이상 국제항해선에 IHM 비치를 요구한다. IHM은 선박에 내재된 유해물질, Annex III는 운송되는 유해물질을 다룬다.",
 body:`
-<h3>A. 플라스틱 펠릿(nurdles)은 Annex Ⅲ의 '유해물질'인가</h3>
+<h3>A. 플라스틱 펠릿(nurdles)은 Annex III의 '유해물질'인가</h3>
 <ul>
 <li>2021년 <b>X-Press Pearl</b>호 화재·침몰(스리랑카 인근): 대량의 플라스틱 펠릿이 유출되어 사상 최대 규모의 해양 플라스틱 오염사고가 발생했다.</li>
 <li>2026년 1월 기준, 플라스틱 펠릿은 IMDG Code상 '위험물' 또는 '해양오염물질'로 <b>공식 분류되지 않고</b> 있다.</li>
@@ -2096,16 +2099,16 @@ body:`
 <li>2009년 채택, <span class="num">2025.6.26</span> 발효 — 비준국 15개국·선복량 40%·재활용실적 3% 요건 충족.</li>
 <li>총톤수 <span class="num">500톤</span> 이상 국제항해선박: <b>유해물질목록(IHM, Inventory of Hazardous Materials)</b> 비치 및 적합증서 취득 의무.</li>
 </ul>
-${tw(`<tr><th>구분</th><th>홍콩협약 IHM</th><th>MARPOL Annex Ⅲ</th></tr>
+${tw(`<tr><th>구분</th><th>홍콩협약 IHM</th><th>MARPOL Annex III</th></tr>
 <tr><td>유해물질의 성격</td><td>선박에 <b>내재된</b> 유해물질 (석면·중금속 등)</td><td>선박이 <b>운송하는</b> 유해물질 (포장 화물)</td></tr>
 <tr><td>대상</td><td>500G/T 이상 국제항해선</td><td>포장 유해물질 운송 모든 선박</td></tr>`)}
 <p>선박의 건조–운항–재활용 전 생애주기 관점에서 해양환경협약 체계를 통합적으로 이해한다.</p>
 <h3>C. IMO Net-Zero Framework · MEPC 84 동향</h3>
 <ul>
-<li>2025.4 MEPC 83에서 IMO Net-Zero Framework(GHG 연료강도 기준 + 가격·보상 메커니즘) 잠정승인 — MARPOL Annex Ⅵ 신설 제5장.</li>
+<li>2025.4 MEPC 83에서 IMO Net-Zero Framework(GHG 연료강도 기준 + 가격·보상 메커니즘) 잠정승인 — MARPOL Annex VI 신설 제5장.</li>
 <li>2025.10 임시총회 표결 1년 연기 → 2026.10 재표결 예정.</li>
 <li>2026.4~5 MEPC 84: 북동대서양 ECA 지정 논의, BWM협약 검사요건 강화 개정 승인, 해양플라스틱쓰레기 통합 전략·행동계획(MEPC.417(84)) 채택.</li>
-<li>Annex Ⅱ·Ⅲ 조문과 직접 관련은 없으나, 국제해사규범이 채택 이후에도 정치적 협상을 거쳐 발효되는 동적 과정을 보여 주는 사례다.</li>
+<li>Annex II·Ⅲ 조문과 직접 관련은 없으나, 국제해사규범이 채택 이후에도 정치적 협상을 거쳐 발효되는 동적 과정을 보여 주는 사례다.</li>
 </ul>
 <h3>D. 국내 이행 현황</h3>
 <ul>
@@ -2113,23 +2116,23 @@ ${tw(`<tr><th>구분</th><th>홍콩협약 IHM</th><th>MARPOL Annex Ⅲ</th></tr>
 <li>위험물선박운송기준: IMDG Code 최신판(Amendment 42-24) 반영 개정 추진.</li>
 <li>관련 국내법: 해양환경관리법, 선박안전법, 위험물안전관리법 등.</li>
 </ul>`,
-pts:["플라스틱 펠릿: IMDG상 위험물·해양오염물질 아님, IMO는 권고 수준","X-Press Pearl(2021, 스리랑카)","홍콩협약 2009 채택, 2025.6.26 발효, 500G/T↑ IHM","IHM = 선박에 내재된 유해물질 / Annex Ⅲ = 운송되는 유해물질","Net-Zero Framework: MEPC 83 잠정승인, 2026.10 재표결 예정"],
+pts:["플라스틱 펠릿: IMDG상 위험물·해양오염물질 아님, IMO는 권고 수준","X-Press Pearl(2021, 스리랑카)","홍콩협약 2009 채택, 2025.6.26 발효, 500G/T↑ IHM","IHM = 선박에 내재된 유해물질 / Annex III = 운송되는 유해물질","Net-Zero Framework: MEPC 83 잠정승인, 2026.10 재표결 예정"],
 q:[
 {q:"홍콩협약상 선박이 비치해야 하는 유해물질목록의 명칭은?",c:["SMPEP","IHM","P&A Manual","DG Manifest"],a:1,e:"Inventory of Hazardous Materials(IHM)이다."},
 {q:"홍콩협약(선박재활용협약)의 발효일은?",c:["2009.5.15","2020.1.1","2025.6.26","2026.1.1"],a:2,e:"2009년 채택, 2025.6.26 발효했다."},
-{q:"홍콩협약 IHM이 다루는 유해물질과 Annex Ⅲ 유해물질의 차이로 옳은 것은?",c:["IHM은 운송 화물, Annex Ⅲ는 선체 재료","IHM은 선박에 내재된 물질, Annex Ⅲ는 운송되는 물질","둘 다 산적 액체화물","둘 다 선박에 내재된 물질"],a:1,e:"IHM은 석면·중금속처럼 선박에 내재된 유해물질, Annex Ⅲ는 운송되는 포장 유해물질이다."},
+{q:"홍콩협약 IHM이 다루는 유해물질과 Annex III 유해물질의 차이로 옳은 것은?",c:["IHM은 운송 화물, Annex III는 선체 재료","IHM은 선박에 내재된 물질, Annex III는 운송되는 물질","둘 다 산적 액체화물","둘 다 선박에 내재된 물질"],a:1,e:"IHM은 석면·중금속처럼 선박에 내재된 유해물질, Annex III는 운송되는 포장 유해물질이다."},
 {q:"2026년 1월 기준 플라스틱 펠릿은 IMDG Code상 해양오염물질로 공식 분류되어 있다.",c:["O","X"],a:1,e:"공식 분류되지 않았고 IMO는 위험물에 준해 취급하라고 권고하는 수준이다."},
 {q:"홍콩협약상 IHM 비치 대상은?",c:["총톤수 150톤 이상 국제항해선","총톤수 400톤 이상 모든 선박","총톤수 500톤 이상 국제항해선","모든 케미컬탱커"],a:2,e:"총톤수 500톤 이상 국제항해선박이 IHM을 비치하고 적합증서를 받아야 한다."}
 ]},
 /* ---------- 기말 L08 ---------- */
 {id:"ibc-relation",annex:"CODE",reg:"SOLAS Ⅶ · MARPOL Ⅱ·Ⅲ",title:"위험물 운송 규칙의 상관관계",en:"SOLAS Ch.VII · MARPOL Annex II·III · IBC · IMDG",ex:"fin",
-sum:"위험물·유해물질 운송에는 SOLAS Ch.Ⅶ(안전)와 MARPOL Annex Ⅱ·Ⅲ(오염 방지)가 겹쳐 적용되고, 두 협약 모두 세부 기술기준을 IBC Code(산적 액체화학물)와 IMDG Code(포장 위험물)에 맡긴다.",
+sum:"위험물·유해물질 운송에는 SOLAS Ch.Ⅶ(안전)와 MARPOL Annex II·Ⅲ(오염 방지)가 겹쳐 적용되고, 두 협약 모두 세부 기술기준을 IBC Code(산적 액체화학물)와 IMDG Code(포장 위험물)에 맡긴다.",
 body:`
-<div class="key">SOLAS는 안전, MARPOL은 오염 방지. 세부기준은 둘 다 같은 코드(IBC·IMDG)에 맡기므로, 케미컬탱커는 IBC 증서 하나로 SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ를 함께 충족한다.</div>
+<div class="key">SOLAS는 안전, MARPOL은 오염 방지. 세부기준은 둘 다 같은 코드(IBC·IMDG)에 맡기므로, 케미컬탱커는 IBC 증서 하나로 SOLAS Ch.Ⅶ와 MARPOL Annex II를 함께 충족한다.</div>
 <h3>관련 규칙 네 가지</h3>
 <ol class="steps">
 <li><b>SOLAS Ch.Ⅶ</b> Carriage of dangerous goods(위험물의 운송)</li>
-<li><b>MARPOL 73/78 Annex Ⅱ·Ⅲ</b> — Ⅱ 산적 유해액체물질, Ⅲ 포장 유해물질</li>
+<li><b>MARPOL 73/78 Annex II·Ⅲ</b> — Ⅱ 산적 유해액체물질, Ⅲ 포장 유해물질</li>
 <li><b>IBC Code</b>(국제산적화학물코드) — 산적(Bulk) 화물, 케미컬탱커</li>
 <li><b>IMDG Code</b>(국제해상위험물코드) — 포장 화물, 컨테이너(CNTR)</li></ol>
 <div data-diagram="rel-ibc"></div>
@@ -2142,22 +2145,22 @@ ${tw(`<tr><th>Part</th><th>내용</th><th>위임 코드</th></tr>
 <h3>네 규칙의 목적과 역할</h3>
 ${tw(`<tr><th>규칙</th><th>목적</th><th>위험물 관련 내용</th><th>세부기준</th></tr>
 <tr><td>SOLAS Ch.Ⅶ</td><td>선박·인명 <b>안전(safety)</b></td><td>Part A·A-1·B·C</td><td>A → IMDG<br>B → IBC<br>C → IGC</td></tr>
-<tr><td>MARPOL Annex Ⅱ·Ⅲ</td><td><b>오염 방지</b>(환경 보호)</td><td>Ⅱ 산적 유해액체물질(NLS)<br>Ⅲ 포장 유해물질</td><td>Ⅱ → IBC<br>Ⅲ → IMDG</td></tr>
-<tr><td>IBC Code</td><td>산적 위험화학물 운송선의 구조·설비 기준</td><td>SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ 양쪽의 근거로 강제</td><td>산적 = Chemical tanker</td></tr>
+<tr><td>MARPOL Annex II·Ⅲ</td><td><b>오염 방지</b>(환경 보호)</td><td>Ⅱ 산적 유해액체물질(NLS)<br>Ⅲ 포장 유해물질</td><td>Ⅱ → IBC<br>Ⅲ → IMDG</td></tr>
+<tr><td>IBC Code</td><td>산적 위험화학물 운송선의 구조·설비 기준</td><td>SOLAS Ch.Ⅶ와 MARPOL Annex II 양쪽의 근거로 강제</td><td>산적 = Chemical tanker</td></tr>
 <tr><td>IMDG Code</td><td>포장 위험물의 적재방법</td><td>SOLAS·MARPOL 73/78에 따른 강제규정</td><td>포장 = 컨테이너</td></tr>`)}
 <h3>상관관계 기술형 답안 뼈대</h3>
 <ol class="steps">
 <li><b>SOLAS Ch.Ⅶ</b>(안전): Part A 포장 위험물 → IMDG. <b>Part B</b> 산적 위험액체화학물 운송선 → 케미컬탱커는 IBC Code 요건에 적합해야 하고, SOLAS Ch.Ⅰ Reg.8·9·10 검사에 더하여 IBC Code에 따라 검사·증명. Part C 액화가스 → IGC.</li>
-<li><b>MARPOL Annex Ⅱ</b>(오염 방지): NLS를 X·Y·Z류로 분류해 배출 규제. <b>Reg.7</b> IBC Code에 따라 검사·발급한 증서는 MARPOL 증서와 동일한 효력. <b>Reg.11</b> 1986년 이후 건조 케미컬탱커는 IBC Code에 따라 설계·구조·설비·운영.</li>
-<li><b>IBC Code</b>: MSC.4(48)로 채택, SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ 양쪽의 강제 코드. <b>1986.7.1 이후</b> 건조 케미컬탱커 적용. IMO Ship Type 1·2·3 분류.</li>
-<li><b>결론</b>: 두 협약이 같은 IBC Code를 기술기준으로 쓰므로 케미컬탱커는 <b>IBC 증서 하나로 SOLAS(안전)와 MARPOL(환경)을 동시에 충족</b>한다(SOLAS Ch.Ⅰ의 SE·SC·SR은 별도). 포장 화물은 같은 구조가 SOLAS Ch.Ⅶ Part A + MARPOL Annex Ⅲ + IMDG Code로 반복된다.</li></ol>`,
-pts:["SOLAS Ch.Ⅶ = 위험물의 운송, 목적은 안전","MARPOL Annex Ⅱ·Ⅲ = 오염 방지","Part A 포장 → IMDG, Part B 산적 액체화학물 → IBC, Part C 액화가스 → IGC","산적 = 케미컬탱커(IBC), 포장 = 컨테이너(IMDG)","IBC 증서 하나로 SOLAS Ⅶ·MARPOL Ⅱ 충족"],
+<li><b>MARPOL Annex II</b>(오염 방지): NLS를 X·Y·Z류로 분류해 배출 규제. <b>Reg.7</b> IBC Code에 따라 검사·발급한 증서는 MARPOL 증서와 동일한 효력. <b>Reg.11</b> 1986년 이후 건조 케미컬탱커는 IBC Code에 따라 설계·구조·설비·운영.</li>
+<li><b>IBC Code</b>: MSC.4(48)로 채택, SOLAS Ch.Ⅶ와 MARPOL Annex II 양쪽의 강제 코드. <b>1986.7.1 이후</b> 건조 케미컬탱커 적용. IMO Ship Type 1·2·3 분류.</li>
+<li><b>결론</b>: 두 협약이 같은 IBC Code를 기술기준으로 쓰므로 케미컬탱커는 <b>IBC 증서 하나로 SOLAS(안전)와 MARPOL(환경)을 동시에 충족</b>한다(SOLAS Ch.Ⅰ의 SE·SC·SR은 별도). 포장 화물은 같은 구조가 SOLAS Ch.Ⅶ Part A + MARPOL Annex III + IMDG Code로 반복된다.</li></ol>`,
+pts:["SOLAS Ch.Ⅶ = 위험물의 운송, 목적은 안전","MARPOL Annex II·Ⅲ = 오염 방지","Part A 포장 → IMDG, Part B 산적 액체화학물 → IBC, Part C 액화가스 → IGC","산적 = 케미컬탱커(IBC), 포장 = 컨테이너(IMDG)","IBC 증서 하나로 SOLAS Ⅶ·MARPOL Ⅱ 충족"],
 q:[
 {q:"SOLAS Ch.Ⅶ 중 위험액체화학물을 산적 운송하는 선박의 구조 및 설비를 다루는 Part는?",c:["Part A","Part A-1","Part B","Part C"],a:2,e:"Part B가 산적 위험액체화학물 운송선의 구조·설비이며 IBC Code로 이어진다."},
 {q:"SOLAS Ch.Ⅶ Part C(액화가스 산적 운송선)가 세부기준을 맡기는 코드는?",c:["IBC Code","IMDG Code","IGC Code","IMSBC Code"],a:2,e:"Part C는 가스운반선에 관한 것으로 IGC Code를 적용한다."},
-{q:"MARPOL Annex Ⅲ(포장 유해물질)가 세부기준으로 삼는 코드는?",c:["IBC Code","IMDG Code","IGC Code","BCH Code"],a:1,e:"포장 형태의 유해물질은 IMDG Code를 근거로 한다."},
-{q:"위험물 운송 관련 규칙 중 주된 목적이 '오염 방지'인 것은?",c:["SOLAS Ch.Ⅶ","SOLAS Ch.Ⅰ","MARPOL Annex Ⅱ·Ⅲ","SOLAS Ch.Ⅶ Part A"],a:2,e:"SOLAS는 선박·인명 안전, MARPOL은 오염 방지가 목적이다."},
-{q:"케미컬탱커는 IBC 증서 하나로 SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ의 요건을 함께 충족한다.",c:["O","X"],a:0,e:"두 협약이 같은 IBC Code를 기술기준으로 쓰기 때문이다."}
+{q:"MARPOL Annex III(포장 유해물질)가 세부기준으로 삼는 코드는?",c:["IBC Code","IMDG Code","IGC Code","BCH Code"],a:1,e:"포장 형태의 유해물질은 IMDG Code를 근거로 한다."},
+{q:"위험물 운송 관련 규칙 중 주된 목적이 '오염 방지'인 것은?",c:["SOLAS Ch.Ⅶ","SOLAS Ch.Ⅰ","MARPOL Annex II·Ⅲ","SOLAS Ch.Ⅶ Part A"],a:2,e:"SOLAS는 선박·인명 안전, MARPOL은 오염 방지가 목적이다."},
+{q:"케미컬탱커는 IBC 증서 하나로 SOLAS Ch.Ⅶ와 MARPOL Annex II의 요건을 함께 충족한다.",c:["O","X"],a:0,e:"두 협약이 같은 IBC Code를 기술기준으로 쓰기 때문이다."}
 ]},
 
 {id:"ibc-tankers",annex:"CODE",reg:"정의",title:"케미컬탱커의 정의와 특징",en:"Chemical Tanker · NLS Tanker · Oil Tanker",ex:"fin",
@@ -2187,8 +2190,8 @@ q:[
 {q:"지역권 내에서 운항하는 케미컬탱커의 일반적 규모는?",c:["1천 톤 전후","1만 톤 전후","5만 톤 이상","10만 톤 이상"],a:1,e:"대륙 간 운항선은 2만 톤급 이상, 지역권 내 운항선은 1만 톤 전후다."}
 ]},
 
-{id:"ibc-survey-cert",annex:"CODE",reg:"SOLAS Ⅶ Part B · Annex Ⅱ Reg.7·11",title:"케미컬탱커의 검사와 증서",en:"Survey and Certification of Chemical Tankers",ex:"fin",
-sum:"케미컬탱커는 SOLAS Ch.Ⅰ의 SE·SC·SR 증서와 별도로 IBC 증서를 받는다. Annex Ⅱ Reg.7에 따라 IBC Code로 발급한 증서는 MARPOL 증서와 같은 효력을 가진다.",
+{id:"ibc-survey-cert",annex:"CODE",reg:"SOLAS Ⅶ Part B · Annex II Reg.7·11",title:"케미컬탱커의 검사와 증서",en:"Survey and Certification of Chemical Tankers",ex:"fin",
+sum:"케미컬탱커는 SOLAS Ch.Ⅰ의 SE·SC·SR 증서와 별도로 IBC 증서를 받는다. Annex II Reg.7에 따라 IBC Code로 발급한 증서는 MARPOL 증서와 같은 효력을 가진다.",
 body:`
 <h3>SOLAS Ch.Ⅶ Part B</h3>
 <ol class="steps">
@@ -2198,23 +2201,23 @@ ${tw(`<tr><th>SOLAS Ch.Ⅰ</th><th>내용</th></tr>
 <tr><td>Reg.8</td><td>화물선의 구명설비 및 기타 설비의 검사</td></tr>
 <tr><td>Reg.9</td><td>화물선의 무선설비 검사</td></tr>
 <tr><td>Reg.10</td><td>화물선의 구조, 기관 및 설비의 검사</td></tr>`)}
-<h3>MARPOL Annex Ⅱ</h3>
+<h3>MARPOL Annex II</h3>
 <ol class="steps">
-<li><b>Reg.7</b>: Annex Ⅱ Reg.8(검사)·9(증서의 발급 및 이서)·10(증서의 유효기간 및 효력)에도 불구하고, IBC Code 규정에 따라 당사국이 검사하고 증서를 발행한 경우 <b>MARPOL 협약에 의해 발행된 증서와 동일한 것으로 간주</b>되며 동일한 효력을 갖는다.</li>
+<li><b>Reg.7</b>: Annex II Reg.8(검사)·9(증서의 발급 및 이서)·10(증서의 유효기간 및 효력)에도 불구하고, IBC Code 규정에 따라 당사국이 검사하고 증서를 발행한 경우 <b>MARPOL 협약에 의해 발행된 증서와 동일한 것으로 간주</b>되며 동일한 효력을 갖는다.</li>
 <li><b>Reg.11</b>: <b>1986년 이후</b>에 건조된 케미컬탱커는 IBC Code에 따라 설계, 구조, 설비 및 운영되어야 한다.</li></ol>
-<div class="key">IBC Cert를 받으면 SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ의 조건을 함께 충족한다.</div>
+<div class="key">IBC Cert를 받으면 SOLAS Ch.Ⅶ와 MARPOL Annex II의 조건을 함께 충족한다.</div>
 <h3>케미컬탱커가 받는 증서</h3>
 ${tw(`<tr><th>근거</th><th>증서</th></tr>
 <tr><td>SOLAS Ch.Ⅰ</td><td>화물선 안전설비증서(<b>SE</b>) · 화물선 안전구조증서(<b>SC</b>) · 화물선 안전무선증서(<b>SR</b>)</td></tr>
-<tr><td>SOLAS Ch.Ⅶ + MARPOL Annex Ⅱ</td><td><b>IBC 증서</b>(두 협약 공통)</td></tr>
-<tr><td>MARPOL Annex Ⅰ</td><td>IOPP (기름 관련)</td></tr>`)}`,
-pts:["SOLAS Ⅶ Part B: IBC 적합 + Ch.Ⅰ Reg.8·9·10에 더해 IBC 검사·증명","Annex Ⅱ Reg.7: IBC 증서 = MARPOL 증서와 동일 효력","Annex Ⅱ Reg.11: 1986년 이후 건조선은 IBC에 따라 설계·구조·설비·운영","SE·SC·SR(SOLAS Ch.Ⅰ)은 별도, IBC 증서가 SOLAS Ⅶ·MARPOL Ⅱ 공통"],
+<tr><td>SOLAS Ch.Ⅶ + MARPOL Annex II</td><td><b>IBC 증서</b>(두 협약 공통)</td></tr>
+<tr><td>MARPOL Annex I</td><td>IOPP (기름 관련)</td></tr>`)}`,
+pts:["SOLAS Ⅶ Part B: IBC 적합 + Ch.Ⅰ Reg.8·9·10에 더해 IBC 검사·증명","Annex II Reg.7: IBC 증서 = MARPOL 증서와 동일 효력","Annex II Reg.11: 1986년 이후 건조선은 IBC에 따라 설계·구조·설비·운영","SE·SC·SR(SOLAS Ch.Ⅰ)은 별도, IBC 증서가 SOLAS Ⅶ·MARPOL Ⅱ 공통"],
 q:[
-{q:"IBC Code에 따라 발급된 증서가 MARPOL 증서와 동일한 효력을 갖는다고 정한 Annex Ⅱ의 규칙은?",c:["Reg.7","Reg.8","Reg.10","Reg.11"],a:0,e:"Annex Ⅱ Reg.7이 IBC 증서를 MARPOL 증서와 동일한 것으로 간주한다."},
-{q:"1986년 이후 건조된 케미컬탱커는 IBC Code에 따라 설계·구조·설비·운영되어야 한다고 정한 Annex Ⅱ 규칙은?",c:["Reg.7","Reg.9","Reg.11","Reg.13"],a:2,e:"Annex Ⅱ Reg.11의 내용이다."},
+{q:"IBC Code에 따라 발급된 증서가 MARPOL 증서와 동일한 효력을 갖는다고 정한 Annex II의 규칙은?",c:["Reg.7","Reg.8","Reg.10","Reg.11"],a:0,e:"Annex II Reg.7이 IBC 증서를 MARPOL 증서와 동일한 것으로 간주한다."},
+{q:"1986년 이후 건조된 케미컬탱커는 IBC Code에 따라 설계·구조·설비·운영되어야 한다고 정한 Annex II 규칙은?",c:["Reg.7","Reg.9","Reg.11","Reg.13"],a:2,e:"Annex II Reg.11의 내용이다."},
 {q:"SOLAS Ch.Ⅶ Part B에 따라 케미컬탱커가 IBC Code 검사·증명을 받는 것은 SOLAS Ch.Ⅰ의 어떤 검사에 '부가하여'인가?",c:["Reg.6·7","Reg.8·9·10","Reg.11·12","Reg.13·14"],a:1,e:"SOLAS Ch.Ⅰ Reg.8(구명설비 등)·9(무선설비)·10(구조·기관·설비) 검사에 부가하여 받는다."},
 {q:"SOLAS Ch.Ⅰ Reg.9의 검사 대상은?",c:["구명설비","무선설비","구조·기관","화물펌프"],a:1,e:"Reg.8 구명설비 등, Reg.9 무선설비, Reg.10 구조·기관·설비다."},
-{q:"케미컬탱커는 IBC 증서를 받으면 SOLAS Ch.Ⅰ의 SE·SC·SR 증서는 받지 않아도 된다.",c:["O","X"],a:1,e:"IBC 증서는 SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ를 충족할 뿐이고 SE·SC·SR은 별도로 받는다."}
+{q:"케미컬탱커는 IBC 증서를 받으면 SOLAS Ch.Ⅰ의 SE·SC·SR 증서는 받지 않아도 된다.",c:["O","X"],a:1,e:"IBC 증서는 SOLAS Ch.Ⅶ와 MARPOL Annex II를 충족할 뿐이고 SE·SC·SR은 별도로 받는다."}
 ]},
 
 {id:"ibc-code",annex:"CODE",reg:"IBC Code",title:"IBC Code와 IMO Ship Type",en:"International Bulk Chemical Code · IMO Ship Type",ex:"fin",
@@ -2225,7 +2228,7 @@ body:`
 <dl class="def"><dt>IBC Code<span>International Code for the Construction and Equipment of Ships carrying Dangerous Chemicals in Bulk</span></dt><dd>국제산적화학물코드(International Bulk Chemical Code). 주로 위험화물을 싣는 선박에 관한 규정.</dd></dl>
 </div>
 <ul>
-<li>근거: <b>SOLAS Chapter Ⅶ</b>(IMO 결의 <b>MSC.4(48)</b>로 채택)와 <b>MARPOL 73/78 Annex Ⅱ</b>.</li>
+<li>근거: <b>SOLAS Chapter Ⅶ</b>(IMO 결의 <b>MSC.4(48)</b>로 채택)와 <b>MARPOL 73/78 Annex II</b>.</li>
 <li>적용: <span class="num">1986. 7. 1</span> 이후 건조된 케미컬탱커.</li>
 <li>위험 케미컬 및 유해액체물질의 안전한 해상운송에 필요한 국제기준을 규정한다.</li>
 <li>목적: 선박, 선원 및 환경에 대한 위해 요소 최소화.</li>
@@ -2249,8 +2252,8 @@ ${tw(`<tr><th>분류</th><th>해양 배출 시 영향</th><th>규제</th></tr>
 <tr><td>Category Y</td><td>해양자원·인간 건강에 해</td><td>해양배출 제한</td></tr>
 <tr><td>Category Z</td><td>해양자원·인간 건강에 <b>경미한</b> 해</td><td>해양배출 일부 제한</td></tr>
 <tr><td>기타물질(OS)</td><td>위해가 없다고 간주</td><td>X·Y·Z류에 해당하지 않음</td></tr>`)}
-<p class="muted">Ship Type은 선박(IBC Code)의 분류이고, X·Y·Z는 화물(MARPOL Annex Ⅱ)의 분류다.</p>`,
-pts:["IBC Code = MSC.4(48), 근거 SOLAS Ch.Ⅶ + MARPOL Annex Ⅱ","1986.7.1 이후 건조 케미컬탱커 적용","목적: 선박·선원·환경 위해 최소화","Type 1 매우 심각 / Type 2 상당히 / Type 3 비교적 덜","상위 Type 선박은 하위 Type 화물도 운송 가능"],
+<p class="muted">Ship Type은 선박(IBC Code)의 분류이고, X·Y·Z는 화물(MARPOL Annex II)의 분류다.</p>`,
+pts:["IBC Code = MSC.4(48), 근거 SOLAS Ch.Ⅶ + MARPOL Annex II","1986.7.1 이후 건조 케미컬탱커 적용","목적: 선박·선원·환경 위해 최소화","Type 1 매우 심각 / Type 2 상당히 / Type 3 비교적 덜","상위 Type 선박은 하위 Type 화물도 운송 가능"],
 q:[
 {q:"IBC Code를 채택한 IMO 결의는?",c:["MSC.4(48)","MSC.122(75)","MEPC.345(78)","MSC.556(108)"],a:0,e:"IBC Code는 IMO 결의 MSC.4(48)로 채택되었다."},
 {q:"IBC Code가 적용되는 케미컬탱커의 건조 시점은?",c:["1973.11.2 이후","1983.10.2 이후","1986.7.1 이후","1993.7.6 이후"],a:2,e:"1986.7.1 이후 건조된 케미컬탱커에 적용한다."},
@@ -2281,30 +2284,30 @@ q:[
 {q:"케미컬탱커의 화물 적재 가능 여부는 선박 인도 시점의 IBC Code 판을 기준으로 판단한다.",c:["O","X"],a:1,e:"선박 인도 시점이 아니라 현재 유효한 최신판을 기준으로 판단한다."}
 ]},
 
-{id:"imdg-def",annex:"CODE",reg:"SOLAS Ⅶ Part A · Annex Ⅲ",title:"포장 위험물: SOLAS Part A와 Annex Ⅲ",en:"Dangerous Goods vs Harmful Substances in Packaged Form",ex:"fin",
-sum:"포장 화물은 SOLAS Ch.Ⅶ Part A(위험물)와 MARPOL Annex Ⅲ(유해물질)가 함께 규제한다. 두 협약 모두 IMDG Code를 근거로 삼지만 부르는 이름이 다르다.",
+{id:"imdg-def",annex:"CODE",reg:"SOLAS Ⅶ Part A · Annex III",title:"포장 위험물: SOLAS Part A와 Annex III",en:"Dangerous Goods vs Harmful Substances in Packaged Form",ex:"fin",
+sum:"포장 화물은 SOLAS Ch.Ⅶ Part A(위험물)와 MARPOL Annex III(유해물질)가 함께 규제한다. 두 협약 모두 IMDG Code를 근거로 삼지만 부르는 이름이 다르다.",
 body:`
 <h3>SOLAS Ch.Ⅶ Part A — 포장된 형태의 위험물 운송</h3>
 <ol class="steps">
 <li><b>Dangerous goods(위험물)</b>: IMDG Code 적용 물질</li>
 <li><b>Packaged form(포장된 형태)</b>: IMDG Code에서 규정된 수납 형태</li>
 <li>포장된 형태의 위험물 운송은 IMDG Code 관련 규정에 따라야 한다.</li></ol>
-<h3>MARPOL 73/78 Annex Ⅲ — 포장 유해물질에 의한 오염 방지</h3>
+<h3>MARPOL 73/78 Annex III — 포장 유해물질에 의한 오염 방지</h3>
 <ol class="steps">
 <li><b>Harmful substances(유해물질)</b>: IMDG Code에서 <b>해양오염물질</b>로 정의된 물질</li>
 <li><b>Packaged form(포장된 형태)</b>: IMDG Code에서 유해물질을 위하여 명시한 수납 형태</li></ol>
-${tw(`<tr><th>구분</th><th>SOLAS Ch.Ⅶ Part A</th><th>MARPOL Annex Ⅲ</th></tr>
+${tw(`<tr><th>구분</th><th>SOLAS Ch.Ⅶ Part A</th><th>MARPOL Annex III</th></tr>
 <tr><td>목적</td><td>안전</td><td>오염 방지</td></tr>
 <tr><td>대상</td><td><b>위험물</b>(Dangerous goods) = IMDG Code 적용 물질</td><td><b>유해물질</b>(Harmful substances) = IMDG Code의 해양오염물질</td></tr>
 <tr><td>포장된 형태</td><td>IMDG Code에 규정된 수납 형태</td><td>IMDG Code가 유해물질용으로 명시한 수납 형태</td></tr>`)}
-<div class="key">위험물 선박운송 시 적용 규정 = SOLAS Ch.Ⅶ Part A + MARPOL Annex Ⅲ + IMDG Code</div>
+<div class="key">위험물 선박운송 시 적용 규정 = SOLAS Ch.Ⅶ Part A + MARPOL Annex III + IMDG Code</div>
 <p>국내에서는 위험물 검사를 한국해사위험물검사원(KOMDI)이 대행기관으로 수행한다.</p>`,
-pts:["SOLAS Part A: '위험물' = IMDG Code 적용 물질","Annex Ⅲ: '유해물질' = IMDG Code의 해양오염물질","같은 IMDG Code를 근거로 해도 용어가 다르다","포장 위험물 = SOLAS Ⅶ Part A + MARPOL Ⅲ + IMDG"],
+pts:["SOLAS Part A: '위험물' = IMDG Code 적용 물질","Annex III: '유해물질' = IMDG Code의 해양오염물질","같은 IMDG Code를 근거로 해도 용어가 다르다","포장 위험물 = SOLAS Ⅶ Part A + MARPOL Ⅲ + IMDG"],
 q:[
-{q:"MARPOL Annex Ⅲ에서 '유해물질(Harmful substances)'의 정의는?",c:["IMDG Code 적용 물질 전부","IMDG Code에서 해양오염물질로 정의된 물질","IBC Code Ch.17 등재 물질","X류 유해액체물질"],a:1,e:"Annex Ⅲ의 유해물질은 IMDG Code에서 해양오염물질로 정의된 물질이다."},
+{q:"MARPOL Annex III에서 '유해물질(Harmful substances)'의 정의는?",c:["IMDG Code 적용 물질 전부","IMDG Code에서 해양오염물질로 정의된 물질","IBC Code Ch.17 등재 물질","X류 유해액체물질"],a:1,e:"Annex III의 유해물질은 IMDG Code에서 해양오염물질로 정의된 물질이다."},
 {q:"SOLAS Ch.Ⅶ Part A에서 '위험물(Dangerous goods)'의 정의는?",c:["IMDG Code 적용 물질","IBC Code 등재 물질","해양오염물질만","산적 고체 화물"],a:0,e:"SOLAS Part A의 위험물은 IMDG Code 적용 물질이다."},
-{q:"포장 위험물을 선박으로 운송할 때 적용되는 규정의 조합으로 옳은 것은?",c:["SOLAS Ⅶ Part B + MARPOL Ⅱ + IBC","SOLAS Ⅶ Part A + MARPOL Ⅲ + IMDG","SOLAS Ⅶ Part C + MARPOL Ⅱ + IGC","SOLAS Ⅶ Part A-1 + MARPOL Ⅴ + IMSBC"],a:1,e:"포장 위험물은 SOLAS Ch.Ⅶ Part A, MARPOL Annex Ⅲ, IMDG Code가 적용된다."},
-{q:"SOLAS와 MARPOL Annex Ⅲ는 모두 IMDG Code를 근거로 하므로 대상 물질을 같은 용어로 부른다.",c:["O","X"],a:1,e:"SOLAS는 '위험물', MARPOL Annex Ⅲ는 '유해물질(해양오염물질)'이라고 부른다."}
+{q:"포장 위험물을 선박으로 운송할 때 적용되는 규정의 조합으로 옳은 것은?",c:["SOLAS Ⅶ Part B + MARPOL Ⅱ + IBC","SOLAS Ⅶ Part A + MARPOL Ⅲ + IMDG","SOLAS Ⅶ Part C + MARPOL Ⅱ + IGC","SOLAS Ⅶ Part A-1 + MARPOL Ⅴ + IMSBC"],a:1,e:"포장 위험물은 SOLAS Ch.Ⅶ Part A, MARPOL Annex III, IMDG Code가 적용된다."},
+{q:"SOLAS와 MARPOL Annex III는 모두 IMDG Code를 근거로 하므로 대상 물질을 같은 용어로 부른다.",c:["O","X"],a:1,e:"SOLAS는 '위험물', MARPOL Annex III는 '유해물질(해양오염물질)'이라고 부른다."}
 ]},
 
 {id:"imdg-code",annex:"CODE",reg:"IMDG Code",title:"IMDG Code 개요",en:"International Maritime Dangerous Goods Code",ex:"fin",
@@ -2432,7 +2435,7 @@ ${tw(`<tr><th>증서</th><th>대상</th><th>유효기간</th></tr>
 <tr><td><b>IAPP</b> 국제대기오염방지증서<br><span class="muted">International Air Pollution Prevention Certificate</span></td><td>400G/T 이상 모든 선박</td><td><span class="num">5년</span></td></tr>
 <tr><td><b>IEE</b> 국제에너지효율증서<br><span class="muted">International Energy Efficiency Certificate</span></td><td>400G/T 이상 모든 선박</td><td><span class="num">선박 일생 동안</span></td></tr>`)}
 <div class="key">IAPP는 5년마다 갱신, IEE는 한 번 받으면 선박 일생 동안 유효하다.</div>
-<p>부속서별 증서 비교: Annex Ⅰ IOPP(5년), Annex Ⅱ NLS(5년), Annex Ⅳ ISPP, Annex Ⅵ IAPP(5년)·IEE(일생). Annex Ⅲ·Ⅴ는 증서가 없다.</p>`,
+<p>부속서별 증서 비교: Annex I IOPP(5년), Annex II NLS(5년), Annex IV ISPP, Annex VI IAPP(5년)·IEE(일생). Annex III·Ⅴ는 증서가 없다.</p>`,
 pts:["검사 대상: 400G/T↑ 모든 선박 + 고정식·부유식 시추선·플랫폼","최초 운항 전 EEDI 적합 건조·SEEMP 수립 검증","IAPP 400G/T↑, 5년","IEE 400G/T↑, 선박 일생"],
 q:[
 {q:"국제에너지효율증서(IEE)의 유효기간은?",c:["2년","5년","10년","선박 일생 동안"],a:3,e:"IEE는 선박 일생 동안 유효하다."},
@@ -3070,7 +3073,7 @@ ${tw(`<tr><th>Ch.2 선박에 대한 요구조건</th><th>Ch.3 재활용시설 �
 <tr><td>유해물질의 목록(IHM)</td><td>선박재활용시설 관리계획</td></tr>
 <tr><td>재활용계획</td><td>근로자에 대한 안전과 훈련</td></tr>
 <tr><td>검사와 증서</td><td>—</td></tr>`)}`,
-pts:["IHM Part 1 구조·설비 / Part 2 운항상 폐기물 / Part 3 소모품","Table A·B는 Part 1에만","Part 2·3(Table C·D)은 재활용 직전에만","신조선 최초검사 Part Ⅰ, 현존선은 육안·시료채취 계획","최종검사: Part Ⅰ+Ⅱ+Ⅲ, 선박재활용계획","IHM = 내재된 유해물질 / Annex Ⅲ = 운송되는 유해물질","Ch.2 선박 요건, Ch.3 재활용시설 요건"],
+pts:["IHM Part 1 구조·설비 / Part 2 운항상 폐기물 / Part 3 소모품","Table A·B는 Part 1에만","Part 2·3(Table C·D)은 재활용 직전에만","신조선 최초검사 Part Ⅰ, 현존선은 육안·시료채취 계획","최종검사: Part Ⅰ+Ⅱ+Ⅲ, 선박재활용계획","IHM = 내재된 유해물질 / Annex III = 운송되는 유해물질","Ch.2 선박 요건, Ch.3 재활용시설 요건"],
 q:[
 {q:"IHM Part 2가 다루는 것은?",c:["구조 및 설비","운항상 폐기물","소모품","화물"],a:1,e:"Part 1 구조·설비, Part 2 운항상 폐기물, Part 3 소모품이다."},
 {q:"IHM에서 Table A·B 물질이 해당하는 Part는?",c:["Part 1만","Part 2만","Part 3만","Part 1~3 모두"],a:0,e:"Table A·B 물질은 Part 1 구조·설비에만 표시된다."},
@@ -3098,7 +3101,7 @@ ${tw(`<tr><th>성질</th><th>내용</th></tr>
 <li><b>1980년</b> IMO 법률위원회(LEG) 최초 논의</li>
 <li><b>1996년</b> 채택 — 발효 지연</li>
 <li><b>2010년</b> 개정의정서(2010 HNS 의정서) 채택</li></ol>`,
-pts:["HNS = 인화·발화성, 독성, 부식성·생태독성","HNS Finder 약 7,000종","산적·포장 위험물 대상, Annex Ⅱ·Ⅲ·IBC·IMDG·IGC와 겹침","책임·배상 협약 — 제3자(피해민) 보상","1980 LEG 논의 → 1996 채택(발효 지연) → 2010 의정서"],
+pts:["HNS = 인화·발화성, 독성, 부식성·생태독성","HNS Finder 약 7,000종","산적·포장 위험물 대상, Annex II·Ⅲ·IBC·IMDG·IGC와 겹침","책임·배상 협약 — 제3자(피해민) 보상","1980 LEG 논의 → 1996 채택(발효 지연) → 2010 의정서"],
 q:[
 {q:"HNS 협약의 보상 대상은?",c:["화주(수입사)","선주(선사)","제3자(피해민 등)","선원"],a:2,e:"HNS 협약은 제3자(피해민 등)에게 보상하는 제도이며 화주·선주 보상 제도가 아니다."},
 {q:"HNS Finder 데이터베이스에 등재된 HNS 물질 수는 약?",c:["700종","2,000종","7,000종","70,000종"],a:2,e:"HNS Finder에 약 7,000종이 등재되어 있다."},
@@ -3182,7 +3185,7 @@ const QF = Q.filter(q=>q.ex==="fin"), QM = Q.filter(q=>q.ex==="mid");
 const docsOf=(a,ex)=>DOCS.filter(d=>d.annex===a&&d.ex===ex);
 const ORDER=[...FIN_KEYS.flatMap(a=>docsOf(a,"fin")),...MID_KEYS.flatMap(a=>docsOf(a,"mid"))];
 const docById = id=>DOCS.find(d=>d.id===id);
-const ROM = {OV:"총론",I:"Ⅰ",II:"Ⅱ",III:"Ⅲ",IV:"Ⅳ",V:"Ⅴ",VI:"Ⅵ",CODE:"IBC·IMDG",BWM:"BWM",ETC:"기타"};
+const ROM = {OV:"총론",I:"I",II:"II",III:"III",IV:"IV",V:"V",VI:"VI",CODE:"IBC·IMDG",BWM:"BWM",ETC:"기타"};
 const isAnnex = a=>["I","II","III","IV","V","VI"].includes(a);
 const aLabel = a=>a==="OV"?"총론":isAnnex(a)?"Annex "+ROM[a]:ANNEX[a].name;
 const tagHtml = a=>`<span class="tag t${a}">${a==="OV"?"MARPOL 개요":isAnnex(a)?"Annex "+ROM[a]:ANNEX[a].name}</span>`;
@@ -3273,7 +3276,7 @@ function hydrate(root){
 
 
 /* ================= 2026.2학기 중간 시험 ================= */
-const MID_INFO = {title:"2026.2학기 중간 시험", range:"1강 강의소개 ~ 5강 MARPOL Annex Ⅰ(2)", form:"서술형 5문항 × 20점 = 100점", time:50};
+const MID_INFO = {title:"2026.2학기 중간 시험", range:"1강 강의소개 ~ 5강 MARPOL Annex I(2)", form:"서술형 5문항 × 20점 = 100점", time:50};
 const MQ_RAW = [
  // 1 EEXI·CII
  [1,"ov-ghg","EEXI의 적용 대상과 방식으로 옳은 것은?",["2023.1.1 이후 총톤수 400톤 이상 선박, 1회성 인증","2013년 이후 신조선, 매년 등급 산정","총톤수 5,000톤 이상 선박, 연료소모량 보고","EU 기항 선박, 배출권 구매"],0,"EEXI는 2023.1.1 이후 400GT 이상 현존선이 1회성 인증으로 기준을 충족하는 제도다."],
@@ -3349,15 +3352,15 @@ const ESSAY = [
   model:"목적: 기준미달선박(Sub-standard vessel)에 의한 해양사고로부터 연안국의 해양환경을 보호하고 해상에서의 인명과 재산을 보호하기 위함. 정의: 자국 관할 항만에 입항하는 외국적 선박을 대상으로 국제협약의 안전·환경기준 미달 여부를 점검하여 결함을 시정시키거나 출항정지 등 조치를 취하는 제도. 제11규칙: 선장 또는 선원이 기름오염방지에 관한 선내 필수절차에 익숙하지 못하다고 믿을 만한 명백한 근거(clear grounds)가 있으면, 타 당사국 항구에 있는 선박은 운항상 요건에 관해 PSCO의 점검을 받고, 요건이 충족될 때까지 출항하지 못하도록 조치된다(IMO 절차서 Res.A.1206(34)). Port State(항만국)는 선박이 입항한 항구에 주권을 행사하는 국가, Flag State(기국)는 선박에 국적을 부여하고 선내에 주권을 행사하는 국가, Coastal State(연안국)는 영해까지 주권을 행사하는 국가다."}
 ];
 const FESSAY = [
-{n:1, set:1, doc:"ibc-relation", q:"위험액체화학물질을 산적 운송하는 선박에 적용되는 SOLAS, MARPOL 및 IBC Code의 상관관계를 기술하시오. (SOLAS Ch.Ⅶ의 해당 Part, MARPOL Annex Ⅱ의 관련 규칙, 증서 관계를 포함할 것)",
+{n:1, set:1, doc:"ibc-relation", q:"위험액체화학물질을 산적 운송하는 선박에 적용되는 SOLAS, MARPOL 및 IBC Code의 상관관계를 기술하시오. (SOLAS Ch.Ⅶ의 해당 Part, MARPOL Annex II의 관련 규칙, 증서 관계를 포함할 것)",
  items:[
   ["SOLAS Ch.Ⅶ Part B와 IBC Code 적합", 2, [["partb","파트b","b편"],["chⅶ","ch7","7장","제7장","chapter7","chapterⅶ"],["ibc"],["구조","설비","검사"],["안전","인명"]]],
-  ["MARPOL Annex Ⅱ Reg.7·11", 2, [["reg7","규칙7","7규칙","제7규칙"],["reg11","규칙11","11규칙","제11규칙"],["동일효력","같은효력","동일한효력","갈음","대신"],["1986"],["nls","유해액체","x류","xyz"]]],
+  ["MARPOL Annex II Reg.7·11", 2, [["reg7","규칙7","7규칙","제7규칙"],["reg11","규칙11","11규칙","제11규칙"],["동일효력","같은효력","동일한효력","갈음","대신"],["1986"],["nls","유해액체","x류","xyz"]]],
   ["IBC 증서로 두 협약 함께 충족", 2, [["증서","certificate","적합증서"],["동시","함께","모두","양쪽","둘다","두협약"],["강제","mandatory","msc4"],["안전","solas"],["환경","오염","marpol"]]]
  ],
- model:"① <b>SOLAS Ch.Ⅶ</b>(위험물 운송, 목적은 선박·인명 안전) Part A는 포장 위험물(IMDG Code), <b>Part B는 산적 위험액체화학물 운송선의 구조·설비</b>를 다루며 케미컬탱커는 <b>IBC Code 요건에 적합</b>해야 하고 SOLAS Ch.Ⅰ 검사에 더해 IBC Code에 따라 검사·증명을 받는다. Part C는 액화가스(IGC). ② <b>MARPOL Annex Ⅱ</b>(목적은 오염방지)는 NLS를 X·Y·Z류로 나눠 배출을 규제하며, <b>Reg.7</b>은 IBC Code에 따라 발급한 증서가 Annex Ⅱ 증서와 <b>동일 효력</b>을 가진다고 정하고, <b>Reg.11</b>은 1986년 이후 건조 케미컬탱커가 IBC Code에 따라 설계·구조·설비·운영되도록 한다. ③ <b>IBC Code</b>는 MSC.4(48)로 채택되어 SOLAS Ch.Ⅶ와 MARPOL Annex Ⅱ 양쪽의 강제 코드이며, 1986.7.1 이후 건조 케미컬탱커에 적용되고 IMO Ship Type 1·2·3으로 분류한다. ④ 따라서 케미컬탱커는 <b>IBC 증서 하나로 SOLAS(안전)와 MARPOL(환경) 요건을 함께 충족</b>한다(SOLAS Ch.Ⅰ의 SE·SC·SR 증서는 별도)."},
+ model:"① <b>SOLAS Ch.Ⅶ</b>(위험물 운송, 목적은 선박·인명 안전) Part A는 포장 위험물(IMDG Code), <b>Part B는 산적 위험액체화학물 운송선의 구조·설비</b>를 다루며 케미컬탱커는 <b>IBC Code 요건에 적합</b>해야 하고 SOLAS Ch.Ⅰ 검사에 더해 IBC Code에 따라 검사·증명을 받는다. Part C는 액화가스(IGC). ② <b>MARPOL Annex II</b>(목적은 오염방지)는 NLS를 X·Y·Z류로 나눠 배출을 규제하며, <b>Reg.7</b>은 IBC Code에 따라 발급한 증서가 Annex II 증서와 <b>동일 효력</b>을 가진다고 정하고, <b>Reg.11</b>은 1986년 이후 건조 케미컬탱커가 IBC Code에 따라 설계·구조·설비·운영되도록 한다. ③ <b>IBC Code</b>는 MSC.4(48)로 채택되어 SOLAS Ch.Ⅶ와 MARPOL Annex II 양쪽의 강제 코드이며, 1986.7.1 이후 건조 케미컬탱커에 적용되고 IMO Ship Type 1·2·3으로 분류한다. ④ 따라서 케미컬탱커는 <b>IBC 증서 하나로 SOLAS(안전)와 MARPOL(환경) 요건을 함께 충족</b>한다(SOLAS Ch.Ⅰ의 SE·SC·SR 증서는 별도)."},
 
-{n:2, set:1, doc:"a1c-reg34", q:"MARPOL Annex Ⅰ Reg.34에 따라 유탱커 화물구역에서 기름을 배출할 수 있는 조건을 모두 쓰고, 특별해역 안과 총톤수 150톤 미만 유탱커는 어떻게 처리하는지 기술하시오.",
+{n:2, set:1, doc:"a1c-reg34", q:"MARPOL Annex I Reg.34에 따라 유탱커 화물구역에서 기름을 배출할 수 있는 조건을 모두 쓰고, 특별해역 안과 총톤수 150톤 미만 유탱커는 어떻게 처리하는지 기술하시오.",
  items:[
   ["배출 6조건", 3, [["특별해역밖","특별해역외","특별해역아닌","특별해역에있지"],["50해리","50nm","50마일"],["항해중","항행중","항해"],["30l","30리터","30ℓ"],["odmc","배출감시","감시제어","슬롭탱크","slop"]]],
   ["배출 총량 수치", 1, [["15000","1만5천","15천"],["30000","3만","30천"],["1979"]]],
@@ -3365,7 +3368,7 @@ const FESSAY = [
  ],
  model:"Reg.34에 따라 북극해역을 제외한 특별해역 밖에서 다음을 <b>모두</b> 만족할 때 배출할 수 있다. ① 특별해역 안에 있지 않을 것 ② 가장 가까운 육지로부터 <b>50해리 이상</b> ③ <b>항해 중</b> ④ 순간배출률 <b>1해리당 30L 이하</b> ⑤ 배출 총량이 <b>1979.12.31 이전</b> 인도선은 화물 총량의 <b>1/15,000</b>, 이후 인도선은 <b>1/30,000 이하</b> ⑥ <b>ODMC와 슬롭탱크 장치가 작동</b> 중일 것. Clean·Segregated Ballast에는 적용하지 않는다. 특별해역 안에서는 Clean·Segregated Ballast를 제외하고 <b>배출 금지</b>이며, 총톤수 150톤 미만 유탱커는 기름과 오염된 세정수를 <b>선내에 저장한 뒤 수용시설</b>로 배출한다."},
 
-{n:3, set:1, doc:"a5-outside", q:"MARPOL Annex Ⅴ에 따라 특별해역 밖에서 배출이 허용되는 폐기물의 종류와 배출요건(거리·조건)을 기술하고, 어디서나 배출이 금지되는 폐기물을 쓰시오.",
+{n:3, set:1, doc:"a5-outside", q:"MARPOL Annex V에 따라 특별해역 밖에서 배출이 허용되는 폐기물의 종류와 배출요건(거리·조건)을 기술하고, 어디서나 배출이 금지되는 폐기물을 쓰시오.",
  items:[
   ["항해 중 요건", 1, [["항해중","항행중","항해"],["멀리","가능한한"]]],
   ["분쇄 음식찌꺼기 3해리·25mm", 1.5, [["3해리","3nm","3마일"],["25mm","25밀리"],["분쇄","연마","comminuted"]]],
@@ -3374,7 +3377,7 @@ const FESSAY = [
  ],
  model:"Reg.4에 따라 선박이 <b>항해 중</b>일 때 가장 가까운 육지에서 가능한 한 멀리, 다음 거리 이상에서만 배출한다. ① 분쇄·연마한 음식찌꺼기(<b>25mm 이하</b> 망 통과)는 <b>3해리</b> ② 그 밖의 음식찌꺼기는 <b>12해리</b> ③ 일반 하역방법으로 회수할 수 없는 화물잔류물(해양환경 유해물질 미포함)은 <b>12해리</b> ④ 동물사체는 IMO 지침을 고려해 가능한 한 멀리 ⑤ 화물창·갑판·외판 세정수의 세정제·첨가물은 해양환경에 유해하지 않으면 배출 가능. 여러 폐기물이 섞이면 <b>더 엄격한 요건</b>을 적용한다. 어디서나 금지(Reg.3): 합성로프·합성어망·플라스틱 쓰레기봉지·<b>플라스틱 소각재</b> 등 <b>모든 플라스틱</b>과 <b>식용유</b>. 그 밖의 생활쓰레기·소각재·운항상 쓰레기·어구도 배출 금지다."},
 
-{n:4, set:1, doc:"a6-sox", q:"MARPOL Annex Ⅵ Reg.14의 연료유 황 함유량 기준을 시기별로 쓰고, 전 세계 해역과 배출규제해역(ECA)을 구분하여 ECA로 지정된 해역을 기술하시오.",
+{n:4, set:1, doc:"a6-sox", q:"MARPOL Annex VI Reg.14의 연료유 황 함유량 기준을 시기별로 쓰고, 전 세계 해역과 배출규제해역(ECA)을 구분하여 ECA로 지정된 해역을 기술하시오.",
  items:[
   ["시기별 황 함유량", 2, [["450%","45%"],["350%","35%"],["050%","05%"],["2020"],["2012"]]],
   ["ECA 기준 구분", 1, [["010%","01%"],["eca","배출규제해역","seca"]]],
@@ -3389,9 +3392,9 @@ const FESSAY = [
   ["증서 4종", 2, [["iopp"],["nls증서","nls"],["ispp"],["iapp","iee"]]],
   ["Ⅲ·Ⅴ 증서 없음과 대체 서류", 1, [["증서없","증서가없","없음"],["특별목록","적하목록","적부도"],["관리계획서","기록부","플래카드","placard"]]]
  ],
- model:"<b>Annex Ⅰ</b> 기름: <b>IOPP</b>(국제기름오염방지증서, 5년). <b>Annex Ⅱ</b> 산적 유해액체물질(X·Y·Z류): <b>NLS 증서</b>(5년), 케미컬탱커는 IBC 증서로 갈음(Reg.7). <b>Annex Ⅲ</b> 포장 유해물질: <b>증서 없음</b>, 특별목록·적하목록 또는 적부도를 비치하고 출항 전 사본 제출(Reg.5). <b>Annex Ⅳ</b> 오수: <b>ISPP</b>(국제하수오염방지증서). <b>Annex Ⅴ</b> 폐기물: <b>증서 없음</b>, 플래카드(12m 이상)·폐기물관리계획서(100G/T 이상)·폐기물기록부(400G/T 이상, 2년 보존). <b>Annex Ⅵ</b> 대기오염(ODS·NOx·SOx·VOCs·선상소각): <b>IAPP</b>(400G/T 이상, 5년), <b>IEE</b>(400G/T 이상, 선박 일생)."},
+ model:"<b>Annex I</b> 기름: <b>IOPP</b>(국제기름오염방지증서, 5년). <b>Annex II</b> 산적 유해액체물질(X·Y·Z류): <b>NLS 증서</b>(5년), 케미컬탱커는 IBC 증서로 갈음(Reg.7). <b>Annex III</b> 포장 유해물질: <b>증서 없음</b>, 특별목록·적하목록 또는 적부도를 비치하고 출항 전 사본 제출(Reg.5). <b>Annex IV</b> 오수: <b>ISPP</b>(국제하수오염방지증서). <b>Annex V</b> 폐기물: <b>증서 없음</b>, 플래카드(12m 이상)·폐기물관리계획서(100G/T 이상)·폐기물기록부(400G/T 이상, 2년 보존). <b>Annex VI</b> 대기오염(ODS·NOx·SOx·VOCs·선상소각): <b>IAPP</b>(400G/T 이상, 5년), <b>IEE</b>(400G/T 이상, 선박 일생)."},
 
-{n:6, set:2, doc:"a2-discharge", q:"MARPOL Annex Ⅱ에서 X·Y·Z류 물질의 잔류물을 해양에 배출하기 위한 조건(속력·거리·수심·방법)을 쓰고, X류 물질에 추가로 적용되는 요건을 기술하시오.",
+{n:6, set:2, doc:"a2-discharge", q:"MARPOL Annex II에서 X·Y·Z류 물질의 잔류물을 해양에 배출하기 위한 조건(속력·거리·수심·방법)을 쓰고, X류 물질에 추가로 적용되는 요건을 기술하시오.",
  items:[
   ["속력·거리", 2, [["7노트","7kn","7knot","7kt"],["4노트","4kn","4knot","4kt"],["12해리","12nm","12마일"]]],
   ["수심·방법", 2, [["25m","25미터"],["수면하","수면아래","수중","underwater"],["배출구","배출률"]]],
@@ -3416,7 +3419,7 @@ const FESSAY = [
  ],
  model:"위험·유해물질(HNS) 해상운송 손해에 대해 <b>제3자(피해민)</b>에게 보상하는 책임·배상 협약이다. <b>1단계</b>는 선주(보험사)가 책임지며 산적 위험물 운송선 <b>1억 SDR</b>, 포장 위험물 운송선 <b>1.15억 SDR</b>까지다. <b>2단계</b>는 화주 분담금으로 만든 <b>HNS Fund</b>가 1단계를 넘는 피해를 <b>2.5억 SDR</b>까지 보상한다. IOPC Funds와 비슷한 2단계 구조지만 단일 협약이고, 연료유 손해는 보상하지 않으며 물질별로 독립 회계를 둔다. 발효요건은 ① 비준국 12개국 이상 ② 그중 선복량 200만 톤 이상 4개국 ③ 일반회계 수령량 연 4,000만 톤 이상이며, 2026년 네덜란드·독일·벨기에·스웨덴 공동비준으로 충족되어 <b>2027.11.29 발효</b>가 확정되었다. (실제 규정: 2.5억 SDR은 선주분을 포함한 사고당 총한도이고, 모든 요건 충족일은 2026.5.29로 그로부터 18개월 뒤 발효한다.)"},
 
-{n:9, set:3, doc:"a1c-sbt", q:"MARPOL Annex Ⅰ의 SBT(Reg.18) 적용대상 선박과, Part B 설비인 ODMC·COW의 목적과 적용대상을 기술하시오.",
+{n:9, set:3, doc:"a1c-sbt", q:"MARPOL Annex I의 SBT(Reg.18) 적용대상 선박과, Part B 설비인 ODMC·COW의 목적과 적용대상을 기술하시오.",
  items:[
   ["SBT 기준일·톤수", 2, [["19820601","1982년6월1일","1982"],["20000dwt","2만dwt","20000"],["30000dwt","3만dwt","30000"],["원유","crude"],["제품","product"]]],
   ["ODMC 목적·대상", 2, [["자동정지","정지","차단"],["순간배출률","배출률","유분농도"],["150"],["3년"]]],
@@ -3424,15 +3427,15 @@ const FESSAY = [
  ],
  model:"<b>SBT(Reg.18)</b>: 1982.6.1 <b>이후</b> 인도된 원유유조선 <b>20,000DWT 이상</b>, 제품유조선 <b>30,000DWT 이상</b>은 SBT를 갖춰야 한다. 1982.6.1 <b>이전</b> 인도된 40,000DWT 이상 선박 중 원유유조선은 COW 방식, 제품유조선은 전용 clean ballast tank 방식으로도 운항할 수 있다. <b>ODMC(Reg.31)</b>: 순간배출률이 허용기준을 넘으면 유성혼합물 배출을 자동으로 정지하는 장치(유분농도계·유량계·감시기록장치)로, <b>150G/T 이상 모든 유탱커</b>에 적용하고 기록은 <b>3년</b> 보존한다. 자동배출정지장치는 4,000DWT 이상. <b>COW(Reg.33)</b>: 하역 중 자체 화물(원유)을 탱크 내부에 분사해 잔유를 씻어 하역 후 잔존유를 줄이고 탱크세정 오염을 막는 설비로, <b>1982.6.1 이후 인도된 20,000DWT 이상 원유유조선</b>에 적용한다. 운용은 COW 지침서(Reg.35)에 따른다. (실제 규정: 현행 Reg.31.2는 150G/T 이상 모든 유탱커에 자동정지를 요구한다.)"},
 
-{n:10, set:3, doc:"a3-packing", q:"MARPOL Annex Ⅲ의 포장·표시·서류·적재 요건을 기술하고, 홍콩협약의 IHM이 다루는 유해물질과 Annex Ⅲ의 유해물질이 어떻게 다른지 쓰시오.",
+{n:10, set:3, doc:"a3-packing", q:"MARPOL Annex III의 포장·표시·서류·적재 요건을 기술하고, 홍콩협약의 IHM이 다루는 유해물질과 Annex III의 유해물질이 어떻게 다른지 쓰시오.",
  items:[
   ["포장·표시", 2, [["포장","용기"],["표시","표찰","라벨","label"],["영속","imdg"]]],
   ["서류·적재", 2, [["특별목록","적하목록","적부도","manifest"],["출항전","항만당국","제출"],["적부","고정","적재"]]],
   ["내재 vs 운송 비교", 2, [["ihm","유해물질목록"],["내재","선체","선박자체","선박에있는","구성"],["화물","운송"],["석면","중금속"]]]
  ],
- model:"Annex Ⅲ는 포장 형태 유해물질(IMDG Code의 해양오염물질)을 운송하는 모든 선박에 적용하며, 이를 따르지 않는 운송은 금지된다(Reg.2). ① <b>포장(Reg.3)</b>: 내용물을 고려해 해양환경 위험을 최소화하는 용기 사용 ② <b>표시·표찰(Reg.4)</b>: IMDG Code에 따라 유해물질임을 영속적으로 표시 ③ <b>서류(Reg.5)</b>: 특별목록, 적하목록 또는 적부도를 갖추고 <b>출항 전 사본을 항만당국에 제출</b> ④ <b>적재(Reg.6)</b>: 적절히 적부·고정 ⑤ 투하 금지(안전·인명 예외, Reg.8). 비교: 홍콩협약의 <b>IHM</b>은 석면·중금속처럼 <b>선박에 내재된</b> 유해물질 목록(500G/T 이상, Part 1~3)이고, Annex Ⅲ는 선박이 <b>운송하는 화물</b>인 유해물질을 다룬다. (실제 규정: Annex Ⅲ PSC 지침은 현행 A.1206(34)이다.)"},
+ model:"Annex III는 포장 형태 유해물질(IMDG Code의 해양오염물질)을 운송하는 모든 선박에 적용하며, 이를 따르지 않는 운송은 금지된다(Reg.2). ① <b>포장(Reg.3)</b>: 내용물을 고려해 해양환경 위험을 최소화하는 용기 사용 ② <b>표시·표찰(Reg.4)</b>: IMDG Code에 따라 유해물질임을 영속적으로 표시 ③ <b>서류(Reg.5)</b>: 특별목록, 적하목록 또는 적부도를 갖추고 <b>출항 전 사본을 항만당국에 제출</b> ④ <b>적재(Reg.6)</b>: 적절히 적부·고정 ⑤ 투하 금지(안전·인명 예외, Reg.8). 비교: 홍콩협약의 <b>IHM</b>은 석면·중금속처럼 <b>선박에 내재된</b> 유해물질 목록(500G/T 이상, Part 1~3)이고, Annex III는 선박이 <b>운송하는 화물</b>인 유해물질을 다룬다. (실제 규정: Annex III PSC 지침은 현행 A.1206(34)이다.)"},
 
-{n:11, set:3, doc:"a4-discharge", q:"MARPOL Annex Ⅳ의 적용대상, 증서, 오수장치, 배출기준을 기술하시오.",
+{n:11, set:3, doc:"a4-discharge", q:"MARPOL Annex IV의 적용대상, 증서, 오수장치, 배출기준을 기술하시오.",
  items:[
   ["적용대상", 1.5, [["400"],["15인","15명"],["국제항해"],["20080927","2008"]]],
   ["증서", 1, [["ispp","국제하수오염방지","하수오염방지증서"],["검사"]]],
@@ -3441,7 +3444,7 @@ const FESSAY = [
  ],
  model:"<b>적용</b>(국제항해): 400G/T 이상 신선, 400G/T 미만이라도 15인 초과 탑승 신선이며 현존선은 2008.9.27부터 적용. <b>증서</b>: 검사(Reg.4) 후 <b>ISPP</b>(국제하수오염방지증서, Reg.5) 발급. <b>오수장치(Reg.9)</b>: 오수처리장치, 분뇨마쇄소독장치(3해리 안 임시저장 설비 필요), 저장탱크 중 하나(특별해역 여객선은 마쇄소독장치 불인정). <b>배출기준</b>: 마쇄·소독한 오수는 육지에서 <b>3해리 초과</b>, 마쇄·소독하지 않은 오수는 <b>12해리 초과</b>에서, 저장탱크 오수는 한꺼번에 배출하지 않고 <b>4노트 이상</b> 항행 중 적당한 비율로 배출한다. 승인 처리장치 작동 선박은 부유고형물·변색이 없어야 한다. 특별해역(<b>발트해</b>) 안 여객선은 배출 금지(승인 처리장치 예외)."},
 
-{n:12, set:3, doc:"a6-energy", q:"MARPOL Annex Ⅵ의 IAPP·IEE 증서와 에너지효율 지표 EEDI·EEXI·CII를 적용대상과 함께 비교하여 기술하시오.",
+{n:12, set:3, doc:"a6-energy", q:"MARPOL Annex VI의 IAPP·IEE 증서와 에너지효율 지표 EEDI·EEXI·CII를 적용대상과 함께 비교하여 기술하시오.",
  items:[
   ["증서 2종 대상·기간", 2, [["iapp","대기오염방지"],["iee","에너지효율증서"],["400"],["5년"],["일생","평생","영구"]]],
   ["세 지표 대상", 2, [["신조","신선","newship"],["현존","existing"],["5000"]]],
@@ -3472,7 +3475,7 @@ const DIAG = {
   <rect class="grp" x="10" y="8" width="720" height="104" rx="8"/><text class="eb" x="22" y="26">SOLAS CH.Ⅶ · 위험물의 운송</text>
   ${box(X[0],40,W,60,"Part A","포장 위험물")}${box(X[1],40,W,60,"Part A-1","산적 고체 위험물")}${box(X[2],40,W,60,"Part B","산적 위험액체화학물",1)}${box(X[3],40,W,60,"Part C","산적 액화가스")}
   ${box(X[0],160,W,52,"IMDG Code","")}${box(X[1],160,W,52,"IMSBC Code","인터넷 보완")}${box(X[2],160,W,52,"IBC Code","1986.7.1 이후 건조",1)}${box(X[3],160,W,52,"IGC Code","가스운반선")}
-  ${box(X[0],256,W,56,"MARPOL Annex Ⅲ","포장 유해물질")}${box(X[2],256,W,56,"MARPOL Annex Ⅱ","산적 유해액체(NLS)",1)}
+  ${box(X[0],256,W,56,"MARPOL Annex III","포장 유해물질")}${box(X[2],256,W,56,"MARPOL Annex II","산적 유해액체(NLS)",1)}
   <text class="s" x="560" y="290">MARPOL에는 산적 고체·가스</text><text class="s" x="560" y="306">오염 부속서가 따로 없다</text></svg>`},
 "sox-timeline":()=>{
   const x=y=>60+(y-2005)/20*620, y=p=>250-p/5*210;
@@ -3546,7 +3549,7 @@ function vHome(){
     </div>
   </section>
   <details class="midsec" data-f="midhome"${store.get("fold.midhome",false)?" open":""}>
-    <summary><span><span class="mid-lb">지난 시험</span><span class="disp" style="display:block;font-size:20px">중간 시험 범위 (총론 · Annex Ⅰ 정의·검사·기관구역)</span><small>문서 ${ORDER.filter(d=>d.ex==="mid").length}편 · 문제 ${QM.length}개 · 중간 예상 객관식 ${MQ.length} · 서술형 ${ESSAY.length}${(()=>{const n=ALLQ().filter(q=>q.ex!=="fin"&&wrongSet.has(q.id)).length;return n?` · <b class="mid-wr">오답 ${n}</b>`:""})()}</small></span><span class="fold-ic" aria-hidden="true"></span></summary>
+    <summary><span><span class="mid-lb">지난 시험</span><span class="disp" style="display:block;font-size:20px">중간 시험 범위 (총론 · Annex I 정의·검사·기관구역)</span><small>문서 ${ORDER.filter(d=>d.ex==="mid").length}편 · 문제 ${QM.length}개 · 중간 예상 객관식 ${MQ.length} · 서술형 ${ESSAY.length}${(()=>{const n=ALLQ().filter(q=>q.ex!=="fin"&&wrongSet.has(q.id)).length;return n?` · <b class="mid-wr">오답 ${n}</b>`:""})()}</small></span><span class="fold-ic" aria-hidden="true"></span></summary>
     <div class="mid-body">
       <div class="annexes">${MID_KEYS.map(a=>card(a,"mid")).join("")}</div>
       <div class="section" style="margin-top:16px">
@@ -3615,7 +3618,7 @@ function vList(){
       return `<div class="lgroup c${a}" id="lg-${ex}-${a}"><h2>${tagHtml(a)} ${ex==="mid"&&a==="I"?"기름 (정의·검사·기관구역)":ex==="fin"&&a==="I"?"기름 (유탱커 화물구역)":isAnnex(a)?(ANNEX[a].name.split(" · ")[1]||ANNEX[a].name):a==="OV"?"총론":""}</h2>${ds.map(listItem).join("")}</div>`};
     const fin=FIN_KEYS.map(a=>grp(a,"fin")).join(""), mid=MID_KEYS.map(a=>grp(a,"mid")).join("");
     const nMid=ORDER.filter(d=>d.ex==="mid"&&match(d)).length;
-    document.getElementById("groups").innerHTML = (fin||mid) ? fin + (mid?`<details class="midsec" id="midList"${midOpen||t?" open":""}><summary><span><span class="mid-lb">지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위 문서 ${nMid}편</span><small>총론 · Annex Ⅰ 정의·검사·기관구역</small></span><span class="fold-ic" aria-hidden="true"></span></summary><div class="mid-body">${mid}</div></details>`:"")
+    document.getElementById("groups").innerHTML = (fin||mid) ? fin + (mid?`<details class="midsec" id="midList"${midOpen||t?" open":""}><summary><span><span class="mid-lb">지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위 문서 ${nMid}편</span><small>총론 · Annex I 정의·검사·기관구역</small></span><span class="fold-ic" aria-hidden="true"></span></summary><div class="mid-body">${mid}</div></details>`:"")
       : `<div class="empty" style="margin-top:20px">'${esc(term)}'에 해당하는 문서가 없습니다.</div>`;
     const md=document.getElementById("midList"); if(md) md.addEventListener("toggle",()=>{if(!t){midOpen=md.open;store.set("fold.midlist",md.open)}});
   };
@@ -3657,7 +3660,7 @@ function vQuiz(){
   <p class="muted">한 문제씩 풀고 바로 해설을 확인합니다. 틀린 문제는 오답 노트에 저장됩니다.</p>
   <details class="scopebox" id="scopeBox"><summary><span>범위</span> <b id="scopeLbl">기말 전체</b> <span class="mono" id="scopeN">${QF.length}</span><span class="fold-ic" aria-hidden="true"></span></summary><div id="scope"><div class="chips">${ch("fin","기말 전체",QF.length,true)}${FIN_KEYS.map(a=>ch(a,aLabel(a),QF.filter(q=>q.annex===a).length,false)).join("")}</div>
   <details class="midsec" style="margin-top:12px"><summary><span><span class="mid-lb">지난 시험</span><span style="display:block;font-weight:600">중간 시험 범위로 풀기</span></span><span class="fold-ic" aria-hidden="true"></span></summary>
-  <div class="mid-body"><div class="chips">${ch("mall","중간 범위 전체",QM.length,false)}${ch("mOV","총론",QM.filter(q=>q.annex==="OV").length,false)}${ch("mI","Annex Ⅰ (정의·검사·기관구역)",QM.filter(q=>q.annex==="I").length,false)}${ch("mid","★ 중간 시험 예상문제",MQ.length,false," mid")}</div></div></details></div></details>
+  <div class="mid-body"><div class="chips">${ch("mall","중간 범위 전체",QM.length,false)}${ch("mOV","총론",QM.filter(q=>q.annex==="OV").length,false)}${ch("mI","Annex I (정의·검사·기관구역)",QM.filter(q=>q.annex==="I").length,false)}${ch("mid","★ 중간 시험 예상문제",MQ.length,false," mid")}</div></div></details></div></details>
   <div id="midNote" class="mid-note" hidden>중간 시험 예상문제 6개(1강~5강)와 관련된 4지선다 문제만 나옵니다. 서술형 연습은 <a href="#exam">시험 모드</a>에서 할 수 있습니다.</div>
   <div id="qarea"></div></div>`;
   const pool=k=>k==="fin"?QF:k==="mall"?QM:k==="mOV"?QM.filter(q=>q.annex==="OV"):k==="mI"?QM.filter(q=>q.annex==="I"):k==="mid"?MQ:QF.filter(q=>q.annex===k);
@@ -3732,7 +3735,7 @@ function vExam(){
     <div style="margin-top:14px"><button class="btn pri" id="midGo">서술형 시험 시작</button></div>
   </div>
   <div class="qbox setup" style="margin-top:14px">
-    <div><label class="h">중간 범위 객관식</label><div class="chips" id="exScopeM">${ch("mall","중간 범위 전체",false)}${ch("mOV","총론",false)}${ch("mI","Annex Ⅰ",false)}</div></div>
+    <div><label class="h">중간 범위 객관식</label><div class="chips" id="exScopeM">${ch("mall","중간 범위 전체",false)}${ch("mOV","총론",false)}${ch("mI","Annex I",false)}</div></div>
     <p class="muted" style="font-size:13px;margin:0">범위를 고르고 위의 문항 수로 '시험 시작'을 누르면 중간 범위 객관식 시험이 됩니다.</p>
   </div></div></details></div>`;
   const sg=app.querySelector(".exseg"), setPane=b=>{exPane=b.dataset.p;sg.querySelectorAll("button").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1});app.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==exPane)};
@@ -3758,10 +3761,10 @@ function vExam(){
 function renderExam(){
   saveE(); document.body.classList.add("exam-run");
   const q=E.list[E.i], answered=E.ans.filter(a=>a!==null).length;
-  app.innerHTML=`<div class="qwrap"><div class="eyebrow">${E.list.length}문항 · 자동 저장</div><h1 class="disp" style="font-size:28px">★ 시험 모드</h1>
-  <details class="exnums" id="exNums"${window._numsOpen??!matchMedia("(max-width:640px)").matches?" open":""}><summary><b>${E.i+1}</b> / ${E.list.length}번 · 답함 ${E.ans.filter(a=>a!==null).length} <span class="muted">번호판</span></summary>
+  app.innerHTML=`<div class="qwrap"><div class="exhead"><h1 class="disp">★ 시험 모드</h1><span class="exprog"><b>${E.i+1}</b> / ${E.list.length}번 · 답함 ${answered} · <span id="tm"></span> · <span class="muted">자동 저장</span></span></div>
+  <details class="exnums" id="exNums"${window._numsOpen??!matchMedia("(max-width:640px)").matches?" open":""}><summary>번호판 보기</summary>
   <div class="grid-nums" id="nums">${E.list.map((_,k)=>`<button class="${E.ans[k]!==null?"done":""}${k===E.i?" cur":""}" data-k="${k}" aria-label="${k+1}번${E.ans[k]!==null?" (답함)":""}"${k===E.i?' aria-current="step"':""}>${k+1}</button>`).join("")}</div></details>
-  <div class="qbox c${q.annex}"><div class="qmeta"><span>${tagHtml(q.annex)}</span><span>${E.i+1} / ${E.list.length} · 답함 ${answered} · <span id="tm"></span></span></div>
+  <div class="qbox c${q.annex}"><div class="qmeta"><span>${tagHtml(q.annex)}</span></div>
   <div class="qtext">${q.q}</div><div class="opts">${q.order.map((oi,k)=>`<button class="opt${E.ans[E.i]===oi?" sel":""}" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
   <div class="qnav"><button class="btn" id="pv" ${E.i?"":"disabled"}>← 이전</button><span class="kbd-hint">키보드: 숫자·O·X 선택 · ← →</span>
   ${E.i<E.list.length-1?`<button class="btn pri" id="nx">다음 →</button>`:""}</div></div>
@@ -3791,8 +3794,11 @@ function gradeExam(){
   const byA={}; E.list.forEach((q,k)=>{const b=byA[q.annex]=byA[q.annex]||[0,0,0,0];b[3]++;if(E.ans[k]===null)b[2]++;else if(E.ans[k]===q.a)b[0]++;else b[1]++});
   app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:28px">채점 결과</h1>
   <div class="qbox"><div class="score"><span class="big">${right}/${E.list.length}</span><span style="font-size:18px;font-weight:600">${pct}점</span><span class="muted mono">소요 ${Math.floor(s/60)}분 ${s%60}초</span></div>
+  ${nU?`<p class="partial">푼 <b>${E.list.length-nU}</b>문제 중 <b>${right}</b>개 맞음${E.list.length-nU?` (${Math.round(right/(E.list.length-nU)*100)}%)`:""} · 안 푼 ${nU}문제는 0점으로 셌습니다</p>`:""}
   <p class="tally"><span class="c">맞음 ${right}</span> · <span class="y">틀림 ${E.list.filter((q,k)=>E.ans[k]!==null&&E.ans[k]!==q.a).length}</span> · <span class="muted">안 풂 ${E.ans.filter(a=>a===null).length}</span></p>
-  <div class="abars" aria-label="영역별 결과 (틀린 문제가 많은 영역부터)">${Object.entries(byA).sort((x,y)=>y[1][1]-x[1][1]||(x[1][0]+x[1][1]?0:1)-(y[1][0]+y[1][1]?0:1)||x[1][0]-y[1][0]).map(([a,[r,w,u,t]])=>`<div class="ab${w?" low":r?" good":" none"}"><span class="al">${aLabel(a)}</span><span class="at" aria-hidden="true"><i class="r" style="width:${r/t*100}%"></i><i class="w" style="width:${w/t*100}%"></i></span><span class="an">${r+w?`${w?`틀림 ${w}`:`맞음 ${r}`}<small>/${r+w}</small>`:""}${u?`<small class="un">${r+w?" · ":""}안 풂 ${u}</small>`:""}</span></div>`).join("")}</div>
+  <div class="abars" aria-label="영역별 결과 (틀린 문제가 많은 영역부터)">${(()=>{const es=Object.entries(byA).sort((x,y)=>y[1][1]-x[1][1]||x[1][0]-y[1][0]), done=es.filter(([,b])=>b[0]+b[1]), skip=es.filter(([,b])=>!(b[0]+b[1]));
+    const row=([a,[r,w,u,t]])=>`<div class="ab${w?" low":r?" good":" none"}"><span class="al">${aLabel(a)}</span><span class="at" aria-hidden="true"><i class="r" style="width:${r/t*100}%"></i><i class="w" style="width:${w/t*100}%"></i></span><span class="an">${w?`틀림 ${w}`:r?`맞음 ${r}`:""}${u?`<small class="un">${r+w?" · ":""}안 풂 ${u}</small>`:""}<small> / ${t}문제</small></span></div>`;
+    return done.map(row).join("")+(skip.length?`<details class="abskip"><summary>안 푼 영역 ${skip.length}개 · ${skip.reduce((n,[,b])=>n+b[3],0)}문제</summary>${skip.map(row).join("")}</details>`:"")})()}</div>
   <details class="numfold"><summary>문제 번호로 보기</summary><div class="grid-nums">${E.list.map((q,k)=>`<button class="${E.ans[k]===q.a?"r":E.ans[k]===null?"u":"w"}" aria-label="${k+1}번 ${E.ans[k]===q.a?"정답":E.ans[k]===null?"안 풂":"오답"}" onclick="rvGo(${k})">${k+1}</button>`).join("")}</div></details>
   <div class="qnav"><button class="btn pri" id="reEx">새 시험</button><a class="btn" href="#wrong">오답 노트 전체 ${wrongSet.size}</a></div></div>
   <div class="chips rvf" role="group" aria-label="해설 보기">${[["w","틀림",nW],["u","안 풂",nU],["r","맞음",right],["all","전체",E.list.length]].map(([f,l,n])=>`<button class="chip${f===f0?" on":""}" data-f="${f}" aria-pressed="${f===f0}">${l} ${n}</button>`).join("")}</div>
@@ -3861,7 +3867,7 @@ function renderEssayResult(){
   const total=qs.reduce((a,b)=>a+b,0), max=ES.qs.reduce((s,q)=>s+qPts(q),0);
   app.innerHTML=`<div class="qwrap"><div class="eyebrow" style="color:var(--warn)">★ ${ES.title} · 채점 결과</div><h1 class="disp" style="font-size:26px">서술형 채점</h1>
   <div class="qbox"><div class="score"><span class="big">${total}</span><span style="font-size:18px;font-weight:600">/ ${max}점</span><span class="muted mono">소요 ${Math.floor(ES.used/60)}분 ${ES.used%60}초</span></div>
-  <div class="chips" style="margin-top:12px">${ES.qs.map((q,i)=>`<button class="tag tmid eqgo" data-i="${i}">${i+1}번 ${qs[i]}/${qPts(q)}</button>`).join("")}</div>
+  <div class="chips" style="margin-top:12px">${ES.qs.map((q,i)=>`<button class="tag eqgo ${qs[i]/qPts(q)>=.8?"sc-hi":qs[i]/qPts(q)>=.4?"sc-mid":"sc-lo"}" data-i="${i}">${i+1}번 ${qs[i]}/${qPts(q)}</button>`).join("")}</div>
   <p class="muted" style="font-size:13px;margin:12px 0 0">핵심 개념이 들어 있으면 표현이 달라도 점수를 줍니다. 자동 채점이 놓친 부분은 항목 옆 '맞음으로 인정'을 누르세요. 참고용 점수이며 실제 채점과 다를 수 있습니다.</p>
   <div class="qnav"><button class="btn pri" id="eAgain">새 서술형 시험</button></div></div>
   ${ES.qs.map((q,i)=>`<div class="qbox" id="eq${i}"><div class="qmeta"><span>${essTag(q)}</span><span class="ess-sc">${qs[i]} / ${qPts(q)}</span></div>
@@ -3888,7 +3894,7 @@ function vWrong(confirmClear){
   app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:32px">오답 노트</h1>
   <p class="muted">퀴즈나 시험에서 틀린 문제가 모입니다. 다시 맞히면 자동으로 빠집니다. 이 기록은 지금 쓰는 브라우저에만 저장됩니다.</p>
   ${ws.length?`<div class="qnav" style="justify-content:flex-start"><button class="btn pri" id="redo">오답 ${ws.length}문제 다시 풀기</button>
-   ${confirmClear?`<span class="confirm" role="alertdialog" aria-label="확인">정말 모두 지울까요? <button class="btn" id="clrYes">모두 지우기</button><button class="btn ghost" id="clrNo">취소</button></span>`:`<button class="btn ghost" id="clr">비우기</button>`}</div>
+   ${confirmClear?`<span class="confirm" role="alertdialog" aria-label="확인">${wScope!=="all"?`${wScope==="fin"?"기말":"중간"} 오답 ${ws.length}개만 지울까요, 전체 ${all.length}개를 지울까요? 되돌릴 수 없습니다. <button class="btn danger" id="clrScope">${wScope==="fin"?"기말":"중간"} ${ws.length}개 지우기</button><button class="btn" id="clrYes">전체 ${all.length}개 지우기</button>`:`오답 ${all.length}개를 모두 지울까요? 되돌릴 수 없습니다. <button class="btn danger" id="clrYes">모두 지우기</button>`}<button class="btn ghost" id="clrNo">취소</button></span>`:`<button class="btn ghost" id="clr">비우기</button>`}</div>
    ${nF&&nM?`<div class="chips wsc" role="group" aria-label="범위">${[["all","전체",all.length],["fin","기말",nF],["mid","중간",nM]].map(([k,l,n])=>`<button class="chip${wScope===k?" on":""}" data-s="${k}" aria-pressed="${wScope===k}">${l} ${n}</button>`).join("")}</div>`:""}
    <p class="muted" style="font-size:13px;margin:14px 0 0">최근에 틀린 문제부터 보여 줍니다.</p>
    <div class="review">${ws.map(q=>`<div class="rv"><div class="rvt">${tagHtml(q.annex)}${isFin(q)?"":' <span class="tag tmid">중간 범위</span>'}</div><div class="q">${q.q}</div><div class="a">${wrongAns[q.id]!=null&&q.c[wrongAns[q.id]]!=null?`<span class="y">✗ 내 답: ${esc(cTxt(q,wrongAns[q.id]))}</span> · `:""}<span class="c">정답: ${esc(cTxt(q,q.a))}</span></div><div class="muted" style="margin-top:4px">${q.e} <a href="#d-${q.doc}">${docById(q.doc).title} →</a></div></div>`).join("")}</div>`
@@ -3896,24 +3902,25 @@ function vWrong(confirmClear){
   const r=document.getElementById("redo"); if(r) r.onclick=()=>startPractice(ws,"오답 다시 풀기",false,true);
   app.querySelectorAll(".wsc .chip").forEach(b=>b.onclick=()=>{wScope=b.dataset.s;vWrong()});
   const c=document.getElementById("clr"); if(c) c.onclick=()=>{vWrong(true);cfView()};
-  const cy=document.getElementById("clrYes"); if(cy) cy.onclick=()=>{wrongSet.clear();saveWrong();vWrong()};
+  const cy=document.getElementById("clrYes"); if(cy) cy.onclick=()=>{wrongSet.clear();saveWrong();wScope="all";vWrong()};
+  const cs=document.getElementById("clrScope"); if(cs) cs.onclick=()=>{ws.forEach(q=>wrongSet.delete(q.id));saveWrong();wScope="all";vWrong()};
   const cn=document.getElementById("clrNo"); if(cn) cn.onclick=()=>vWrong();
 }
 
 /* ---------- discharge checker ---------- */
 const ITEMS = [
-  {k:"bilge",a:"I",l:"기관구역 빌지 (유성혼합물)",g:"Annex Ⅰ"},
-  {k:"sw_cd",a:"IV",l:"마쇄·소독한 오수",g:"Annex Ⅳ"},
-  {k:"sw_raw",a:"IV",l:"마쇄·소독 안 한 오수 (저장탱크)",g:"Annex Ⅳ"},
-  {k:"sw_stp",a:"IV",l:"승인 오수처리장치(STP) 유출액",g:"Annex Ⅳ"},
-  {k:"food_c",a:"V",l:"분쇄 음식찌꺼기 (25mm 이하)",g:"Annex Ⅴ"},
-  {k:"food",a:"V",l:"분쇄하지 않은 음식찌꺼기",g:"Annex Ⅴ"},
-  {k:"cargo",a:"V",l:"화물잔류물 (해양환경 무해, 회수 불가)",g:"Annex Ⅴ"},
-  {k:"carcass",a:"V",l:"동물사체",g:"Annex Ⅴ"},
-  {k:"wash",a:"V",l:"갑판·외판 세정수 (무해 세정제)",g:"Annex Ⅴ"},
-  {k:"plastic",a:"V",l:"플라스틱 · 합성로프 · 어망 · 플라스틱 소각재",g:"Annex Ⅴ"},
-  {k:"cookoil",a:"V",l:"식용유",g:"Annex Ⅴ"},
-  {k:"domestic",a:"V",l:"종이 · 유리 · 금속 · 병 · 도자기 (생활쓰레기)",g:"Annex Ⅴ"}
+  {k:"bilge",a:"I",l:"기관구역 빌지 (유성혼합물)",g:"Annex I"},
+  {k:"sw_cd",a:"IV",l:"마쇄·소독한 오수",g:"Annex IV"},
+  {k:"sw_raw",a:"IV",l:"마쇄·소독 안 한 오수 (저장탱크)",g:"Annex IV"},
+  {k:"sw_stp",a:"IV",l:"승인 오수처리장치(STP) 유출액",g:"Annex IV"},
+  {k:"food_c",a:"V",l:"분쇄 음식찌꺼기 (25mm 이하)",g:"Annex V"},
+  {k:"food",a:"V",l:"분쇄하지 않은 음식찌꺼기",g:"Annex V"},
+  {k:"cargo",a:"V",l:"화물잔류물 (해양환경 무해, 회수 불가)",g:"Annex V"},
+  {k:"carcass",a:"V",l:"동물사체",g:"Annex V"},
+  {k:"wash",a:"V",l:"갑판·외판 세정수 (무해 세정제)",g:"Annex V"},
+  {k:"plastic",a:"V",l:"플라스틱 · 합성로프 · 어망 · 플라스틱 소각재",g:"Annex V"},
+  {k:"cookoil",a:"V",l:"식용유",g:"Annex V"},
+  {k:"domestic",a:"V",l:"종이 · 유리 · 금속 · 병 · 도자기 (생활쓰레기)",g:"Annex V"}
 ];
 const NODIST=new Set(["bilge","sw_stp","wash","plastic","cookoil","domestic"]);
 let C={item:"food_c",area:"gen",dist:8,speed:10,pax:false,ppm:true,saPorts:false};
@@ -3965,7 +3972,7 @@ function vCheck(){
   app.innerHTML=`<div class="sh"><div><h1 class="disp" style="font-size:32px">배출 판정기</h1><p>상황을 고르면 배출 가능 여부와 근거 규칙을 보여 줍니다. 학습용 단순화이므로 실제 판단은 협약 원문으로 확인하세요.</p></div></div>
   <div class="checker">
     <div class="panel">
-      <div><label class="h" for="cItem">무엇을 버리나요?</label><select id="cItem">${["Annex Ⅰ","Annex Ⅳ","Annex Ⅴ"].map(g=>`<optgroup label="${g}">${ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.k}">${i.l}</option>`).join("")}</optgroup>`).join("")}</select></div>
+      <div><label class="h" for="cItem">무엇을 버리나요?</label><select id="cItem">${["Annex I","Annex IV","Annex V"].map(g=>`<optgroup label="${g}">${ITEMS.filter(i=>i.g===g).map(i=>`<option value="${i.k}">${i.l}</option>`).join("")}</optgroup>`).join("")}</select></div>
       <div><label class="h">해역</label><div class="seg" id="cArea"><button data-v="gen">일반 해역</button><button data-v="sa">특별해역</button><button data-v="ant">남극해역</button></div></div>
       <div><label class="h" for="cDist">가장 가까운 육지(영해기선)로부터 거리</label><input type="range" id="cDist" min="0" max="30" step="0.5"><div class="dist"><span>0</span><b id="cDistV"></b><span>30해리</span></div></div>
       <div><label class="h" for="cSpeed">선속</label><input type="range" id="cSpeed" min="0" max="20" step="1"><div class="dist"><span>정지</span><b id="cSpeedV"></b><span>20노트</span></div></div>
@@ -3991,8 +3998,8 @@ function vCheck(){
     const r=judge(), cls=r.v==="배출 가능"?"ok":r.v==="배출 금지"?"no":"cd";
     const x=Math.min(C.dist,30)/30*92+8;
     document.getElementById("verdict").innerHTML=`<div class="verdict ${cls}"><div class="eyebrow">${it.g} · ${it.l}</div><div class="v">${r.v}</div><ul>${r.why.map(w=>`<li>${w}</li>`).join("")}</ul>
-      <div class="sea${NODIST.has(C.item)?" nodist":""}" aria-hidden="true"><div class="land">육지</div><div class="mk" style="left:${3/30*92+8}%">3해리</div><div class="mk" style="left:${12/30*92+8}%">12해리</div><div class="ship" style="left:${x}%"></div>${NODIST.has(C.item)?'<div class="sea-note">이 항목은 거리 조건이 없습니다</div>':""}</div>
-      <div class="sea-cap">● 내 배 위치: 육지에서 ${C.dist}해리 · 점선은 3·12해리 기준선</div>
+      <div class="sea${NODIST.has(C.item)?" nodist":""}" aria-hidden="true"><div class="land">육지</div><div class="mk" style="left:${3/30*92+8}%">3해리</div><div class="mk" style="left:${12/30*92+8}%">12해리</div><div class="ship" style="left:${x}%"></div></div>
+      <div class="sea-cap">${NODIST.has(C.item)?"<b>이 항목은 거리 조건이 없습니다.</b> 거리와 상관없이 위 판정이 적용됩니다.":`● 내 배 위치: 육지에서 ${C.dist}해리 · 점선은 3·12해리 기준선`}</div>
       <div class="ref">근거: ${r.ref}</div><div style="margin-top:12px"><a class="btn" href="#d-${r.doc}">관련 문서 읽기 →</a></div></div>`;
     const vm=document.getElementById("vmini"); vm.className="vmini "+cls; vm.innerHTML=`<b>${r.v}</b><span>${r.why[0]||""}</span><em>근거 보기 ↓</em>`;if(window._vupd)window._vupd();
   };
@@ -4025,12 +4032,13 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ================= EASTER EGG ================= */
-const VERSION="2.8.0";
+const VERSION="2.9.0";
 const PATCH=[
- ["2.8.0","2026-12-10",["시험 결과에서 안 푼 문제를 틀린 것처럼 보이던 문제 수정: 영역마다 맞음(초록)·틀림(빨강)·안 풂을 따로 보여 주고 틀린 문제가 많은 영역부터","퀴즈 위쪽 표시를 '3번째 문제 · 맞힘 2/3'처럼 알아보기 쉽게","배출 판정기 그림에 육지·3해리·12해리와 내 배 위치를 적고, 거리와 상관없는 항목은 흐리게. 휴대폰 아래 요약 막대가 판정 제목을 가리지 않게","휴대폰 시험 화면의 번호판을 한 줄로 접어 문제가 바로 보이게","부속서 이름을 'Annex Ⅰ' 표기로 맞추고 규칙 번호 글꼴 정리, 다크 모드의 주요 버튼을 더 또렷하게"]],
+ ["2.9.0","2026-12-10",["부속서 표기를 Annex I~VI로 바꿔 어느 화면에서나 같은 모양으로 보이게 함 (2.8.0에서 화면마다 다르게 보이던 문제 수정)","일부만 풀고 채점하면 '푼 8문제 중 5개 맞음'을 함께 보여 주고, 하나도 안 푼 영역은 한 줄로 접음","시험 중 제목과 진행 정보(번호·답한 수·시간)를 한 줄로 합쳐 문제가 더 위에 보이게","오답 노트에서 기말·중간을 골라 둔 채 비우면 그 범위만 지울지 전체를 지울지 고를 수 있음","서술형 문항 점수를 잘함(초록)·보통(노랑)·부족(빨강)으로 구분, 결과 막대 바탕과 하단 버전 글씨를 더 또렷하게","배출 판정기에서 거리 조건 없음 안내가 기준선 글자를 가리지 않게, 퀴즈 '다음 문제' 버튼을 오른쪽으로"]],
+ ["2.8.0","2026-12-10",["시험 결과에서 안 푼 문제를 틀린 것처럼 보이던 문제 수정: 영역마다 맞음(초록)·틀림(빨강)·안 풂을 따로 보여 주고 틀린 문제가 많은 영역부터","퀴즈 위쪽 표시를 '3번째 문제 · 맞힘 2/3'처럼 알아보기 쉽게","배출 판정기 그림에 육지·3해리·12해리와 내 배 위치를 적고, 거리와 상관없는 항목은 흐리게. 휴대폰 아래 요약 막대가 판정 제목을 가리지 않게","휴대폰 시험 화면의 번호판을 한 줄로 접어 문제가 바로 보이게","부속서 이름을 'Annex I' 표기로 맞추고 규칙 번호 글꼴 정리, 다크 모드의 주요 버튼을 더 또렷하게"]],
  ["2.7.0","2026-12-10",["휴대폰에서 시험 그만두기·채점하기 확인 버튼이 아래 메뉴에 가려지지 않게 함","시험 결과에 영역별 막대를 넣고 문제 번호판은 접어 둠","서술형 결과에서 맞힌 항목은 접고 놓친 항목만 펼쳐 보여 줌, 문항 점수를 누르면 그 문항으로 이동","오답 노트를 최근에 틀린 순서로, 기말·중간으로 골라 보기","문서 목록 바로 가기에 지금 위치 표시, 휴대폰 배출 판정기에 판정 요약 막대","홈 카드 숫자 글꼴, 헤더 부제 한글화, 시험 번호 칸 크게"]],
  ["2.6.0","2026-12-10",["서술형 시험 중 화면 위에 남은 시간·답안 수·저장 상태 막대가 붙어 따라오고, 시작 전에 핵심어 채점 방식을 안내","오답 노트에 내가 골랐던 답을 정답과 함께 표시, 퀴즈 정답 수가 맞히는 즉시 바뀜, 결과 번호판에 ✓·✗ 표시","휴대폰 홈의 기말 영역 카드를 두 칸으로 줄이고 오답 있는 영역은 빨간 숫자로 강조, 중간 범위 접기에도 오답 수 표시","시험 결과는 틀린 문제 해설만 먼저 보여 주고 틀림·안 풂·맞음·전체로 골라 보기","문서 목록 위에 부속서 바로 가기 줄 추가","영어 머리말(FINAL·TEST 등)을 없애고 한글이 고정폭 글꼴로 벌어져 보이던 곳을 정리, O/X 표시를 또렷하게","서술형 핵심어를 Part B·Reg.7·0.50%처럼 읽기 쉬운 표기로 보여 줌"]],
- ["2.5.0","2026-12-10",["서술형 채점 결과에 항목마다 필요한 핵심어를 보여 주고 내 답에서 찾은 핵심어는 ✓ 표시, 0점 항목은 빨강 대신 회색","휴대폰에서는 떠 있는 커뮤니티 버튼을 숨김(헤더의 bypass 로고로 이동), 이스터에그 창이 열리면 PC에서도 숨김","휴대폰 홈을 짧게: 증서 타임라인·거리 그래프는 접어 두고 소개문·하단 안내문을 줄임","태그를 'Annex Ⅰ'로 통일하고 글자 간격 정리, 확인 버튼 이름을 '채점하기'로 통일","O/X 문제 정답을 'O (맞다)'처럼 함께 표시, 시험에서 고른 답을 굵은 테두리로 확실히 구분","이스터에그 창 닫기 버튼을 카드 오른쪽 위로 옮기고 휴대폰에서 창이 화면을 넘지 않게 함"]],
+ ["2.5.0","2026-12-10",["서술형 채점 결과에 항목마다 필요한 핵심어를 보여 주고 내 답에서 찾은 핵심어는 ✓ 표시, 0점 항목은 빨강 대신 회색","휴대폰에서는 떠 있는 커뮤니티 버튼을 숨김(헤더의 bypass 로고로 이동), 이스터에그 창이 열리면 PC에서도 숨김","휴대폰 홈을 짧게: 증서 타임라인·거리 그래프는 접어 두고 소개문·하단 안내문을 줄임","태그를 'Annex I'로 통일하고 글자 간격 정리, 확인 버튼 이름을 '채점하기'로 통일","O/X 문제 정답을 'O (맞다)'처럼 함께 표시, 시험에서 고른 답을 굵은 테두리로 확실히 구분","이스터에그 창 닫기 버튼을 카드 오른쪽 위로 옮기고 휴대폰에서 창이 화면을 넘지 않게 함"]],
  ["2.4.0","2026-12-10",["휴대폰 배출 거리 그래프를 화면 폭에 맞추고 줄마다 '3해리 초과·12해리 초과·항상 금지'를 글로 표시(옆으로 밀지 않아도 12해리까지 보임)","서술형 채점 후 맨 위 총점부터 보여 줌","시험 결과에서 안 푼 문제는 회색 점선으로 따로 표시, 맞음·틀림·안 풂 개수 표시","휴대폰에서 터치한 자리에 테두리가 남아 고른 답처럼 보이던 문제 수정, 고른 답은 배경으로 구분","이스터에그 창에 닫기 버튼, 다른 화면으로 가면 자동으로 닫힘, 키보드 포커스가 창 안에 머묾"]],
  ["2.3.0","2026-12-10",["시험 그만두기를 누르면 지워질 답 수를 알려 주고 한 번 더 확인(푼 답이 없으면 바로 나감)","창을 닫아 둔 동안에는 시험 시간이 멈춤: 다음 날 이어 풀어도 남은 시간 그대로","서술형 답안 옆에 '저장됨' 시각 표시, 저장이 막힌 브라우저에서는 경고","휴대폰에서 시험을 푸는 동안 커뮤니티 버튼을 숨겨 채점하기 버튼이 가려지지 않게 함","시험에서 답을 고르면 선택을 잠깐 보여 준 뒤 다음 문제로 넘어감, 답한 번호는 파란색으로 채움","홈 첫 버튼이 상황에 맞게 바뀜(이어서 풀기 → 오답 다시 풀기 → 시험 모드), 휴대폰 홈에서 날짜 표 숨김","PC 메뉴 금색 별은 시험 모드를 열었을 때만, 판정기 '25mm' 표기 바로잡음"]],
  ["2.2.0","2026-12-10",["서술형 답안과 진행 중인 객관식 시험을 자동 저장: 새로고침하거나 창을 닫아도 이어서 풀기","안 푼 문제는 오답 노트에 넣지 않음","홈 제목 아래 바로가기 줄(이어서 풀기·퀴즈·시험·오답·배출 판정기)","시험 범위 칩을 접는 칸 하나로 줄임","휴대폰 퀴즈에서 답을 고르면 '다음 문제' 버튼이 탭바 위로 보이게 함","시험 탭을 다시 누르면 결과 화면에서 설정으로 돌아감, 시험 탭은 선택됐을 때만 금색","배출 판정기 해역 버튼 줄바꿈과 도표 작은 글자 손질, 정답·오답 알림을 화면 읽기 프로그램이 읽도록 함"]],
