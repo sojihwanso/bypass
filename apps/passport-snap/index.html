@@ -906,11 +906,8 @@
   @media (max-width: 1100px) { .session-pill { display: none; } }
 
   /* ===== v2.1.0 PC 전용 다듬기 (모바일은 v2.0.0 그대로) ===== */
-  .guide-card { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-color: var(--border-strong); }
-  .guide-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--accent-soft); border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--border-strong); }
-  .guide-bubble { position: relative; flex: 1; min-width: 0; background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 9px 12px 10px; }
-  .guide-bubble::before { content: ""; position: absolute; left: -7px; top: 20px; width: 12px; height: 12px; background: var(--bg); border-left: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); transform: rotate(45deg); }
-  .guide-text { margin: 3px 0 0; font-size: var(--fs-small); line-height: 1.55; }
+  .guide-card { background: var(--surface); }
+  .guide-text { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.55; font-weight: 600; }
   .ticket-lastink { display: none; }
   @media (max-width: 760px) { .guide-card { display: none; } }
 
@@ -937,6 +934,48 @@
     @keyframes flap-in { 0% { transform: rotateX(90deg); opacity: 0; filter: blur(1px); } 55% { transform: rotateX(-18deg); opacity: 1; filter: none; } 100% { transform: rotateX(0); } }
   }
   @media (prefers-reduced-motion: reduce) { .flap { animation: none; } }
+
+  /* ===== v2.2.0 입국 도장첩 펼침면 (PC) ===== */
+  .book-open-btn { display: none; margin: 10px 0 0 auto; }
+  .book-overlay { padding: 24px; }
+  .book-wrap { width: min(960px, 100%); max-height: calc(100vh - 48px); overflow: auto; background: var(--surface); border-radius: 22px; padding: 20px 22px 18px; box-shadow: 0 24px 60px rgba(30, 30, 30, 0.25); }
+  .book-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .book-title { margin: 0; font-size: var(--fs-title); }
+  .book-sum { margin: 2px 0 0; font-size: var(--fs-small); color: var(--text-muted); }
+  .book { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: 14px; padding: 10px; background: var(--accent-dark); perspective: 1800px; }
+  .book-page { position: relative; background: #fbf8f1; padding: 16px 18px 18px; min-height: 420px;
+    background-image: radial-gradient(circle at 50% 46%, rgba(0,0,0,0.035), transparent 62%); }
+  .book-page.is-left { border-radius: 8px 2px 2px 8px; box-shadow: inset -14px 0 18px -12px rgba(0,0,0,0.22); }
+  .book-page.is-right { border-radius: 2px 8px 8px 2px; box-shadow: inset 14px 0 18px -12px rgba(0,0,0,0.22); }
+  .book-ph { display: flex; justify-content: space-between; font-family: var(--font-mono, monospace); font-size: var(--fs-label); letter-spacing: 0.14em; color: var(--text-muted); padding-bottom: 8px; border-bottom: 1px dashed var(--border-strong); }
+  .book-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: calc(100% - 26px); }
+  .book-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 8px 10px; }
+  .book-slot:nth-child(odd) { border-right: 1px dashed var(--border); }
+  .book-slot:nth-child(-n+2) { border-bottom: 1px dashed var(--border); }
+  .book-ink, .book-empty { width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .book-empty { border: 1.5px dashed var(--border-strong); font-family: var(--font-mono, monospace); font-size: var(--fs-label); letter-spacing: 0.1em; color: var(--text-muted); }
+  .book-slot.is-today .book-empty { border: 2px dashed var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+  .book-ink { border: 3px double var(--accent); color: var(--accent-dark); }
+  .book-ink-n { font-weight: 800; font-size: 26px; }
+  .has-stamp-img .book-ink { border: 0; background: var(--stamp-img) center / contain no-repeat; mix-blend-mode: multiply; opacity: 0.9; }
+  .has-stamp-img .book-ink-n { display: none; }
+  .book-cap { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; min-width: 0; max-width: 100%; }
+  .book-day { font-family: var(--font-mono, monospace); font-size: var(--fs-label); letter-spacing: 0.12em; color: var(--text-muted); }
+  .book-slot.is-done .book-day { color: var(--accent-dark); }
+  .book-name { font-size: var(--fs-small); font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book-slot:not(.is-done):not(.is-today) .book-name { color: var(--text-muted); font-weight: 600; }
+  .book-date { font-family: var(--font-mono, monospace); font-size: var(--fs-label); color: var(--text-muted); }
+  .book-slot.is-blank { pointer-events: none; }
+  .book-leaf { position: absolute; top: 10px; bottom: 10px; width: calc(50% - 10px); pointer-events: none; opacity: 0; background: #fbf8f1; transform-style: preserve-3d; }
+  .book-leaf.turn-fwd { left: 50%; transform-origin: left center; border-radius: 2px 8px 8px 2px; }
+  .book-leaf.turn-back { right: 50%; transform-origin: right center; border-radius: 8px 2px 2px 8px; }
+  .book-leaf.go { opacity: 1; animation: leaf-fwd 0.52s cubic-bezier(0.45, 0.05, 0.3, 1) forwards; box-shadow: 0 0 24px rgba(0,0,0,0.18); }
+  .book-leaf.turn-back.go { animation-name: leaf-back; }
+  @keyframes leaf-fwd { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+  @keyframes leaf-back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+  .book-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
+  .book-pg { font-family: var(--font-mono, monospace); font-size: var(--fs-small); color: var(--text-muted); min-width: 48px; text-align: center; }
+  @media (min-width: 761px) { .book-open-btn { display: flex; } }
 </style>
 </head>
 <body>
@@ -1029,6 +1068,7 @@
             <div class="ticket-stamps">
               <div class="flex-between"><span class="ticket-label">입국 도장</span><span class="today-count" id="today-count"></span></div>
               <ol class="stamp-row" id="stamp-row"></ol>
+              <button class="ticket-link book-open-btn" type="button" onclick="openStampBook()">도장첩 펼치기 →</button>
             </div>
           </div>
         </section>
@@ -1046,11 +1086,8 @@
 
       <aside class="side-rail">
         <div class="rail-card guide-card" id="guide-card">
-          <img class="guide-avatar" src="assets/guide.webp" width="72" height="72" alt="" aria-hidden="true" />
-          <div class="guide-bubble">
-            <span class="ticket-label">도도 승무원</span>
-            <p class="guide-text" id="guide-text"></p>
-          </div>
+          <span class="ticket-label">다음 할 일</span>
+          <p class="guide-text" id="guide-text"></p>
         </div>
         <div class="rail-card tip-rail">
           <div class="flex-between">
@@ -1257,6 +1294,25 @@
   <div class="quiz-body" id="quiz-body"></div>
   <div class="quiz-footer" id="quiz-footer">
     <div class="quiz-footer-inner" id="quiz-footer-inner"></div>
+  </div>
+</div>
+
+<div class="overlay book-overlay" id="book-overlay" onclick="if(event.target===this) closeStampBook()">
+  <div class="book-wrap" role="dialog" aria-modal="true" aria-labelledby="book-title">
+    <div class="book-head">
+      <div><h3 class="book-title" id="book-title">입국 도장첩</h3><p class="book-sum" id="book-sum"></p></div>
+      <button class="btn-icon" type="button" onclick="closeStampBook()" aria-label="닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="book" id="book">
+      <section class="book-page is-left" id="book-left"></section>
+      <section class="book-page is-right" id="book-right"></section>
+      <div class="book-leaf" id="book-leaf" aria-hidden="true"></div>
+    </div>
+    <div class="book-nav">
+      <button class="btn btn-outline btn-sm" type="button" id="book-prev" onclick="turnStampBook(-1)">← 앞 장</button>
+      <span class="book-pg" id="book-pg"></span>
+      <button class="btn btn-outline btn-sm" type="button" id="book-next" onclick="turnStampBook(1)">다음 장 →</button>
+    </div>
   </div>
 </div>
 
@@ -1796,14 +1852,79 @@ function stampCell(l, i, st) {
   const label = `DAY ${l.day} ${done ? '입국 완료' : isToday ? '오늘' : '남음'}`;
   return `<li class="stamp-cell ${cls}${anim}" title="${escHtml(label + ' · ' + l.title)}" aria-label="${escHtml(label)}"><span class="stamp-ink" aria-hidden="true"></span><span class="stamp-n" aria-hidden="true">${l.day}</span></li>`;
 }
+/* ===== 입국 도장첩 펼침면 (PC) ===== */
+const BOOK_PER_PAGE = 4;
+function bookSpreads() { return Math.max(1, Math.ceil(getLessons().length / (BOOK_PER_PAGE * 2))); }
+function fmtEntry(v) { return typeof v === 'string' && parseYmd(v) !== null ? v.replace(/-/g, '.') : ''; }
+function bookSlot(l, st) {
+  if (!l) return '<li class="book-slot is-blank" aria-hidden="true"></li>';
+  const v = langData().completed[l.key], done = isLessonDone(l.key);
+  const isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
+  const seed = daySeed(l.key + state.lang), rot = (seed % 33) - 18, dx = (seed >> 3) % 13 - 6, dy = (seed >> 5) % 11 - 5;
+  const date = fmtEntry(v);
+  const mark = done
+    ? `<span class="book-ink" style="transform:translate(${dx}px,${dy}px) rotate(${rot}deg)" aria-hidden="true"><span class="book-ink-n">${l.day}</span></span>`
+    : `<span class="book-empty" aria-hidden="true">DAY ${l.day}</span>`;
+  const meta = done ? `<span class="book-date">${date ? date + ' 입국' : '입국 완료'}</span>` : `<span class="book-date">${isToday ? '오늘의 게이트' : '아직'}</span>`;
+  return `<li class="book-slot${done ? ' is-done' : ''}${isToday ? ' is-today' : ''}" aria-label="${escHtml(`DAY ${l.day} ${l.title} · ${done ? (date ? date + ' 입국' : '입국 완료') : isToday ? '오늘' : '아직'}`)}">${mark}<span class="book-cap"><span class="book-day">DAY ${String(l.day).padStart(2, '0')}</span><span class="book-name">${escHtml(l.title)}</span>${meta}</span></li>`;
+}
+function renderStampBook() {
+  const lessons = getLessons(), st = homeState(), n = bookSpreads();
+  state.bookSpread = Math.min(Math.max(state.bookSpread || 0, 0), n - 1);
+  const k = state.bookSpread, trip = tripOf();
+  const page = (side, idx) => {
+    const start = idx * BOOK_PER_PAGE, items = [];
+    for (let i = 0; i < BOOK_PER_PAGE; i++) items.push(bookSlot(lessons[start + i], st));
+    return `<header class="book-ph"><span>VISAS · ${trip.to ? trip.to.code : ''}</span><span>${String(idx + 1).padStart(2, '0')}</span></header><ol class="book-grid">${items.join('')}</ol>`;
+  };
+  document.getElementById('book-left').innerHTML = page('l', k * 2);
+  document.getElementById('book-right').innerHTML = page('r', k * 2 + 1);
+  const dates = lessons.map(l => langData().completed[l.key]).filter(v => fmtEntry(v)).sort();
+  document.getElementById('book-sum').textContent = `입국 ${st.doneCount} / ${st.total}` + (dates.length ? ` · 첫 입국 ${fmtEntry(dates[0])}` : ' · 첫 DAY를 마치면 첫 도장이 찍혀요');
+  document.getElementById('book-pg').textContent = n > 1 ? `${k + 1} / ${n}` : '';
+  document.getElementById('book-prev').disabled = k === 0;
+  document.getElementById('book-next').disabled = k >= n - 1;
+  document.querySelector('.book-nav').hidden = n < 2;
+}
+function openStampBook() {
+  const st = homeState();
+  // 오늘 할 DAY(없으면 마지막으로 찍힌 DAY)가 있는 장을 펼친다
+  const lessons = getLessons(), target = st.lesson ? st.lesson : lessons.filter(l => isLessonDone(l.key)).pop();
+  state.bookSpread = target ? Math.floor(lessons.indexOf(target) / (BOOK_PER_PAGE * 2)) : 0;
+  state.bookOpener = document.activeElement;
+  renderStampBook();
+  document.getElementById('book-overlay').classList.add('open');
+  setTimeout(() => document.querySelector('#book-overlay .btn-icon').focus(), 30);
+}
+function closeStampBook() {
+  document.getElementById('book-overlay').classList.remove('open');
+  if (state.bookOpener && document.contains(state.bookOpener)) state.bookOpener.focus({ preventScroll: true });
+}
+function turnStampBook(dir) {
+  const n = bookSpreads(), next = (state.bookSpread || 0) + dir;
+  if (next < 0 || next >= n) return;
+  state.bookSpread = next;
+  const leaf = document.getElementById('book-leaf');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    leaf.className = 'book-leaf ' + (dir > 0 ? 'turn-fwd' : 'turn-back');
+    void leaf.offsetWidth; leaf.classList.add('go');
+    setTimeout(() => { leaf.className = 'book-leaf'; }, 560);
+  }
+  setTimeout(renderStampBook, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230);
+}
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('book-overlay').classList.contains('open')) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeStampBook(); }
+  else if (e.key === 'ArrowRight') turnStampBook(1);
+  else if (e.key === 'ArrowLeft') turnStampBook(-1);
+}, true);
 function guideLine(st) {
   const info = departInfo(langData().departDate), notes = getWrongCounts().totalCount;
-  const dday = info.kind === 'before' ? ` 출발까지 D-${info.days}, 차근차근 가요.` : '';
-  if (st.kind === 'courseDone') return '여행 준비 끝! 현지에선 치트시트의 ★ 문장부터 꺼내 보세요.';
-  if (info.kind === 'today' || info.kind === 'traveling') return '여행 중이시군요! 막히면 치트시트에서 문장을 크게 보여 주세요.';
-  if (st.kind === 'doneToday') return notes ? `오늘 입국 완료! 틀린 문장 ${notes}개만 한 번 더 보고 갈까요?` : `오늘 입국 완료! 내일 DAY ${st.nextLesson.day}에서 만나요.${dday}`;
-  if (st.doneCount === 0) return `첫 비행이에요! 오늘은 "${st.lesson.title}" ${st.lesson.phrases.length}문장, 먼저 들어 보고 따라 해요.${dday}`;
-  return `오늘의 게이트는 "${st.lesson.title}"이에요. 20분이면 충분해요.${dday}`;
+  const dday = info.kind === 'before' ? ` · 출발까지 D-${info.days}` : '';
+  if (info.kind === 'today' || info.kind === 'traveling') return '치트시트에서 필요한 문장 꺼내 보기';
+  if (st.kind === 'courseDone') return notes ? `오답노트 ${notes}문장 다시 보기` : '치트시트 ★ 문장 훑어 보기';
+  if (st.kind === 'doneToday') return notes ? `오답노트 ${notes}문장 다시 보기 · 내일은 DAY ${st.nextLesson.day} ${st.nextLesson.title}` : `내일 DAY ${st.nextLesson.day} ${st.nextLesson.title}${dday}`;
+  return `DAY ${st.lesson.day} ${st.lesson.title} · ${st.lesson.phrases.length}문장 · 20분${dday}`;
 }
 // 공항 전광판처럼 글자를 한 칸씩 넘겨 바꾼다 (PC에서만, 동작 줄이기면 그냥 바꿈)
 function flapText(el, text) {
@@ -2638,8 +2759,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const PATCH_NOTES = [
+  { v: '2.2.0', d: '2026-12-12', i: [
+    'PC 화면에 입국 도장첩 추가: 탑승권의 "도장첩 펼치기"를 누르면 여권을 펼친 것처럼 왼쪽·오른쪽 면에 DAY별 도장과 입국 날짜를 보여 주고, 14일 코스는 장을 넘겨 봄(← → 키로도 넘김)',
+    '오른쪽 안내 칸을 그림과 문구 없이 "다음 할 일" 한 줄로 단순하게 바꿈',
+    '이스터에그·공유 썸네일의 도도새를 공식 마스코트 모습(머리 위 안경, 팔 패치, 배낭)에 맞춰 다시 그림',
+  ] },
   { v: '2.1.0', d: '2026-12-12', i: [
     'PC 화면 홈 오른쪽에 "도도 승무원" 안내 칸 추가: 오늘 할 DAY, 출발까지 남은 날, 틀린 문장 복습 같은 다음 할 일을 한 줄로 알려 줌',
     'PC 화면에서 공항 코드와 DAY 숫자가 공항 전광판처럼 한 글자씩 넘어가며 바뀜(동작 줄이기 설정이면 바로 바뀜)',
