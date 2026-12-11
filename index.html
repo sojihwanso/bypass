@@ -398,27 +398,6 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 .notice-list time{font-size:13px;color:#6B5E55}
 .notice-list p{margin:8px 0 0;line-height:1.7;white-space:pre-line}
 @media (max-width:720px){.notice-pill{top:auto;bottom:14px}.dlg-head h2{font-size:24px}}
-/* 입상 축하 팝업 (2026 바이브코딩 경진대회, PC 전용) */
-.award-dialog{width:min(480px,calc(100% - 24px));overflow:hidden}
-.award-art{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-bottom:2px solid #16120F;background:#FFFDF8}
-.award-body{padding:18px 24px 20px;text-align:center}
-.award-tag{display:inline-block;padding:3px 10px;border:2px solid #16120F;border-radius:999px;background:#FFD43B;font-size:12px;font-weight:900;transform:rotate(-2deg)}
-.award-dialog h2{margin:10px 0 4px;font:400 28px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:-.01em}
-.award-dialog h2 em{font-style:normal;background:#FF5A1F;padding:0 6px;border-radius:4px}
-.award-sub{margin:0 0 14px;font-size:13.5px;color:#4A413B;line-height:1.55}
-.award-sub span{white-space:nowrap}
-.award-winners{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:left}
-.award-winners li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:9px 12px;border:2px solid #16120F;border-radius:12px;background:#FFFFFF;box-shadow:3px 3px 0 #16120F}
-.award-winners .medal{flex:none;padding:2px 8px;border-radius:999px;background:#16120F;color:#FFD43B;font-size:12px;font-weight:900}
-.award-winners b{flex:none;font-size:16px;font-weight:900}
-.award-winners .prize{flex:none;margin-left:auto;padding:2px 8px;border:2px solid #16120F;border-radius:999px;background:#FFD43B;font-size:12px;font-weight:900}
-.award-winners .work{order:1;flex-basis:100%;font-size:13.5px;color:#4A413B}
-.award-hand{margin:14px 0 0;text-align:left;font:700 19px 'Gaegu',cursive;color:#D9530F;transform:rotate(-1.5deg)}
-.award-foot{display:flex;border-top:2px solid #16120F}
-.award-foot button{flex:1;height:48px;border:0;background:#FFFDF8;font:inherit;font-size:14px;font-weight:700;color:#4A413B;text-align:left;padding:0 20px;cursor:pointer}
-.award-foot button:hover{background:#FFE3D6}
-.award-foot .award-close{flex:0 0 120px;border-left:2px solid #16120F;background:#16120F;color:#FFFDF8;font-weight:900;text-align:center}
-.award-foot .award-close:hover{background:#FF5A1F;color:#16120F}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;opacity:1!important}}
 </style>
 </head>
@@ -730,25 +709,6 @@ a7 39 11 7c 82 b5 62 e4 0a e1 3a 0a f9 38 25 84 5e 4c 94 c2 49 80 89 e3 07 0c af
   </footer>
 </div>
 
-<!-- 입상 축하 팝업 (2026 바이브코딩 경진대회, PC 전용, 2027-01-11까지) -->
-<dialog class="dlg award-dialog" id="award-dialog" aria-labelledby="award-title">
-  <img class="award-art" src="/assets/award-2026-vibecoding.webp" width="1000" height="500" alt="책상 위 케이크의 촛불을 부는 BYPASS 도도새 마스코트와 트로피 두 개">
-  <div class="award-body">
-    <span class="award-tag">축하해요!</span>
-    <h2 id="award-title">BYPASS 크루 2명<br><em>우수상</em> 수상!</h2>
-    <p class="award-sub"><span>2026학년도 바이브코딩 경진대회</span><br><span>국립목포해양대학교 GPS교육혁신본부 주최</span></p>
-    <ul class="award-winners">
-      <li><span class="medal">우수상</span><b>양*성</b><span class="work">목포 탈출 - 목포항 3D 시뮬레이터</span><span class="prize">상금 20만 원</span></li>
-      <li><span class="medal">우수상</span><b>박*언</b><span class="work">PCTC 실습항해사 입문과정</span><span class="prize">상금 20만 원</span></li>
-    </ul>
-    <p class="award-hand">코딩 하나도 모르고 시작했던 크루가 상까지! ↗</p>
-  </div>
-  <div class="award-foot">
-    <button type="button" data-award-hide>하루 동안 보지 않기</button>
-    <button type="button" class="award-close" data-award-close>닫기</button>
-  </div>
-</dialog>
-
 <!-- 전체 공개 공지 (HQ › 공지) -->
 <dialog class="dlg notice-dialog" id="notice-dialog" aria-labelledby="notice-title">
   <div class="dlg-head"><h2 id="notice-title">공지</h2><button type="button" class="dlg-close" data-close>닫기</button></div>
@@ -1012,28 +972,6 @@ a7 39 11 7c 82 b5 62 e4 0a e1 3a 0a f9 38 25 84 5e 4c 94 c2 49 80 89 e3 07 0c af
 </script>
 <script src="/assets/track.js" defer></script>
 <script src="/assets/egg.js" defer></script>
-<script>
-  /* 입상 축하 팝업: PC(마우스)에서만, 부팅 화면 뒤에, 노출 마감 전까지. '하루 동안 보지 않기'는 24시간 숨김. */
-  (function () {
-    const dlg = document.getElementById('award-dialog');
-    const KEY = 'bypass-award-2026-hide-until';
-    const END = Date.parse('2027-01-11T00:00:00+09:00');
-    if (!dlg || Date.now() >= END) return;
-    if (!matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches) return;
-    try { if (Date.now() < Number(localStorage.getItem(KEY) || 0)) return; } catch (e) { /* 저장소를 못 쓰면 매번 연다 */ }
-    const close = () => dlg.close();
-    dlg.querySelector('[data-award-close]').addEventListener('click', close);
-    dlg.querySelector('[data-award-hide]').addEventListener('click', () => {
-      try { localStorage.setItem(KEY, String(Date.now() + 864e5)); } catch (e) {}
-      close();
-    });
-    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
-    const delay = document.documentElement.classList.contains('noboot') ? 600 : 3800;
-    setTimeout(() => {
-      if (document.querySelector('dialog[open]')) return; /* 제보·합류 창 등이 열려 있으면 띄우지 않는다 */
-      dlg.showModal();
-    }, delay);
-  })();
-</script>
+<script src="/assets/award-popup.js" defer></script>
 </body>
 </html>
