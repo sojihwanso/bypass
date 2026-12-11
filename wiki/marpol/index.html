@@ -44,8 +44,8 @@
   --nls:#E59AD3; --nls-bg:#2A1526; --pkg:#D6D27E; --pkg-bg:#24230F; --code:#F29D8C; --code-bg:#2C1612; --air:#74C6E6; --air-bg:#0F2530; --bw:#86D08C; --bw-bg:#13261A; --etc:#CDBBA8; --etc-bg:#26201A;
   --ok:#6BD18A; --ok-bg:#12291A; --bad:#F2867E; --bad-bg:#2E1513; --warn:#E8BC5E; --warn-bg:#2B2210; --kr:#86BCE6; --kr-bg:#122230; color-scheme:dark}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:72px;scroll-padding-bottom:80px}
-@media (max-height:420px){header.top,.ljump{position:static!important}html{scroll-padding-top:8px}}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px;scroll-padding-bottom:80px}html:has(.ljump){scroll-padding-top:124px}
+@media (max-height:420px){header.top,.ljump{position:static!important}html,html:has(.ljump){scroll-padding-top:8px}}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--navy)}
 a{color:inherit}
@@ -91,7 +91,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .btn[disabled]{opacity:.45;cursor:default}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:13.5px;cursor:pointer}
-.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.chip .cn{color:var(--muted)}.chip.on .cn{color:var(--paper)}
 
 /* home */
 .hero{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:end;padding-bottom:28px;border-bottom:1px solid var(--rule)}
@@ -275,7 +275,7 @@ article.doc{max-width:760px;min-width:0}
 .grid-nums button.r::after{content:"✓";font-size:9px;margin-left:1px}.grid-nums button.w::after{content:"✗";font-size:9px;margin-left:1px}
 .grid-nums button.u{background:transparent;border-style:dashed;border-color:var(--muted);color:var(--muted)}
 .abars{margin-top:16px;display:grid;gap:7px}.ab{display:grid;grid-template-columns:minmax(0,8.5em) 1fr auto;gap:10px;align-items:center;font-size:13.5px}
-.ab .al{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ab .at{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;display:flex}.ab .at i{display:block;height:100%}.ab .at i.r{background:var(--ok)}.ab .at i.w{background:var(--bad)}
+.ab .al{min-width:0;overflow-wrap:anywhere;line-height:1.3}.ab .at{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;display:flex}.ab .at i{display:block;height:100%}.ab .at i.r{background:var(--ok)}.ab .at i.w{background:var(--bad)}
 .ab .an{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.ab .an small{font-size:12px;font-weight:400;color:var(--muted)}.ab.low .al,.ab.low .an{color:var(--bad);font-weight:600}.ab.good .an{color:var(--ok);font-weight:600}.ab.none .al{color:var(--muted)}
 .exhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}.exhead h1{font-size:22px;margin:0}.exprog{font-size:14px;font-variant-numeric:tabular-nums}
 .exnums{margin-top:6px}.exnums>summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:6px 0;font-variant-numeric:tabular-nums}.exnums>summary .muted{font-size:12.5px;margin-left:4px}
@@ -586,7 +586,7 @@ header.top .ver{margin-left:auto;flex:none}
       <a href="#exam" data-r="exam" class="star">★ 시험 모드</a>
       <a href="#wrong" data-r="wrong">오답 노트</a>
     </nav>
-    <button class="ver" type="button" aria-label="버전 2.11.0">v2.11.0</button>
+    <button class="ver" type="button" aria-label="버전 2.11.1">v2.11.1</button>
     <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
   </div>
 </header>
@@ -598,7 +598,7 @@ header.top .ver{margin-left:auto;flex:none}
   <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>시험</span></a>
   <a href="#wrong" data-r="wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>오답</span></a>
 </nav>
-<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.0">v2.11.0</button></div></div></footer>
+<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.1">v2.11.1</button></div></div></footer>
 
 <script>
 /* ================= DATA ================= */
@@ -3653,7 +3653,7 @@ function vDoc(id){
 /* ---------- practice quiz ---------- */
 let P=null;
 function vQuiz(){
-  const ch=(k,l,n,on,cls="")=>`<button class="chip${on?" on":""}${cls}" data-k="${k}">${l} <span class="mono" style="color:var(--muted)">${n}</span></button>`;
+  const ch=(k,l,n,on,cls="")=>`<button class="chip${on?" on":""}${cls}" data-k="${k}">${l} <span class="mono cn">${n}</span></button>`;
   app.innerHTML = `<div class="qwrap"><h1 class="disp" style="font-size:32px">무작위 퀴즈</h1>
   <p class="muted">한 문제씩 풀고 바로 해설을 확인합니다. 틀린 문제는 오답 노트에 저장됩니다.</p>
   <details class="scopebox" id="scopeBox"><summary><span>범위</span> <b id="scopeLbl">기말 전체</b> <span class="mono" id="scopeN">${QF.length}</span><span class="fold-ic" aria-hidden="true"></span></summary><div id="scope"><div class="chips">${ch("fin","기말 전체",QF.length,true)}${FIN_KEYS.map(a=>ch(a,aLabel(a),QF.filter(q=>q.annex===a).length,false)).join("")}</div>
@@ -4042,8 +4042,9 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ================= EASTER EGG ================= */
-const VERSION="2.11.0";
+const VERSION="2.11.1";
 const PATCH=[
+ ["2.11.1","2026-12-11",["퀴즈 범위에서 고른 칩(예: 기말 전체 319)의 숫자가 어두운 배경에 묻혀 잘 안 보이던 문제 수정","중간 범위 칩도 화면 읽기 프로그램이 선택 여부를 읽어 줌","문서 목록에서 Shift+Tab으로 거꾸로 이동할 때 위쪽 바로가기 막대가 포커스를 가리던 문제 수정","글자 간격을 넓히는 설정에서 시험 결과의 영역 이름(선박평형수관리협약 등)이 잘리지 않고 줄바꿈됨"]],
  ["2.11.0","2026-12-11",["키보드로 시험·퀴즈를 풀 때 Enter가 무엇을 누르든 '다음 문제'로 넘어가던 문제 수정: 보기·버튼·링크 위에서는 그 항목이 눌림","답을 고르거나 문제가 바뀌면 포커스가 그 자리에 남고, 화면을 옮기면 탭 제목이 바뀜. '본문으로 건너뛰기' 버튼, 채점 확인 창은 Esc로 닫힘","화면 읽기 프로그램용: 범위·문항 수·해역 칩의 선택 상태, 판정기 거리·선속 단위와 판정 결과 알림, 서술형 답안 칸과 문제 연결","흐리게 보이던 글자(문서 옆 규칙 번호, 퀴즈 범위 숫자, 폐기물 표 보조 글자, 특별해역 지도의 해당 없는 해역)를 또렷하게, 다크 모드 판정기 배 위치 점을 밝게","글꼴 굵기를 줄이고 글꼴을 받는 동안에도 화면이 먼저 보이게, 느린 회선에서 하단 안내문이 튀던 문제 수정","판정기 슬라이더 위를 세로로 밀어 스크롤해도 값이 바뀌지 않게, 키보드 이동 때 위아래 고정 막대가 포커스를 가리지 않게"]],
  ["2.10.0","2026-12-10",["일부만 풀고 채점하면 '전체 기준' 점수와 '푼 문제 기준' 점수를 같은 크기로 나란히 보여 줌","휴대폰에서 영역별 막대 길이를 모두 같게 맞추고 숫자는 막대 아래로 (2.9.0에서 막대 길이가 줄마다 달라지던 문제 수정)","배출 판정기에서 거리 조건이 없는 항목은 거리 슬라이더를 잠그고 배 위치 점을 숨김","문서 제목·홈 접힘 제목에 남아 있던 '부속서 Ⅳ' 같은 표기를 Annex IV로 통일","결과 카드의 '안 푼 영역'·'문제 번호로 보기' 간격을 맞춤"]],
  ["2.9.0","2026-12-10",["부속서 표기를 Annex I~VI로 바꿔 어느 화면에서나 같은 모양으로 보이게 함 (2.8.0에서 화면마다 다르게 보이던 문제 수정)","일부만 풀고 채점하면 '푼 8문제 중 5개 맞음'을 함께 보여 주고, 하나도 안 푼 영역은 한 줄로 접음","시험 중 제목과 진행 정보(번호·답한 수·시간)를 한 줄로 합쳐 문제가 더 위에 보이게","오답 노트에서 기말·중간을 골라 둔 채 비우면 그 범위만 지울지 전체를 지울지 고를 수 있음","서술형 문항 점수를 잘함(초록)·보통(노랑)·부족(빨강)으로 구분, 결과 막대 바탕과 하단 버전 글씨를 더 또렷하게","배출 판정기에서 거리 조건 없음 안내가 기준선 글자를 가리지 않게, 퀴즈 '다음 문제' 버튼을 오른쪽으로"]],
@@ -4103,7 +4104,7 @@ function setTitle(focus=window._routed){const h1=app.querySelector("h1"); const 
   if(focus&&h1){h1.tabIndex=-1;h1.focus({preventScroll:true})} window._routed=true}
 window.addEventListener("hashchange",route);
 /* 선택 칩의 상태를 화면 읽기 프로그램에 전달 */
-const syncPressed=()=>{document.querySelectorAll(".chips,.sam-f,.seg,#areaChips").forEach(g=>{if(g.closest(".ljump"))return;const bs=[...g.querySelectorAll(":scope>button.chip:not([role]),:scope>button:not([role]):not(.chip)")];if(!bs.some(b=>b.classList.contains("on")))return;bs.forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("on")))})};
+const syncPressed=()=>{document.querySelectorAll(".chips,.sam-f,.seg,#areaChips").forEach(g=>{if(g.closest(".ljump"))return;const bs=[...g.querySelectorAll(":scope>button.chip:not([role]),:scope>button:not([role]):not(.chip)")];if(!g.matches("#scope .chips,#exScope,#exScopeM")&&!bs.some(b=>b.classList.contains("on")))return;bs.forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("on")))})};
 new MutationObserver(()=>{if(!window._sp){window._sp=1;queueMicrotask(()=>{window._sp=0;syncPressed()})}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 document.addEventListener("click",e=>{const a=e.target.closest("#nav a,#tabbar a");if(!a||a.getAttribute("href")!==location.hash)return;e.preventDefault();
   if(a.dataset.r==="exam"){if(E&&E.submitted)E=null;if(ES&&ES.done)ES=null}
