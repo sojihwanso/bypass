@@ -36,6 +36,9 @@ colors:
   danger: "#b04f4f"
   danger-hover: "#a14646"
   danger-edge: "#853535"
+  accent: "#c8463d"        # 언어팩 trip이 덮어씀 (ja 주홍 · zh #b8862b 황토 · 기본 #4a8051)
+  accent-soft: "#fbeceb"
+  accent-dark: "#8e2c25"
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif"
@@ -339,3 +342,14 @@ components:
 - **Don't** 파스텔 base 색 위에 흰 글자를 올리지 않는다. 흰 글자는 cta와 danger 위에만 쓴다.
 - **Don't** Pencil Gray보다 흐린 회색 글자를 새로 만들지 않는다.
 - **Don't** 화면 확대를 막지 않는다(`user-scalable=no`, `maximum-scale` 금지).
+
+
+## v2.0.0 탑승권 시각 언어 (2026-12-12)
+
+- **강조색(`--accent`/`-soft`/`-dark`)**: 언어팩의 `trip`(코드에서는 `TRIPS[lang]`)이 정한다. 일본어 주홍 `#c8463d`, 중국어 황토 `#b8862b`, 기본 연두. 장식·선택 상태·도장·노선 점에만 쓰고, 글자에는 `-dark`만 쓴다. 주 버튼(CTA)은 언어와 관계없이 연두 `--cta`.
+- **상태색은 고정**: 오답 = 분홍(rose), 현지 정보 = 살구(apricot), 정답·완료 배지 = 연두(sage), 한글 발음 = `--pron-ink`(하늘 진한색).
+- **탑승권(`.ticket`)**: 종이색 사선 무늬 + 오른쪽 위 강조색 번짐, 본체/꼬리표(`.ticket-stub`, 점선 구분)/절취선(`.ticket-tear`, 양끝 반원 홈)/오늘의 한 문장/입국 도장 칸.
+- **입국 도장(`.stamp-cell`)**: 언어별 도장 그림(`--stamp-img`, base64, `mix-blend-mode: multiply`). 그림이 없으면 강조색 이중 원 테두리. 처음 찍힐 때 `stamp-in` 0.38s, `prefers-reduced-motion`이면 생략.
+- **노선도(`.course-row`)**: 왼쪽 세로선과 점(완료 = 강조색 점·선, 오늘 = 큰 테두리 점 + 번짐), 행 전체가 버튼.
+- **공통**: 상단 탭 활성 = 강조색 밑줄, 하단 탭 활성 = 강조색 아이콘 바탕, `btn-blue` = 흰 바탕 + 강조색 테두리·글자(보조 버튼), `badge-blue` = 중립 태그.
+- **화면별**: 치트시트는 한 장의 목록(점선 구분) + 맨 위 "기내 휴대 문장" 티켓(★ 고정), 현지 정보는 "VISA PAGE nn" 사증 면, 오답노트 카드는 왼쪽 분홍 띠, 문자 상세 바는 왼쪽 강조색 띠.
