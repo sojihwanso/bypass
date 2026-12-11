@@ -247,7 +247,6 @@
     position: relative; overflow: hidden; border-radius: 22px;
     background:
       radial-gradient(120% 90% at 100% 0%, var(--accent-soft) 0%, transparent 46%),
-      repeating-linear-gradient(135deg, rgba(45, 52, 54, 0.028) 0 1px, transparent 1px 8px),
       var(--surface);
     border: 1.5px solid var(--border-strong);
     box-shadow: 0 1px 0 var(--border), 0 18px 40px -26px rgba(45, 52, 54, 0.35);
@@ -839,7 +838,7 @@
   @media (prefers-reduced-motion: reduce) { .home-logo img { transition: none; } }
 
   /* ===== v2.0.0 앱 전체: 탑승권 시각 언어 (기능 클래스 이름은 그대로, 모양만) ===== */
-  .brand-mark { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 50%; }
+  .brand-mark { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; border-radius: 50%; }
   .nav-tab { position: relative; border-radius: 10px; }
   .nav-tab.active { background: transparent; color: var(--text); }
   .nav-tab.active::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 1px; height: 3px; border-radius: 3px; background: var(--accent); }
@@ -862,7 +861,7 @@
 
   /* 카드 공통 재료: 종이 위 얇은 잉크 선 */
   .card, .spec-card, .phrase-item, .rail-card, .stats-mini-card { border-color: var(--border); box-shadow: 0 1px 0 var(--border); }
-  .char-detail-bar { border-color: var(--border-strong); box-shadow: inset 5px 0 0 var(--accent), 0 8px 24px -18px rgba(45, 52, 54, 0.35); padding-left: 24px; }
+  .char-detail-bar { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: radial-gradient(120% 140% at 0% 0%, var(--accent-soft) 0%, var(--surface) 45%); box-shadow: 0 8px 24px -18px rgba(45, 52, 54, 0.35); }
   .sub-tab.active { background: var(--surface); color: var(--accent-dark); border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
   .help-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
   .kana-cell.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
@@ -876,9 +875,9 @@
   #phrase-list > .phrase-item:first-of-type { border-top-width: 1.5px; border-radius: 16px 16px 0 0; }
   #phrase-list > .phrase-item:last-of-type { border-bottom: 1.5px solid var(--border); border-radius: 0 0 16px 16px; }
   #phrase-list > .phrase-item:only-of-type { border-radius: 16px; }
-  .fav-ticket { margin-bottom: 14px; padding: 14px 16px 16px; border-radius: 16px; border: 1.5px solid var(--border-strong); background: radial-gradient(120% 120% at 100% 0%, var(--accent-soft) 0%, transparent 55%), var(--surface); box-shadow: inset 5px 0 0 var(--accent); }
-  .fav-ticket-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 6px; }
-  .fav-ticket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; padding-left: 6px; }
+  .fav-ticket { margin-bottom: 14px; padding: 14px 16px 16px; border-radius: 16px; border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, var(--border-strong)); background: radial-gradient(120% 120% at 100% 0%, var(--accent-soft) 0%, transparent 55%), var(--surface); }
+  .fav-ticket-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fav-ticket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
   .fav-ticket-item { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1.5px dashed var(--border-strong); }
   .fav-ticket-item:hover { border-color: var(--accent); }
   .fav-ticket-jp { font-size: var(--fs-strong); font-weight: 800; line-height: 1.35; }
@@ -887,14 +886,14 @@
   /* 현지 정보: 여권 사증 면 */
   #specs-grid { counter-reset: visa; }
   #specs-grid .spec-card { position: relative; counter-increment: visa; border-color: var(--border-strong);
-    background: repeating-linear-gradient(135deg, rgba(45, 52, 54, 0.022) 0 1px, transparent 1px 8px), var(--surface); }
+    background: radial-gradient(110% 80% at 100% 0%, var(--accent-soft) 0%, transparent 40%), var(--surface); }
   #specs-grid .spec-card::before { content: "VISA PAGE " counter(visa, decimal-leading-zero); position: absolute; top: 20px; right: 22px;
     font-size: var(--fs-micro); font-weight: 800; letter-spacing: 0.14em; color: var(--accent-dark); }
   #specs-grid .spec-card .badge:first-child { background: var(--accent-soft); color: var(--accent-dark); border-color: transparent; }
   #specs-grid .spec-visual { background: var(--bg); border-style: dashed; border-color: var(--border-strong); }
 
   /* 오답노트: 분홍 상태색 유지, 카드는 공통 재료 */
-  #wrong-notes-list .phrase-item { box-shadow: inset 4px 0 0 var(--pastel-rose); border-color: var(--border); }
+  #wrong-notes-list .phrase-item { border-color: var(--pastel-rose-border); box-shadow: none; }
 
   .result-stamp { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 10px; }
   .result-stamp-ink { width: 112px; height: 112px; display: flex; align-items: center; justify-content: center; font-size: 0; background: var(--stamp-img) center / contain no-repeat; mix-blend-mode: multiply; transform: rotate(-8deg); animation: stamp-in 0.45s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
