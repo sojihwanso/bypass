@@ -1,12 +1,12 @@
 /* 입상 축하 팝업 (2026학년도 바이브코딩 경진대회 우수상 2명)
    - 메인(/)과 커뮤니티(/community/)가 함께 쓴다: <script src="/assets/award-popup.js" defer></script>
-   - PC(마우스, 폭 1024px 이상)에서만, 노출 마감(2027-01-11 00:00 KST) 전까지 연다.
+   - PC(마우스, 폭 1024px 이상)에서만, 노출 기간 2026-12-12 ~ 12-25 (12-26 00:00 KST에 끝) 연다.
    - '하루 동안 보지 않기'는 24시간 숨김 (두 페이지가 같은 값을 쓴다).
    - 메인은 부팅 화면(3.5초) 뒤에, 다른 대화상자가 열려 있으면 띄우지 않는다.
    - 페이지 디자인(밝게·어둡게 모드 포함)과 상관없이 같은 모양이 되도록 스타일을 #award-dialog 안에 모두 담았다. */
 (function () {
   var KEY = 'bypass-award-2026-hide-until';
-  var END = Date.parse('2027-01-11T00:00:00+09:00');
+  var END = Date.parse('2026-12-26T00:00:00+09:00');
   if (Date.now() >= END) return;
   if (!window.matchMedia || !matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches) return;
   try { if (Date.now() < Number(localStorage.getItem(KEY) || 0)) return; } catch (e) { /* 저장소를 못 쓰면 매번 연다 */ }
