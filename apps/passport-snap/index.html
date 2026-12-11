@@ -827,6 +827,7 @@
   .egg-sub { font-size: var(--fs-small); color: var(--text-muted); margin: 0; }
   .egg-card .btn { margin-top: 8px; min-width: 160px; }
   .egg-x { position: absolute; top: 12px; right: 12px; }
+  .egg-art { width: 100%; max-width: 280px; height: auto; display: block; margin: 4px auto 2px; border-radius: 12px; }
   .egg-card.pn { max-width: 560px; max-height: min(80vh, 720px); padding: 0; text-align: left; align-items: stretch; gap: 0; overflow: hidden; }
   .pn-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 14px; border-bottom: 1.5px solid var(--border); }
   .pn-h h3 { margin: 0; font-size: var(--fs-strong); font-weight: 800; }
@@ -903,6 +904,39 @@
 
   .topbar-right:has(#timer-chip:not([hidden])) .session-pill { display: none; }
   @media (max-width: 1100px) { .session-pill { display: none; } }
+
+  /* ===== v2.1.0 PC 전용 다듬기 (모바일은 v2.0.0 그대로) ===== */
+  .guide-card { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-color: var(--border-strong); }
+  .guide-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--accent-soft); border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--border-strong); }
+  .guide-bubble { position: relative; flex: 1; min-width: 0; background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 9px 12px 10px; }
+  .guide-bubble::before { content: ""; position: absolute; left: -7px; top: 20px; width: 12px; height: 12px; background: var(--bg); border-left: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); transform: rotate(45deg); }
+  .guide-text { margin: 3px 0 0; font-size: var(--fs-small); line-height: 1.55; }
+  .ticket-lastink { display: none; }
+  @media (max-width: 760px) { .guide-card { display: none; } }
+
+  @media (min-width: 761px) {
+    :root { --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "D2Coding", monospace; }
+    .ticket-brand, .route-city, .ticket-label, .stub-k, .today-count, .quiz-timer-k, .course-row .day-tag {
+      font-family: var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .ticket-label, .stub-k { font-family: inherit; letter-spacing: 0.04em; }
+    .today-count { color: var(--accent-dark); }
+    .today-count::before { content: "[ "; } .today-count::after { content: " ]"; }
+    .ticket-brand-name { font-family: var(--font-ko); letter-spacing: 0.02em; }
+
+    /* 위쪽 톱니형 절취 가장자리 */
+    .ticket::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 8px; z-index: 2; pointer-events: none;
+      background: radial-gradient(circle at 8px 0, var(--bg) 0 5px, var(--border-strong) 5.5px 6.5px, transparent 7px) repeat-x 0 0 / 16px 8px; }
+
+    /* 가장 최근 도장이 꼬리표 경계에 걸쳐 찍힘 */
+    .ticket-main { position: relative; }
+    .has-stamp-img .ticket-lastink:not([hidden]) { display: block; position: absolute; right: -40px; bottom: -44px; width: 92px; height: 92px; z-index: 3;
+      font-size: 0; background: var(--stamp-img) center / contain no-repeat; mix-blend-mode: multiply; opacity: 0.8; transform: rotate(-14deg); pointer-events: none; }
+
+    .flap { display: inline-block; transform-origin: 50% 55%; animation: flap-in 0.42s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+    @keyframes flap-in { 0% { transform: rotateX(90deg); opacity: 0; filter: blur(1px); } 55% { transform: rotateX(-18deg); opacity: 1; filter: none; } 100% { transform: rotateX(0); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .flap { animation: none; } }
 </style>
 </head>
 <body>
@@ -968,6 +1002,7 @@
               <p class="hero-sub" id="today-sub"></p>
               <div class="today-actions" id="today-actions"></div>
               <div class="ticket-depart" id="ticket-depart"></div>
+              <span class="ticket-lastink" id="ticket-lastink" aria-hidden="true" hidden></span>
             </div>
             <div class="ticket-stub" id="ticket-stub">
               <div class="stub-cell stub-day"><span class="stub-k">DAY</span><strong id="today-badge">1</strong><span class="stub-of" id="stub-of">/ 7</span></div>
@@ -1010,6 +1045,13 @@
       </div>
 
       <aside class="side-rail">
+        <div class="rail-card guide-card" id="guide-card">
+          <img class="guide-avatar" src="assets/guide.webp" width="72" height="72" alt="" aria-hidden="true" />
+          <div class="guide-bubble">
+            <span class="ticket-label">도도 승무원</span>
+            <p class="guide-text" id="guide-text"></p>
+          </div>
+        </div>
         <div class="rail-card tip-rail">
           <div class="flex-between">
             <span class="rail-label" style="color:var(--pastel-apricot-dark);">현지 정보 노트 (<span id="tip-idx">1</span>/8)</span>
@@ -1754,13 +1796,32 @@ function stampCell(l, i, st) {
   const label = `DAY ${l.day} ${done ? '입국 완료' : isToday ? '오늘' : '남음'}`;
   return `<li class="stamp-cell ${cls}${anim}" title="${escHtml(label + ' · ' + l.title)}" aria-label="${escHtml(label)}"><span class="stamp-ink" aria-hidden="true"></span><span class="stamp-n" aria-hidden="true">${l.day}</span></li>`;
 }
+function guideLine(st) {
+  const info = departInfo(langData().departDate), notes = getWrongCounts().totalCount;
+  const dday = info.kind === 'before' ? ` 출발까지 D-${info.days}, 차근차근 가요.` : '';
+  if (st.kind === 'courseDone') return '여행 준비 끝! 현지에선 치트시트의 ★ 문장부터 꺼내 보세요.';
+  if (info.kind === 'today' || info.kind === 'traveling') return '여행 중이시군요! 막히면 치트시트에서 문장을 크게 보여 주세요.';
+  if (st.kind === 'doneToday') return notes ? `오늘 입국 완료! 틀린 문장 ${notes}개만 한 번 더 보고 갈까요?` : `오늘 입국 완료! 내일 DAY ${st.nextLesson.day}에서 만나요.${dday}`;
+  if (st.doneCount === 0) return `첫 비행이에요! 오늘은 "${st.lesson.title}" ${st.lesson.phrases.length}문장, 먼저 들어 보고 따라 해요.${dday}`;
+  return `오늘의 게이트는 "${st.lesson.title}"이에요. 20분이면 충분해요.${dday}`;
+}
+// 공항 전광판처럼 글자를 한 칸씩 넘겨 바꾼다 (PC에서만, 동작 줄이기면 그냥 바꿈)
+function flapText(el, text) {
+  text = String(text);
+  if (el.dataset.flap === text) return;
+  el.dataset.flap = text;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(min-width: 761px)').matches;
+  if (calm) { el.textContent = text; return; }
+  el.setAttribute('aria-label', text);
+  el.innerHTML = [...text].map((ch, i) => `<span class="flap" aria-hidden="true" style="animation-delay:${i * 70}ms">${escHtml(ch)}</span>`).join('');
+}
 function renderHome() {
   const st = homeState(), lessons = getLessons(), per = state.courseMode === 7 ? 30 : 15, trip = tripOf(), pack = LANGUAGE_PACKS[state.lang];
   const $ = id => document.getElementById(id);
   $('course-strip').hidden = !!store.courseChosen;
   $('course-heading').textContent = `전체 노선 · ${st.total}일 (하루 ${per}문장)`;
-  $('route-from').textContent = trip.from.code; $('route-from-city').textContent = trip.from.city;
-  $('route-to').textContent = trip.to ? trip.to.code : pack.country; $('route-to-city').textContent = trip.to ? trip.to.city : '';
+  flapText($('route-from'), trip.from.code); $('route-from-city').textContent = trip.from.city;
+  flapText($('route-to'), trip.to ? trip.to.code : pack.country); $('route-to-city').textContent = trip.to ? trip.to.city : '';
   $('ticket-route').setAttribute('aria-label', `${trip.from.city} 출발 ${trip.to ? trip.to.city : pack.country} 도착`);
   $('today-count').textContent = `${st.doneCount} / ${st.total}`;
   const row = $('stamp-row');
@@ -1772,7 +1833,7 @@ function renderHome() {
   if (st.kind === 'todo') {
     const l = st.lesson;
     stub.hidden = false;
-    $('today-badge').textContent = l.day; $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = l.phrases.length;
+    flapText($('today-badge'), l.day); $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = l.phrases.length;
     $('today-gate-label').textContent = '오늘의 게이트';
     $('today-title').textContent = l.title;
     $('today-sub').textContent = l.subtitle.replace(/ · \d+문장$/, '');
@@ -1780,7 +1841,7 @@ function renderHome() {
   } else if (st.kind === 'doneToday') {
     const n = st.nextLesson;
     stub.hidden = false;
-    $('today-badge').textContent = n.day; $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = n.phrases.length;
+    flapText($('today-badge'), n.day); $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = n.phrases.length;
     $('today-gate-label').textContent = '내일의 게이트';
     $('today-title').textContent = '오늘 입국 완료';
     $('today-sub').textContent = `내일 DAY ${n.day} · ${n.title}. 남는 시간엔 틀린 문장을 다시 보거나 랜덤 퀴즈를 풀어 보세요.`;
@@ -1795,6 +1856,11 @@ function renderHome() {
   }
   renderDepart();
   renderMiniPhrase();
+  $('guide-text').textContent = guideLine(st);
+  const last = lessons.filter(l => isLessonDone(l.key)).sort((a, b) => String(langData().completed[a.key]).localeCompare(String(langData().completed[b.key])) || a.day - b.day).pop();
+  const ink = $('ticket-lastink');
+  ink.hidden = !last;
+  if (last) ink.textContent = `DAY ${last.day}`;
   $('lesson-grid').innerHTML = lessons.map(l => {
     const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
     const action = isToday ? 'startTodayLesson()' : `startLesson('${l.key}')`;
@@ -2572,8 +2638,15 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const PATCH_NOTES = [
+  { v: '2.1.0', d: '2026-12-12', i: [
+    'PC 화면 홈 오른쪽에 "도도 승무원" 안내 칸 추가: 오늘 할 DAY, 출발까지 남은 날, 틀린 문장 복습 같은 다음 할 일을 한 줄로 알려 줌',
+    'PC 화면에서 공항 코드와 DAY 숫자가 공항 전광판처럼 한 글자씩 넘어가며 바뀜(동작 줄이기 설정이면 바로 바뀜)',
+    'PC 화면 탑승권 다듬기: 영문 라벨을 모노체로, 도장 수를 [ 2 / 7 ]처럼, 위쪽 가장자리를 절취선 톱니로, 가장 최근에 받은 입국 도장이 탑승권 경계에 걸쳐 찍힘',
+    '이스터에그 창에 도도새 그림 추가, 공유 썸네일을 도도새가 나오는 그림으로 교체',
+    '모바일 화면은 그대로 둠',
+  ] },
   { v: '2.0.0', d: '2026-12-12', i: [
     '홈을 탑승권으로 새로 디자인: 출발·도착 공항(일본어 ICN→NRT, 중국어 ICN→PEK), 오늘의 게이트(오늘 할 DAY), "DAY n 탑승하기" 버튼',
     '탑승권 아래에 "오늘의 한 문장"을 크게: 오늘 배울 DAY 문장이나 끝낸 DAY의 복습 문장을 날마다 하나씩 보여 주고 바로 듣기',
@@ -2624,7 +2697,7 @@ function showEgg() {
   const closeIco = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   const card = document.createElement('div');
   card.className = 'egg-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', 'Made by Bypass');
-  card.innerHTML = `<button class="btn-icon egg-x" type="button" aria-label="닫기">${closeIco}</button><div class="egg-stamp">여권스냅 v${VERSION}</div><div class="egg-made">Made by &quot;Bypass&quot;</div><p class="egg-sub">매일 20분, 여행 하나를 위한 루틴</p><button class="btn btn-primary egg-pn" type="button">패치노트</button>`;
+  card.innerHTML = `<button class="btn-icon egg-x" type="button" aria-label="닫기">${closeIco}</button><img class="egg-art" src="assets/egg.webp" width="560" height="560" alt="출국장에서 여권과 탑승권에 입국 도장을 찍는 도도새"><div class="egg-stamp">여권스냅 v${VERSION}</div><div class="egg-made">Made by &quot;Bypass&quot;</div><p class="egg-sub">매일 20분, 여행 하나를 위한 루틴</p><button class="btn btn-primary egg-pn" type="button">패치노트</button>`;
   o.appendChild(card);
   const close = () => { o.remove(); document.removeEventListener('keydown', onKey); if (opener && opener.focus) opener.focus(); };
   const onKey = e => { if (e.key === 'Escape') close(); };
