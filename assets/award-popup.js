@@ -64,7 +64,7 @@
         '<li><span class="medal">우수상</span><b>양*성</b><span class="work">목포 탈출 - 목포항 3D 시뮬레이터</span><span class="prize">상금 20만 원</span></li>' +
         '<li><span class="medal">우수상</span><b>박*언</b><span class="work">PCTC 실습항해사 입문과정</span><span class="prize">상금 20만 원</span></li>' +
       '</ul>' +
-      '<p class="award-hand">코딩 하나도 모르고 시작했던 크루가 상까지! ↗</p>' +
+      '<p class="award-hand">코딩을 하나도 모르고 시작했던 크루가 상까지! ↗</p>' +
     '</div>' +
     '<div class="award-foot">' +
       '<button type="button" data-award-hide>하루 동안 보지 않기</button>' +
