@@ -234,14 +234,9 @@
   .today-count { font-size: var(--fs-label); font-weight: 800; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .today-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
 
-  .course-strip {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    margin-bottom: 12px; padding: 10px 12px 10px 16px; background: var(--surface);
-    border: 1.5px dashed var(--accent); border-radius: 14px;
-  }
+  .course-strip { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin: 0 0 10px; font-size: var(--fs-small); color: var(--text-muted); }
   .course-strip[hidden] { display: none; }
-  .course-strip-q { font-weight: 800; font-size: var(--fs-small); color: var(--accent-dark); }
-  .course-strip-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .course-strip .ticket-link { min-height: 44px; }
 
   .ticket {
     position: relative; overflow: hidden; border-radius: 22px;
@@ -906,8 +901,13 @@
   @media (max-width: 1100px) { .session-pill { display: none; } }
 
   /* ===== v2.1.0 PC 전용 다듬기 (모바일은 v2.0.0 그대로) ===== */
-  .guide-card { background: var(--surface); }
-  .guide-text { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.55; font-weight: 600; }
+  .guide-card { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 12px; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--surface); cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+  .guide-card .ticket-label { grid-column: 1 / -1; }
+  .guide-text { font-size: var(--fs-body); line-height: 1.55; font-weight: 600; }
+  .guide-go { font-weight: 800; color: var(--text-muted); transition: transform .15s ease; }
+  .guide-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .guide-card:hover .guide-go { transform: translateX(3px); color: var(--text); }
+  @media (prefers-reduced-motion: reduce) { .guide-card:hover .guide-go { transform: none; } }
   .ticket-lastink { display: none; }
   @media (max-width: 760px) { .guide-card { display: none; } }
 
@@ -1021,13 +1021,7 @@
   <section id="view-home" class="view active">
     <div class="pc-home-grid">
       <div>
-        <div class="course-strip" id="course-strip" hidden>
-          <span class="course-strip-q">몇 일 코스로 갈까요?</span>
-          <div class="course-strip-btns">
-            <button class="btn btn-outline btn-sm" onclick="chooseCourse(7)">7일 · 하루 30문장</button>
-            <button class="btn btn-outline btn-sm" onclick="chooseCourse(14)">14일 · 하루 15문장</button>
-          </div>
-        </div>
+        <p class="course-strip" id="course-strip" hidden><span id="course-strip-text">7일 코스 · 하루 30문장으로 시작해요.</span> <button type="button" class="ticket-link" id="course-strip-swap" onclick="chooseCourse(state.courseMode === 7 ? 14 : 7)">14일 · 하루 15문장으로 바꾸기</button></p>
         <section class="ticket" id="today" aria-labelledby="today-title">
           <div class="ticket-top">
             <div class="ticket-main">
@@ -1086,10 +1080,11 @@
       </div>
 
       <aside class="side-rail">
-        <div class="rail-card guide-card" id="guide-card">
+        <button type="button" class="rail-card guide-card" id="guide-card" onclick="runGuide()">
           <span class="ticket-label">다음 할 일</span>
-          <p class="guide-text" id="guide-text"></p>
-        </div>
+          <span class="guide-text" id="guide-text"></span>
+          <span class="guide-go" aria-hidden="true">→</span>
+        </button>
         <div class="rail-card tip-rail">
           <div class="flex-between">
             <span class="rail-label" style="color:var(--pastel-apricot-dark);">현지 정보 노트 (<span id="tip-idx">1</span>/8)</span>
@@ -1919,16 +1914,21 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') turnStampBook(1);
   else if (e.key === 'ArrowLeft') turnStampBook(-1);
 }, true);
-function guideLine(st) {
+// 다음 할 일: 탑승권의 첫 버튼과 같은 일을 한 줄로 알려 주고, 눌러서 바로 한다
+function guidePlan(st) {
   const info = departInfo(langData().departDate), notes = getWrongCounts().totalCount;
   const dday = info.kind === 'before' ? ` · 출발까지 D-${info.days}` : '';
-  if (info.kind === 'today' || info.kind === 'traveling') return '치트시트에서 필요한 문장 꺼내 보기';
-  if (st.kind === 'courseDone') return notes ? `오답노트 ${notes}문장 다시 보기` : '치트시트 ★ 문장 훑어 보기';
-  if (st.kind === 'doneToday') return notes ? `오답노트 ${notes}문장 다시 보기 · 내일은 DAY ${st.nextLesson.day} ${st.nextLesson.title}` : `내일 DAY ${st.nextLesson.day} ${st.nextLesson.title}${dday}`;
+  if (info.kind === 'today' || info.kind === 'traveling') return { text: '치트시트에서 필요한 문장 꺼내 보기', run: () => switchView('phrases') };
+  if (st.kind === 'courseDone') return notes ? { text: `틀린 문장 ${notes}개 복습하기`, run: startWrongNotebookQuiz } : { text: '치트시트 ★ 문장 훑어 보기', run: () => switchView('phrases') };
+  if (st.kind === 'doneToday') return notes
+    ? { text: `틀린 문장 ${notes}개 복습하기 · 내일은 DAY ${st.nextLesson.day} ${st.nextLesson.title}`, run: startWrongNotebookQuiz }
+    : { text: `내일 DAY ${st.nextLesson.day} ${st.nextLesson.title} 미리 보기${dday}`, run: () => startLesson(st.nextLesson.key) };
   const rs = resumeOf(st.lesson.key);
-  if (rs) return `DAY ${st.lesson.day} ${st.lesson.title} 이어서 하기 · ${resumeLabel(rs)}${dday}`;
-  return `DAY ${st.lesson.day} ${st.lesson.title} · ${st.lesson.phrases.length}문장 · 20분${dday}`;
+  if (rs) return { text: `DAY ${st.lesson.day} ${st.lesson.title} 이어서 하기 · ${resumeLabel(rs)}${dday}`, run: startTodayLesson };
+  return { text: `DAY ${st.lesson.day} ${st.lesson.title} · ${st.lesson.phrases.length}문장 · 20분${dday}`, run: startTodayLesson };
 }
+function guideLine(st) { return guidePlan(st).text; }
+function runGuide() { guidePlan(homeState()).run(); }
 // 공항 전광판처럼 글자를 한 칸씩 넘겨 바꾼다 (PC에서만, 동작 줄이기면 그냥 바꿈)
 function flapText(el, text) {
   text = String(text);
@@ -1943,6 +1943,8 @@ function renderHome() {
   const st = homeState(), lessons = getLessons(), per = state.courseMode === 7 ? 30 : 15, trip = tripOf(), pack = LANGUAGE_PACKS[state.lang];
   const $ = id => document.getElementById(id);
   $('course-strip').hidden = !!store.courseChosen;
+  $('course-strip-text').textContent = `${state.courseMode}일 코스 · 하루 ${per}문장으로 시작해요.`;
+  $('course-strip-swap').textContent = state.courseMode === 7 ? '14일 · 하루 15문장으로 바꾸기' : '7일 · 하루 30문장으로 바꾸기';
   $('course-heading').textContent = `전체 노선 · ${st.total}일 (하루 ${per}문장)`;
   flapText($('route-from'), trip.from.code); $('route-from-city').textContent = trip.from.city;
   flapText($('route-to'), trip.to ? trip.to.code : pack.country); $('route-to-city').textContent = trip.to ? trip.to.city : '';
@@ -1969,15 +1971,16 @@ function renderHome() {
     flapText($('today-badge'), n.day); $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = n.phrases.length;
     $('today-gate-label').textContent = '내일의 게이트';
     $('today-title').textContent = '오늘 입국 완료';
-    $('today-sub').textContent = `내일 DAY ${n.day} · ${n.title}. 남는 시간엔 틀린 문장을 다시 보거나 랜덤 퀴즈를 풀어 보세요.`;
-    $('today-actions').innerHTML = `<button class="btn btn-outline" onclick="startLesson('${n.key}')">내일 DAY ${n.day} 미리 보기</button><button class="btn btn-blue" onclick="startRandomSprint()">랜덤 10문장 퀴즈</button>`;
+    $('today-sub').textContent = `내일 DAY ${n.day} · ${n.title}. 남는 시간엔 틀린 문장을 다시 보거나 내일 분량을 미리 훑어 보세요.`;
+    const nN = getWrongCounts().totalCount;
+    $('today-actions').innerHTML = `${nN ? `<button class="btn btn-outline" onclick="startWrongNotebookQuiz()">틀린 문장 ${nN}개 복습</button>` : ''}<button class="btn btn-outline" onclick="startLesson('${n.key}')">내일 DAY ${n.day} 미리 보기</button>`;
   } else {
     stub.hidden = true;
     $('today-gate-label').textContent = '모든 노선 완료';
     $('today-title').textContent = '여행 준비 완료';
     $('today-sub').textContent = st.doneToday ? '오늘 마지막 DAY까지 끝냈어요. 현지에서는 치트시트의 ★ 고정 문장부터 꺼내 보세요.' : `${st.total}일 코스를 모두 끝냈어요. 틀린 문장을 다시 보거나 다른 코스로 한 번 더 익혀 보세요.`;
     const hasNotes = getWrongCounts().totalCount > 0;
-    $('today-actions').innerHTML = `${hasNotes ? '<button class="btn btn-outline" onclick="startWrongNotebookQuiz()">틀린 문장 복습</button>' : ''}<button class="btn btn-blue" onclick="startRandomSprint()">랜덤 10문장 퀴즈</button><button class="btn btn-outline" onclick="switchView('phrases')">치트시트 열기</button>`;
+    $('today-actions').innerHTML = `${hasNotes ? `<button class="btn btn-outline" onclick="startWrongNotebookQuiz()">틀린 문장 ${getWrongCounts().totalCount}개 복습</button>` : ''}<button class="btn btn-outline" onclick="switchView('phrases')">치트시트 열기</button>`;
   }
   renderDepart();
   renderMiniPhrase();
@@ -2847,8 +2850,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 const PATCH_NOTES = [
+  { v: '2.3.1', d: '2026-12-12', i: [
+    '처음 화면의 빨간 점선 코스 선택 칸을 "7일 코스 · 하루 30문장으로 시작해요. 14일로 바꾸기" 한 줄로 조용하게 바꿈',
+    'PC "다음 할 일" 칸을 눌러서 바로 그 일을 하도록 버튼으로 바꾸고, 탑승권의 첫 버튼과 같은 일을 권하도록 맞춤',
+    '탑승권에 겹쳐 있던 "랜덤 10문장 퀴즈" 버튼을 빼고 전체 노선 옆 한 곳에만 둠, 틀린 문장이 있으면 탑승권에 "틀린 문장 n개 복습"을 먼저 보여 줌',
+  ] },
   { v: '2.3.0', d: '2026-12-12', i: [
     'DAY 학습 도중 나가도 진행이 저장되고, 탑승권 버튼이 "이어서 하기 · 카드 n/30"으로 바뀌어 그 자리부터 다시 시작',
     '퀴즈 보기를 정직하게: 상황 문제에서 "목표 뜻"과 보기의 한국어 뜻을 답하기 전엔 가리고, 오답 보기를 같은 분류·같은 DAY 문장에서 골라 뜻만 보고 지워지지 않게 함',
