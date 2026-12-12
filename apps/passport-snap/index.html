@@ -206,15 +206,16 @@
   .lang-item.active { background: var(--pastel-sage-soft); }
 
   .badge {
-    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
-    font-size: var(--fs-micro); font-weight: 700; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px; padding: 0;
+    font-size: var(--fs-label); font-weight: 700; white-space: nowrap;
   }
-  .badge-green { background: var(--pastel-sage-soft); color: var(--pastel-sage-dark); border: 1px solid var(--pastel-sage-border); }
-  .badge-blue { background: var(--pastel-sky-soft); color: var(--pastel-sky-dark); border: 1px solid var(--pastel-sky-border); }
-  .badge-amber { background: var(--pastel-apricot-soft); color: var(--pastel-apricot-dark); border: 1px solid var(--pastel-apricot-border); }
-  .badge-gray { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
-  .badge-rose { background: var(--pastel-rose-soft); color: var(--pastel-rose-dark); border: 1px solid var(--pastel-rose-border); }
-  .badge-purple { background: var(--pastel-lavender-soft); color: var(--pastel-lavender-dark); border: 1px solid var(--pastel-lavender-border); }
+  .badge-green { color: var(--pastel-sage-dark); }
+  .badge-blue { color: var(--pastel-sky-dark); }
+  .badge-amber { color: var(--pastel-apricot-dark); }
+  .badge-gray { color: var(--text-muted); }
+  .badge-rose { color: var(--pastel-rose-dark); }
+  #nav-notes-count { background: var(--pastel-rose-soft); border-radius: 999px; }
+  .badge-purple { color: var(--pastel-lavender-dark); }
 
   .session-pill {
     display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
@@ -244,9 +245,7 @@
 
   .ticket {
     position: relative; overflow: hidden; border-radius: 22px;
-    background:
-      radial-gradient(120% 90% at 100% 0%, var(--accent-soft) 0%, transparent 46%),
-      var(--surface);
+    background: var(--surface);
     border: 1.5px solid var(--border-strong);
     box-shadow: 0 1px 0 var(--border), 0 18px 40px -26px rgba(45, 52, 54, 0.35);
   }
@@ -262,7 +261,8 @@
   .route-line { flex: 1; position: relative; height: 28px; max-width: 260px; min-width: 48px; }
   .route-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--border-strong); }
   .route-line svg { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; padding: 0 4px; box-sizing: content-box; transform: translate(-50%, -50%) rotate(90deg); fill: var(--accent); background: var(--surface); }
-  .ticket-label { font-size: var(--fs-micro); font-weight: 800; letter-spacing: 0.08em; color: var(--accent-dark); }
+  .ticket-label { font-size: var(--fs-micro); font-weight: 800; letter-spacing: 0.08em; color: var(--text-muted); }
+  .ticket-label:empty { display: none; }
   .ticket-depart { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: var(--fs-small); }
   .ticket-depart:empty { display: none; }
   .ticket-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 0; font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
@@ -336,7 +336,7 @@
 
   /* 전체 노선 (DAY 목록) */
   .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
-  .day-tag { font-size: var(--fs-micro); font-weight: 800; color: var(--text-muted); background: var(--surface-2); border: 1px solid var(--border); padding: 2px 8px; border-radius: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .day-tag { font-size: var(--fs-label); font-weight: 800; color: var(--text-muted); padding: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .course-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; }
   .course-row { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: center; }
   .course-row::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; border-left: 2px solid var(--border-strong); }
@@ -354,7 +354,7 @@
   .course-row-main:hover { border-color: var(--border-strong); background: var(--surface); }
   .course-row-main:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .course-row.is-today .course-row-main { border-color: var(--accent); box-shadow: 0 8px 22px -16px var(--accent); }
-  .course-row.is-today .day-tag { color: var(--accent-dark); background: var(--accent-soft); border-color: transparent; }
+  .course-row.is-today .day-tag { color: var(--accent-dark); }
   .course-row.done .course-row-main { background: transparent; }
   .course-row-text { display: flex; flex-direction: column; min-width: 0; }
   .course-row-title { font-size: var(--fs-body); font-weight: 700; line-height: 1.4; }
@@ -791,7 +791,7 @@
   .home-logo img { display: block; width: 28px; height: 28px; transition: transform 0.15s ease; }
   .home-logo:hover img { transform: scale(1.08); }
   .app-foot { max-width: 1180px; margin: -64px auto 0; padding: 0 24px 32px; text-align: center; }
-  .ver-foot { letter-spacing: 0.08em; }
+  .ver-foot { letter-spacing: 0; text-transform: none; font-weight: 600; }
   @media (max-width: 640px) {
     .topbar-right { gap: 6px; }
     .topbar-right .ver-btn { padding: 6px 2px; }
@@ -841,7 +841,7 @@
   .tab-btn.active .tab-ico { background: var(--surface-2); color: var(--text); }
   .btn-blue { background: var(--surface); color: var(--text); border: 1.5px solid var(--border-strong); }
   .btn-blue:hover:not(:disabled) { background: var(--surface-2); border-color: var(--text-muted); }
-  .badge-blue { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+  .badge-blue { color: var(--text); }
   .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
   .kana-cell:hover { border-color: var(--text-muted); background: var(--surface-2); }
   .kanji-card:hover { border-color: var(--text-muted); }
@@ -856,7 +856,7 @@
 
   /* 카드 공통 재료: 종이 위 얇은 잉크 선 */
   .card, .phrase-item, .rail-card, .stats-mini-card { border-color: var(--border); box-shadow: 0 1px 0 var(--border); }
-  .char-detail-bar { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: radial-gradient(120% 140% at 0% 0%, var(--accent-soft) 0%, var(--surface) 45%); box-shadow: 0 8px 24px -18px rgba(45, 52, 54, 0.35); }
+  .char-detail-bar { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: var(--surface); box-shadow: 0 8px 24px -18px rgba(45, 52, 54, 0.35); }
   .sub-tab.active { background: var(--surface); color: var(--text); border-color: var(--text); box-shadow: inset 0 -3px 0 var(--text); }
   .help-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
   .kana-cell.selected { border-color: var(--text); background: var(--surface-2); box-shadow: 0 0 0 1px var(--text); }
@@ -904,12 +904,10 @@
 
   @media (min-width: 761px) {
     :root { --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "D2Coding", monospace; }
-    .ticket-brand, .route-city, .ticket-label, .stub-k, .today-count, .course-row .day-tag {
+    .ticket-brand, .route-city, .ticket-label, .stub-k {
       font-family: var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
     }
     .ticket-label, .stub-k { font-family: inherit; letter-spacing: 0.04em; }
-    .today-count { color: var(--accent-dark); }
-    .today-count::before { content: "[ "; } .today-count::after { content: " ]"; }
     .ticket-brand-name { font-family: var(--font-ko); letter-spacing: 0.02em; }
 
     /* 위쪽 톱니형 절취 가장자리 */
@@ -1128,6 +1126,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .sign-sos .sign-lines { padding-left: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .sign-chev { transition: none; } }
+  .u6:empty { display: none; }
 </style>
 </head>
 <body>
@@ -1183,7 +1182,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
                 <div class="route-line" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
                 <div class="route-end route-end-to"><span class="route-code" id="route-to">NRT</span><span class="route-city" id="route-to-city">TOKYO</span></div>
               </div>
-              <div class="ticket-label" id="today-gate-label">오늘의 게이트</div>
+              <div class="ticket-label" id="today-gate-label"></div>
               <h2 class="hero-title" id="today-title"></h2>
               <p class="hero-sub" id="today-sub"></p>
               <div class="today-actions" id="today-actions"></div>
@@ -1367,7 +1366,6 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   <div class="help-box" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="flex-between">
       <div>
-        <span class="badge badge-purple">보딩톡 이용 안내</span>
         <h3 class="u18" id="help-title">사이트 기능 도움말</h3>
       </div>
       <button class="btn-icon" id="help-close" onclick="closeHelpModal()" aria-label="도움말 닫기" title="닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -2110,7 +2108,7 @@ function renderHome() {
   flapText($('route-from'), trip.from.code); $('route-from-city').textContent = trip.from.city;
   flapText($('route-to'), trip.to ? trip.to.code : pack.country); $('route-to-city').textContent = trip.to ? trip.to.city : '';
   $('ticket-route').setAttribute('aria-label', `${trip.from.city} 출발 ${trip.to ? trip.to.city : pack.country} 도착`);
-  $('today-count').textContent = `${st.doneCount} / ${st.total}`;
+  $('today-count').textContent = `${st.doneCount}/${st.total}`;
   const row = $('stamp-row');
   row.classList.toggle('is-14', st.total > 7);
   row.setAttribute('aria-label', `입국 도장 ${st.total}칸 중 ${st.doneCount}칸`);
@@ -2121,7 +2119,7 @@ function renderHome() {
     const l = st.lesson;
     stub.hidden = false;
     flapText($('today-badge'), l.day); $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = l.phrases.length;
-    $('today-gate-label').textContent = '오늘의 게이트';
+    $('today-gate-label').textContent = '';
     $('today-title').textContent = l.title;
     const rs = resumeOf(l.key);
     const nCh = Math.max(1, Math.ceil(l.phrases.length / CHUNK_SIZE));
@@ -2318,12 +2316,12 @@ function renderPhraseList() {
   }
   const favs = langData().favorites.map(id => pack.phrases.find(x => x.id === id)).filter(Boolean);
   const favTicket = state.phraseCat === 'all' && !q && favs.length
-    ? `<section class="fav-ticket" aria-label="고정한 문장"><div class="fav-ticket-head"><span class="ticket-label">기내 휴대 문장 · ★ ${favs.length}</span><button class="ticket-link" type="button" onclick="setPhraseCat('fav')">고정만 보기</button></div><div class="fav-ticket-list">${favs.map(p => `<button class="fav-ticket-item" type="button" onclick="openShowCard(${p.id})"><span class="t-target fav-ticket-jp">${p.jp}</span><span class="fav-ticket-mean">${p.mean}</span></button>`).join('')}</div></section>`
+    ? `<section class="fav-ticket" aria-label="고정한 문장"><div class="fav-ticket-head"><span class="ticket-label">고정한 문장 ${favs.length}개</span><button class="ticket-link" type="button" onclick="setPhraseCat('fav')">고정만 보기</button></div><div class="fav-ticket-list">${favs.map(p => `<button class="fav-ticket-item" type="button" onclick="openShowCard(${p.id})"><span class="t-target fav-ticket-jp">${p.jp}</span><span class="fav-ticket-mean">${p.mean}</span></button>`).join('')}</div></section>`
     : '';
   // 긴급 장면을 열면 번호(복사)를 문장 위에 함께 보여 준다: 여행 중 긴급 입구는 이 화면 하나
   const sosCat = pack.categories.find(c => /긴급/.test(c.name)), sosSpec = pack.specs.find(x => x.contacts);
   const sosStrip = sosCat && sosSpec && state.phraseCat === sosCat.id && !q
-    ? `<section class="sos-strip" aria-label="긴급 번호"><div class="ticket-label">긴급 번호 · 누르면 복사, 옆은 전화</div><div class="sos-nums">${sosItems(sosSpec.contacts)}</div></section>`
+    ? `<section class="sos-strip" aria-label="긴급 번호"><div class="ticket-label">긴급 번호 (누르면 복사, [전화]는 바로 걸기)</div><div class="sos-nums">${sosItems(sosSpec.contacts)}</div></section>`
     : '';
   document.getElementById('phrase-list').innerHTML = sosStrip + favTicket + filtered.map(p => {
     const cat = pack.categories[p.cat];
@@ -2476,7 +2474,7 @@ function openPhraseQuiz({ mode, lessonKey, title, phrases, includePreview }) {
 // 오늘 이 DAY에서 마친 묶음 수 (DAY를 끝내면 의미 없음)
 function partialToday(key) { const p = langData().partial; return p && p.key === key && p.date === todayStr() && !isLessonDone(key) ? p.chunks : 0; }
 function resumeOf(key) { const r = langData().resume; return r && r.key === key ? r : null; }
-function resumeLabel(r) { const n = Math.max(1, Math.ceil((r.previewTotal || 0) / CHUNK_SIZE)), c = (r.chunk ?? Math.floor((r.previewIdx || 0) / CHUNK_SIZE)) + 1; const start = (c - 1) * CHUNK_SIZE, size = Math.min(CHUNK_SIZE, (r.previewTotal || 0) - start); return r.stage === 'preview' ? (n > 1 ? `${c}/${n}묶음 · 카드 ${r.previewIdx - start + 1}/${size}` : `카드 ${r.previewIdx + 1}/${r.previewTotal}`) : (n > 1 ? `${c}/${n}묶음 퀴즈` : '퀴즈'); }
+function resumeLabel(r) { const n = Math.max(1, Math.ceil((r.previewTotal || 0) / CHUNK_SIZE)), c = (r.chunk ?? Math.floor((r.previewIdx || 0) / CHUNK_SIZE)) + 1; const start = (c - 1) * CHUNK_SIZE, size = Math.min(CHUNK_SIZE, (r.previewTotal || 0) - start); return r.stage === 'preview' ? (n > 1 ? `${c}/${n}묶음, 카드 ${r.previewIdx - start + 1}/${size}` : `카드 ${r.previewIdx + 1}/${r.previewTotal}`) : (n > 1 ? `${c}/${n}묶음 퀴즈` : '퀴즈'); }
 function clearLessonResume() { const d = langData(); if (d.resume) { delete d.resume; saveStore(); } }
 function saveLessonResume() {
   if (!quiz || quiz.mode !== 'lesson' || !quiz.lessonKey) return;
@@ -2694,8 +2692,8 @@ function renderQuizScreen() {
     const n = chunkCount(quiz), ci = quiz.chunk || 0, { start, end } = chunkRange(quiz);
     const lastCard = quiz.previewIdx === end - 1;
     setLessonProgress((quiz.previewIdx - start + 1) / (end - start) * 0.4);
-    document.getElementById('quiz-counter').textContent = n > 1 ? `${ci + 1}/${n}묶음 · 카드 ${quiz.previewIdx - start + 1}/${end - start}` : `카드 ${quiz.previewIdx + 1}/${total}`;
-    body.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><span class="badge badge-blue">${n > 1 ? `${ci + 1}묶음 · ` : ''}표현 미리보기</span><h2 class="u18">${quiz.title}</h2></div><div class="flashcard"><div class="t-target" style="font-size:clamp(var(--fs-glyph), 1.2vw + 24px, var(--fs-glyph-lg));font-weight:800;line-height:1.3;margin:10px 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance;">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="muted t-target u8">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:6px;">${p.ko}</div><div style="font-size:var(--fs-strong);font-weight:700;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--border);">${p.mean}</div><div class="muted" style="margin-top:10px;font-size:var(--fs-small);background:var(--surface-2);padding:8px 12px;border-radius:10px;display:inline-block;">${p.tip}</div><div class="flex-center" style="justify-content:center;margin-top:18px;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
+    document.getElementById('quiz-counter').textContent = n > 1 ? `${ci + 1}/${n}묶음, 카드 ${quiz.previewIdx - start + 1}/${end - start}` : `카드 ${quiz.previewIdx + 1}/${total}`;
+    body.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><h2 class="u18">${quiz.title}</h2></div><div class="flashcard"><div class="t-target" style="font-size:clamp(var(--fs-glyph), 1.2vw + 24px, var(--fs-glyph-lg));font-weight:800;line-height:1.3;margin:10px 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance;">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="muted t-target u8">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:6px;">${p.ko}</div><div style="font-size:var(--fs-strong);font-weight:700;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--border);">${p.mean}</div><div class="muted" style="margin-top:10px;font-size:var(--fs-small);background:var(--surface-2);padding:8px 12px;border-radius:10px;display:inline-block;">${p.tip}</div><div class="flex-center" style="justify-content:center;margin-top:18px;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
     footerInner.innerHTML = `<div class="flex-center"><button class="btn btn-outline btn-sm" ${quiz.previewIdx === start ? 'disabled' : ''} onclick="stepPreview(-1)">이전</button>${lastCard ? '' : `<button class="btn btn-outline btn-sm" onclick="skipToQuiz()">${n > 1 ? '이 묶음 퀴즈로' : '퀴즈로 이동'}</button>`}</div><button class="btn btn-primary" onclick="stepPreview(1)">${lastCard ? `${n > 1 ? `${end - start}문장 ` : ''}퀴즈 시작` : '다음 카드'}</button>`;
     speakText(p.jp, 1.0); return;
   }
@@ -2739,7 +2737,7 @@ function renderQuizScreen() {
   if (isChunked(quiz)) {
     const n = chunkCount(quiz), size = chunkPhrases(quiz).length, solved = Math.max(0, size - quiz.queue.length);
     setLessonProgress(0.4 + Math.min(0.98, solved / size) * 0.6);
-    document.getElementById('quiz-counter').textContent = n > 1 ? `${(quiz.chunk || 0) + 1}/${n}묶음 · 남은 ${quiz.queue.length}문제` : `남은 ${quiz.queue.length}문제`;
+    document.getElementById('quiz-counter').textContent = n > 1 ? `${(quiz.chunk || 0) + 1}/${n}묶음, 남은 ${quiz.queue.length}문제` : `남은 ${quiz.queue.length}문제`;
   } else {
     const doneQ = quiz.answeredCount || 0; document.getElementById('quiz-progress').style.width = `${Math.min(98, (doneQ / (doneQ + quiz.queue.length)) * 100)}%`;
     document.getElementById('quiz-counter').textContent = `남은 ${quiz.queue.length}문제`;
@@ -2769,7 +2767,7 @@ function skipToQuiz() { quiz.stage = 'quiz'; renderQuizScreen(); }
 function prepareCharQuestion(q) { if (!quiz.currentOptions.length) { const pool = LANGUAGE_PACKS[state.lang][q.charTab]; quiz.currentOptions = shuffle([q.item, ...shuffle(pool.filter(x => x.char !== q.item.char)).slice(0, 3)]); } }
 function renderCharQuestion(q) {
   const isKanji = q.charTab === 'kanji';
-  document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6"><span class="badge ${q.isRetry || quiz.mode === 'review' ? 'badge-rose' : 'badge-purple'}">${q.isRetry || quiz.mode === 'review' ? '오답 복습' : '문자 퀴즈'}</span></div><h2 class="u3">${isKanji ? '이 여행 한자의 뜻과 발음은?' : '이 문자의 발음을 고르세요'}</h2><div class="card mt-16" style="text-align:center;padding:24px;"><div style="font-size:var(--fs-glyph-xl);font-weight:800;">${q.item.char}</div><div class="mt-12"><button class="btn btn-blue btn-sm" onclick="speakCurrentCharQuiz(0.9)">발음 힌트 듣기</button></div></div><div class="option-grid">${quiz.currentOptions.map((opt, idx) => {
+  document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6">${q.isRetry || quiz.mode === 'review' ? '<span class="badge badge-rose">오답 복습</span>' : ''}</div><h2 class="u3">${isKanji ? '이 여행 한자의 뜻과 발음은?' : '이 문자의 발음을 고르세요'}</h2><div class="card mt-16" style="text-align:center;padding:24px;"><div style="font-size:var(--fs-glyph-xl);font-weight:800;">${q.item.char}</div><div class="mt-12"><button class="btn btn-blue btn-sm" onclick="speakCurrentCharQuiz(0.9)">발음 힌트 듣기</button></div></div><div class="option-grid">${quiz.currentOptions.map((opt, idx) => {
     let cls = '', mark = '';
     if (quiz.answered) { if (opt.char === q.item.char) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (opt.char === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
     else if (opt.char === quiz.selectedVal) cls = 'selected';
@@ -2814,14 +2812,14 @@ function renderPhraseQuestion(q) {
   };
   if (q.qType === 'listen_mean') {
     const langLabel = LANGUAGE_PACKS[state.lang].name;
-    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6"><span class="badge badge-blue">듣고 뜻 고르기</span> ${retryBadge}</div><h2 class="u3">${langLabel}를 듣고 알맞은 뜻을 고르세요</h2><div class="card mt-16 u15"><div class="flex-center" style="justify-content:center;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">다시 듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div>${quiz.answered ? `<div class="t-target" style="margin-top:14px;font-size:var(--fs-title);font-weight:800;">${p.jp}</div><div class="muted t-target u8">${readingOf(p) ? `${p.kana} · ` : ''}${p.ko}</div>` : `<p class="muted" style="margin:14px 0 0;font-size:var(--fs-small);">문장은 답을 고른 뒤에 보여드려요. 잘 안 들리면 [천천히]를 눌러 보세요.</p><button type="button" class="ticket-link listen-fallback" onclick="listenAsText()">소리가 안 나면 글자로 풀기</button>`}</div><div class="option-grid">${quiz.currentOptions.map(o => {
+    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6">${retryBadge}</div><h2 class="u3">${langLabel}를 듣고 알맞은 뜻을 고르세요</h2><div class="card mt-16 u15"><div class="flex-center" style="justify-content:center;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">다시 듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div>${quiz.answered ? `<div class="t-target" style="margin-top:14px;font-size:var(--fs-title);font-weight:800;">${p.jp}</div><div class="muted t-target u8">${readingOf(p) ? `${p.kana} · ` : ''}${p.ko}</div>` : `<p class="muted" style="margin:14px 0 0;font-size:var(--fs-small);">문장은 답을 고른 뒤에 보여드려요. 잘 안 들리면 [천천히]를 눌러 보세요.</p><button type="button" class="ticket-link listen-fallback" onclick="listenAsText()">소리가 안 나면 글자로 풀기</button>`}</div><div class="option-grid">${quiz.currentOptions.map(o => {
       let cls = '', mark = '';
       if (quiz.answered) { if (o.id === p.id) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (o.id === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
       else if (o.id === quiz.selectedVal) cls = 'selected';
       return `<button class="option-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="selectPhraseQuizOption(${o.id}, false)"><span class="u10">${o.mean}</span>${mark}</button>`;
     }).join('')}</div></div>`;
   } else if (q.qType === 'read_mean') {
-    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6"><span class="badge badge-blue">읽고 뜻 고르기</span> ${retryBadge}</div><h2 class="u3">이 문장의 알맞은 뜻을 고르세요</h2><div class="card mt-16 u15"><div class="t-target" style="font-size:var(--fs-title);font-weight:800;word-break:keep-all;overflow-wrap:anywhere;">${p.jp}</div>${readingOf(p) ? `<div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;margin-top:4px;">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:4px;">${p.ko}</div></div><div class="option-grid">${quiz.currentOptions.map(o => {
+    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6">${retryBadge}</div><h2 class="u3">이 문장의 알맞은 뜻을 고르세요</h2><div class="card mt-16 u15"><div class="t-target" style="font-size:var(--fs-title);font-weight:800;word-break:keep-all;overflow-wrap:anywhere;">${p.jp}</div>${readingOf(p) ? `<div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;margin-top:4px;">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:4px;">${p.ko}</div></div><div class="option-grid">${quiz.currentOptions.map(o => {
       let cls = '', mark = '';
       if (quiz.answered) { if (o.id === p.id) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (o.id === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
       else if (o.id === quiz.selectedVal) cls = 'selected';
@@ -2829,7 +2827,7 @@ function renderPhraseQuestion(q) {
     }).join('')}</div></div>`;
   } else if (q.qType === 'mean_jp') {
     const langLabel = LANGUAGE_PACKS[state.lang].name;
-    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6"><span class="badge badge-purple">${langLabel} 표현 고르기</span> ${retryBadge}</div><h2 class="u3">다음 한국어에 맞는 ${langLabel}는?</h2><div class="card mt-16 u15"><div style="font-size:var(--fs-title);font-weight:800;">"${p.mean}"</div></div><div class="option-grid">${quiz.currentOptions.map(o => {
+    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6">${retryBadge}</div><h2 class="u3">다음 한국어에 맞는 ${langLabel}는?</h2><div class="card mt-16 u15"><div style="font-size:var(--fs-title);font-weight:800;">"${p.mean}"</div></div><div class="option-grid">${quiz.currentOptions.map(o => {
       let cls = '', mark = '';
       if (quiz.answered) { if (o.id === p.id) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (o.id === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
       else if (o.id === quiz.selectedVal) cls = 'selected';
@@ -2837,7 +2835,7 @@ function renderPhraseQuestion(q) {
     }).join('')}</div></div>`;
   } else {
     const cat = LANGUAGE_PACKS[state.lang].categories[p.cat];
-    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6"><span class="badge badge-amber">상황별 한마디 선택</span> ${retryBadge}</div><h2 class="u3">이 상황에서 가장 알맞은 표현을 고르세요</h2><div class="situation-box"><div class="badge badge-gray u9">${cat.name} 상황</div><div style="font-size:var(--fs-body);font-weight:800;margin-top:8px;">${p.tip}</div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">${quiz.currentOptions.map(o => {
+    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center u6">${retryBadge}</div><h2 class="u3">이 상황에서 가장 알맞은 표현을 고르세요</h2><div class="situation-box"><div class="badge badge-gray u9">${cat.name} 상황</div><div style="font-size:var(--fs-body);font-weight:800;margin-top:8px;">${p.tip}</div></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:16px;">${quiz.currentOptions.map(o => {
       let cls = '', mark = '';
       if (quiz.answered) { if (o.id === p.id) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (o.id === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
       else if (o.id === quiz.selectedVal) cls = 'selected';
@@ -3155,8 +3153,16 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.12.1';
+const VERSION = '2.13.0';
 const PATCH_NOTES = [
+  { v: '2.13.0', d: '2026-12-13', i: [
+    '색칠한 알약 라벨을 작은 글씨로 바꿈 (학습 기록 저장 상태, 치트시트 분류, 오답노트 표시 등). 오답노트 개수 표시만 동그라미로 남김',
+    '도움말 위 "보딩톡 이용 안내", 퀴즈 제목 위 "듣고 뜻 고르기" 같은 겹치는 표시와 카드 미리보기 위 표시를 없앰 (오답 복습 표시는 남김)',
+    '탑승권 칸 이름을 빨강에서 회색으로, 평소의 "오늘의 게이트" 표시는 없앰 (묶음 완료·현지 모드 같은 상태일 때만 보임)',
+    '입국 도장 수 "[ 0 / 7 ]"을 "0/7"로, 코스의 DAY 표시를 고정폭 상자에서 보통 글씨로',
+    '탑승권 오른쪽 위 분홍 번짐과 문자 상세 칸의 그라데이션을 없앰',
+    '맨 아래 표시를 "Team bypass v2.13.0" 보통 글씨로 (버전을 5번 누르면 열리는 창은 그대로)'
+  ] },
   { v: '2.12.1', d: '2026-12-13', i: [
     '버튼과 링크 끝의 화살표(→)를 모두 뺌 (탑승하기, 도장첩 펼치기, 오늘 탑승, 복습 퀴즈 등)',
     '코스 이름을 "인사와 기본 예절", "공항과 이동"처럼 바꾸고, "만능 표현 30선", "완벽 해결" 같은 홍보 문구를 사실만 적는 말로 고침',
@@ -3327,7 +3333,7 @@ const PATCH_NOTES = [
   ] },
 ];
 document.getElementById('ver-top').textContent = 'v' + VERSION;
-document.getElementById('ver-foot').textContent = 'v' + VERSION + ' · TEAM BYPASS';
+document.getElementById('ver-foot').textContent = 'Team bypass v' + VERSION;
 let eggTaps = 0, eggTimer = null;
 ['ver-top', 'ver-foot'].forEach(id => document.getElementById(id).addEventListener('click', () => {
   eggTaps++; clearTimeout(eggTimer); eggTimer = setTimeout(() => { eggTaps = 0; }, 1500);
