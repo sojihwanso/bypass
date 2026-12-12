@@ -240,6 +240,7 @@
   .today-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
 
   .course-strip { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin: 0 0 10px; font-size: var(--fs-small); color: var(--text-muted); }
+  [hidden] { display: none !important; } /* 모양 규칙(display:flex 등)이 숨김을 덮지 않게 */
   .course-strip[hidden], .session-pill[hidden], .btn[hidden] { display: none; }
   .course-strip .ticket-link { min-height: 44px; }
 
@@ -626,7 +627,15 @@
   .result-title { margin: 10px 0 4px; font-size: var(--fs-title); }
   .result-sub { margin: 0 0 18px; font-size: var(--fs-small); }
   .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
-  @media (max-width: 560px) { .result-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .result-grid { gap: 6px; } .result-box { padding: 10px 8px; } .result-num { font-size: var(--fs-strong); } }
+  .result-wrongs { text-align: left; background: var(--pastel-rose-soft); border: 1px solid var(--pastel-rose-border); border-radius: 14px; padding: 12px 14px; margin-bottom: 4px; }
+  .result-wrongs-head { font-size: var(--fs-label); font-weight: 800; color: var(--pastel-rose-dark); margin-bottom: 4px; }
+  .result-wrongs ul { list-style: none; margin: 0; padding: 0; }
+  .result-wrongs li { display: grid; gap: 1px; padding: 8px 0; border-top: 1px dashed var(--pastel-rose-border); }
+  .result-wrongs li:first-child { border-top: 0; padding-top: 2px; }
+  .result-wrongs-jp { font-size: var(--fs-strong); font-weight: 800; line-height: 1.35; word-break: normal; line-break: strict; }
+  .result-wrongs-mean { font-size: var(--fs-small); font-weight: 700; color: var(--text-muted); }
+  .result-wrongs-more { font-size: var(--fs-label); font-weight: 700; color: var(--pastel-rose-dark); margin-top: 4px; }
   .result-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; align-content: start; }
   .result-label { font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); }
   .result-num { font-size: var(--fs-title); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -968,7 +977,18 @@
   .book-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
   .book-nav[hidden] { display: none; }
   .book-pg { font-family: var(--font-mono, monospace); font-size: var(--fs-small); color: var(--text-muted); min-width: 48px; text-align: center; }
-  @media (min-width: 761px) { .book-open-btn { display: flex; } }
+  .book-open-btn { display: flex; }
+  @media (max-width: 760px) {
+    .book-overlay { padding: 0; align-items: stretch; }
+    .book-wrap { width: 100%; max-height: none; height: 100%; border-radius: 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+    .book { grid-template-columns: 1fr; gap: 8px; padding: 8px; flex: 1 0 auto; }
+    .book-page { min-height: 0; padding: 12px 12px 14px; }
+    .book-page.is-left, .book-page.is-right { border-radius: 8px; box-shadow: inset 0 -10px 14px -12px var(--book-fold); }
+    .book-grid { height: auto; }
+    .book-ink, .book-empty { width: 76px; height: 76px; }
+    .book-ink-n { font-size: 20px; }
+    .book-leaf { display: none; }
+  }
 .listen-fallback{display:inline-flex;margin:10px auto 0;min-height:44px;align-items:center}
 .trip-favs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
 @media (max-width: 480px) { .trip-favs { grid-template-columns: 1fr; } }
@@ -1011,7 +1031,8 @@
 .course-row:not(.done):not(.is-today) .course-row-main:hover .course-hint,
 .course-row:not(.done):not(.is-today) .course-row-main:focus-visible .course-hint { opacity: 1; }
 @media (hover: none) { .course-row:not(.done):not(.is-today) .course-hint { opacity: 0.55; } }
-.chip.chip-sos:not(.active) { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent-dark); }
+.chip.chip-sos:not(.active) { border-color: var(--pastel-rose-dark); color: var(--pastel-rose-dark); } /* 긴급은 언어 색과 상관없이 빨간 계열 */
+.chip.chip-sos.active { background: var(--pastel-rose-dark); border-color: var(--pastel-rose-dark); color: #fff; }
 .quiz-body { justify-content: flex-start; } /* 가운데 정렬은 아래 auto 여백으로: 내용이 길 때 위가 잘려 스크롤로도 못 보던 문제 방지 */
 .quiz-body > :first-child { margin-top: auto; }
 .quiz-body > :last-child { margin-bottom: auto; }
@@ -1339,7 +1360,6 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
           <div class="flex-center"><h2 style="margin:0;font-size:var(--fs-strong);line-height:1.35;" id="course-heading">전체 노선 (7일, 하루 30문장)</h2>
             <div class="course-toggle" role="group" aria-label="코스 기간 바꾸기"><button class="course-opt active" id="mode-7" onclick="setCourseMode(7)">7일</button><button class="course-opt" id="mode-14" onclick="setCourseMode(14)">14일</button></div></div>
           <div class="flex-center">
-            <button class="btn btn-outline btn-sm" onclick="switchView('notes')"><span>오답노트 (<span id="home-notes-badge">0</span>)</span></button>
             <button class="btn btn-blue btn-sm" onclick="startRandomSprint()">랜덤 10문장 퀴즈</button>
           </div>
         </div>
@@ -2323,7 +2343,7 @@ function renderHome() {
     const n = st.nextLesson;
     stub.hidden = false;
     flapText($('today-badge'), n.day); $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = n.phrases.length;
-    $('today-gate-label').textContent = '다음 게이트';
+    $('today-gate-label').textContent = ''; // 제목(오늘 입국 완료)과 어긋나지 않게, 다음 DAY는 꼬리표와 설명에서 알림
     $('today-title').textContent = '오늘 입국 완료';
     $('today-sub').textContent = `내일은 DAY ${n.day}(${n.title}). 남는 시간엔 틀린 문장을 다시 보거나 내일 분량을 미리 훑어 보세요.`;
     const nN = getWrongCounts().totalCount;
@@ -2341,7 +2361,7 @@ function renderHome() {
   renderMiniPhrase();
   const last = lessons.filter(l => isLessonDone(l.key)).sort((a, b) => String(langData().completed[a.key]).localeCompare(String(langData().completed[b.key])) || a.day - b.day).pop();
   const ink = $('ticket-lastink');
-  ink.hidden = !last;
+  ink.hidden = !last || langData().completed[last.key] !== todayStr(); // 오늘 찍은 도장만 절취선에 (다른 날은 도장 칸에만)
   if (last) ink.textContent = `DAY ${last.day}`;
   $('lesson-grid').innerHTML = lessons.map(l => {
     const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
@@ -2896,7 +2916,7 @@ function renderQuizScreen() {
     const specs = LANGUAGE_PACKS[state.lang].specs, bonusTip = specs[Math.floor(Math.random() * specs.length)];
     const total = quiz.initialTotal, wrongN = quiz.wrongItems.length, usableTotal = langData().usable.length;
     const lesson = quiz.lessonKey ? getLessons().find(l => l.key === quiz.lessonKey) : null;
-    const heading = quiz.mode === 'lesson' && lesson ? `DAY ${lesson.day} 완료` : quiz.mode === 'random' ? '랜덤 퀴즈 완료' : quiz.mode === 'review' ? '오답 복습 완료' : `${quiz.title.replace(' 스피드 퀴즈', '')} 퀴즈 완료`;
+    const heading = quiz.mode === 'lesson' && lesson ? `DAY ${lesson.day} 입국 완료` : quiz.mode === 'random' ? '랜덤 퀴즈 완료' : quiz.mode === 'review' ? '오답 복습 완료' : `${quiz.title.replace(' 스피드 퀴즈', '')} 퀴즈 완료`;
     const sub = quiz.mode === 'lesson' ? `오늘 ${total}문장을 모두 퀴즈로 확인했어요` : quiz.title;
     const usableLine = quiz.mode === 'char'
       ? `<div class="result-num">문자</div><div class="result-cap">문자 퀴즈는 문장 수에 들어가지 않아요</div>`
@@ -2905,14 +2925,17 @@ function renderQuizScreen() {
       ? `<div class="result-box result-rose" id="result-wrong"><div class="result-label">틀린 ${quiz.mode === 'char' ? '문자' : '문장'}</div><div class="result-num">${wrongN}</div><div class="result-cap">오답노트에 모였어요</div></div>`
       : `<div class="result-box result-sage" id="result-wrong"><div class="result-label">틀린 문장</div><div class="result-num">0</div><div class="result-cap">모두 한 번에 맞힘</div></div>`;
     const earned = quiz.mode === 'lesson' && lesson && state.stampJustEarned === quiz.lessonKey;
-    const stampHtml = earned ? `<div class="result-stamp" aria-label="DAY ${lesson.day} 입국 도장을 받았어요"><span class="result-stamp-ink${document.documentElement.classList.contains('has-stamp-img') ? '' : ' no-img'}" aria-hidden="true">${lesson.day}</span><span class="result-stamp-cap">DAY ${lesson.day} 입국 도장 획득</span></div>` : '';
-    body.innerHTML = `<div class="card result-card">${stampHtml}<span class="badge ${wrongN ? 'badge-blue' : 'badge-green'}">${quiz.mode === 'lesson' ? '학습 완료' : '퀴즈 완료'}</span><h2 class="result-title">${heading}</h2><p class="muted result-sub">${sub}</p>
+    const stampHtml = earned ? `<div class="result-stamp" aria-label="DAY ${lesson.day} 입국 도장을 받았어요"><span class="result-stamp-ink${document.documentElement.classList.contains('has-stamp-img') ? '' : ' no-img'}" aria-hidden="true">${lesson.day}</span></div>` : '';
+    const wrongPhrases = quiz.wrongItems.filter(w => w.kind === 'phrase').map(w => w.phrase);
+    const wrongList = wrongPhrases.length ? `<div class="result-wrongs"><div class="result-wrongs-head">다시 볼 문장</div><ul>${wrongPhrases.slice(0, 3).map(p => `<li><span class="result-wrongs-jp" lang="${state.lang}">${escHtml(p.jp)}</span><span class="result-wrongs-mean">${escHtml(p.mean)}</span></li>`).join('')}</ul>${wrongPhrases.length > 3 ? `<div class="result-wrongs-more">외 ${wrongPhrases.length - 3}문장은 오답노트에 있어요</div>` : ''}</div>` : '';
+    const tipHtml = wrongN ? '' : `<div class="result-tip"><span class="badge badge-amber">${LANGUAGE_PACKS[state.lang].country} 현지 정보</span><div class="result-tip-title">${bonusTip.title}</div><div class="result-tip-body">${bonusTip.dailyTip}</div></div>`;
+    body.innerHTML = `<div class="card result-card">${stampHtml}<h2 class="result-title">${heading}</h2><p class="muted result-sub">${sub}</p>
       <div class="result-grid">
         <div class="result-box"><div class="result-label">첫 시도 정답</div><div class="result-num" id="result-first">${quiz.firstTryCorrect}/${total}</div><div class="result-cap">다시 맞힌 건 세지 않아요</div></div>
         <div class="result-box result-sky" id="result-usable"><div class="result-label">쓸 수 있는 문장</div>${usableLine}</div>
         ${wrongBox}
       </div>
-      <div class="result-tip"><span class="badge badge-amber">${LANGUAGE_PACKS[state.lang].country} 현지 정보</span><div class="result-tip-title">${bonusTip.title}</div><div class="result-tip-body">${bonusTip.dailyTip}</div></div></div>`;
+      ${wrongList}${tipHtml}</div>`;
     footerInner.innerHTML = wrongN
       ? `<button class="btn btn-outline" onclick="closeQuizScreen()">코스로 돌아가기</button><button class="btn btn-primary" id="result-primary" onclick="reviewWrongFromResult()">틀린 ${wrongN}${quiz.mode === 'char' ? '자' : '문장'} 바로 복습</button>`
       : `<div class="muted" style="font-size:var(--fs-small);">내일도 하루 20분 루틴을 이어가 보세요.</div><button class="btn btn-primary" id="result-primary" onclick="closeQuizScreen()">코스로 돌아가기</button>`;
@@ -3353,8 +3376,15 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '3.1.1';
+const VERSION = '3.2.0';
 const PATCH_NOTES = [
+  { v: '3.2.0', d: '2026-12-13', i: [
+    '휴대폰에서도 입국 도장첩을 볼 수 있어요. 탑승권의 [도장첩 펼치기]를 누르면 전체 화면으로 열려요',
+    '결과 화면 정리: 제목을 "DAY 1 입국 완료" 한 줄로 줄이고, 숫자 세 칸을 휴대폰에서도 한 줄로, 틀린 문장은 3개까지 원문과 뜻을 바로 보여 줘요',
+    '태국어 말끝(남성 ครับ / 여성 ค่ะ) 고르기가 일본어·중국어·베트남어 치트시트에도 보이던 문제를 고쳤어요',
+    '치트시트 긴급 칩을 언어와 상관없이 빨간색으로 맞췄어요',
+    '홈의 겹치는 표시 정리: 노선 옆 [오답노트] 버튼을 빼고(위 탭과 탑승권에 있어요), 절취선 도장은 그날 찍은 날에만 보여요. 오늘 분량을 끝낸 뒤 "다음 게이트"와 "오늘 입국 완료"가 어긋나던 문구도 고쳤어요'
+  ] },
   { v: '3.1.1', d: '2026-12-13', i: [
     '중국어 현지 정보의 세금 환급 항목 이름이 숫자로 잘못 들어가 있던 것을 바로잡았어요(화면 변화 없음)'
   ] },
