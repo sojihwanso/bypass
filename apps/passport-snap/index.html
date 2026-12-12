@@ -977,6 +977,12 @@
   .book-pg { font-family: var(--font-mono, monospace); font-size: var(--fs-small); color: var(--text-muted); min-width: 48px; text-align: center; }
   @media (min-width: 761px) { .book-open-btn { display: flex; } }
 .listen-fallback{display:inline-flex;margin:10px auto 0;min-height:44px;align-items:center}
+.trip-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; width: 100%; }
+.trip-fav { display: flex; flex-direction: column; gap: 3px; min-height: 64px; padding: 12px 14px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.trip-fav:hover { border-color: var(--text-muted); background: var(--surface-2); }
+.trip-fav-jp { font-size: var(--fs-strong); font-weight: 800; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.trip-fav-mean { font-size: var(--fs-small); color: var(--text-muted); word-break: keep-all; }
+.trip-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -1836,10 +1842,26 @@ function renderDepart() {
     el.innerHTML = `<span class="depart-dday">출발까지 <strong>D-${info.days}</strong></span>${edit('출발일 바꾸기')}`;
   } else if (info.kind === 'today' || info.kind === 'traveling') {
     const txt = info.kind === 'today' ? '오늘 출발해요' : `여행 중 · ${info.days}일째`;
-    el.innerHTML = `<span class="depart-dday is-trip">${txt}</span><button class="btn btn-blue btn-sm" type="button" onclick="switchView('phrases')">치트시트 열기</button>${edit('출발일 바꾸기')}`;
+    el.innerHTML = `<span class="depart-dday is-trip">${txt}</span>${edit('출발일 바꾸기')}`;
   } else {
     el.innerHTML = edit('<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>출발일 정하기');
   }
+}
+// 출발일부터는 탑승권 몸통을 현지용 바로가기판으로 바꾼다: ★ 문장 크게, 찾기, 긴급
+function tripActive() { const k = departInfo(langData().departDate).kind; return k === 'today' || k === 'traveling'; }
+function openPhraseSearch() { switchView('phrases'); setTimeout(() => { const el = document.getElementById('phrase-search'); if (el) el.focus(); }, 60); }
+function openEmergencyPhrases() { const c = LANGUAGE_PACKS[state.lang].categories.find(x => /긴급/.test(x.name)); switchView('phrases'); if (c) setPhraseCat(c.id); }
+function renderTripLauncher() {
+  if (!tripActive()) return;
+  const pack = LANGUAGE_PACKS[state.lang];
+  const favs = langData().favorites.map(id => pack.phrases.find(p => p.id === id)).filter(Boolean);
+  const picks = favs.length ? favs.slice(0, 4) : pack.categories.map(c => pack.phrases.find(p => p.cat === c.id)).filter(Boolean).slice(0, 4);
+  document.getElementById('today-gate-label').textContent = '현지 모드';
+  document.getElementById('today-title').textContent = '현지에서 바로 꺼내 쓰기';
+  document.getElementById('today-sub').textContent = favs.length
+    ? '문장을 누르면 점원에게 보여줄 큰 화면이 열려요.'
+    : '자주 쓰는 문장이에요. 치트시트에서 ★를 누르면 내 문장으로 바뀌어요.';
+  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})"><span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline" onclick="openEmergencyPhrases()">긴급·병원</button></div>`;
 }
 function stampCell(l, i, st) {
   const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
@@ -1982,6 +2004,7 @@ function renderHome() {
     const hasNotes = getWrongCounts().totalCount > 0;
     $('today-actions').innerHTML = `${hasNotes ? `<button class="btn btn-outline" onclick="startWrongNotebookQuiz()">틀린 문장 ${getWrongCounts().totalCount}개 복습</button>` : ''}<button class="btn btn-outline" onclick="switchView('phrases')">치트시트 열기</button>`;
   }
+  renderTripLauncher();
   renderDepart();
   renderMiniPhrase();
   $('guide-text').textContent = guideLine(st);
@@ -2850,8 +2873,12 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.3.2';
+const VERSION = '2.4.0';
 const PATCH_NOTES = [
+  { v: '2.4.0', d: '2026-12-12', i: [
+    '출발일부터 탑승권이 "현지 모드"로 바뀜: ★ 고정 문장 4개를 큰 버튼으로 보여 주고 누르면 바로 크게 보기, "문장 찾기"·"긴급·병원" 바로가기 추가',
+    '★ 문장이 없으면 분류별 자주 쓰는 문장을 대신 보여 주고, 겹쳐 있던 "치트시트 열기" 버튼은 정리',
+  ] },
   { v: '2.3.2', d: '2026-12-12', i: [
     '언어 강조색(일본어 주황빨강 등)은 탑승권·도장·노선에만 쓰고, 선택된 탭·칩·보기는 짙은 글자색으로 바꿔 오답 빨강과 헷갈리지 않게 함',
     '결과 화면의 "쓸 수 있는 문장 +n" 상자를 초록으로 바꾸고, 퀴즈 위 "남은 n문제" 표시를 팁 색에서 회색으로 바꿈',
