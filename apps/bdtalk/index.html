@@ -368,6 +368,7 @@
   @media (max-width: 560px) {
     .course-row-main { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 2px; }
     .course-row-sub { display: none; }
+    .course-row.is-today .course-row-sub { display: block; }
     .course-row-main .course-status { grid-column: 2; grid-row: 2; justify-self: start; }
     .course-hint { grid-column: 3; grid-row: 1 / span 2; }
   }
@@ -549,7 +550,7 @@
   button.phrase-jp:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
   button.phrase-jp:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   .phrase-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
-  .phrase-zoom { display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: 0.05em; color: var(--text-muted); }
+  .phrase-zoom { display: inline-block; width: 17px; height: 17px; margin-left: 7px; vertical-align: -0.1em; color: var(--text); stroke-width: 2.2; }
   @media (max-width: 640px) { .phrase-item:not(.compact) { flex-direction: column; align-items: stretch; } .phrase-item:not(.compact) .phrase-actions { justify-content: flex-end; } }
   /* 치트시트 현지 모드: 검색·칩 고정, ★ 고정, 촘촘히 보기 */
   .phrase-bar { position: sticky; top: var(--topbar-h, 64px); z-index: 30; background: var(--bg); margin: 0 -4px; padding: 8px 4px 2px; }
@@ -875,7 +876,7 @@
 
   /* 카드 공통 재료: 종이 위 얇은 잉크 선 */
   .card, .phrase-item, .rail-card, .stats-mini-card { border-color: var(--border); box-shadow: 0 1px 0 var(--border); }
-  .char-detail-bar { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: var(--surface); box-shadow: 0 8px 24px -18px rgba(45, 52, 54, 0.35); }
+  .char-detail-bar { border-color: var(--border-strong); background: var(--surface); box-shadow: 0 8px 24px -18px rgba(45, 52, 54, 0.35); }
   .sub-tab.active { background: var(--surface); color: var(--text); border-color: var(--text); box-shadow: inset 0 -3px 0 var(--text); }
   .help-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
   .kana-cell.selected { border-color: var(--text); background: var(--surface-2); box-shadow: 0 0 0 1px var(--text); }
@@ -1022,6 +1023,10 @@
   #view-phrases > .flex-between { flex-wrap: wrap; align-items: flex-start; }
   #phrase-tools:not(.open) { display: none; }
   #phrase-tools.open { flex-basis: 100%; }
+  /* 현지에서 바로 찾게: 보기 설정을 제목 줄 오른쪽에 두고, 크게 보기를 한 번 써 본 뒤로는 안내 문장을 접는다 */
+  #view-phrases > .flex-between { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; margin-bottom: 10px !important; }
+  #view-phrases > .flex-between > .phrase-tools { grid-column: 1 / -1; }
+  #view-phrases.seen-show .view-sub { display: none; }
 }
 .brand-mark .brand-ico { width: 19px; height: 19px; display: block; }
 .quiz-timer { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 36px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 800; }
@@ -1270,6 +1275,16 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .polite-ask p { margin: 0; }
   .polite-ask[hidden] { display: none; }
   .polite-ask-btns { display: flex; gap: 8px; }
+
+/* v3.4 재평가 반영 */
+.notes-clear { margin-left: 14px; min-height: 44px; color: var(--text-muted); }
+@media (max-width: 640px) {
+  .char-detail-bar { padding: 10px 12px; gap: 10px; flex-wrap: nowrap; align-items: center; }
+  .char-detail-bar .cd-main { gap: 10px !important; }
+  .char-detail-bar #cd-char { font-size: var(--fs-glyph) !important; min-width: 40px !important; }
+  .char-detail-bar > .flex-center:last-child { flex-direction: column; align-items: stretch; gap: 6px; flex-shrink: 0; }
+  .char-detail-bar > .flex-center:last-child .btn { min-height: 40px; padding: 6px 10px; justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -1283,8 +1298,8 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
         <span>보딩톡</span>
       </button>
       <nav class="nav-inline" aria-label="주요 기능 메뉴">
-        <button class="nav-tab active" data-view="home" onclick="switchView('home')">학습 코스</button>
-        <button class="nav-tab" data-view="chars" onclick="switchView('chars')">문자 익히기</button>
+        <button class="nav-tab active" data-view="home" onclick="switchView('home')">학습</button>
+        <button class="nav-tab" data-view="chars" onclick="switchView('chars')">문자</button>
         <button class="nav-tab" data-view="phrases" onclick="switchView('phrases')">치트시트</button>
         <button class="nav-tab" data-view="notes" onclick="switchView('notes')">오답노트 <span class="badge badge-rose" id="nav-notes-count" style="padding:1px 6px;font-size:var(--fs-micro);margin-left:2px;">0</span></button>
         <button class="nav-tab" data-view="specs" onclick="switchView('specs')">현지 정보</button>
@@ -1320,7 +1335,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
         <section class="ticket" id="today" aria-labelledby="today-title">
           <div class="ticket-top">
             <div class="ticket-main">
-              <div class="ticket-brand"><span>BOARDING PASS</span><span class="ticket-brand-name">보딩톡</span></div>
+              <div class="ticket-brand"><span>BOARDING PASS</span></div>
               <div class="ticket-route" id="ticket-route">
                 <div class="route-end"><span class="route-code" id="route-from">ICN</span><span class="route-city" id="route-from-city">SEOUL</span></div>
                 <div class="route-line" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
@@ -1352,7 +1367,6 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
               <div class="phrase-big-mean" id="mini-phrase-mean"></div>
               <div class="flex-center mt-12">
                 <button class="btn btn-outline btn-sm" onclick="speakMiniPhrase(1.0)"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>듣기</button>
-                <button class="btn btn-outline btn-sm" onclick="speakMiniPhrase(0.65)">천천히</button>
               </div>
             </div>
             <div class="ticket-stamps">
@@ -1393,7 +1407,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
             <span class="rail-label">학습 기록</span>
             <span class="badge badge-gray u5" id="store-badge">저장 안 됨</span>
           </div>
-          <p class="stats-empty" id="stats-empty">첫 DAY를 마치면 쓸 수 있는 문장과 오답이 여기 쌓여요. 수록 문장은 <strong id="stats-empty-total">210</strong>문장이에요.</p>
+          <p class="stats-empty" id="stats-empty">첫 DAY를 마치면 퀴즈에서 처음에 맞힌 '쓸 수 있는 문장'과 오답이 여기 쌓여요. 수록 문장은 <strong id="stats-empty-total">210</strong>문장이에요.</p>
           <div class="stats-grid-2">
             <div class="stat-tile">
               <div class="stat-tile-label">쓸 수 있는 문장</div>
@@ -1430,7 +1444,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
       <button class="sub-tab" data-ctab="kanji" onclick="switchCharTab('kanji')">여행 필수 한자 (24자)</button>
     </div>
     <div class="char-detail-bar" id="char-detail-bar">
-      <div class="flex-center" style="gap:14px;flex:1;min-width:240px;">
+      <div class="flex-center cd-main" style="gap:14px;flex:1;min-width:0;">
         <div id="cd-char" style="font-size:var(--fs-glyph-lg);font-weight:800;min-width:54px;text-align:center;">あ</div>
         <div style="flex:1;">
           <div class="u17">
@@ -1490,7 +1504,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
       </div>
       <div class="flex-center">
         <button class="btn btn-primary btn-sm" id="btn-start-wrong-quiz" onclick="startWrongNotebookQuiz()">오답노트 복습 퀴즈</button>
-        <button class="btn btn-outline btn-sm" id="btn-clear-wrong-notes" onclick="clearWrongNotebook()">전체 비우기</button>
+        <button type="button" class="ticket-link notes-clear" id="btn-clear-wrong-notes" onclick="clearWrongNotebook()">전체 비우기</button>
       </div>
     </div>
     <div class="sub-tabs" id="notes-filter-tabs">
@@ -2027,7 +2041,7 @@ function renderLangDropdown() {
     const badgeHtml = isActive
       ? '<span class="badge badge-green">학습중</span>'
       : (isAvailable
-          ? '<span class="badge badge-blue">선택 가능</span>'
+          ? ''
           : '<span class="badge badge-gray">준비중</span>');
     return `<button class="lang-item ${isActive ? 'active' : ''}" onclick="selectLanguage('${p.code}')">
       <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:var(--fs-title);">${p.flag}</span><div><div style="font-weight:700;font-size:var(--fs-small);">${p.name}</div><div style="font-size:var(--fs-micro);color:var(--text-muted);">${p.tagline}</div></div></div>
@@ -2367,6 +2381,7 @@ function renderHome() {
     $('today-actions').innerHTML = `${hasNotes ? `<button class="btn btn-primary" onclick="startWrongNotebookQuiz()">틀린 문장 ${getWrongCounts().totalCount}개 복습</button>` : ''}<button class="btn ${hasNotes ? 'btn-outline' : 'btn-primary'}" onclick="switchView('phrases')">치트시트 열기</button>`;
   }
   renderTripLauncher();
+  if (st.kind === 'doneToday' && !tripActive()) document.getElementById('stub-k1').textContent = '내일'; // 꼬리표가 "오늘 입국 완료"와 어긋나지 않게 다음 DAY는 '내일'로
   renderDepart();
   renderMiniPhrase();
   const last = lessons.filter(l => isLessonDone(l.key)).sort((a, b) => String(langData().completed[a.key]).localeCompare(String(langData().completed[b.key])) || a.day - b.day).pop();
@@ -2429,6 +2444,7 @@ function renderCharContent() {
   const pack = LANGUAGE_PACKS[state.lang];
   const wrap = document.getElementById('char-content');
   const curTab = charTabsOf().find(t => t.key === state.charTab);
+  document.getElementById('char-detail-bar').hidden = state.charTab === 'kanji'; // 한자·표지 카드는 팁을 카드에 담고 있어 막대가 첫 카드를 되풀이하지 않게
   if (curTab && curTab.layout === 'cards' && curTab.key !== 'kanji') {
     // 태국어 자음·베트남어 성조: 가나처럼 격자로 늘어놓아 나란히 비교하고, 팁은 위 상세 막대에서 본다
     const list = pack[state.charTab];
@@ -2480,6 +2496,7 @@ function syncShowCardFav() {
   b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? '고정 해제' : '이 문장 고정');
 }
 function phraseDensity() { return store.phraseDensity === 'compact' || store.phraseDensity === 'detail' ? store.phraseDensity : (innerWidth <= 640 ? 'compact' : 'detail'); }
+matchMedia('(max-width: 640px)').addEventListener('change', () => { if (!store.phraseDensity && document.getElementById('phrase-list')) renderPhraseList(); });
 function setPhraseDensity(d) { store.phraseDensity = d; saveStore(); renderPhraseList(); }
 function renderPhraseCatChips() {
   const pack = LANGUAGE_PACKS[state.lang], q = phraseQuery();
@@ -2514,6 +2531,7 @@ function renderPhraseList() {
   const pack = LANGUAGE_PACKS[state.lang], totalCount = pack.phrases.length, q = phraseQuery();
   const inCat = p => state.phraseCat === 'all' || (state.phraseCat === 'fav' ? isFavorite(p.id) : p.cat === state.phraseCat);
   const filtered = pack.phrases.filter(p => inCat(p) && matchesQuery(p, q));
+  document.getElementById('view-phrases').classList.toggle('seen-show', !!store.showcardSeen);
   const density = phraseDensity();
   document.querySelectorAll('#density-toggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.density === density)));
   document.getElementById('phrase-count-badge').textContent = `${filtered.length} / ${totalCount}문장`;
@@ -2522,7 +2540,7 @@ function renderPhraseList() {
   const ko = p => state.showKoPron ? `<div class="phrase-ko">${p.ko}</div>` : '';
   if (!filtered.length) {
     const emptyFav = state.phraseCat === 'fav' && !langData().favorites.length;
-    const scenes = pack.categories.slice(0, 4).map(c => `<button class="chip" onclick="document.getElementById('phrase-search').value=''; setPhraseCat(${c.id})">${c.name}</button>`).join('');
+    const scenes = [...pack.categories.filter(c => /긴급/.test(c.name)), ...pack.categories.filter(c => !/긴급/.test(c.name)).slice(0, 3)].map(c => `<button class="chip" onclick="document.getElementById('phrase-search').value=''; setPhraseCat(${c.id})">${c.name}</button>`).join('');
     document.getElementById('phrase-list').innerHTML = emptyFav
       ? `<div class="card phrase-empty" id="phrase-empty"><p class="phrase-empty-title">고정한 문장이 없어요</p><p>현지에서 자주 쓸 문장 옆의 ★를 누르면 여기에 모여요.</p><button class="search-clear" type="button" onclick="setPhraseCat('all')">전체 문장 보기</button></div>`
       : `<div class="card phrase-empty" id="phrase-empty"><p class="phrase-empty-title">‘${escHtml(q)}’에 맞는 문장이 없어요</p><p>장면으로 찾아보세요.</p><div class="row">${scenes}</div><button class="search-clear" type="button" onclick="clearPhraseSearch()">검색어 지우기</button></div>`;
@@ -2542,10 +2560,10 @@ function renderPhraseList() {
   document.getElementById('phrase-list').innerHTML = sosStrip + favTicket + filtered.map(p => {
     const cat = pack.categories[p.cat];
     if (density === 'compact') {
-      return `<div class="phrase-item compact"><button class="phrase-main" type="button" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.mean)}"><div class="phrase-jp">${p.jp}${ICO_ZOOM}</div>${ko(p)}<div class="phrase-mean">${p.mean}</div></button><div class="phrase-actions">${favBtn(p)}<button class="btn-icon" type="button" onclick="speakPhraseById(${p.id}, 1.0)" aria-label="듣기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div></div>`;
+      return `<div class="phrase-item compact"><button class="phrase-main" type="button" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.jp)}, ${escHtml(p.mean)}"><div class="phrase-jp">${p.jp}${ICO_ZOOM}</div>${ko(p)}<div class="phrase-mean">${p.mean}</div></button><div class="phrase-actions">${favBtn(p)}<button class="btn-icon" type="button" onclick="speakPhraseById(${p.id}, 1.0)" aria-label="듣기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div></div>`;
     }
     const catTag = showCat ? `<div class="u12"><span class="badge badge-blue">${cat.name}</span></div>` : '';
-    return `<div class="phrase-item"><div class="u11">${catTag}<button type="button" class="phrase-jp" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.mean)}">${p.jp}${ICO_ZOOM}</button>${reading(p)}${ko(p)}<div class="phrase-mean">${p.mean}</div><div class="phrase-tip">${p.tip}</div></div><div class="phrase-actions">${favBtn(p)}<button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">${ICO_SPEAK}듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
+    return `<div class="phrase-item"><div class="u11">${catTag}<button type="button" class="phrase-jp" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.jp)}, ${escHtml(p.mean)}">${p.jp}${ICO_ZOOM}</button>${reading(p)}${ko(p)}<div class="phrase-mean">${p.mean}</div><div class="phrase-tip">${p.tip}</div></div><div class="phrase-actions">${favBtn(p)}<button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">${ICO_SPEAK}듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
   }).join('');
 }
 // Kana-only phrases would repeat themselves on the reading line; show it only when it adds something.
@@ -2557,6 +2575,7 @@ function speakPhraseById(id, rate) { const p = LANGUAGE_PACKS[state.lang].phrase
 function openShowCard(id) {
   const pack = LANGUAGE_PACKS[state.lang], p = pack.phrases.find(x => x.id === id);
   if (!p) return; currentShowPhrase = p;
+  if (!store.showcardSeen) { store.showcardSeen = true; saveStore(); document.getElementById('view-phrases').classList.add('seen-show'); }
   document.getElementById('sc-cat').textContent = pack.categories[p.cat].name;
   document.getElementById('sc-jp').innerHTML = segmentedHTML(p.jp, state.lang); const scKana = document.getElementById('sc-kana'); scKana.textContent = readingOf(p); scKana.hidden = !scKana.textContent;
   document.getElementById('sc-ko').textContent = p.ko; document.getElementById('sc-mean').textContent = p.mean;
@@ -2918,7 +2937,7 @@ function renderQuizScreen() {
     const n = chunkCount(quiz), done = quiz.chunk, seen = done * CHUNK_SIZE;
     setLessonProgress(0);
     document.getElementById('quiz-counter').textContent = `${done}/${n}묶음 완료`;
-    body.innerHTML = `<div class="card result-card chunk-break"><ol class="chunk-dots" aria-label="${n}묶음 중 ${done}묶음 통과">${Array.from({ length: n }, (_, i) => `<li class="${i < done ? 'is-done' : ''}">${i + 1}</li>`).join('')}</ol><h2 class="result-title">${done}묶음 통과</h2><p class="muted result-sub">여기서 멈춰도 오늘 공부한 날로 쳐요. 지금까지 ${seen}문장 중 첫 시도 정답 ${quiz.firstTryCorrect}개. 남은 ${n - done}묶음(${quiz.previewPhrases.length - seen}문장, 묶음마다 약 7분)은 지금 이어 해도, 나중에 이어 해도 돼요. DAY 도장은 마지막 묶음까지 마치면 찍혀요.</p></div>`;
+    body.innerHTML = `<div class="card result-card chunk-break"><ol class="chunk-dots" aria-label="${n}묶음 중 ${done}묶음 통과">${Array.from({ length: n }, (_, i) => `<li class="${i < done ? 'is-done' : ''}">${i + 1}</li>`).join('')}</ol><h2 class="result-title">${done}묶음 통과</h2><p class="muted result-sub">여기서 멈춰도 오늘 공부한 날로 쳐요.<br>남은 ${n - done}묶음(약 ${(n - done) * 7}분)은 지금 해도, 나중에 해도 돼요.</p></div>`;
     footerInner.innerHTML = `<button class="btn btn-outline" onclick="stopAfterChunk()">오늘은 여기까지</button><button class="btn btn-primary" id="result-primary" onclick="continueChunk()">${done + 1}묶음 이어서 하기</button>`;
     return;
   }
@@ -2932,7 +2951,7 @@ function renderQuizScreen() {
     const sub = quiz.mode === 'lesson' ? `오늘 ${total}문장을 모두 퀴즈로 확인했어요` : quiz.title;
     const usableLine = quiz.mode === 'char'
       ? `<div class="result-num">문자</div><div class="result-cap">문자 퀴즈는 문장 수에 들어가지 않아요</div>`
-      : `<div class="result-num">+${quiz.addedUsable}</div><div class="result-cap">총 ${usableTotal}문장${quiz.lostUsable ? `, ${quiz.lostUsable}개는 다시 연습해요` : ''}</div>`;
+      : `<div class="result-num">+${quiz.addedUsable}</div><div class="result-cap">지금까지 ${usableTotal}문장${quiz.lostUsable ? `, ${quiz.lostUsable}개는 다시 연습해요` : ''}</div>`;
     const wrongBox = wrongN
       ? `<div class="result-box result-rose" id="result-wrong"><div class="result-label">틀린 ${quiz.mode === 'char' ? '문자' : '문장'}</div><div class="result-num">${wrongN}</div><div class="result-cap">오답노트에 모였어요</div></div>`
       : `<div class="result-box result-sage" id="result-wrong"><div class="result-label">틀린 문장</div><div class="result-num">0</div><div class="result-cap">모두 한 번에 맞힘</div></div>`;
@@ -2943,7 +2962,7 @@ function renderQuizScreen() {
     const tipHtml = wrongN ? '' : `<div class="result-tip"><span class="badge badge-amber">${LANGUAGE_PACKS[state.lang].country} 현지 정보</span><div class="result-tip-title">${bonusTip.title}</div><div class="result-tip-body">${bonusTip.dailyTip}</div></div>`;
     body.innerHTML = `<div class="card result-card">${stampHtml}<h2 class="result-title">${heading}</h2><p class="muted result-sub">${sub}</p>
       <div class="result-grid">
-        <div class="result-box"><div class="result-label">첫 시도 정답</div><div class="result-num" id="result-first">${quiz.firstTryCorrect}/${total}</div><div class="result-cap">다시 맞힌 건 세지 않아요</div></div>
+        <div class="result-box"><div class="result-label">첫 시도 정답</div><div class="result-num" id="result-first">${quiz.firstTryCorrect}/${total}</div><div class="result-cap">처음에 맞힌 것만 세요</div></div>
         <div class="result-box result-sky" id="result-usable"><div class="result-label">쓸 수 있는 문장</div>${usableLine}</div>
         ${wrongBox}
       </div>
@@ -3159,7 +3178,7 @@ function renderWrongNotebookBadges() {
   const allEl = document.getElementById('nf-count-all');
   const pEl = document.getElementById('nf-count-phrase');
   const cEl = document.getElementById('nf-count-char');
-  if (navBadge) navBadge.textContent = totalCount;
+  if (navBadge) { navBadge.textContent = totalCount; navBadge.hidden = totalCount === 0; }
   const tabBadge = document.getElementById('tab-notes-count');
   if (tabBadge) { tabBadge.textContent = totalCount > 99 ? '99+' : totalCount; tabBadge.hidden = totalCount === 0; }
   if (homeBadge) homeBadge.textContent = totalCount;
@@ -3307,12 +3326,9 @@ function renderHelp() {
   const per7 = Math.round(n / 7), per14 = Math.round(n / 14);
   const chars = pack.ui.helpChars.replace(/\{(hiragana|katakana|kanji)\}/g, (m, key) => (pack[key] || []).length);
   const cards = [
-    ['매일 20분 학습 (7일, 14일 코스)', `${pack.name} 여행 회화 ${n}문장을 7일 코스(하루 ${per7}문장) 또는 14일 코스(하루 ${per14}문장)로 나눴어요. 탑승권의 [DAY n 탑승하기]를 누르면 오늘 할 DAY가 시작돼요. 출발일을 정해 두면 그날부터 탑승권이 ★ 문장을 바로 꺼내는 현지 모드로 바뀌어요.`],
-    ['10문장 묶음과 쉬어 가기', `하루 분량은 10문장씩 묶음으로 나뉘어요. 카드 10장을 보고 그 10문장으로 퀴즈를 풀면 틀린 문장이 그 묶음 끝에 한 번 더 나와요.\n묶음 하나를 끝내면 [오늘은 여기까지]를 눌러도 오늘 학습으로 인정되어 탑승권과 오늘 도장 칸에 "1/3"처럼 보여요. 도중에 나가도 진행이 저장되어 [이어서 하기]로 그 자리부터 다시 해요. DAY 도장은 마지막 묶음까지 마치면 찍혀요.`],
-    ['문자 익히기와 스피드 퀴즈', `${chars}. 스피드 퀴즈로 확인할 수 있어요.`],
-    [`${n}문장 치트시트, 오답노트, 현지 정보`, `치트시트에서 문장을 검색하거나 장면 칩으로 골라 누르면 크게 보여서 현지인에게 바로 보여 줄 수 있어요. 자주 쓸 문장은 ★로 고정하세요.\n긴급 장면에는 긴급 번호가 함께 나오고 번호를 누르면 복사, [전화]를 누르면 바로 걸려요. 퀴즈에서 틀린 항목은 오답노트에 모여 복습 퀴즈로 다시 풀 수 있어요.`],
-    ['키보드로 빠르게', '학습 화면에서 1~4로 보기를 골라요. Enter로 정답을 확인하고 다음 문제로 넘어가요. ←·→로는 카드를 넘기고 Esc는 열린 창이나 학습 화면을 닫아요.'],
-    ['기록 저장', '완료한 DAY, 쓸 수 있는 문장, 오답노트, ★ 고정 문장은 이 기기의 브라우저에 언어별로 저장돼요. 다른 기기나 브라우저로는 옮겨지지 않고 브라우저 기록을 지우면 함께 지워져요. 사생활 보호 모드처럼 저장할 수 없으면 학습 기록에 "저장 안 됨"이 보여요.']
+    ['출발 전, 매일 20분', `${pack.name} 여행 회화 ${n}문장을 7일(하루 ${per7}문장)이나 14일(하루 ${per14}문장)로 나눴어요. 탑승권의 [DAY n 탑승하기]를 누르면 카드 10장을 보고 같은 10문장으로 퀴즈를 풀어요. 이 10문장이 한 묶음이에요.\n묶음 하나만 끝내도 오늘 공부한 날로 쳐요. 나가도 저장되어 [이어서 하기]로 그 자리부터 다시 하고, 마지막 묶음까지 마치면 DAY 도장이 찍혀요. 문자 탭에서는 ${chars}.`],
+    ['현지에서', `치트시트에서 검색하거나 장면 칩을 골라 문장을 누르면 상대에게 보여 줄 큰 화면이 열려요. 자주 쓸 문장은 ★로 고정하세요.\n긴급 장면에는 긴급 번호가 함께 나와요. 번호를 누르면 복사, [전화]를 누르면 바로 걸려요. 출발일을 정해 두면 그날부터 탑승권이 ★ 문장을 바로 꺼내는 현지용으로 바뀌어요.`],
+    ['기록과 단축키', `퀴즈에서 처음에 맞힌 문장은 '쓸 수 있는 문장'으로, 틀린 문장은 오답노트로 모여요. 기록은 이 기기 브라우저에 언어별로 저장되고, 다른 기기로는 옮겨지지 않아요.\n학습 화면에서는 1~4로 보기를 고르고 Enter로 넘어가요. ←·→는 카드 넘기기, Esc는 닫기예요.`]
   ];
   const el = document.getElementById('help-cards');
   if (el) el.innerHTML = cards.map(([h, t]) => `<div class="help-card"><h4>${h}</h4>${t.split('\n').map(x => `<p>${x}</p>`).join('')}</div>`).join('');
@@ -3388,8 +3404,16 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '3.3.1';
+const VERSION = '3.4.0';
 const PATCH_NOTES = [
+  { v: '3.4.0', d: '2026-12-13', i: [
+    '휴대폰 치트시트: [보기 설정]을 제목 옆으로 올리고, 크게 보기를 한 번 써 본 뒤로는 안내 문장을 접어 검색창이 더 위에 와요. 크게 보기 표시도 진하게 키웠어요',
+    '오늘 분량을 끝낸 탑승권 꼬리표를 "내일 2 / 7"로 바꿔 제목과 맞추고, 탑승권 안 보딩톡 글자와 오늘의 문장 [천천히] 버튼을 뺐어요',
+    '휴대폰 문자 화면의 위 막대를 낮게 줄이고 테두리를 먹색으로, 한자·표지 단어 탭에서는 카드와 같은 내용이라 막대를 숨겼어요',
+    '도움말을 "출발 전, 매일 20분", "현지에서", "기록과 단축키" 세 묶음으로 줄이고, 학습 기록에 쓸 수 있는 문장이 무엇인지 적었어요',
+    '쉬는 화면 설명을 두 줄로, 결과 화면 설명을 "처음에 맞힌 것만 세요", "지금까지 n문장"으로 바꿨어요',
+    '오답 0개일 때 PC 오답노트 탭 숫자 숨김, 언어 메뉴 "선택 가능" 표시 정리, PC 메뉴 이름을 휴대폰과 같은 학습·문자로, 휴대폰 노선에 오늘 DAY 설명 표시, 검색 결과가 없을 때 긴급 장면도 제안, [전체 비우기]를 주 버튼과 떼어 놓음'
+  ] },
   { v: '3.3.1', d: '2026-12-13', i: [
     '옛 주소(/apps/passport-snap/)에서 새 주소로 넘겨 주던 것을 없앴어요. 이제 /apps/bdtalk/ 으로만 들어와요'
   ] },
