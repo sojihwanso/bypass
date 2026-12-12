@@ -328,7 +328,7 @@
 
   .course-toggle { display: inline-flex; background: var(--surface-2); border: 1.5px solid var(--border); padding: 3px; border-radius: 10px; gap: 3px; }
   .course-opt { padding: 4px 11px; border-radius: 8px; font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-  .course-opt.active { background: var(--surface); color: var(--accent-dark); box-shadow: 0 1px 3px rgba(45, 52, 54, 0.1); }
+  .course-opt.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(45, 52, 54, 0.1); }
 
   /* 전체 노선 (DAY 목록) */
   .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
@@ -837,20 +837,20 @@
   .brand-mark { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; border-radius: 50%; }
   .nav-tab { position: relative; border-radius: 10px; }
   .nav-tab.active { background: transparent; color: var(--text); }
-  .nav-tab.active::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 1px; height: 3px; border-radius: 3px; background: var(--accent); }
+  .nav-tab.active::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 1px; height: 3px; border-radius: 3px; background: var(--text); }
   .nav-tab:hover:not(.active) { background: var(--surface-2); }
-  .tab-btn.active .tab-ico { background: var(--accent-soft); color: var(--accent-dark); }
-  .btn-blue { background: var(--surface); color: var(--accent-dark); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong)); }
-  .btn-blue:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+  .tab-btn.active .tab-ico { background: var(--surface-2); color: var(--text); }
+  .btn-blue { background: var(--surface); color: var(--text); border: 1.5px solid var(--border-strong); }
+  .btn-blue:hover:not(:disabled) { background: var(--surface-2); border-color: var(--text-muted); }
   .badge-blue { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
-  .chip.active { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
-  .kana-cell:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .kanji-card:hover { border-color: var(--accent); }
-  .option-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: var(--accent-soft); }
-  .option-btn.selected { border-color: var(--accent-dark); background: var(--accent-soft); }
-  .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .result-sky { background: var(--surface); border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, var(--border-strong)); }
-  .result-sky .result-label, .result-sky .result-num, .result-sky .result-cap { color: var(--accent-dark); }
+  .chip.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .kana-cell:hover { border-color: var(--text-muted); background: var(--surface-2); }
+  .kanji-card:hover { border-color: var(--text-muted); }
+  .option-btn:hover:not(:disabled) { border-color: var(--text-muted); background: var(--surface-2); }
+  .option-btn.selected { border-color: var(--text); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--text); }
+  .search-input:focus { border-color: var(--text-muted); box-shadow: 0 0 0 3px var(--surface-2); }
+  .result-sky { background: var(--pastel-sage-soft); border: 1px solid var(--pastel-sage-border); }
+  .result-sky .result-label, .result-sky .result-num, .result-sky .result-cap { color: var(--pastel-sage-dark); }
   .egg-stamp { border-color: var(--accent); color: var(--accent-dark); }
   .kanji-card:focus-visible, .toggle-wrap:focus-visible, .kana-cell:focus-visible, .chip:focus-visible, .btn:focus-visible, .btn-icon:focus-visible, .nav-tab:focus-visible,
   .brand:focus-visible, .tab-btn:focus-visible, .ver-btn:focus-visible, .home-logo:focus-visible, .confirm-actions .btn:focus-visible, .phrase-main:focus-visible, .fav-btn:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
@@ -858,11 +858,11 @@
   /* 카드 공통 재료: 종이 위 얇은 잉크 선 */
   .card, .spec-card, .phrase-item, .rail-card, .stats-mini-card { border-color: var(--border); box-shadow: 0 1px 0 var(--border); }
   .char-detail-bar { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: radial-gradient(120% 140% at 0% 0%, var(--accent-soft) 0%, var(--surface) 45%); box-shadow: 0 8px 24px -18px rgba(45, 52, 54, 0.35); }
-  .sub-tab.active { background: var(--surface); color: var(--accent-dark); border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+  .sub-tab.active { background: var(--surface); color: var(--text); border-color: var(--text); box-shadow: inset 0 -3px 0 var(--text); }
   .help-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
-  .kana-cell.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-  .density-toggle button[aria-pressed="true"] { color: var(--accent-dark); }
-  .toggle-wrap.on .toggle-dot { background: var(--accent); }
+  .kana-cell.selected { border-color: var(--text); background: var(--surface-2); box-shadow: 0 0 0 1px var(--text); }
+  .density-toggle button[aria-pressed="true"] { color: var(--text); }
+  .toggle-wrap.on .toggle-dot { background: var(--pastel-sage-dark); }
   .help-box, .showcard-box { border-radius: 22px; }
 
   /* 치트시트: 한 장의 목록처럼 점선으로 나누고, ★ 고정 문장은 맨 위 티켓 */
@@ -1275,7 +1275,7 @@
   <div class="quiz-header">
     <button class="btn-icon" onclick="requestCloseQuiz()" aria-label="학습 나가기" title="나가기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
-    <span class="badge badge-amber" id="quiz-counter">1 / 10</span>
+    <span class="badge badge-gray" id="quiz-counter">1 / 10</span>
   </div>
   <div class="quiz-timer" id="quiz-timer" hidden>
     <span class="quiz-timer-k">20분 루틴</span>
@@ -2850,8 +2850,12 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.3.1';
+const VERSION = '2.3.2';
 const PATCH_NOTES = [
+  { v: '2.3.2', d: '2026-12-12', i: [
+    '언어 강조색(일본어 주황빨강 등)은 탑승권·도장·노선에만 쓰고, 선택된 탭·칩·보기는 짙은 글자색으로 바꿔 오답 빨강과 헷갈리지 않게 함',
+    '결과 화면의 "쓸 수 있는 문장 +n" 상자를 초록으로 바꾸고, 퀴즈 위 "남은 n문제" 표시를 팁 색에서 회색으로 바꿈',
+  ] },
   { v: '2.3.1', d: '2026-12-12', i: [
     '처음 화면의 빨간 점선 코스 선택 칸을 "7일 코스 · 하루 30문장으로 시작해요. 14일로 바꾸기" 한 줄로 조용하게 바꿈',
     'PC "다음 할 일" 칸을 눌러서 바로 그 일을 하도록 버튼으로 바꾸고, 탑승권의 첫 버튼과 같은 일을 권하도록 맞춤',
