@@ -37,6 +37,8 @@ for (const [code, p] of Object.entries(packs)) {
   const specs = p.specs || [];
   check(specs.length === 11, code, `현지 정보 ${specs.length}개`);
   const specIds = new Set(specs.map(s => s.id));
+  for (const s of specs) check(typeof s.id === 'string' && s.id.length > 0, code, `현지 정보 id가 글자가 아님: ${JSON.stringify(s.id)}`);
+  check(specIds.size === specs.length, code, '현지 정보 id 중복');
   for (const s of specs) {
     check(SVGS.has(s.svg), code, `spec ${s.id} 그림 이름 ${s.svg}`);
     for (const id of s.phraseIds || []) check(ids.has(id), code, `spec ${s.id} 없는 문장 ${id}`);
