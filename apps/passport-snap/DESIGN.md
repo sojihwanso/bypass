@@ -41,6 +41,12 @@ colors:
   accent: "#c8463d"        # 언어팩 trip이 덮어씀 (ja 주홍 · zh #b8862b 황토 · 기본 #4a8051)
   accent-soft: "#fbeceb"
   accent-dark: "#8e2c25"
+  board: "#262c2e"           # 현지 정보 안내판 바탕
+  board-line: "#3b4447"
+  board-text: "#f3f1ea"
+  board-muted: "#bcc3c0"
+  sign-yellow: "#f2c443"     # 안내판 핵심 문구
+  picto-bg: "#f6f5f1"        # 픽토그램 판
 typography:
   stamp-fallback:
     fontSize: "40px"
