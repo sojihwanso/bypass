@@ -71,13 +71,18 @@
   ],
   "redirects": [
     {
+      "source": "/apps/passport-snap/",
+      "destination": "/apps/bdtalk/",
+      "permanent": true
+    },
+    {
       "source": "/apps/passport-snap",
       "destination": "/apps/bdtalk/",
       "permanent": true
     },
     {
-      "source": "/apps/passport-snap/:path*",
-      "destination": "/apps/bdtalk/:path*",
+      "source": "/apps/passport-snap/:path+",
+      "destination": "/apps/bdtalk/:path+",
       "permanent": true
     }
   ]
