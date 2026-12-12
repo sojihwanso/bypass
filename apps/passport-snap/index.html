@@ -218,7 +218,7 @@
   .badge-purple { color: var(--pastel-lavender-dark); }
 
   .session-pill {
-    display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+    display: inline-block; padding: 5px 10px; border-radius: 999px;
     background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border);
     font-weight: 700; font-size: var(--fs-label); white-space: nowrap;
   }
@@ -240,7 +240,7 @@
   .today-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
 
   .course-strip { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin: 0 0 10px; font-size: var(--fs-small); color: var(--text-muted); }
-  .course-strip[hidden] { display: none; }
+  .course-strip[hidden], .session-pill[hidden] { display: none; }
   .course-strip .ticket-link { min-height: 44px; }
 
   .ticket {
@@ -1140,9 +1140,8 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .course-status.is-today { background: none; padding: 0; }
 
   /* 홈 현지 정보: 현지 정보 탭과 같은 안내판 한 줄 */
-  .tip-sign { background: var(--board); color: var(--board-text); border-radius: 18px; padding: 12px 14px 10px; }
-  .tip-sign-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .tip-sign-k { font-size: var(--fs-label); font-weight: 700; color: var(--board-muted); font-variant-numeric: tabular-nums; }
+  .tip-sign { background: var(--board); color: var(--board-text); border-radius: 18px; padding: 14px 14px 4px; }
+  .tip-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--board-line); }
   .tip-sign-nav { display: inline-flex; gap: 2px; }
   .tip-nav { width: 36px; height: 36px; display: inline-grid; place-items: center; border-radius: 10px; color: var(--board-text); }
   .tip-nav:hover { background: var(--board-line); }
@@ -1152,7 +1151,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .tip-sign-row .sign-plate img { width: 56px; height: 56px; }
   .tip-sign-row .sign-head { font-size: var(--fs-strong); }
   .tip-sign-row .sign-sub { font-size: var(--fs-label); }
-  .tip-sign-all { width: 100%; min-height: 40px; border-top: 1px solid var(--board-line); color: var(--board-text); font: inherit; font-size: var(--fs-label); font-weight: 700; text-align: left; padding-top: 8px; }
+  .tip-sign-all { min-height: 44px; color: var(--board-text); font: inherit; font-size: var(--fs-label); font-weight: 700; text-align: left; padding-top: 8px; }
   .tip-sign-all:hover, .tip-sign-row:hover .sign-head { text-decoration: underline; text-underline-offset: 3px; }
   .tip-nav:focus-visible, .tip-sign-row:focus-visible, .tip-sign-all:focus-visible { outline: 2px solid var(--sign-yellow); outline-offset: 2px; }
 
@@ -1222,10 +1221,10 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .say-mean { font-size: var(--fs-label); color: var(--board-muted); }
   .say-btn:hover .say-jp { text-decoration: underline; text-underline-offset: 3px; }
   .say-btn:focus-visible { outline: 2px solid var(--sign-yellow); outline-offset: 2px; }
-  .sign-sos .sign-say { margin: 4px 0 0; padding-bottom: 4px; border-top-color: rgba(255, 255, 255, 0.25); }
+  .sign-sos .sign-say { margin: 4px 20px 0; padding-bottom: 4px; border-top-color: rgba(255, 255, 255, 0.25); }
   .sign-sos .sign-say-k, .sign-sos .say-mean { color: rgba(255, 255, 255, 0.82); }
   .sign-sos .say-ico { stroke: #fff; }
-  @media (max-width: 760px) { .sign-say { margin-left: 16px; margin-right: 16px; } .sign-sos .sign-say { margin: 4px 0 0; } }
+  @media (max-width: 760px) { .sign-say { margin-left: 16px; margin-right: 16px; } .sign-sos .sign-say { margin: 4px 16px 0; } }
 </style>
 </head>
 <body>
@@ -1249,7 +1248,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
     <div class="topbar-right">
       <button class="help-btn" onclick="openHelpModal()" title="사이트 기능 도움말 열기">도움말</button>
       <button class="timer-chip" id="timer-chip" type="button" onclick="toggleTimer(true)" hidden aria-label="20분 루틴 타이머 일시정지·재개"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timer-chip-time">20:00</span></button>
-      <div class="session-pill" title="현재 세션 통계">
+      <div class="session-pill" id="session-pill" title="학습 기록" hidden>
         쓸 수 있는 문장 <span id="stat-usable">0</span>개, 도장 <span id="stat-done">0</span>개
       </div>
       <div class="lang-picker">
@@ -1269,9 +1268,9 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
 <main class="container" id="main-content" tabindex="-1">
   <h1 class="sr-only">보딩톡</h1>
   <section id="view-home" class="view active">
+    <p class="course-strip" id="course-strip" hidden><span id="course-strip-text">7일 코스, 하루 30문장으로 시작해요.</span> <button type="button" class="ticket-link" id="course-strip-swap" onclick="chooseCourse(state.courseMode === 7 ? 14 : 7)">14일 · 하루 15문장으로 바꾸기</button></p>
     <div class="pc-home-grid">
       <div>
-        <p class="course-strip" id="course-strip" hidden><span id="course-strip-text">7일 코스, 하루 30문장으로 시작해요.</span> <button type="button" class="ticket-link" id="course-strip-swap" onclick="chooseCourse(state.courseMode === 7 ? 14 : 7)">14일 · 하루 15문장으로 바꾸기</button></p>
         <section class="ticket" id="today" aria-labelledby="today-title">
           <div class="ticket-top">
             <div class="ticket-main">
@@ -1331,16 +1330,15 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
       </div>
 
       <aside class="side-rail">
-        <section class="tip-sign" aria-labelledby="tip-sign-k">
-          <div class="tip-sign-top">
-            <span class="tip-sign-k" id="tip-sign-k">현지 정보 <span id="tip-idx">1</span>/<span id="tip-len">8</span></span>
-            <span class="tip-sign-nav">
+        <section class="tip-sign" aria-label="현지 정보">
+          <button type="button" class="tip-sign-row" id="tip-sign-row"><span class="sign-plate" aria-hidden="true"><img id="tip-picto" src="assets/picto/ja-traffic.webp" alt="" width="56" height="56" decoding="async"></span><span class="sign-text"><span class="sign-head" id="daily-tip-title"></span><span class="sign-sub" id="daily-tip-text"></span></span></button>
+          <div class="tip-foot">
+            <button type="button" class="tip-sign-all" id="tip-sign-all" onclick="switchView('specs')">현지 정보 모두 보기</button>
+              <span class="tip-sign-nav">
               <button class="tip-nav" type="button" onclick="stepDailyTip(-1)" aria-label="이전 현지 정보"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
               <button class="tip-nav" type="button" onclick="stepDailyTip(1)" aria-label="다음 현지 정보"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-            </span>
+              </span>
           </div>
-          <button type="button" class="tip-sign-row" id="tip-sign-row"><span class="sign-plate" aria-hidden="true"><img id="tip-picto" src="assets/picto/ja-traffic.webp" alt="" width="56" height="56" decoding="async"></span><span class="sign-text"><span class="sign-head" id="daily-tip-title"></span><span class="sign-sub" id="daily-tip-text"></span></span></button>
-          <button type="button" class="tip-sign-all" onclick="switchView('specs')">현지 정보 전체 보기</button>
         </section>
 
         <section class="dest-facts" data-facts></section>
@@ -1904,6 +1902,7 @@ function updateStatsUI() {
   const usableCount = langData().usable.length;
   document.getElementById('stat-usable').textContent = usableCount;
   document.getElementById('stat-done').textContent = completedLessonList().length;
+  document.getElementById('session-pill').hidden = !usableCount && !completedLessonList().length;
 
   const totalLessons = getLessons().length || 7;
   const doneList = completedLessonList(), doneCount = doneList.length;
@@ -2015,8 +2014,7 @@ function resetTimer() { clearInterval(state.timerHandle); state.timerRunning = f
 function renderDailyTip() {
   const specs = LANGUAGE_PACKS[state.lang].specs;
   const spec = specs[state.dailyTipIdx];
-  document.getElementById('tip-idx').textContent = state.dailyTipIdx + 1;
-  document.getElementById('tip-len').textContent = specs.length;
+  document.getElementById('tip-sign-all').textContent = `현지 정보 ${specs.length}개 모두 보기`;
   document.getElementById('daily-tip-title').textContent = spec.contacts ? `긴급 ${spec.head || ''}` : (spec.head || spec.title);
   document.getElementById('daily-tip-text').textContent = spec.summary;
   document.getElementById('tip-picto').src = `assets/picto/${pictoOf(spec.svg)}.webp`;
@@ -2297,7 +2295,7 @@ function renderHome() {
     const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
     const action = isToday ? 'startTodayLesson()' : `startLesson('${l.key}')`;
     const hint = resumeOf(l.key) ? '이어서 하기' : done ? '복습' : isToday ? '오늘 탑승' : '미리 하기';
-    const state_ = done ? '<span class="course-status">입국 완료</span>' : isToday ? '<span class="course-status is-today">오늘</span>' : '';
+    const state_ = done ? '<span class="course-status">입국 완료</span>' : '';
     return `<li class="course-row ${done ? 'done' : ''} ${isToday ? 'is-today' : ''}" data-lesson="${l.key}"><span class="route-dot" aria-hidden="true"></span><button class="course-row-main" type="button" onclick="${action}" aria-label="DAY ${l.day} ${escHtml(l.title)} ${hint}"><span class="day-tag">DAY ${l.day}</span><span class="course-row-text"><span class="course-row-title">${escHtml(l.title)}</span><span class="course-row-sub">${escHtml(l.subtitle)}</span></span>${state_}<span class="course-hint">${hint}</span></button></li>`;
   }).join('');
 }
@@ -3293,8 +3291,15 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.15.0';
+const VERSION = '2.15.1';
 const PATCH_NOTES = [
+  { v: '2.15.1', d: '2026-12-13', i: [
+    '홈 현지 정보 안내판의 "현지 정보 1/11" 머리줄을 빼고, 넘김 화살표를 아래 "현지 정보 11개 모두 보기" 줄 오른쪽으로 옮김',
+    '코스 안내 줄을 탑승권 위 전체 폭으로 옮겨 안내판과 탑승권 윗선을 맞춤',
+    '현지 정보 긴급 띠 안의 "이럴 때 이렇게 말해요"가 왼쪽 끝에 붙던 문제 수정',
+    '코스 목록 오늘 줄에 "오늘"과 "오늘 탑승"이 겹쳐 나오던 것을 "오늘 탑승" 하나로',
+    '상단 "쓸 수 있는 문장, 도장" 표시는 기록이 생긴 뒤에만 보이고, 숫자와 "개" 사이 간격을 없앰'
+  ] },
   { v: '2.15.0', d: '2026-12-13', i: [
     '현지 정보에 주제 3개씩 추가 (일본: 입국 Visit Japan Web, 수돗물·화장실, 온천 예절 / 중국: 무비자 30일, 물·화장실, 숙소 체크인). 안내판이 10줄이 되어 넓은 화면에서 빈칸이 없어짐',
     '현지 정보 줄을 펼치면 "이럴 때 이렇게 말해요"로 그 상황에서 쓸 문장 1~2개가 나오고, 누르면 발음을 들려줌',
