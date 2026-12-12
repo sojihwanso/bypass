@@ -1211,7 +1211,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .kana-cell:nth-last-child(-n+5) { border-bottom: 0; }
   .kana-cell.empty { visibility: visible; background: var(--surface-2); }
   .kana-cell:hover { transform: none; background: var(--surface-2); border-color: var(--border); }
-  .kana-cell.selected { background: var(--pastel-sage-soft); box-shadow: inset 0 0 0 2px var(--pastel-sage); border-color: var(--border); }
+  .kana-cell.selected { background: var(--surface); box-shadow: inset 0 0 0 2px var(--text); border-color: var(--border); }
   .kana-cell:focus-visible { outline-offset: -3px; }
 
   /* ===== v2.15.0 현지 정보: 상황 문장 ===== */
@@ -1228,6 +1228,14 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   .sign-sos .sign-say-k, .sign-sos .say-mean { color: rgba(255, 255, 255, 0.82); }
   .sign-sos .say-ico { stroke: #fff; }
   @media (max-width: 760px) { .sign-say { margin-left: 16px; margin-right: 16px; } .sign-sos .sign-say { margin: 4px 16px 0; } }
+
+  /* ===== v2.17.0 글자 위계: 800은 제목·목표 문장·탑승권 숫자만, 설명은 14px 보통 굵기 ===== */
+  .course-row-sub, .fact-k, .facts-zone, .tip-sign .sign-sub, .fact-cities li, .ticket-link, .tip-sign-all, .rail-label, .course-hint, .stamp-n { font-size: var(--fs-small); }
+  .fact-v small, .fact-note { font-size: var(--fs-label); font-weight: 400; }
+  .day-tag { font-size: 13px; font-weight: 600; }
+  .stamp-n, .course-hint, .fact-v, .nav-tab, .ticket-link, .stub-k, .route-city, .ticket-label, .ticket-brand-name,
+  .course-opt, .tip-sign-all, .rail-label, .help-btn, .lang-btn, .fact-cities summary, .phrase-big-ko { font-weight: 600; }
+  .nav-tab.active, .course-opt.active, .fact-cities li.here { font-weight: 700; }
 </style>
 </head>
 <body>
@@ -3297,8 +3305,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.16.0';
+const VERSION = '2.17.0';
 const PATCH_NOTES = [
+  { v: '2.17.0', d: '2026-12-13', i: [
+    '글자 위계 정리: 아주 굵은 글씨(800)는 화면 제목·목표 문장·탑승권 숫자에만 남기고, 라벨·값·버튼은 한 단계 가볍게',
+    '코스 설명, 도착 안내 라벨, 비행시간, 도장 숫자, "오늘 탑승" 같은 작은 글자를 14px로 키움 (PC 홈 기준 12.5px 이하 글자 66% → 22%)',
+    '문자 표에서 고른 칸을 연녹색 대신 먹색 테두리로 (다른 화면의 선택 표시와 같게)'
+  ] },
   { v: '2.16.0', d: '2026-12-13', i: [
     '치트시트: 일본어·중국어 문장을 누르면 크게 보기가 열림(안내 문구대로). 따로 있던 [크게 보기] 버튼은 뺌',
     '치트시트: 분류 칩을 고른 상태에서는 줄마다 붙던 분류 이름을 숨김(전체·고정·검색에서는 그대로)',
