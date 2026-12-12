@@ -327,7 +327,7 @@
   @media (max-width: 400px) { .stub-cell:nth-child(3) { display: none; } }
 
   .course-toggle { display: inline-flex; background: var(--surface-2); border: 1.5px solid var(--border); padding: 3px; border-radius: 10px; gap: 3px; }
-  .course-opt { padding: 4px 11px; border-radius: 8px; font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .course-opt { min-height: 32px; padding: 6px 12px; border-radius: 8px; font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); white-space: nowrap; }
   .course-opt.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(45, 52, 54, 0.1); }
 
   /* 전체 노선 (DAY 목록) */
@@ -367,11 +367,7 @@
   }
 
   /* 학습 창 타이머 띠 · 상단 칩 */
-  .quiz-timer { max-width: 740px; width: 100%; margin: 0 auto; padding: 0 18px 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .quiz-timer[hidden] { display: none; }
-  .quiz-timer-k { font-size: var(--fs-micro); font-weight: 800; letter-spacing: 0.06em; color: var(--accent-dark); }
-  .quiz-timer .timer-num { margin: 0 4px 0 0; font-size: var(--fs-strong); }
-  .quiz-timer .timer-mode-pill { margin-left: auto; }
   .timer-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); font-weight: 800; font-size: var(--fs-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .timer-chip[hidden] { display: none; }
   .timer-chip.paused { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
@@ -989,9 +985,6 @@
 .trip-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 /* v2.4.2 휴대폰·PC 다듬기 */
 @media (max-width: 760px) {
-  .quiz-timer { flex-wrap: nowrap; gap: 6px; padding-bottom: 4px; }
-  .quiz-timer-k { display: none; }
-  .quiz-timer .timer-mode-btn { padding: 8px 9px; }
   .quiz-footer-inner > .btn-primary, .quiz-footer-inner > .btn-rose { flex: 1 1 100%; justify-content: center; }
   .quiz-footer-inner > .muted { font-size: var(--fs-label); }
 }
@@ -1009,6 +1002,23 @@
   #view-phrases .view-sub { display: none; }
 }
 .brand-mark .brand-ico { width: 19px; height: 19px; display: block; }
+.quiz-timer { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 36px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 800; }
+.quiz-timer .timer-num { font-size: var(--fs-small); margin: 0; }
+.quiz-timer.paused { color: var(--text-muted); border-style: dashed; }
+.quiz-timer:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.timer-more { max-width: 740px; width: 100%; margin: 0 auto; padding: 0 18px 8px; display: flex; align-items: center; gap: 8px; }
+.timer-more[hidden] { display: none; }
+.timer-more-k { font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); }
+.timer-more .timer-mode-pill { margin-left: auto; }
+@media (max-width: 760px) { .quiz-timer { min-height: 44px; } }
+.course-row:not(.done):not(.is-today) .course-hint { opacity: 0; transition: opacity 0.15s ease; }
+.course-row:not(.done):not(.is-today) .course-row-main:hover .course-hint,
+.course-row:not(.done):not(.is-today) .course-row-main:focus-visible .course-hint { opacity: 1; }
+@media (hover: none) { .course-row:not(.done):not(.is-today) .course-hint { opacity: 0.55; } }
+.chip.chip-sos:not(.active) { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent-dark); }
+.quiz-body { justify-content: flex-start; } /* 가운데 정렬은 아래 auto 여백으로: 내용이 길 때 위가 잘려 스크롤로도 못 보던 문제 방지 */
+.quiz-body > :first-child { margin-top: auto; }
+.quiz-body > :last-child { margin-bottom: auto; }
 </style>
 </head>
 <body>
@@ -1023,9 +1033,9 @@
       <nav class="nav-inline" aria-label="주요 기능 메뉴">
         <button class="nav-tab active" data-view="home" onclick="switchView('home')">학습 코스</button>
         <button class="nav-tab" data-view="chars" onclick="switchView('chars')">문자 익히기</button>
-        <button class="nav-tab" data-view="phrases" onclick="switchView('phrases')">210문장 치트시트</button>
+        <button class="nav-tab" data-view="phrases" onclick="switchView('phrases')">치트시트</button>
         <button class="nav-tab" data-view="notes" onclick="switchView('notes')">오답노트 <span class="badge badge-rose" id="nav-notes-count" style="padding:1px 6px;font-size:var(--fs-micro);margin-left:2px;">0</span></button>
-        <button class="nav-tab" data-view="specs" onclick="switchView('specs')">일본 현지 정보</button>
+        <button class="nav-tab" data-view="specs" onclick="switchView('specs')">현지 정보</button>
       </nav>
     </div>
     <div class="topbar-right">
@@ -1119,7 +1129,7 @@
         </button>
         <div class="rail-card tip-rail">
           <div class="flex-between">
-            <span class="rail-label" style="color:var(--pastel-apricot-dark);">현지 정보 노트 (<span id="tip-idx">1</span>/8)</span>
+            <span class="rail-label" style="color:var(--pastel-apricot-dark);">현지 정보 (<span id="tip-idx">1</span>/8)</span>
             <div class="flex-center" style="gap:4px;">
               <button class="btn-icon btn-icon-sm" style="background:var(--surface);" onclick="stepDailyTip(-1)" aria-label="이전 현지 정보" title="이전"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
               <button class="btn-icon btn-icon-sm" style="background:var(--surface);" onclick="stepDailyTip(1)" aria-label="다음 현지 정보" title="다음"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
@@ -1204,8 +1214,8 @@
   <section id="view-phrases" class="view">
     <div class="flex-between" style="margin-bottom:12px;">
       <div>
-        <h2 style="margin:0;font-size:var(--fs-title);">실전 회화 210문장</h2>
-        <p class="muted view-sub" style="margin:2px 0 0;font-size:var(--fs-small);">문장을 누르면 크게 보여요. 자주 쓸 문장은 ★로 고정하세요.</p>
+        <h2 style="margin:0;font-size:var(--fs-title);">치트시트</h2>
+        <p class="muted view-sub" style="margin:2px 0 0;font-size:var(--fs-small);">실전 회화 210문장. 문장을 누르면 크게 보여요. 자주 쓸 문장은 ★로 고정하세요.</p>
       </div>
       <button type="button" class="ticket-link settings-toggle" id="phrase-settings-btn" aria-expanded="false" aria-controls="phrase-tools" onclick="togglePhraseSettings()">보기 설정</button>
       <div class="phrase-tools" id="phrase-tools">
@@ -1307,12 +1317,11 @@
   <div class="quiz-header">
     <button class="btn-icon" onclick="requestCloseQuiz()" aria-label="학습 나가기" title="나가기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
+    <button type="button" class="quiz-timer" id="quiz-timer" hidden onclick="toggleTimer(true)" aria-label="20분 루틴 타이머 일시정지·재개"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="timer-num" id="timer-display">20:00</span><span class="sr-only" id="timer-toggle-btn">시작</span></button>
     <span class="badge badge-gray" id="quiz-counter">1 / 10</span>
   </div>
-  <div class="quiz-timer" id="quiz-timer" hidden>
-    <span class="quiz-timer-k">20분 루틴</span>
-    <span class="timer-num" id="timer-display">20:00</span>
-    <button class="btn btn-outline btn-sm" id="timer-toggle-btn" onclick="toggleTimer(true)">시작</button>
+  <div class="timer-more" id="timer-more" hidden>
+    <span class="timer-more-k">타이머 멈춤</span>
     <button class="btn-icon btn-icon-sm" onclick="resetTimer()" aria-label="타이머 초기화" title="초기화"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
     <div class="timer-mode-pill">
       <button class="timer-mode-btn active" id="tmode-down" onclick="setTimerMode('countdown')">20분</button>
@@ -1776,7 +1785,10 @@ function setTimerMode(mode) { state.timerMode = mode; document.getElementById('t
 function renderTimer() {
   const sec = state.timerSec;
   document.getElementById('timer-display').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  document.getElementById('timer-toggle-btn').textContent = state.timerRunning ? '일시정지' : '시작';
+  document.getElementById('timer-toggle-btn').textContent = state.timerRunning ? '진행 중, 눌러서 일시정지' : '멈춤, 눌러서 재개';
+  const qt = document.getElementById('quiz-timer'), more = document.getElementById('timer-more');
+  qt.classList.toggle('paused', !state.timerRunning);
+  more.hidden = qt.hidden || state.timerRunning; // 멈췄을 때만 초기화·모드 전환을 보여 준다
   const chip = document.getElementById('timer-chip');
   const started = state.timerRunning || (state.timerMode === 'countdown' ? (state.timerSec > 0 && state.timerSec < state.timerTotal) : state.timerSec > 0);
   // 상단 칩은 학습 화면이 열려 있을 때만 (레슨이 끝나거나 닫히면 숨김)
@@ -2160,8 +2172,12 @@ function renderPhraseCatChips() {
   const hits = pack.phrases.filter(p => matchesQuery(p, q));
   const favCount = hits.filter(p => isFavorite(p.id)).length;
   const chip = (key, label, n, extra = '') => `<button class="chip ${extra} ${state.phraseCat === key ? 'active' : ''}" ${key === 'fav' ? 'id="chip-fav"' : ''} aria-pressed="${state.phraseCat === key}" onclick="setPhraseCat(${typeof key === 'number' ? key : `'${key}'`})">${label} (${n})</button>`;
-  document.getElementById('phrase-cat-chips').innerHTML = chip('fav', '★ 고정', favCount, 'chip-fav') + chip('all', '전체', hits.length)
-    + pack.categories.map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length)).join('');
+  // 긴급 장면은 ★ 바로 다음에 둔다: 위급할 때 옆으로 밀지 않고 바로 누르도록
+  const cats = [...pack.categories].sort((a, b) => /긴급/.test(b.name) - /긴급/.test(a.name));
+  document.getElementById('phrase-cat-chips').innerHTML = chip('fav', '★ 고정', favCount, 'chip-fav')
+    + cats.filter(c => /긴급/.test(c.name)).map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length, 'chip-sos')).join('')
+    + chip('all', '전체', hits.length)
+    + cats.filter(c => !/긴급/.test(c.name)).map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length)).join('');
 }
 function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); }
 // 고른 분류 칩이 가로 줄 밖에 있으면 줄만 옆으로 밀어 보이게 한다 (페이지는 움직이지 않음)
@@ -2169,7 +2185,9 @@ function revealActiveChip() {
   const row = document.getElementById('phrase-cat-chips'), chip = row && row.querySelector('.chip.active');
   if (!chip || row.scrollWidth <= row.clientWidth) return;
   const c = chip.getBoundingClientRect(), r = row.getBoundingClientRect();
-  row.scrollLeft = Math.max(0, row.scrollLeft + (c.left - r.left) - (row.clientWidth - c.width) / 2);
+  if ([...row.children].indexOf(chip) < 3) { row.scrollLeft = 0; return; } // ★·긴급·전체는 줄 맨 앞을 보여 준다
+  if (c.left >= r.left && c.right <= r.right) return; // 이미 보이면 그대로
+  row.scrollLeft += c.left < r.left ? (c.left - r.left - 16) : (c.right - r.right + 16);
 }
 function togglePhraseSettings() {
   const tools = document.getElementById('phrase-tools'), btn = document.getElementById('phrase-settings-btn');
@@ -2392,7 +2410,7 @@ function openQuizScreen() {
   if (!screen.classList.contains('open')) quizOpener = document.activeElement;
   screen.setAttribute('aria-label', quiz ? quiz.title : '학습');
   screen.classList.add('open');
-  document.getElementById('quiz-timer').hidden = !(quiz && quiz.mode === 'lesson');
+  document.getElementById('quiz-timer').hidden = !(quiz && quiz.mode === 'lesson'); renderTimer();
   setBackgroundInert(true);
   renderQuizScreen();
 }
@@ -2490,6 +2508,10 @@ function resolveConfirm(value) {
   if (resolve) resolve(value);
 }
 function renderQuizScreen() {
+  // 새 화면(카드·문제·결과)으로 넘어갈 때만 맨 위로. 보기를 고를 때 다시 그려도 스크롤은 그대로
+  const qsKey = quiz ? `${quiz.stage}|${quiz.previewIdx}|${quiz.queue && quiz.queue[0] ? quiz.queue[0].phrase?.id ?? quiz.queue[0].char ?? '' : ''}|${quiz.answered ? 1 : 0}` : '';
+  if (qsKey.replace(/\|[01]$/, '') !== (renderQuizScreen.last || '').replace(/\|[01]$/, '')) document.getElementById('quiz-body').scrollTop = 0;
+  renderQuizScreen.last = qsKey;
   if (!quiz) return;
   saveLessonResume();
   requestAnimationFrame(focusQuizDefault);
@@ -2504,7 +2526,7 @@ function renderQuizScreen() {
     speakText(p.jp, 1.0); return;
   }
   if (quiz.stage === 'done') {
-    if (quiz.mode === 'lesson') { resetTimer(); document.getElementById('quiz-timer').hidden = true; } // 끝나면 바로 20분으로 되돌림 (이어서 복습해도 남은 시간이 다음 날로 넘어가지 않게)
+    if (quiz.mode === 'lesson') { document.getElementById('quiz-timer').hidden = true; resetTimer(); } // 끝나면 바로 20분으로 되돌림 (이어서 복습해도 남은 시간이 다음 날로 넘어가지 않게)
     document.getElementById('quiz-progress').style.width = '100%'; document.getElementById('quiz-counter').textContent = '완료';
     const specs = LANGUAGE_PACKS[state.lang].specs, bonusTip = specs[Math.floor(Math.random() * specs.length)];
     const total = quiz.initialTotal, wrongN = quiz.wrongItems.length, usableTotal = langData().usable.length;
@@ -2868,19 +2890,16 @@ function renderLanguageHeadings() {
   const charsSub = document.getElementById('chars-sub');
   const specsHeading = document.getElementById('specs-heading');
   const specsSub = document.getElementById('specs-sub');
-  const specsTab = document.querySelector('.nav-tab[data-view="specs"]');
   if (state.lang === 'zh') {
     if (charsHeading) charsHeading.textContent = '중국어 문자·성조 입문';
     if (charsSub) charsSub.textContent = '기초 문자와 여행 필수 간체자를 눌러 발음을 듣고 성조·암기 팁을 확인하세요.';
     if (specsHeading) specsHeading.textContent = '중국 현지 정보';
     if (specsSub) specsSub.textContent = '결제·전압·교통·안내·긴급 연락처를 한눈에 확인하세요.';
-    if (specsTab) specsTab.textContent = '중국 현지 정보';
   } else {
     if (charsHeading) charsHeading.textContent = '일본어 문자 입문';
     if (charsSub) charsSub.textContent = '문자를 눌러 발음을 듣고 암기 팁을 확인하세요.';
     if (specsHeading) specsHeading.textContent = '일본 현지 정보';
     if (specsSub) specsSub.textContent = '교통·전압·세금·에티켓·긴급 연락처를 한눈에 확인하세요.';
-    if (specsTab) specsTab.textContent = '일본 현지 정보';
   }
 }
 function syncSettingsUI() {
@@ -2921,8 +2940,16 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.6.1';
+const VERSION = '2.7.0';
 const PATCH_NOTES = [
+  { v: '2.7.0', d: '2026-12-12', i: [
+    '치트시트에서 긴급 장면 칩을 ★ 고정 바로 다음으로 옮겨, 위급할 때 옆으로 밀지 않고 바로 누를 수 있게 함',
+    '학습 화면의 타이머 줄을 머리줄의 작은 칩 하나로 줄임 (누르면 일시정지, 멈췄을 때만 초기화·스톱워치 전환이 보임)',
+    '노선 목록에서 아직 안 한 DAY의 "미리 하기" 글자는 마우스를 올리거나 포커스할 때만 보이게 해 오늘 할 일이 먼저 보이게 함',
+    '같은 화면 이름을 하나로 맞춤: "치트시트", "현지 정보"',
+    '휴대폰 결과 화면이 도장이 위로 잘린 채 열리던 문제 수정 (내용이 길면 위가 잘려 스크롤로도 못 보던 문제)',
+    '7일/14일 코스 버튼을 누르기 쉽게 키움'
+  ] },
   { v: '2.6.1', d: '2026-12-12', i: [
     '20분을 다 쓴 채 학습을 닫았다가 다시 열면 "학습 시간을 마쳤습니다" 안내가 또 뜨고 00:00에 멈춰 있던 문제 수정 (새로 20분부터)',
     '타이머를 직접 일시정지했으면 학습을 다시 열어도 저절로 돌지 않게 함',
