@@ -796,7 +796,9 @@
     .topbar-right { gap: 6px; }
     .topbar-right .ver-btn { padding: 6px 2px; }
     /* Flag + chevron is enough on a phone; the language name stays for screen readers */
-    #current-lang-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* 휴대폰에서는 화살표 대신 언어 이름을 보인다 */
+    .lang-btn > svg { display: none; }
+    #current-lang-name { font-size: var(--fs-label); }
     .app-foot { margin-top: calc(-84px - env(safe-area-inset-bottom)); padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   }
   /* Narrow phones: the 여 mark alone carries the home link (its aria-label names the app) */
@@ -1084,6 +1086,13 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
 .sos-call:focus-visible, .sos-call-sm:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .sos-call-sm { color: var(--pastel-rose-dark); border-color: var(--pastel-rose-border); }
 .contact-acts { display: flex; gap: 6px; flex-shrink: 0; }
+/* 휴대폰 장면 칩 줄: 오른쪽 끝을 흐리게 해 옆으로 더 있다는 것을 보인다 */
+@media (max-width: 760px) {
+  #phrase-cat-chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); padding-right: 32px; }
+  #phrase-cat-chips.at-end { -webkit-mask-image: none; mask-image: none; }
+}
+.spec-sos .sos-nums { margin-top: 0; }
+.sos-label { color: var(--pastel-rose-dark); }
 </style>
 </head>
 <body>
@@ -1233,7 +1242,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
     <div class="flex-between u16">
       <div>
         <h2 class="u3" id="chars-heading">일본어 문자 입문</h2>
-        <p class="muted u7" id="chars-sub">문자를 눌러 발음을 듣고 암기 팁을 확인하세요.</p>
+        <p class="muted u7" id="chars-sub">문자를 누르면 발음을 들려주고 암기 팁을 보여 줘요.</p>
       </div>
       <button class="btn btn-blue btn-sm" onclick="startCharQuiz()">스피드 퀴즈</button>
     </div>
@@ -1265,7 +1274,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
     <div class="flex-between" style="margin-bottom:12px;">
       <div>
         <h2 class="u3">치트시트</h2>
-        <p class="muted view-sub u7">실전 회화 210문장. 문장을 누르면 크게 보여요. 자주 쓸 문장은 ★로 고정하세요.</p>
+        <p class="muted view-sub u7">실전 회화 210문장. 문장을 누르면 크게 보여요. 자주 쓸 문장은 ★로 고정해 두면 맨 앞에 모여요.</p>
       </div>
       <button type="button" class="ticket-link settings-toggle" id="phrase-settings-btn" aria-expanded="false" aria-controls="phrase-tools" onclick="togglePhraseSettings()">보기 설정</button>
       <div class="phrase-tools" id="phrase-tools">
@@ -1286,7 +1295,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
         <input type="search" class="search-input" id="phrase-search" aria-label="회화 문장 검색" enterkeyhint="search" autocomplete="off" placeholder="화장실, 얼마, 면세 등 검색" oninput="renderPhraseCatChips(); renderPhraseList()" />
         <span class="badge badge-blue" id="phrase-count-badge" style="padding:8px 12px;font-size:var(--fs-label);">210문장</span>
       </div>
-      <div class="chip-row" id="phrase-cat-chips"></div>
+      <div class="chip-row" id="phrase-cat-chips" onscroll="syncChipFade()"></div>
     </div>
     <div class="phrase-list" id="phrase-list"></div>
   </section>
@@ -1295,7 +1304,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
     <div class="flex-between u16">
       <div>
         <h2 class="u3">오답노트</h2>
-        <p class="muted u7">퀴즈에서 틀린 문장과 문자가 자동으로 모입니다. 복습 퀴즈로 다시 외워보세요.</p>
+        <p class="muted u7">퀴즈에서 틀린 문장과 문자가 저절로 모여요. 복습 퀴즈로 다시 풀어 봐요.</p>
       </div>
       <div class="flex-center">
         <button class="btn btn-primary btn-sm" id="btn-start-wrong-quiz" onclick="startWrongNotebookQuiz()">오답노트 복습 퀴즈 →</button>
@@ -1313,7 +1322,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
   <section id="view-specs" class="view">
     <div style="margin-bottom:16px;">
       <h2 class="u3" id="specs-heading">일본 현지 정보</h2>
-      <p class="muted u7" id="specs-sub">교통·전압·세금·에티켓·긴급 연락처를 한눈에 확인하세요.</p>
+      <p class="muted u7" id="specs-sub">교통·전압·세금·에티켓·긴급 연락처를 한곳에 모았어요.</p>
     </div>
     <div class="grid-2" id="specs-grid"></div>
   </section>
@@ -1557,7 +1566,7 @@ function departInfo(dateStr, today = todayStr()) {
 function todayPhrasePool(st) {
   if (st.kind === 'todo' && st.lesson) return { label: '오늘 배울 문장', phrases: st.lesson.phrases };
   const done = completedLessonList().flatMap(l => l.phrases);
-  return { label: '복습 한 문장', phrases: done.length ? done : LANGUAGE_PACKS[state.lang].phrases };
+  return { label: '다시 볼 문장', phrases: done.length ? done : LANGUAGE_PACKS[state.lang].phrases };
 }
 function currentTodayPhrase() {
   const pool = todayPhrasePool(homeState()), list = pool.phrases;
@@ -1764,7 +1773,12 @@ function updateStatsUI() {
 
   const totalLessons = getLessons().length || 7;
   const doneList = completedLessonList(), doneCount = doneList.length;
-  const rate = Math.min(100, Math.round((doneCount / totalLessons) * 100));
+  // 코스 달성률은 묶음 단위: 끝낸 DAY의 묶음 + 아직 안 끝낸 DAY에서 마친 묶음
+  const chunksOf = l => Math.max(1, Math.ceil(l.phrases.length / CHUNK_SIZE));
+  const totalChunks = getLessons().reduce((n, l) => n + chunksOf(l), 0) || 1;
+  const pt = langData().partial, partChunks = pt && getLessons().some(l => l.key === pt.key) && !isLessonDone(pt.key) ? pt.chunks : 0;
+  const doneChunks = doneList.reduce((n, l) => n + chunksOf(l), 0) + partChunks;
+  const rate = Math.min(100, Math.round((doneChunks / totalChunks) * 100));
 
   const elDone = document.getElementById('card-stat-done');
   const elUsable = document.getElementById('card-stat-usable');
@@ -1774,11 +1788,11 @@ function updateStatsUI() {
   const elTags = document.getElementById('card-done-tags');
 
   const statsCard = document.querySelector('.stats-mini-card');
-  if (statsCard) statsCard.classList.toggle('is-empty', doneCount === 0 && usableCount === 0 && getWrongCounts().totalCount === 0);
+  if (statsCard) statsCard.classList.toggle('is-empty', doneChunks === 0 && usableCount === 0 && getWrongCounts().totalCount === 0);
   if (elDone) elDone.textContent = `${doneCount} / ${totalLessons}`;
   if (elUsable) elUsable.textContent = `${usableCount}문장`;
   if (elNotes) elNotes.textContent = `${getWrongCounts().totalCount}개`;
-  if (elRate) elRate.textContent = `${rate}%`;
+  if (elRate) elRate.textContent = `${doneChunks}/${totalChunks}묶음 · ${rate}%`;
   if (elBar) elBar.style.width = `${rate}%`;
   const badge = document.getElementById('store-badge');
   if (badge) { badge.textContent = storageOk ? '이 기기에 저장' : '저장 안 됨'; badge.className = `badge ${storageOk ? 'badge-green' : 'badge-gray'}`; badge.title = storageOk ? '기록은 이 브라우저에만 남아요.' : '이 브라우저에서는 저장할 수 없어서 새로 고치면 기록이 사라져요.'; }
@@ -2232,8 +2246,9 @@ function renderPhraseCatChips() {
     + chip('all', '전체', hits.length)
     + cats.filter(c => !/긴급/.test(c.name)).map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length)).join('');
 }
-function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); }
+function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); syncChipFade(); }
 // 고른 분류 칩이 가로 줄 밖에 있으면 줄만 옆으로 밀어 보이게 한다 (페이지는 움직이지 않음)
+function syncChipFade() { const row = document.getElementById('phrase-cat-chips'); if (row) row.classList.toggle('at-end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 4); }
 function revealActiveChip() {
   const row = document.getElementById('phrase-cat-chips'), chip = row && row.querySelector('.chip.active');
   if (!chip || row.scrollWidth <= row.clientWidth) return;
@@ -2273,7 +2288,7 @@ function renderPhraseList() {
   // 긴급 장면을 열면 번호(복사)를 문장 위에 함께 보여 준다: 여행 중 긴급 입구는 이 화면 하나
   const sosCat = pack.categories.find(c => /긴급/.test(c.name)), sosSpec = pack.specs.find(x => x.contacts);
   const sosStrip = sosCat && sosSpec && state.phraseCat === sosCat.id && !q
-    ? `<section class="sos-strip" aria-label="긴급 번호"><div class="ticket-label">긴급 번호 · 누르면 복사, 옆은 전화</div><div class="sos-nums">${sosSpec.contacts.map(c => `<div class="sos-item"><button type="button" class="sos-num" onclick="copyText('${c.number}', '${c.number} 번호를 복사했어요.')" aria-label="${escHtml(c.number)} ${escHtml(c.label)} 번호 복사"><strong>${escHtml(c.number)}</strong><span>${escHtml(c.label)}</span></button><a class="sos-call" href="tel:${telOf(c.number)}" aria-label="${escHtml(c.label)} ${escHtml(c.number)}에 전화">전화</a></div>`).join('')}</div></section>`
+    ? `<section class="sos-strip" aria-label="긴급 번호"><div class="ticket-label">긴급 번호 · 누르면 복사, 옆은 전화</div><div class="sos-nums">${sosItems(sosSpec.contacts)}</div></section>`
     : '';
   document.getElementById('phrase-list').innerHTML = sosStrip + favTicket + filtered.map(p => {
     const cat = pack.categories[p.cat];
@@ -2401,12 +2416,14 @@ function renderSpecs() {
   const specs = LANGUAGE_PACKS[state.lang].specs.slice().sort((a, b) => (b.contacts ? 1 : 0) - (a.contacts ? 1 : 0));
   document.getElementById('specs-grid').innerHTML = specs.map(s => `
     <article class="spec-card${s.contacts ? ' spec-sos' : ''}"${s.contacts ? ' id="spec-emergency"' : ''}><div><span class="badge badge-blue">${s.tag}</span><h3 style="margin:8px 0 4px;font-size:var(--fs-strong);">${s.title}</h3><div class="muted u8">${s.summary}</div></div>
-    <div class="spec-visual">${getSpecSVG(s.svg)}</div>
-    ${s.contacts ? `<div style="display:flex;flex-direction:column;gap:7px;">${s.contacts.map(c => `<div class="contact-row"><div><div class="muted u23">${c.label}</div><div class="u14">${c.number}</div></div><div class="contact-acts"><button class="btn btn-outline btn-sm" onclick="copyText('${c.number}', '${c.number} 번호를 복사했어요.')">복사</button><a class="btn btn-outline btn-sm sos-call-sm" href="tel:${telOf(c.number)}" aria-label="${escHtml(c.label)} ${escHtml(c.number)}에 전화">전화</a></div></div>`).join('')}</div>` : ''}
+    ${s.contacts ? '' : `<div class="spec-visual">${getSpecSVG(s.svg)}</div>`}
+    ${s.contacts ? `<div class="ticket-label sos-label">누르면 복사, 옆은 전화</div><div class="sos-nums">${sosItems(s.contacts)}</div>` : ''}
     <ul class="spec-bullets">${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul></article>
   `).join('');
 }
 
+// 긴급 번호 줄: 번호 칸을 누르면 복사, 옆 [전화]는 tel: 링크 (치트시트 띠와 현지 정보 카드가 같은 모양)
+function sosItems(contacts) { return contacts.map(c => `<div class="sos-item"><button type="button" class="sos-num" onclick="copyText('${c.number}', '${c.number} 번호를 복사했어요.')" aria-label="${escHtml(c.number)} ${escHtml(c.label)} 번호 복사"><strong>${escHtml(c.number)}</strong><span>${escHtml(c.label)}</span></button><a class="sos-call" href="tel:${telOf(c.number)}" aria-label="${escHtml(c.label)} ${escHtml(c.number)}에 전화">전화</a></div>`).join(''); }
 function telOf(num) { return String(num).replace(/[^\d+]/g, ''); }
 function openEmergencyInfo() {
   switchView('specs');
@@ -2936,7 +2953,7 @@ function renderWrongNotebook() {
   items.sort((a, b) => (b.wrongTimes || 1) - (a.wrongTimes || 1));
 
   if (!items.length) {
-    listEl.innerHTML = `<div class="card" style="text-align:center;padding:36px 20px;"><div class="u14">아직 틀린 문장이 없어요</div><p class="muted" style="margin:6px 0 14px;font-size:var(--fs-small);">퀴즈에서 틀린 문장이나 문자가 여기에 저절로 모여요.</p><button class="btn btn-primary btn-sm" onclick="startRandomSprint()">퀴즈 풀러 가기 →</button></div>`;
+    listEl.innerHTML = `<div class="card" style="text-align:center;padding:36px 20px;"><div class="u14">아직 틀린 문장·문자가 없어요</div><p class="muted" style="margin:6px 0 14px;font-size:var(--fs-small);">퀴즈에서 틀린 문장이나 문자가 여기에 저절로 모여요.</p><button class="btn btn-primary btn-sm" onclick="startRandomSprint()">퀴즈 풀러 가기 →</button></div>`;
     return;
   }
 
@@ -3073,14 +3090,14 @@ function renderLanguageHeadings() {
   const specsSub = document.getElementById('specs-sub');
   if (state.lang === 'zh') {
     if (charsHeading) charsHeading.textContent = '중국어 문자·성조 입문';
-    if (charsSub) charsSub.textContent = '기초 문자와 여행 필수 간체자를 눌러 발음을 듣고 성조·암기 팁을 확인하세요.';
+    if (charsSub) charsSub.textContent = '기초 문자와 여행 필수 간체자를 누르면 발음과 성조·암기 팁을 보여 줘요.';
     if (specsHeading) specsHeading.textContent = '중국 현지 정보';
-    if (specsSub) specsSub.textContent = '결제·전압·교통·안내·긴급 연락처를 한눈에 확인하세요.';
+    if (specsSub) specsSub.textContent = '결제·전압·교통·안내·긴급 연락처를 한곳에 모았어요.';
   } else {
     if (charsHeading) charsHeading.textContent = '일본어 문자 입문';
-    if (charsSub) charsSub.textContent = '문자를 눌러 발음을 듣고 암기 팁을 확인하세요.';
+    if (charsSub) charsSub.textContent = '문자를 누르면 발음을 들려주고 암기 팁을 보여 줘요.';
     if (specsHeading) specsHeading.textContent = '일본 현지 정보';
-    if (specsSub) specsSub.textContent = '교통·전압·세금·에티켓·긴급 연락처를 한눈에 확인하세요.';
+    if (specsSub) specsSub.textContent = '교통·전압·세금·에티켓·긴급 연락처를 한곳에 모았어요.';
   }
 }
 function syncSettingsUI() {
@@ -3121,8 +3138,16 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.10.0';
+const VERSION = '2.11.0';
 const PATCH_NOTES = [
+  { v: '2.11.0', d: '2026-12-12', i: [
+    '현지 정보 긴급 카드에서 눌러도 반응 없던 "경찰 110 · 구급·소방 119" 장식 배지를 없앰',
+    '긴급 번호 줄을 치트시트 긴급 띠와 같은 모양으로 통일 (번호를 누르면 복사, 옆 [전화]는 바로 걸기)',
+    '코스 달성률을 묶음 단위로 셈 (예: 1/21묶음 · 5%), 묶음 하나만 해도 바로 반영',
+    '휴대폰 치트시트 장면 칩 줄 오른쪽 끝을 흐리게 해서 옆으로 더 있다는 것을 보임',
+    '휴대폰 헤더 언어 버튼에 국기와 함께 언어 이름 표시 (일본어/중국어)',
+    '화면 머리 문구(문자·치트시트·오답노트·현지 정보)를 해요체로, 빈 오답노트 문구를 "아직 틀린 문장·문자가 없어요"로, "복습 한 문장"을 "다시 볼 문장"으로'
+  ] },
   { v: '2.10.0', d: '2026-12-12', i: [
     '묶음 하나로 인정받은 기록을 따로 저장: 다음 묶음 카드를 넘기거나 닫아도 탑승권의 "오늘 1/3묶음 완료"가 사라지지 않음',
     '오늘 도장 칸(점선 원)에 마친 묶음 수 "1/3" 표시',
