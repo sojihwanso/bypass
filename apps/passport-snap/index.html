@@ -2501,7 +2501,7 @@ function renderQuizScreen() {
     speakText(p.jp, 1.0); return;
   }
   if (quiz.stage === 'done') {
-    if (quiz.mode === 'lesson') { pauseRoutineTimer(); document.getElementById('quiz-timer').hidden = true; }
+    if (quiz.mode === 'lesson') { resetTimer(); document.getElementById('quiz-timer').hidden = true; } // 끝나면 바로 20분으로 되돌림 (이어서 복습해도 남은 시간이 다음 날로 넘어가지 않게)
     document.getElementById('quiz-progress').style.width = '100%'; document.getElementById('quiz-counter').textContent = '완료';
     const specs = LANGUAGE_PACKS[state.lang].specs, bonusTip = specs[Math.floor(Math.random() * specs.length)];
     const total = quiz.initialTotal, wrongN = quiz.wrongItems.length, usableTotal = langData().usable.length;
@@ -2923,7 +2923,8 @@ const PATCH_NOTES = [
   { v: '2.6.0', d: '2026-12-12', i: [
     '앱 이름을 "보딩톡"으로 바꿈 (주소와 저장된 진도는 그대로)',
     '이름 앞 아이콘을 탑승권 홈과 비행기가 들어간 말풍선 모양으로 새로 그림',
-    '학습 화면을 닫은 뒤에도 상단 타이머 칩이 남아 있던 문제 수정'
+    '학습 화면을 닫은 뒤에도 상단 타이머 칩이 남아 있던 문제 수정',
+    'DAY를 끝내고 바로 틀린 문장을 복습하면 남은 타이머 시간이 다음 날로 넘어가던 문제 수정'
   ] },
   { v: '2.5.0', d: '2026-12-12', i: [
     '휴대폰에서 20분 타이머가 켜져도 상단 이름이 도움말 버튼에 가려지지 않게 함',
