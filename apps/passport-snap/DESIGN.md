@@ -445,3 +445,17 @@ _마지막 정리: v2.4.3 (2026-12-12). v2.0.0 부록의 내용은 위 각 절�
 - 400~500: 라벨, 부제, 설명.
 - 12.5px 이하는 탑승권 영문 라벨, 개수 배지, 작은 버튼, 로마자에만. 설명·라벨은 14px.
 - 선택 표시는 먹색(테두리·밑줄). 파스텔 바탕으로 선택을 나타내지 않는다.
+
+## 언어 팩 추가 방법 (v3.0.0)
+
+언어별 차이는 코드 분기가 아니라 `LANGUAGE_PACKS[code]` 데이터에 둔다. 새 언어는 팩 하나만 넣으면 된다.
+
+- 필수 키: `code`, `speechLang`(음성 언어 태그), `name`, `flag`, `country`, `tagline`, `status`, `categories`(7개, ja와 같은 이름), `phrases`(210개, 분류마다 30개, id 1~210), `specs`(11개), `facts`, `charTabs`, `ui`, `fontVar`, `trip`.
+- 문장 필드: `jp`(그 나라 글자), `kana`(로마자, `jp`와 같으면 자동으로 숨김), `ko`(한글 발음), `mean`, `tip`.
+- 문자 탭: `charTabs`에 `{key, label, layout}`을 적는다. `key`는 `hiragana`·`katakana`·`kanji` 배열 중 하나, `layout`은 `grid`(가나 표) 또는 `cards`, `label`의 `{n}`은 글자 수로 바뀐다.
+- 화면 문구: `ui.charsTitle`·`charsSub`·`specsTitle`·`specsSub`·`helpChars`. `helpChars`의 `{hiragana}` 같은 자리에는 개수가 들어간다.
+- 글꼴: `:root`에 `--font-<code>` 변수를 두고 `fontVar`에 그 이름을 적는다. 앱이 `:lang(code)` 규칙을 자동으로 만든다.
+- 탑승권 색과 도장: `trip.to`(공항 코드·도시), `accent`·`accentSoft`·`accentDark`(흰 바탕 대비 4.5:1 이상), `stamp`(176×176 webp, 기존 도장과 같은 모양을 안티그래비티로 만든다).
+- 태국어처럼 말하는 사람에 따라 문장 끝이 바뀌면 `jp`·`kana`·`ko` 끝에 `{p}`(평서)·`{q}`(의문)를 두고 `POLITE` 표에 채울 말을 적는다. 이 토큰이 있는 팩이면 말끝 선택 줄과 보기 설정 토글이 자동으로 나온다.
+- 공개 전에는 `status: 'hidden'`으로 넣는다. 언어 목록에 안 나오고 `?lang=<code>`로만 열린다. `'soon'`은 목록에 "준비중"으로 보인다.
+- 점검: `node docs/superpowers/tests/passport-snap-packs.mjs`(데이터), `docs/superpowers/tests/passport-snap-ui.mjs`(ego-browser로 넘침·오류·줄바꿈).
