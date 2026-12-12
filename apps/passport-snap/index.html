@@ -1017,7 +1017,7 @@
   <div class="topbar-inner">
     <div class="topbar-left">
       <button class="brand" type="button" onclick="switchView('home')" aria-label="보딩톡 학습 코스로 가기">
-        <span class="brand-mark"><svg class="brand-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M5 4h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2h-9l-4 4v-4H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V6a2 2 0 0 1 2-2Z"/> <path d="M15.5 9.2a.8.8 0 0 1 0 1.6h-2.3l-2 2.7H10l1.2-2.7h-2l-.8 1.2h-.8l.6-2-.6-2h.8l.8 1.2h2L10 6.5h1.2l2 2.7h2.3Z" fill="currentColor" stroke="none"/> </svg></span>
+        <span class="brand-mark"><svg class="brand-ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M5 4h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2h-9l-4 4v-4H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V6a2 2 0 0 1 2-2Z"/> <path d="M15.9 8.9a1.1 1.1 0 0 1 0 2.2h-2.3L11 14H9l1.6-2.9H8.4L7 11.8V8.2l1.4.7h2.2L9 6h2l2.6 2.9h2.3Z" fill="currentColor" stroke="none"/> </svg></span>
         <span>보딩톡</span>
       </button>
       <nav class="nav-inline" aria-label="주요 기능 메뉴">
@@ -1030,7 +1030,7 @@
     </div>
     <div class="topbar-right">
       <button class="help-btn" onclick="openHelpModal()" title="사이트 기능 도움말 열기">도움말</button>
-      <button class="timer-chip" id="timer-chip" type="button" onclick="toggleTimer()" hidden aria-label="20분 루틴 타이머 일시정지·재개"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timer-chip-time">20:00</span></button>
+      <button class="timer-chip" id="timer-chip" type="button" onclick="toggleTimer(true)" hidden aria-label="20분 루틴 타이머 일시정지·재개"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timer-chip-time">20:00</span></button>
       <div class="session-pill" title="현재 세션 통계">
         쓸 수 있는 문장 <span id="stat-usable">0</span> · 도장 <span id="stat-done">0</span>개
       </div>
@@ -1312,7 +1312,7 @@
   <div class="quiz-timer" id="quiz-timer" hidden>
     <span class="quiz-timer-k">20분 루틴</span>
     <span class="timer-num" id="timer-display">20:00</span>
-    <button class="btn btn-outline btn-sm" id="timer-toggle-btn" onclick="toggleTimer()">시작</button>
+    <button class="btn btn-outline btn-sm" id="timer-toggle-btn" onclick="toggleTimer(true)">시작</button>
     <button class="btn-icon btn-icon-sm" onclick="resetTimer()" aria-label="타이머 초기화" title="초기화"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button>
     <div class="timer-mode-pill">
       <button class="timer-mode-btn active" id="tmode-down" onclick="setTimerMode('countdown')">20분</button>
@@ -1785,7 +1785,9 @@ function renderTimer() {
   document.getElementById('timer-chip-time').textContent = document.getElementById('timer-display').textContent;
   chip.title = state.timerRunning ? '20분 루틴 진행 중 · 눌러서 일시정지' : '20분 루틴 일시정지 · 눌러서 재개';
 }
-function toggleTimer() {
+// byUser: 사용자가 직접 누른 경우. 직접 멈추면 다음에 학습을 열어도 저절로 다시 돌지 않는다
+function toggleTimer(byUser) {
+  if (byUser) state.timerUserPaused = state.timerRunning;
   if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; }
   else {
     state.timerRunning = true;
@@ -1799,7 +1801,7 @@ function toggleTimer() {
   }
   renderTimer();
 }
-function resetTimer() { clearInterval(state.timerHandle); state.timerRunning = false; state.timerSec = state.timerMode === 'countdown' ? state.timerTotal : 0; renderTimer(); }
+function resetTimer() { clearInterval(state.timerHandle); state.timerRunning = false; state.timerUserPaused = false; state.timerSec = state.timerMode === 'countdown' ? state.timerTotal : 0; renderTimer(); }
 function renderDailyTip() {
   const specs = LANGUAGE_PACKS[state.lang].specs;
   const spec = specs[state.dailyTipIdx];
@@ -1836,7 +1838,8 @@ function homeState() {
 function startTodayLesson() {
   const st = homeState();
   if (!st.lesson) return;
-  if (!state.timerRunning && state.timerMode === 'countdown') toggleTimer();
+  if (state.timerMode === 'countdown' && state.timerSec <= 0) resetTimer(); // 20분을 다 쓴 채 닫았으면 새로 20분
+  if (!state.timerRunning && state.timerMode === 'countdown' && !state.timerUserPaused) toggleTimer();
   startLesson(st.lesson.key);
 }
 function startNextOrFirstLesson() { startTodayLesson(); }
@@ -2918,8 +2921,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 const PATCH_NOTES = [
+  { v: '2.6.1', d: '2026-12-12', i: [
+    '20분을 다 쓴 채 학습을 닫았다가 다시 열면 "학습 시간을 마쳤습니다" 안내가 또 뜨고 00:00에 멈춰 있던 문제 수정 (새로 20분부터)',
+    '타이머를 직접 일시정지했으면 학습을 다시 열어도 저절로 돌지 않게 함',
+    '이름 앞 아이콘 속 비행기를 키워 작은 화면에서도 비행기로 보이게 함'
+  ] },
   { v: '2.6.0', d: '2026-12-12', i: [
     '앱 이름을 "보딩톡"으로 바꿈 (주소와 저장된 진도는 그대로)',
     '이름 앞 아이콘을 탑승권 홈과 비행기가 들어간 말풍선 모양으로 새로 그림',
