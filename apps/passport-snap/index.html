@@ -1056,6 +1056,13 @@
 .u23{font-size:var(--fs-label);font-weight: 400}
 .u24{font-size:var(--fs-strong);font-weight:800}
 .u25{font-size:var(--fs-label);color:var(--pastel-sky-dark);font-weight:700}
+/* 학습 코스 화면에서는 진행 상황을 탑승권·도장·학습 기록이 보여 주므로 헤더 요약은 숨긴다 */
+body:has(#view-home.active) .session-pill { display: none; }
+/* 여행 모드: 코스 안내 줄·루틴 칸은 숨기고, 긴급 번호 바로가기를 둔다 */
+.is-trip #course-strip, .is-trip .stub-routine { display: none !important; }
+.trip-sos { display: inline-block; margin-bottom: 10px; color: var(--pastel-rose-dark); font-weight: 800; }
+.spec-sos { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#spec-emergency:focus { outline: none; }
 </style>
 </head>
 <body>
@@ -1119,9 +1126,9 @@
               <span class="ticket-lastink" id="ticket-lastink" aria-hidden="true" hidden></span>
             </div>
             <div class="ticket-stub" id="ticket-stub">
-              <div class="stub-cell stub-day"><span class="stub-k">DAY</span><strong id="today-badge">1</strong><span class="stub-of" id="stub-of">/ 7</span></div>
-              <div class="stub-cell"><span class="stub-k">문장</span><strong id="stub-count">30</strong></div>
-              <div class="stub-cell"><span class="stub-k">루틴</span><strong>20분</strong></div>
+              <div class="stub-cell stub-day"><span class="stub-k" id="stub-k1">DAY</span><strong id="today-badge">1</strong><span class="stub-of" id="stub-of">/ 7</span></div>
+              <div class="stub-cell"><span class="stub-k" id="stub-k2">문장</span><strong id="stub-count">30</strong></div>
+              <div class="stub-cell stub-routine"><span class="stub-k">루틴</span><strong>20분</strong></div>
               <svg class="stub-barcode" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0v34M6 0v34M8 0v34M13 0v34M15 0v34M17 0v34M22 0v34M27 0v34M29 0v34M34 0v34M36 0v34M41 0v34M43 0v34M45 0v34M50 0v34M55 0v34M57 0v34M62 0v34M64 0v34M69 0v34M71 0v34M73 0v34M78 0v34M83 0v34M85 0v34M90 0v34M92 0v34M97 0v34M99 0v34M101 0v34M106 0v34M111 0v34M113 0v34M118 0v34"/></svg>
             </div>
           </div>
@@ -1160,11 +1167,6 @@
       </div>
 
       <aside class="side-rail">
-        <button type="button" class="rail-card guide-card" id="guide-card" onclick="runGuide()">
-          <span class="ticket-label">다음 할 일</span>
-          <span class="guide-text" id="guide-text"></span>
-          <span class="guide-go" aria-hidden="true">→</span>
-        </button>
         <div class="rail-card tip-rail">
           <div class="flex-between">
             <span class="rail-label" style="color:var(--pastel-apricot-dark);">현지 정보 (<span id="tip-idx">1</span>/8)</span>
@@ -1186,20 +1188,12 @@
           <p class="stats-empty" id="stats-empty">첫 DAY를 마치면 쓸 수 있는 문장과 오답이 여기 쌓여요. 수록 문장은 <strong id="stats-empty-total">210</strong>문장이에요.</p>
           <div class="stats-grid-2">
             <div class="stat-tile">
-              <div class="stat-tile-label">끝낸 DAY</div>
-              <div class="stat-tile-val" id="card-stat-done">0 / 7</div>
-            </div>
-            <div class="stat-tile">
               <div class="stat-tile-label">쓸 수 있는 문장</div>
               <div class="stat-tile-val" id="card-stat-usable">0문장</div>
             </div>
             <div class="stat-tile">
               <div class="stat-tile-label">오답노트</div>
               <div class="stat-tile-val" id="card-stat-notes">0문장</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-tile-label">수록 문장</div>
-              <div class="stat-tile-val">210문장</div>
             </div>
           </div>
           <div class="flex-between mt-12 u5">
@@ -1208,9 +1202,6 @@
           </div>
           <div class="bar-track">
             <div class="bar-fill" id="card-stat-bar"></div>
-          </div>
-          <div id="card-done-tags" class="session-tags">
-            <span class="muted u5">아직 끝낸 DAY가 없어요.</span>
           </div>
         </div>
       </aside>
@@ -1933,16 +1924,25 @@ function openPhraseSearch() { switchView('phrases'); setTimeout(() => { const el
 function openEmergencyPhrases() { const c = LANGUAGE_PACKS[state.lang].categories.find(x => /긴급/.test(x.name)); switchView('phrases'); if (c) setPhraseCat(c.id); }
 function renderTripLauncher() {
   document.getElementById('view-home').classList.toggle('is-trip', tripActive());
+  document.getElementById('stub-k1').textContent = 'DAY'; document.getElementById('stub-k2').textContent = '문장';
   if (!tripActive()) return;
   const pack = LANGUAGE_PACKS[state.lang];
   const favs = langData().favorites.map(id => pack.phrases.find(p => p.id === id)).filter(Boolean);
+  // 여행 중에는 탑승권 오른쪽을 코스 대신 여행 정보로: 며칠째인지, ★ 문장 몇 개인지
+  const info = departInfo(langData().departDate);
+  document.getElementById('ticket-stub').hidden = false;
+  document.getElementById('stub-k1').textContent = '여행';
+  document.getElementById('today-badge').textContent = info.days; document.getElementById('stub-of').textContent = '일째';
+  document.getElementById('stub-k2').textContent = '★ 문장'; document.getElementById('stub-count').textContent = favs.length;
   const picks = favs.length ? favs.slice(0, 4) : pack.categories.map(c => pack.phrases.find(p => p.cat === c.id)).filter(Boolean).slice(0, 4);
   document.getElementById('today-gate-label').textContent = '현지 모드';
   document.getElementById('today-title').textContent = '현지에서 바로 꺼내 쓰기';
   document.getElementById('today-sub').textContent = favs.length
     ? '문장을 누르면 점원에게 보여줄 큰 화면이 열려요.'
     : '자주 쓰는 문장이에요. 치트시트에서 ★를 누르면 내 문장으로 바뀌어요.';
-  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})"><span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline" onclick="openEmergencyPhrases()">긴급·병원</button>${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}</div>`;
+  const emergency = pack.specs.find(x => x.contacts);
+  const sos = emergency ? `<button type="button" class="ticket-link trip-sos" onclick="openEmergencyInfo()">긴급 번호 ${escHtml(emergency.contacts.slice(0, 2).map(c => c.number).join(' · '))} →</button>` : '';
+  document.getElementById('today-actions').innerHTML = sos + `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})"><span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline" onclick="openEmergencyPhrases()">긴급·병원</button>${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}</div>`;
 }
 function stampCell(l, i, st) {
   const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
@@ -2017,21 +2017,6 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') turnStampBook(1);
   else if (e.key === 'ArrowLeft') turnStampBook(-1);
 }, true);
-// 다음 할 일: 탑승권의 첫 버튼과 같은 일을 한 줄로 알려 주고, 눌러서 바로 한다
-function guidePlan(st) {
-  const info = departInfo(langData().departDate), notes = getWrongCounts().totalCount;
-  const dday = info.kind === 'before' ? ` · 출발까지 D-${info.days}` : '';
-  if (info.kind === 'today' || info.kind === 'traveling') return { text: '치트시트에서 필요한 문장 꺼내 보기', run: () => switchView('phrases') };
-  if (st.kind === 'courseDone') return notes ? { text: `틀린 문장 ${notes}개 복습하기`, run: startWrongNotebookQuiz } : { text: '치트시트 ★ 문장 훑어 보기', run: () => switchView('phrases') };
-  if (st.kind === 'doneToday') return notes
-    ? { text: `틀린 문장 ${notes}개 복습하기 · 내일은 DAY ${st.nextLesson.day} ${st.nextLesson.title}`, run: startWrongNotebookQuiz }
-    : { text: `내일 DAY ${st.nextLesson.day} ${st.nextLesson.title} 미리 보기${dday}`, run: () => startLesson(st.nextLesson.key) };
-  const rs = resumeOf(st.lesson.key);
-  if (rs) return { text: `DAY ${st.lesson.day} ${st.lesson.title} 이어서 하기 · ${resumeLabel(rs)}${dday}`, run: startTodayLesson };
-  return { text: `DAY ${st.lesson.day} ${st.lesson.title} · ${st.lesson.phrases.length}문장 · 20분${dday}`, run: startTodayLesson };
-}
-function guideLine(st) { return guidePlan(st).text; }
-function runGuide() { guidePlan(homeState()).run(); }
 // 공항 전광판처럼 글자를 한 칸씩 넘겨 바꾼다 (PC에서만, 동작 줄이기면 그냥 바꿈)
 function flapText(el, text) {
   text = String(text);
@@ -2076,19 +2061,18 @@ function renderHome() {
     $('today-title').textContent = '오늘 입국 완료';
     $('today-sub').textContent = `내일 DAY ${n.day} · ${n.title}. 남는 시간엔 틀린 문장을 다시 보거나 내일 분량을 미리 훑어 보세요.`;
     const nN = getWrongCounts().totalCount;
-    $('today-actions').innerHTML = `${nN ? `<button class="btn btn-outline" onclick="startWrongNotebookQuiz()">틀린 문장 ${nN}개 복습</button>` : ''}<button class="btn btn-outline" onclick="startLesson('${n.key}')">내일 DAY ${n.day} 미리 보기</button>`;
+    $('today-actions').innerHTML = `${nN ? `<button class="btn btn-primary" onclick="startWrongNotebookQuiz()">틀린 문장 ${nN}개 복습</button>` : ''}<button class="btn ${nN ? 'btn-outline' : 'btn-primary'}" onclick="startLesson('${n.key}')">내일 DAY ${n.day} 미리 보기</button>`;
   } else {
     stub.hidden = true;
     $('today-gate-label').textContent = '모든 노선 완료';
     $('today-title').textContent = '여행 준비 완료';
     $('today-sub').textContent = st.doneToday ? '오늘 마지막 DAY까지 끝냈어요. 현지에서는 치트시트의 ★ 고정 문장부터 꺼내 보세요.' : `${st.total}일 코스를 모두 끝냈어요. 틀린 문장을 다시 보거나 다른 코스로 한 번 더 익혀 보세요.`;
     const hasNotes = getWrongCounts().totalCount > 0;
-    $('today-actions').innerHTML = `${hasNotes ? `<button class="btn btn-outline" onclick="startWrongNotebookQuiz()">틀린 문장 ${getWrongCounts().totalCount}개 복습</button>` : ''}<button class="btn btn-outline" onclick="switchView('phrases')">치트시트 열기</button>`;
+    $('today-actions').innerHTML = `${hasNotes ? `<button class="btn btn-primary" onclick="startWrongNotebookQuiz()">틀린 문장 ${getWrongCounts().totalCount}개 복습</button>` : ''}<button class="btn ${hasNotes ? 'btn-outline' : 'btn-primary'}" onclick="switchView('phrases')">치트시트 열기</button>`;
   }
   renderTripLauncher();
   renderDepart();
   renderMiniPhrase();
-  $('guide-text').textContent = guideLine(st);
   const last = lessons.filter(l => isLessonDone(l.key)).sort((a, b) => String(langData().completed[a.key]).localeCompare(String(langData().completed[b.key])) || a.day - b.day).pop();
   const ink = $('ticket-lastink');
   ink.hidden = !last;
@@ -2282,6 +2266,7 @@ function openShowCard(id) {
   showCardOpener = document.activeElement;
   document.getElementById('showcard-overlay').classList.add('open');
   document.body.classList.add('sc-open');
+  document.getElementById('toast').classList.remove('show', 'has-action'); // 앞서 뜬 알림이 크게 보기 제목을 가리지 않게
   document.getElementById('sc-close-top').focus({ preventScroll: true });
   requestScreenAwake();
 }
@@ -2364,14 +2349,21 @@ function getSpecSVG(type) {
   return `<div class="u2"><span class="badge badge-blue u4">온천 수건 입수 금지</span><span class="badge badge-amber u4">지정 구역 흡연</span></div>`;
 }
 function renderSpecs() {
-  document.getElementById('specs-grid').innerHTML = LANGUAGE_PACKS[state.lang].specs.map(s => `
-    <article class="spec-card"><div><span class="badge badge-blue">${s.tag}</span><h3 style="margin:8px 0 4px;font-size:var(--fs-strong);">${s.title}</h3><div class="muted u8">${s.summary}</div></div>
+  // 긴급 연락처 카드는 위급할 때 바로 찾도록 맨 앞에 둔다
+  const specs = LANGUAGE_PACKS[state.lang].specs.slice().sort((a, b) => (b.contacts ? 1 : 0) - (a.contacts ? 1 : 0));
+  document.getElementById('specs-grid').innerHTML = specs.map(s => `
+    <article class="spec-card${s.contacts ? ' spec-sos' : ''}"${s.contacts ? ' id="spec-emergency"' : ''}><div><span class="badge badge-blue">${s.tag}</span><h3 style="margin:8px 0 4px;font-size:var(--fs-strong);">${s.title}</h3><div class="muted u8">${s.summary}</div></div>
     <div class="spec-visual">${getSpecSVG(s.svg)}</div>
     ${s.contacts ? `<div style="display:flex;flex-direction:column;gap:7px;">${s.contacts.map(c => `<div class="contact-row"><div><div class="muted u23">${c.label}</div><div class="u14">${c.number}</div></div><button class="btn btn-outline btn-sm" onclick="copyText('${c.number}', '${c.number} 번호를 복사했습니다.')">복사</button></div>`).join('')}</div>` : ''}
     <ul class="spec-bullets">${s.bullets.map(b => `<li>${b}</li>`).join('')}</ul></article>
   `).join('');
 }
 
+function openEmergencyInfo() {
+  switchView('specs');
+  const el = document.getElementById('spec-emergency');
+  if (el) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
+}
 let quiz = null;
 function startLesson(lessonKey) {
   const lesson = getLessons().find(l => l.key === lessonKey);
@@ -2381,15 +2373,25 @@ function startLesson(lessonKey) {
 function startRandomSprint() {
   openPhraseQuiz({ mode: 'random', lessonKey: null, title: '랜덤 10문장 퀴즈', phrases: shuffle(LANGUAGE_PACKS[state.lang].phrases).slice(0, 10), includePreview: false });
 }
-function openPhraseQuiz({ mode, lessonKey, title, phrases, includePreview }) {
-  const target = phrases.length > 12 ? shuffle(phrases).slice(0, 12) : shuffle(phrases);
+// DAY 학습은 10문장 묶음으로 진행한다: 카드 10장 → 그 10문장 퀴즈 → 다음 묶음. 하루 문장 전부가 퀴즈에 나온다
+const CHUNK_SIZE = 10;
+function chunkCount(q) { return Math.max(1, Math.ceil(q.previewPhrases.length / CHUNK_SIZE)); }
+function chunkRange(q, ci = q.chunk || 0) { const start = ci * CHUNK_SIZE; return { start, end: Math.min(q.previewPhrases.length, start + CHUNK_SIZE) }; }
+function isChunked(q) { return !!(q && q.mode === 'lesson' && q.previewPhrases); }
+function buildPhraseQueue(list) {
   const types = ['listen_mean', 'mean_jp', 'situation_choice'];
-  quiz = { mode, lessonKey, title, stage: includePreview ? 'preview' : 'quiz', previewPhrases: phrases, previewIdx: 0, queue: target.map((p, idx) => ({ kind: 'phrase', qType: types[idx % types.length], phrase: p, isRetry: false })), initialTotal: target.length, completedCount: 0, wrongCount: 0, firstTryCorrect: 0, addedUsable: 0, lostUsable: 0, wrongItems: [], answered: false, selectedVal: null, currentOptions: [] };
+  return shuffle(list).map((p, idx) => ({ kind: 'phrase', qType: types[idx % types.length], phrase: p, isRetry: false }));
+}
+function chunkPhrases(q, ci = q.chunk || 0) { const { start, end } = chunkRange(q, ci); return q.previewPhrases.slice(start, end); }
+function openPhraseQuiz({ mode, lessonKey, title, phrases, includePreview }) {
+  const chunked = mode === 'lesson' && includePreview;
+  const target = chunked ? phrases.slice(0, CHUNK_SIZE) : (phrases.length > 12 ? shuffle(phrases).slice(0, 12) : phrases);
+  quiz = { mode, lessonKey, title, stage: includePreview ? 'preview' : 'quiz', previewPhrases: phrases, previewIdx: 0, chunk: 0, queue: buildPhraseQueue(target), initialTotal: chunked ? phrases.length : target.length, completedCount: 0, wrongCount: 0, firstTryCorrect: 0, addedUsable: 0, lostUsable: 0, wrongItems: [], answered: false, selectedVal: null, currentOptions: [] };
   openQuizScreen();
 }
 // 학습 도중 나가도 이어서 할 수 있게 DAY 학습 진행을 저장한다 (언어별 한 칸)
 function resumeOf(key) { const r = langData().resume; return r && r.key === key ? r : null; }
-function resumeLabel(r) { return r.stage === 'preview' ? `카드 ${r.previewIdx + 1}/${r.previewTotal}` : `퀴즈 ${r.completedCount}/${r.initialTotal}`; }
+function resumeLabel(r) { const n = Math.max(1, Math.ceil((r.previewTotal || 0) / CHUNK_SIZE)), c = (r.chunk ?? Math.floor((r.previewIdx || 0) / CHUNK_SIZE)) + 1; return r.stage === 'preview' ? `${c}/${n}묶음 · 카드 ${r.previewIdx + 1}/${r.previewTotal}` : `${c}/${n}묶음 퀴즈`; }
 function clearLessonResume() { const d = langData(); if (d.resume) { delete d.resume; saveStore(); } }
 function saveLessonResume() {
   if (!quiz || quiz.mode !== 'lesson' || !quiz.lessonKey) return;
@@ -2402,7 +2404,7 @@ function saveLessonResume() {
     if (quiz.lastCorrect) answeredCount++; else queue.push({ ...f, isRetry: true });
   }
   langData().resume = {
-    key: quiz.lessonKey, stage: quiz.stage, previewIdx: quiz.previewIdx || 0, previewTotal: quiz.previewPhrases.length,
+    key: quiz.lessonKey, stage: quiz.stage, previewIdx: quiz.previewIdx || 0, previewTotal: quiz.previewPhrases.length, chunk: quiz.chunk || 0,
     queue: queue.map(x => ({ id: x.phrase.id, t: x.qType, r: !!x.isRetry })),
     initialTotal: quiz.initialTotal, completedCount: quiz.completedCount, wrongCount: quiz.wrongCount,
     firstTryCorrect: quiz.firstTryCorrect, addedUsable: quiz.addedUsable, lostUsable: quiz.lostUsable, answeredCount,
@@ -2416,17 +2418,24 @@ function resumeLesson(lesson) {
   const byId = new Map(lesson.phrases.map(p => [p.id, p]));
   const queue = (r.queue || []).map(x => byId.has(x.id) ? { kind: 'phrase', qType: x.t, phrase: byId.get(x.id), isRetry: !!x.r } : null);
   if (queue.some(x => !x) || !Number.isFinite(r.initialTotal)) { clearLessonResume(); return false; }
+  const nChunks = Math.max(1, Math.ceil(lesson.phrases.length / CHUNK_SIZE));
+  const previewIdx = Math.max(0, Math.min(r.previewIdx || 0, lesson.phrases.length - 1));
+  // v2.7.2 이전 저장분(묶음 정보 없음): 미리보기 중이면 그 묶음부터, 퀴즈 중이면 남은 문제를 마지막 묶음으로 보고 끝낸다
+  const legacy = r.chunk === undefined;
+  const chunk = legacy ? (r.stage === 'preview' ? Math.floor(previewIdx / CHUNK_SIZE) : nChunks - 1) : Math.min(r.chunk, nChunks - 1);
+  let rQueue = queue, rTotal = r.initialTotal;
+  if (legacy && r.stage === 'preview') { rQueue = buildPhraseQueue(lesson.phrases.slice(chunk * CHUNK_SIZE, chunk * CHUNK_SIZE + CHUNK_SIZE)); rTotal = lesson.phrases.length; }
   quiz = {
     mode: 'lesson', lessonKey: lesson.key, title: `DAY ${lesson.day} · ${lesson.title}`,
     stage: r.stage === 'preview' ? 'preview' : 'quiz', previewPhrases: lesson.phrases,
-    previewIdx: Math.max(0, Math.min(r.previewIdx || 0, lesson.phrases.length - 1)), queue,
-    initialTotal: r.initialTotal, completedCount: r.completedCount || 0, wrongCount: r.wrongCount || 0,
+    previewIdx, chunk, queue: rQueue,
+    initialTotal: rTotal, completedCount: r.completedCount || 0, wrongCount: r.wrongCount || 0,
     firstTryCorrect: r.firstTryCorrect || 0, addedUsable: r.addedUsable || 0, lostUsable: r.lostUsable || 0,
     answeredCount: r.answeredCount || 0,
     wrongItems: (r.wrong || []).filter(id => byId.has(id)).map(id => ({ kind: 'phrase', phrase: byId.get(id) })),
     answered: false, selectedVal: null, currentOptions: []
   };
-  if (quiz.stage === 'quiz' && !queue.length) { quiz.stage = 'done'; markLessonDone(lesson.key); updateStatsUI(); renderHome(); }
+  if (quiz.stage === 'quiz' && !rQueue.length) { quiz.stage = 'done'; markLessonDone(lesson.key); updateStatsUI(); renderHome(); }
   else showToast(`저장된 곳부터 이어서 해요 · ${resumeLabel(r)}`);
   openQuizScreen();
   return true;
@@ -2596,10 +2605,12 @@ function renderQuizScreen() {
   footer.className = 'quiz-footer';
   if (quiz.stage === 'preview') {
     const p = quiz.previewPhrases[quiz.previewIdx], total = quiz.previewPhrases.length;
-    document.getElementById('quiz-progress').style.width = `${((quiz.previewIdx + 1) / total) * 30}%`;
-    document.getElementById('quiz-counter').textContent = total > 10 ? `${Math.floor(quiz.previewIdx / 10) + 1}/${Math.ceil(total / 10)}묶음 · 카드 ${quiz.previewIdx % 10 + 1}/${Math.min(10, total - Math.floor(quiz.previewIdx / 10) * 10)}` : `카드 ${quiz.previewIdx + 1}/${total}`;
-    body.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><span class="badge badge-blue">1단계 · 표현 미리보기</span><h2 class="u18">${quiz.title}</h2></div><div class="flashcard"><div class="t-target" style="font-size:clamp(var(--fs-glyph), 1.2vw + 24px, var(--fs-glyph-lg));font-weight:800;line-height:1.3;margin:10px 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance;">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="muted t-target u8">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:6px;">${p.ko}</div><div style="font-size:var(--fs-strong);font-weight:700;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--border);">${p.mean}</div><div class="muted" style="margin-top:10px;font-size:var(--fs-small);background:var(--surface-2);padding:8px 12px;border-radius:10px;display:inline-block;">${p.tip}</div><div class="flex-center" style="justify-content:center;margin-top:18px;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
-    footerInner.innerHTML = `<div class="flex-center"><button class="btn btn-outline btn-sm" ${quiz.previewIdx === 0 ? 'disabled' : ''} onclick="stepPreview(-1)">이전</button><button class="btn btn-outline btn-sm" onclick="skipToQuiz()">퀴즈로 이동</button></div><button class="btn btn-primary" onclick="stepPreview(1)">${quiz.previewIdx === total - 1 ? '반복 퀴즈 시작 →' : '다음 카드 →'}</button>`;
+    const n = chunkCount(quiz), ci = quiz.chunk || 0, { start, end } = chunkRange(quiz);
+    const lastCard = quiz.previewIdx === end - 1;
+    setLessonProgress((quiz.previewIdx - start + 1) / (end - start) * 0.4);
+    document.getElementById('quiz-counter').textContent = n > 1 ? `${ci + 1}/${n}묶음 · 카드 ${quiz.previewIdx - start + 1}/${end - start}` : `카드 ${quiz.previewIdx + 1}/${total}`;
+    body.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><span class="badge badge-blue">${n > 1 ? `${ci + 1}묶음 · ` : ''}표현 미리보기</span><h2 class="u18">${quiz.title}</h2></div><div class="flashcard"><div class="t-target" style="font-size:clamp(var(--fs-glyph), 1.2vw + 24px, var(--fs-glyph-lg));font-weight:800;line-height:1.3;margin:10px 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance;">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="muted t-target u8">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:6px;">${p.ko}</div><div style="font-size:var(--fs-strong);font-weight:700;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--border);">${p.mean}</div><div class="muted" style="margin-top:10px;font-size:var(--fs-small);background:var(--surface-2);padding:8px 12px;border-radius:10px;display:inline-block;">${p.tip}</div><div class="flex-center" style="justify-content:center;margin-top:18px;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
+    footerInner.innerHTML = `<div class="flex-center"><button class="btn btn-outline btn-sm" ${quiz.previewIdx === start ? 'disabled' : ''} onclick="stepPreview(-1)">이전</button>${lastCard ? '' : `<button class="btn btn-outline btn-sm" onclick="skipToQuiz()">${n > 1 ? '이 묶음 퀴즈로' : '퀴즈로 이동'}</button>`}</div><button class="btn btn-primary" onclick="stepPreview(1)">${lastCard ? `${n > 1 ? `${end - start}문장 ` : ''}퀴즈 시작 →` : '다음 카드 →'}</button>`;
     speakText(p.jp, 1.0); return;
   }
   if (quiz.stage === 'done') {
@@ -2609,7 +2620,7 @@ function renderQuizScreen() {
     const total = quiz.initialTotal, wrongN = quiz.wrongItems.length, usableTotal = langData().usable.length;
     const lesson = quiz.lessonKey ? getLessons().find(l => l.key === quiz.lessonKey) : null;
     const heading = quiz.mode === 'lesson' && lesson ? `DAY ${lesson.day} 완료` : quiz.mode === 'random' ? '랜덤 퀴즈 완료' : quiz.mode === 'review' ? '오답 복습 완료' : `${quiz.title.replace(' 스피드 퀴즈', '')} 퀴즈 완료`;
-    const sub = quiz.mode === 'lesson' ? '오늘 학습을 마쳤습니다' : quiz.title;
+    const sub = quiz.mode === 'lesson' ? `오늘 ${total}문장을 모두 퀴즈로 확인했어요` : quiz.title;
     const usableLine = quiz.mode === 'char'
       ? `<div class="result-num">문자</div><div class="result-cap">문자 퀴즈는 문장 수에 들어가지 않아요</div>`
       : `<div class="result-num">+${quiz.addedUsable}</div><div class="result-cap">총 ${usableTotal}문장${quiz.lostUsable ? ` · ${quiz.lostUsable}개 다시 연습 필요` : ''}</div>`;
@@ -2631,11 +2642,29 @@ function renderQuizScreen() {
     return;
   }
   const q = quiz.queue[0];
-  { const doneQ = quiz.answeredCount || 0; document.getElementById('quiz-progress').style.width = `${Math.min(98, (doneQ / (doneQ + quiz.queue.length)) * 100)}%`; }
-  document.getElementById('quiz-counter').textContent = `남은 ${quiz.queue.length}문제`;
+  if (isChunked(quiz)) {
+    const n = chunkCount(quiz), size = chunkPhrases(quiz).length, solved = Math.max(0, size - quiz.queue.length);
+    setLessonProgress(0.4 + Math.min(0.98, solved / size) * 0.6);
+    document.getElementById('quiz-counter').textContent = n > 1 ? `${(quiz.chunk || 0) + 1}/${n}묶음 · 남은 ${quiz.queue.length}문제` : `남은 ${quiz.queue.length}문제`;
+  } else {
+    const doneQ = quiz.answeredCount || 0; document.getElementById('quiz-progress').style.width = `${Math.min(98, (doneQ / (doneQ + quiz.queue.length)) * 100)}%`;
+    document.getElementById('quiz-counter').textContent = `남은 ${quiz.queue.length}문제`;
+  }
   if (q.kind === 'char') { prepareCharQuestion(q); renderCharQuestion(q); } else { preparePhraseQuestion(q); renderPhraseQuestion(q); }
 }
-function stepPreview(delta) { const next = quiz.previewIdx + delta; if (next < 0) return; if (next >= quiz.previewPhrases.length) quiz.stage = 'quiz'; else quiz.previewIdx = next; renderQuizScreen(); }
+// 묶음 안에서만 앞뒤로 넘긴다. 묶음 마지막 카드 다음은 그 묶음 퀴즈
+function stepPreview(delta) {
+  const { start, end } = isChunked(quiz) ? chunkRange(quiz) : { start: 0, end: quiz.previewPhrases.length };
+  const next = quiz.previewIdx + delta;
+  if (next < start) return;
+  if (next >= end) quiz.stage = 'quiz'; else quiz.previewIdx = next;
+  renderQuizScreen();
+}
+// 학습 전체 진행 막대: 묶음마다 미리보기 40% + 퀴즈 60%
+function setLessonProgress(frac) {
+  const n = chunkCount(quiz), ci = quiz.chunk || 0;
+  document.getElementById('quiz-progress').style.width = `${Math.min(100, ((ci + Math.max(0, Math.min(1, frac))) / n) * 100)}%`;
+}
 function skipToQuiz() { quiz.stage = 'quiz'; renderQuizScreen(); }
 function prepareCharQuestion(q) { if (!quiz.currentOptions.length) { const pool = LANGUAGE_PACKS[state.lang][q.charTab]; quiz.currentOptions = shuffle([q.item, ...shuffle(pool.filter(x => x.char !== q.item.char)).slice(0, 3)]); } }
 function renderCharQuestion(q) {
@@ -2921,7 +2950,13 @@ function nextQuizQuestion() {
   quiz.answeredCount = (quiz.answeredCount || 0) + (quiz.lastCorrect ? 1 : 0);
   if (!quiz.lastCorrect) quiz.queue.push({ ...finished, isRetry: true });
   quiz.answered = false; quiz.selectedVal = null; quiz.currentOptions = [];
-  if (quiz.queue.length === 0) {
+  if (quiz.queue.length === 0 && isChunked(quiz) && (quiz.chunk || 0) < chunkCount(quiz) - 1) {
+    const done = (quiz.chunk || 0) + 1, n = chunkCount(quiz);
+    quiz.chunk = done; quiz.previewIdx = chunkRange(quiz).start; quiz.stage = 'preview';
+    quiz.queue = buildPhraseQueue(chunkPhrases(quiz));
+    playTone('correct');
+    showToast(`${done}묶음 끝! 이제 ${done + 1}/${n}묶음 카드예요.`);
+  } else if (quiz.queue.length === 0) {
     quiz.stage = 'done';
     if (quiz.lessonKey) {
       markLessonDone(quiz.lessonKey);
@@ -3017,8 +3052,16 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.7.2';
+const VERSION = '2.8.0';
 const PATCH_NOTES = [
+  { v: '2.8.0', d: '2026-12-12', i: [
+    'DAY 학습을 10문장 묶음 3개로 바꿈: 카드 10장 → 그 10문장 퀴즈 → 다음 묶음. 하루 30문장이 모두 퀴즈에 나와 "쓸 수 있는 문장"이 될 수 있음 (이전에는 12문장만 출제)',
+    '학습 진행 막대와 머리줄이 묶음 단위로 표시되고, 중간에 나가도 그 묶음부터 이어서 함 (이전 버전에서 저장된 진행도 이어짐)',
+    'PC 학습 코스 화면에서 겹치던 진행 표시를 정리: 헤더 요약·"다음 할 일" 카드·끝낸 DAY·수록 문장 칸을 빼고 탑승권과 도장 줄에 맡김',
+    '오늘 학습을 마친 뒤 틀린 문장이 있으면 "틀린 문장 복습"이 주 버튼이 됨',
+    '여행 모드: 탑승권 오른쪽이 "여행 n일째 · ★ 문장 수"로 바뀌고, 코스 안내 줄은 숨김. 긴급 번호 바로가기를 탑승권에 둠',
+    '현지 정보에서 긴급 연락처 카드를 맨 앞으로, 크게 보기를 열 때 앞서 뜬 알림이 제목을 가리지 않게 함'
+  ] },
   { v: '2.7.2', d: '2026-12-12', i: [
     '입국 도장 그림 3장을 페이지 안에서 빼내 따로 저장되는 그림 파일로 바꿈 (페이지 476KB → 393KB, 다시 열 때 더 빨라짐)',
     '반복되던 인라인 스타일 101곳을 공통 클래스 25개로 정리 (화면은 그대로)'
