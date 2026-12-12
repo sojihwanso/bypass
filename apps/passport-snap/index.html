@@ -1006,7 +1006,7 @@
       <button class="help-btn" onclick="openHelpModal()" title="사이트 기능 도움말 열기">도움말</button>
       <button class="timer-chip" id="timer-chip" type="button" onclick="toggleTimer()" hidden aria-label="20분 루틴 타이머 일시정지·재개"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timer-chip-time">20:00</span></button>
       <div class="session-pill" title="현재 세션 통계">
-        쓸 수 있는 문장 <span id="stat-usable">0</span> · <span id="stat-done">0</span>강
+        쓸 수 있는 문장 <span id="stat-usable">0</span> · 도장 <span id="stat-done">0</span>개
       </div>
       <div class="lang-picker">
         <button class="lang-btn" id="lang-btn" onclick="toggleLangMenu()">
@@ -1112,8 +1112,8 @@
           <p class="stats-empty" id="stats-empty">첫 DAY를 마치면 쓸 수 있는 문장과 오답이 여기 쌓여요. 수록 문장은 <strong id="stats-empty-total">210</strong>문장이에요.</p>
           <div class="stats-grid-2">
             <div class="stat-tile">
-              <div class="stat-tile-label">완료 강의</div>
-              <div class="stat-tile-val" id="card-stat-done">0 / 7강</div>
+              <div class="stat-tile-label">끝낸 DAY</div>
+              <div class="stat-tile-val" id="card-stat-done">0 / 7</div>
             </div>
             <div class="stat-tile">
               <div class="stat-tile-label">쓸 수 있는 문장</div>
@@ -1136,7 +1136,7 @@
             <div class="bar-fill" id="card-stat-bar"></div>
           </div>
           <div id="card-done-tags" class="session-tags">
-            <span class="muted" style="font-size:var(--fs-micro);">아직 완료한 강의가 없습니다.</span>
+            <span class="muted" style="font-size:var(--fs-micro);">아직 끝낸 DAY가 없어요.</span>
           </div>
         </div>
       </aside>
@@ -1147,7 +1147,7 @@
     <div class="flex-between" style="margin-bottom:14px;">
       <div>
         <h2 style="margin:0;font-size:var(--fs-title);" id="chars-heading">일본어 문자 입문</h2>
-        <p class="muted" style="margin:2px 0 0;font-size:var(--fs-small);" id="chars-sub">문자를 눌러 원어민 발음과 암기 팁을 확인하세요.</p>
+        <p class="muted" style="margin:2px 0 0;font-size:var(--fs-small);" id="chars-sub">문자를 눌러 발음을 듣고 암기 팁을 확인하세요.</p>
       </div>
       <button class="btn btn-blue btn-sm" onclick="startCharQuiz()">스피드 퀴즈</button>
     </div>
@@ -1690,7 +1690,7 @@ function updateStatsUI() {
 
   const statsCard = document.querySelector('.stats-mini-card');
   if (statsCard) statsCard.classList.toggle('is-empty', doneCount === 0 && usableCount === 0 && getWrongCounts().totalCount === 0);
-  if (elDone) elDone.textContent = `${doneCount} / ${totalLessons}강`;
+  if (elDone) elDone.textContent = `${doneCount} / ${totalLessons}`;
   if (elUsable) elUsable.textContent = `${usableCount}문장`;
   if (elNotes) elNotes.textContent = `${getWrongCounts().totalCount}개`;
   if (elRate) elRate.textContent = `${rate}%`;
@@ -1699,7 +1699,7 @@ function updateStatsUI() {
   if (badge) { badge.textContent = storageOk ? '이 기기에 저장' : '저장 안 됨'; badge.className = `badge ${storageOk ? 'badge-green' : 'badge-gray'}`; badge.title = storageOk ? '기록은 이 브라우저에만 남습니다.' : '이 브라우저에서는 저장할 수 없어 새로고침하면 기록이 사라집니다.'; }
   if (elTags) {
     if (!doneList.length) {
-      elTags.innerHTML = `<span class="muted" style="font-size:var(--fs-micro);">아직 완료한 강의가 없습니다.</span>`;
+      elTags.innerHTML = `<span class="muted" style="font-size:var(--fs-micro);">아직 끝낸 DAY가 없어요.</span>`;
     } else {
       elTags.innerHTML = doneList.map(l => `<span class="session-tag">DAY ${l.day} · ${l.title}</span>`).join('');
     }
@@ -2595,6 +2595,7 @@ function getWrongCounts(langCode = state.lang) {
   const cCount = Object.keys(nb.chars).length;
   return { phraseCount: pCount, charCount: cCount, totalCount: pCount + cCount };
 }
+function wrongStamp(d = new Date()) { return `${d.getMonth() + 1}월 ${d.getDate()}일 ${d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`; }
 function recordWrongItem(q) {
   const nb = ensureLangNotebook(state.lang);
   if (q.kind === 'phrase' && q.phrase) {
@@ -2609,7 +2610,7 @@ function recordWrongItem(q) {
       mean: q.phrase.mean,
       tip: q.phrase.tip,
       wrongTimes: (prev ? prev.wrongTimes : 0) + 1,
-      lastWrongAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      lastWrongAt: wrongStamp()
     };
   } else if (q.kind === 'char' && q.item) {
     const key = `${q.charTab || state.charTab}:${q.item.char}`;
@@ -2623,7 +2624,7 @@ function recordWrongItem(q) {
       sub: isKanji ? `${q.item.ko} (${q.item.reading})` : q.item.romaji,
       tip: q.item.tip,
       wrongTimes: (prev ? prev.wrongTimes : 0) + 1,
-      lastWrongAt: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      lastWrongAt: wrongStamp()
     };
   }
   saveStore();
@@ -2802,10 +2803,10 @@ function renderHelp() {
   const n = pack.phrases.length;
   const per7 = Math.round(n / 7), per14 = Math.round(n / 14);
   const chars = state.lang === 'zh'
-    ? `기초 문자·성조 ${pack.katakana.length}자와 여행 필수 간체자 ${pack.kanji.length}자를 누르면 원어민 발음과 성조·암기 팁이 나오고`
-    : `히라가나 ${pack.hiragana.length}자, 가타카나 ${pack.katakana.length}자, 여행 필수 한자 ${pack.kanji.length}자를 누르면 원어민 발음과 암기 팁이 나오고`;
+    ? `기초 문자·성조 ${pack.katakana.length}자와 여행 필수 간체자 ${pack.kanji.length}자를 누르면 기기 음성으로 발음을 들려주고 성조·암기 팁이 나오고`
+    : `히라가나 ${pack.hiragana.length}자, 가타카나 ${pack.katakana.length}자, 여행 필수 한자 ${pack.kanji.length}자를 누르면 기기 음성으로 발음을 들려주고 암기 팁이 나오고`;
   const cards = [
-    ['1. 매일 20분 학습 루틴 (7일 / 14일 코스)', `${pack.name} 여행 회화 ${n}문장을 7일 코스(하루 ${per7}문장) 또는 14일 코스(하루 ${per14}문장)로 나눴습니다. 매일 들어와 [오늘 학습 바로 시작]을 누르면 오늘 할 강의로 바로 이어지고, 틀린 문제는 마지막에 다시 나옵니다.`],
+    ['1. 매일 20분 학습 루틴 (7일 / 14일 코스)', `${pack.name} 여행 회화 ${n}문장을 7일 코스(하루 ${per7}문장) 또는 14일 코스(하루 ${per14}문장)로 나눴습니다. 매일 들어와 탑승권의 [DAY n 탑승하기]를 누르면 오늘 할 DAY가 시작되고, 틀린 문제는 마지막에 다시 나옵니다. 도중에 나가도 진행이 저장되어 [이어서 하기]로 그 자리부터 다시 할 수 있어요. 출발일을 정해 두면 그날부터 탑승권이 ★ 문장을 바로 꺼내는 현지 모드로 바뀝니다.`],
     ['2. 문자 익히기 & 스피드 퀴즈', `${chars}, 스피드 퀴즈로 확인할 수 있습니다.`],
     [`3. ${n}문장 치트시트 · 오답노트 · 현지 정보`, `치트시트에서 문장을 검색하거나 장면 칩으로 고르고, 문장을 눌러 [크게 보기]로 현지인에게 바로 보여줄 수 있습니다. 자주 쓸 문장은 ★로 고정하세요. 퀴즈에서 틀린 항목은 오답노트에 자동으로 모여 복습 퀴즈로 다시 풀 수 있고, ${pack.country} 현지 정보에서 교통·전압·세금 같은 현지 정보를 확인할 수 있습니다.`],
     ['4. 기록 저장', '완료한 DAY, 쓸 수 있는 문장, 오답노트, ★ 고정 문장은 이 기기의 브라우저에 언어별로 저장됩니다. 다른 기기나 다른 브라우저로는 옮겨지지 않고, 브라우저 기록을 지우면 함께 지워집니다. 사생활 보호 모드처럼 저장할 수 없는 환경에서는 통계 카드에 "저장 안 됨"이 표시됩니다.']
@@ -2823,13 +2824,13 @@ function renderLanguageHeadings() {
   const specsTab = document.querySelector('.nav-tab[data-view="specs"]');
   if (state.lang === 'zh') {
     if (charsHeading) charsHeading.textContent = '중국어 문자·성조 입문';
-    if (charsSub) charsSub.textContent = '기초 문자와 여행 필수 간체자를 눌러 원어민 발음과 성조·암기 팁을 확인하세요.';
+    if (charsSub) charsSub.textContent = '기초 문자와 여행 필수 간체자를 눌러 발음을 듣고 성조·암기 팁을 확인하세요.';
     if (specsHeading) specsHeading.textContent = '중국 현지 정보';
     if (specsSub) specsSub.textContent = '결제·전압·교통·안내·긴급 연락처를 한눈에 확인하세요.';
     if (specsTab) specsTab.textContent = '중국 현지 정보';
   } else {
     if (charsHeading) charsHeading.textContent = '일본어 문자 입문';
-    if (charsSub) charsSub.textContent = '문자를 눌러 원어민 발음과 암기 팁을 확인하세요.';
+    if (charsSub) charsSub.textContent = '문자를 눌러 발음을 듣고 암기 팁을 확인하세요.';
     if (specsHeading) specsHeading.textContent = '일본 현지 정보';
     if (specsSub) specsSub.textContent = '교통·전압·세금·에티켓·긴급 연락처를 한눈에 확인하세요.';
     if (specsTab) specsTab.textContent = '일본 현지 정보';
@@ -2873,8 +2874,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.4.0';
+const VERSION = '2.4.1';
 const PATCH_NOTES = [
+  { v: '2.4.1', d: '2026-12-12', i: [
+    '"강"과 "DAY"가 섞여 있던 단위를 정리: 위쪽 표시는 "도장 n개", 학습 기록은 "끝낸 DAY n / 7"',
+    '도움말을 지금 화면에 맞게 고침(없는 버튼 이름 대신 [DAY n 탑승하기], 이어서 하기와 현지 모드 안내 추가), "원어민 발음"을 실제처럼 "기기 음성 발음"으로',
+    '오답노트에 틀린 날짜도 함께 표시(예: 12월 12일 오후 03:10)',
+  ] },
   { v: '2.4.0', d: '2026-12-12', i: [
     '출발일부터 탑승권이 "현지 모드"로 바뀜: ★ 고정 문장 4개를 큰 버튼으로 보여 주고 누르면 바로 크게 보기, "문장 찾기"·"긴급·병원" 바로가기 추가',
     '★ 문장이 없으면 분류별 자주 쓰는 문장을 대신 보여 주고, 겹쳐 있던 "치트시트 열기" 버튼은 정리',
