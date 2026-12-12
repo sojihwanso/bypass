@@ -150,7 +150,7 @@
 
 **Files:** Modify `apps/passport-snap/index.html` (홈 오른쪽 열 마크업, 새 `renderFacts()`, `openSpec(key)`, `LANGUAGE_PACKS` facts), `DESIGN.md`
 
-- [ ] **Step 1: 테스트** — 홈에서 `#dest-facts`가 보이고, ja는 8줄·tz Asia/Tokyo, zh는 8줄·Asia/Shanghai; 도시 비행시간 `<details>`는 처음에 닫혀 있고 열면 6줄; 시각 문자열이 `Intl`로 계산한 값과 같음; "돈" 줄을 누르면 현지 정보 탭으로 가서 `payment` 줄이 열림; 360px에서 3줄 + 더 보기.
+- [ ] **Step 1: 테스트** — 홈에서 `#dest-facts`가 보이고, ja는 7줄·tz Asia/Tokyo, zh는 7줄·Asia/Shanghai; 도시 비행시간 `<details>`는 처음에 닫혀 있고 열면 6줄; 시각 문자열이 `Intl`로 계산한 값과 같음; "돈" 줄을 누르면 현지 정보 탭으로 가서 `payment` 줄이 열림; 360px에서 3줄 + 더 보기.
 - [ ] **Step 2: 실패 확인**
 - [ ] **Step 3: 구현**
 - [ ] **Step 4: 통과 확인 (1440·390·360, ja·zh, 콘솔 오류 0, detect 0)**
