@@ -1,7 +1,7 @@
 // 보딩톡 v3.0.1 점검(ego-browser): 오답노트 말끝, 표지 단어 퀴즈 제목, ?lang= 뒤 새로고침
 // 실행: (echo "const CFG={ts:<TaskSpace 번호>};"; cat docs/superpowers/tests/passport-snap-thvi-fixes.mjs) | ego-browser nodejs
 const task = await taskSpace(CFG.ts); const page = task.page('p1');
-const U='http://127.0.0.1:8765/apps/passport-snap/index.html';
+const U='http://127.0.0.1:8765/apps/bdtalk/index.html';
 const ready = () => page.waitForFunction(() => typeof switchView === 'function');
 await page.goto(U+'?t='+Date.now()); await ready(); await page.evaluate(() => localStorage.clear());
 await page.goto(U+'?lang=th&t='+Date.now()); await ready();

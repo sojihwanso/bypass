@@ -3,7 +3,7 @@
 //  orphan: 마지막 줄에 낱말 하나만 남음 / clip: 상자에 가려 글이 잘림
 // 실행: (echo "const CFG={ts:<TaskSpace 번호>,langs:[\"ja\",\"zh\",\"th\",\"vi\"],widths:[360,390,1440]};"; cat docs/superpowers/tests/passport-snap-linebreak.mjs) | ego-browser nodejs
 const task = await taskSpace(CFG.ts); const page = task.page('p1');
-const U = 'http://127.0.0.1:8765/apps/passport-snap/index.html';
+const U = 'http://127.0.0.1:8765/apps/bdtalk/index.html';
 const out = { midword: [], bound: [], orphan: [], clip: [] };
 const seen = new Set();
 const audit = () => page.evaluate(() => {

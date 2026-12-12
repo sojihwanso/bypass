@@ -4,7 +4,7 @@
 // 보딩톡 검수 (ego-browser, 탭 하나에서 화면 크기만 바꿔 가며)
 const task = await taskSpace(CFG.ts);
 const page = task.page("p1");
-const URL = "http://127.0.0.1:8765/apps/passport-snap/index.html";
+const URL = "http://127.0.0.1:8765/apps/bdtalk/index.html";
 const SHOT = "/Users/turo/.playwright-mcp/";
 const errs = [], over = [], res = {};
 async function setSize(w, h) {

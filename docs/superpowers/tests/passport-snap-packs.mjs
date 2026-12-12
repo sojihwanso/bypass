@@ -2,7 +2,7 @@
 // 활성·숨김 팩 모두 검사한다. 실패가 하나라도 있으면 종료 코드 1.
 import { readFileSync } from 'node:fs';
 
-const file = process.argv[2] || new URL('../../../apps/passport-snap/index.html', import.meta.url);
+const file = process.argv[2] || new URL('../../../apps/bdtalk/index.html', import.meta.url);
 const src = readFileSync(file, 'utf8');
 const KEY = 'const LANGUAGE_PACKS = ';
 const start = src.indexOf(KEY) + KEY.length;

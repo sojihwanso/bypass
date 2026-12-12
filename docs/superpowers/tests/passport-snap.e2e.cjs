@@ -1,7 +1,7 @@
 // 여권스냅 e2e 테스트. 실행: node docs/superpowers/tests/passport-snap.e2e.cjs [이름필터]
 // 전제: 워크트리 루트에서 `python3 -m http.server 8791 --bind 127.0.0.1` 가 떠 있음.
 const { chromium } = require(process.env.PW_CORE || '/Users/turo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright-core');
-const URL = process.env.PS_URL || 'http://127.0.0.1:8791/apps/passport-snap/index.html';
+const URL = process.env.PS_URL || 'http://127.0.0.1:8791/apps/bdtalk/index.html';
 const KEY = 'passportsnap.v1';
 const filter = process.argv[2] || '';
 const tests = [];
