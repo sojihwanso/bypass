@@ -348,7 +348,7 @@
     background: var(--surface); border: 1.5px solid var(--border); transition: border-color 0.15s ease, background 0.15s ease;
   }
   .course-row-main:hover { border-color: var(--border-strong); background: var(--surface); }
-  .course-row-main:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .course-row-main:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .course-row.is-today .course-row-main { border-color: var(--accent); box-shadow: 0 8px 22px -16px var(--accent); }
   .course-row.is-today .day-tag { color: var(--accent-dark); background: var(--accent-soft); border-color: transparent; }
   .course-row.done .course-row-main { background: transparent; }
@@ -853,7 +853,7 @@
   .result-sky .result-label, .result-sky .result-num, .result-sky .result-cap { color: var(--pastel-sage-dark); }
   .egg-stamp { border-color: var(--accent); color: var(--accent-dark); }
   .kanji-card:focus-visible, .toggle-wrap:focus-visible, .kana-cell:focus-visible, .chip:focus-visible, .btn:focus-visible, .btn-icon:focus-visible, .nav-tab:focus-visible,
-  .brand:focus-visible, .tab-btn:focus-visible, .ver-btn:focus-visible, .home-logo:focus-visible, .confirm-actions .btn:focus-visible, .phrase-main:focus-visible, .fav-btn:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .brand:focus-visible, .tab-btn:focus-visible, .ver-btn:focus-visible, .home-logo:focus-visible, .confirm-actions .btn:focus-visible, .phrase-main:focus-visible, .fav-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   /* 카드 공통 재료: 종이 위 얇은 잉크 선 */
   .card, .spec-card, .phrase-item, .rail-card, .stats-mini-card { border-color: var(--border); box-shadow: 0 1px 0 var(--border); }
@@ -913,7 +913,7 @@
 
   @media (min-width: 761px) {
     :root { --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "D2Coding", monospace; }
-    .ticket-brand, .route-city, .ticket-label, .stub-k, .today-count, .quiz-timer-k, .course-row .day-tag {
+    .ticket-brand, .route-city, .ticket-label, .stub-k, .today-count, .course-row .day-tag {
       font-family: var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
     }
     .ticket-label, .stub-k { font-family: inherit; letter-spacing: 0.04em; }
@@ -978,7 +978,10 @@
   .book-pg { font-family: var(--font-mono, monospace); font-size: var(--fs-small); color: var(--text-muted); min-width: 48px; text-align: center; }
   @media (min-width: 761px) { .book-open-btn { display: flex; } }
 .listen-fallback{display:inline-flex;margin:10px auto 0;min-height:44px;align-items:center}
-.trip-favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; width: 100%; }
+.trip-favs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+@media (max-width: 480px) { .trip-favs { grid-template-columns: 1fr; } }
+.is-trip .ticket-bottom, .is-trip .ticket-tear, .is-trip #ticket-lastink, .is-trip .stats-mini-card { display: none !important; }
+.trip-tools { align-items: center; }
 .trip-fav { display: flex; flex-direction: column; gap: 3px; min-height: 64px; padding: 12px 14px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
 .trip-fav:hover { border-color: var(--text-muted); background: var(--surface-2); }
 .trip-fav-jp { font-size: var(--fs-strong); font-weight: 800; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
@@ -994,6 +997,16 @@
 }
 @media (min-width: 761px) {
   #phrase-cat-chips { flex-wrap: wrap; overflow: visible; }
+}
+@media (max-width: 640px) { .topbar:has(#timer-chip:not([hidden])) .brand > span:last-child { display: none; } }
+.timer-chip { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+.settings-toggle { display: none; }
+@media (max-width: 760px) {
+  .settings-toggle { display: inline-flex; min-height: 44px; flex-shrink: 0; }
+  #view-phrases > .flex-between { flex-wrap: wrap; align-items: flex-start; }
+  #phrase-tools:not(.open) { display: none; }
+  #phrase-tools.open { flex-basis: 100%; }
+  #view-phrases .view-sub { display: none; }
 }
 </style>
 </head>
@@ -1193,7 +1206,8 @@
         <h2 style="margin:0;font-size:var(--fs-title);">실전 회화 210문장</h2>
         <p class="muted view-sub" style="margin:2px 0 0;font-size:var(--fs-small);">문장을 누르면 크게 보여요. 자주 쓸 문장은 ★로 고정하세요.</p>
       </div>
-      <div class="phrase-tools">
+      <button type="button" class="ticket-link settings-toggle" id="phrase-settings-btn" aria-expanded="false" aria-controls="phrase-tools" onclick="togglePhraseSettings()">보기 설정</button>
+      <div class="phrase-tools" id="phrase-tools">
         <div class="voice-slot" data-voice-slot="phrases"></div>
         <div class="density-toggle" id="density-toggle" role="group" aria-label="보기 방식">
           <button type="button" data-density="compact" aria-pressed="false" onclick="setPhraseDensity('compact')">촘촘히</button>
@@ -1277,7 +1291,6 @@
       <div class="sc-mean" id="sc-mean">화장실이 어디인가요?</div>
       <div class="sc-tip" id="sc-tip"></div>
     </div>
-    <div class="voice-slot sc-voice" data-voice-slot="show"></div>
     <div class="sc-actions">
       <button class="btn btn-primary" onclick="speakShowCard(1.0)">발음 듣기</button>
       <button class="btn btn-outline" onclick="speakShowCard(0.65)">천천히 듣기</button>
@@ -1765,7 +1778,8 @@ function renderTimer() {
   document.getElementById('timer-toggle-btn').textContent = state.timerRunning ? '일시정지' : '시작';
   const chip = document.getElementById('timer-chip');
   const started = state.timerRunning || (state.timerMode === 'countdown' ? (state.timerSec > 0 && state.timerSec < state.timerTotal) : state.timerSec > 0);
-  chip.hidden = !started;
+  // 상단 칩은 학습 화면이 열려 있을 때만 (레슨이 끝나거나 닫히면 숨김)
+  chip.hidden = !started || !document.getElementById('quiz-screen').classList.contains('open');
   chip.classList.toggle('paused', !state.timerRunning);
   document.getElementById('timer-chip-time').textContent = document.getElementById('timer-display').textContent;
   chip.title = state.timerRunning ? '20분 루틴 진행 중 · 눌러서 일시정지' : '20분 루틴 일시정지 · 눌러서 재개';
@@ -1864,6 +1878,7 @@ function tripActive() { const k = departInfo(langData().departDate).kind; return
 function openPhraseSearch() { switchView('phrases'); setTimeout(() => { const el = document.getElementById('phrase-search'); if (el) el.focus(); }, 60); }
 function openEmergencyPhrases() { const c = LANGUAGE_PACKS[state.lang].categories.find(x => /긴급/.test(x.name)); switchView('phrases'); if (c) setPhraseCat(c.id); }
 function renderTripLauncher() {
+  document.getElementById('view-home').classList.toggle('is-trip', tripActive());
   if (!tripActive()) return;
   const pack = LANGUAGE_PACKS[state.lang];
   const favs = langData().favorites.map(id => pack.phrases.find(p => p.id === id)).filter(Boolean);
@@ -1873,7 +1888,7 @@ function renderTripLauncher() {
   document.getElementById('today-sub').textContent = favs.length
     ? '문장을 누르면 점원에게 보여줄 큰 화면이 열려요.'
     : '자주 쓰는 문장이에요. 치트시트에서 ★를 누르면 내 문장으로 바뀌어요.';
-  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})"><span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline" onclick="openEmergencyPhrases()">긴급·병원</button></div>`;
+  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})"><span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline" onclick="openEmergencyPhrases()">긴급·병원</button>${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}</div>`;
 }
 function stampCell(l, i, st) {
   const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
@@ -2003,7 +2018,7 @@ function renderHome() {
     const n = st.nextLesson;
     stub.hidden = false;
     flapText($('today-badge'), n.day); $('stub-of').textContent = `/ ${st.total}`; $('stub-count').textContent = n.phrases.length;
-    $('today-gate-label').textContent = '내일의 게이트';
+    $('today-gate-label').textContent = '다음 게이트';
     $('today-title').textContent = '오늘 입국 완료';
     $('today-sub').textContent = `내일 DAY ${n.day} · ${n.title}. 남는 시간엔 틀린 문장을 다시 보거나 내일 분량을 미리 훑어 보세요.`;
     const nN = getWrongCounts().totalCount;
@@ -2144,7 +2159,19 @@ function renderPhraseCatChips() {
   document.getElementById('phrase-cat-chips').innerHTML = chip('fav', '★ 고정', favCount, 'chip-fav') + chip('all', '전체', hits.length)
     + pack.categories.map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length)).join('');
 }
-function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); }
+function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); }
+// 고른 분류 칩이 가로 줄 밖에 있으면 줄만 옆으로 밀어 보이게 한다 (페이지는 움직이지 않음)
+function revealActiveChip() {
+  const row = document.getElementById('phrase-cat-chips'), chip = row && row.querySelector('.chip.active');
+  if (!chip || row.scrollWidth <= row.clientWidth) return;
+  const c = chip.getBoundingClientRect(), r = row.getBoundingClientRect();
+  row.scrollLeft = Math.max(0, row.scrollLeft + (c.left - r.left) - (row.clientWidth - c.width) / 2);
+}
+function togglePhraseSettings() {
+  const tools = document.getElementById('phrase-tools'), btn = document.getElementById('phrase-settings-btn');
+  const open = !tools.classList.contains('open');
+  tools.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+}
 function clearPhraseSearch() { const el = document.getElementById('phrase-search'); el.value = ''; state.phraseCat = 'all'; renderPhraseCatChips(); renderPhraseList(); el.focus(); }
 function renderPhraseList() {
   const pack = LANGUAGE_PACKS[state.lang], totalCount = pack.phrases.length, q = phraseQuery();
@@ -2173,7 +2200,7 @@ function renderPhraseList() {
     if (density === 'compact') {
       return `<div class="phrase-item compact"><button class="phrase-main" type="button" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.mean)}"><div class="phrase-jp">${p.jp}</div>${ko(p)}<div class="phrase-mean">${p.mean}</div></button><div class="phrase-actions">${favBtn(p)}<button class="btn-icon" type="button" onclick="speakPhraseById(${p.id}, 1.0)" aria-label="듣기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div></div>`;
     }
-    return `<div class="phrase-item"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;"><span class="badge badge-gray">#${p.id}</span><span class="badge badge-blue">${cat.name}</span></div><div class="phrase-jp">${p.jp}</div>${reading(p)}${ko(p)}<div class="phrase-mean">${p.mean}</div><div class="phrase-tip">${p.tip}</div></div><div class="phrase-actions">${favBtn(p)}<button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button><button class="btn btn-outline btn-sm" onclick="openShowCard(${p.id})">크게 보기</button></div></div>`;
+    return `<div class="phrase-item"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;"><span class="badge badge-blue">${cat.name}</span></div><div class="phrase-jp">${p.jp}</div>${reading(p)}${ko(p)}<div class="phrase-mean">${p.mean}</div><div class="phrase-tip">${p.tip}</div></div><div class="phrase-actions">${favBtn(p)}<button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button><button class="btn btn-outline btn-sm" onclick="openShowCard(${p.id})">크게 보기</button></div></div>`;
   }).join('');
 }
 // Kana-only phrases would repeat themselves on the reading line; show it only when it adds something.
@@ -2185,7 +2212,7 @@ function speakPhraseById(id, rate) { const p = LANGUAGE_PACKS[state.lang].phrase
 function openShowCard(id) {
   const pack = LANGUAGE_PACKS[state.lang], p = pack.phrases.find(x => x.id === id);
   if (!p) return; currentShowPhrase = p;
-  document.getElementById('sc-cat').textContent = `${pack.categories[p.cat].name} · #${p.id}`;
+  document.getElementById('sc-cat').textContent = pack.categories[p.cat].name;
   document.getElementById('sc-jp').innerHTML = segmentedHTML(p.jp, state.lang); const scKana = document.getElementById('sc-kana'); scKana.textContent = readingOf(p); scKana.hidden = !scKana.textContent;
   document.getElementById('sc-ko').textContent = p.ko; document.getElementById('sc-mean').textContent = p.mean;
   document.getElementById('sc-tip').textContent = p.tip;
@@ -2371,8 +2398,10 @@ function focusQuizDefault() {
   const btn = document.querySelector('#quiz-footer .btn-primary:not(:disabled)');
   (btn || screen).focus({ preventScroll: true });
 }
+function pauseRoutineTimer() { if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; } }
 function closeQuizScreen() {
   if (quiz && quiz.stage === 'quiz' && quiz.answered) nextQuizQuestion();
+  if (quiz && quiz.mode === 'lesson') { if (quiz.stage === 'done') resetTimer(); else pauseRoutineTimer(); }
   saveLessonResume();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   document.getElementById('quiz-screen').classList.remove('open'); quiz = null;
@@ -2464,12 +2493,13 @@ function renderQuizScreen() {
   if (quiz.stage === 'preview') {
     const p = quiz.previewPhrases[quiz.previewIdx], total = quiz.previewPhrases.length;
     document.getElementById('quiz-progress').style.width = `${((quiz.previewIdx + 1) / total) * 30}%`;
-    document.getElementById('quiz-counter').textContent = `카드 ${quiz.previewIdx + 1}/${total}`;
-    body.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><span class="badge badge-blue">1단계 · 표현 미리보기</span><h2 style="margin:6px 0 0;font-size:var(--fs-strong);">${quiz.title}</h2></div><div class="flashcard"><div class="muted" style="font-size:var(--fs-label);font-weight:700;">#${p.id}</div><div class="t-target" style="font-size:clamp(var(--fs-glyph), 1.2vw + 24px, var(--fs-glyph-lg));font-weight:800;line-height:1.3;margin:10px 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance;">${segmentedHTML(p.jp, state.lang)}</div><div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;">${p.kana}</div><div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:6px;">${p.ko}</div><div style="font-size:var(--fs-strong);font-weight:700;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--border);">${p.mean}</div><div class="muted" style="margin-top:10px;font-size:var(--fs-small);background:var(--surface-2);padding:8px 12px;border-radius:10px;display:inline-block;">${p.tip}</div><div class="flex-center" style="justify-content:center;margin-top:18px;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
+    document.getElementById('quiz-counter').textContent = total > 10 ? `${Math.floor(quiz.previewIdx / 10) + 1}/${Math.ceil(total / 10)}묶음 · 카드 ${quiz.previewIdx % 10 + 1}/${Math.min(10, total - Math.floor(quiz.previewIdx / 10) * 10)}` : `카드 ${quiz.previewIdx + 1}/${total}`;
+    body.innerHTML = `<div style="text-align:center;margin-bottom:14px;"><span class="badge badge-blue">1단계 · 표현 미리보기</span><h2 style="margin:6px 0 0;font-size:var(--fs-strong);">${quiz.title}</h2></div><div class="flashcard"><div class="t-target" style="font-size:clamp(var(--fs-glyph), 1.2vw + 24px, var(--fs-glyph-lg));font-weight:800;line-height:1.3;margin:10px 0 6px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance;">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:6px;">${p.ko}</div><div style="font-size:var(--fs-strong);font-weight:700;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--border);">${p.mean}</div><div class="muted" style="margin-top:10px;font-size:var(--fs-small);background:var(--surface-2);padding:8px 12px;border-radius:10px;display:inline-block;">${p.tip}</div><div class="flex-center" style="justify-content:center;margin-top:18px;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
     footerInner.innerHTML = `<div class="flex-center"><button class="btn btn-outline btn-sm" ${quiz.previewIdx === 0 ? 'disabled' : ''} onclick="stepPreview(-1)">이전</button><button class="btn btn-outline btn-sm" onclick="skipToQuiz()">퀴즈로 이동</button></div><button class="btn btn-primary" onclick="stepPreview(1)">${quiz.previewIdx === total - 1 ? '반복 퀴즈 시작 →' : '다음 카드 →'}</button>`;
     speakText(p.jp, 1.0); return;
   }
   if (quiz.stage === 'done') {
+    if (quiz.mode === 'lesson') { pauseRoutineTimer(); document.getElementById('quiz-timer').hidden = true; }
     document.getElementById('quiz-progress').style.width = '100%'; document.getElementById('quiz-counter').textContent = '완료';
     const specs = LANGUAGE_PACKS[state.lang].specs, bonusTip = specs[Math.floor(Math.random() * specs.length)];
     const total = quiz.initialTotal, wrongN = quiz.wrongItems.length, usableTotal = langData().usable.length;
@@ -2551,14 +2581,14 @@ function renderPhraseQuestion(q) {
   };
   if (q.qType === 'listen_mean') {
     const langLabel = LANGUAGE_PACKS[state.lang].name;
-    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center" style="margin-bottom:8px;"><span class="badge badge-blue">듣고 뜻 고르기</span> ${retryBadge}</div><h2 style="margin:0;font-size:var(--fs-title);">${langLabel}를 듣고 알맞은 뜻을 고르세요</h2><div class="card mt-16" style="text-align:center;padding:22px;"><div class="flex-center" style="justify-content:center;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">다시 듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div>${quiz.answered ? `<div class="t-target" style="margin-top:14px;font-size:var(--fs-title);font-weight:800;">${p.jp}</div><div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;">${p.kana} · ${p.ko}</div>` : `<p class="muted" style="margin:14px 0 0;font-size:var(--fs-small);">문장은 답을 고른 뒤에 보여드려요. 잘 안 들리면 [천천히]를 눌러 보세요.</p><button type="button" class="ticket-link listen-fallback" onclick="listenAsText()">소리가 안 나요 · 글자로 풀기</button>`}</div><div class="option-grid">${quiz.currentOptions.map(o => {
+    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center" style="margin-bottom:8px;"><span class="badge badge-blue">듣고 뜻 고르기</span> ${retryBadge}</div><h2 style="margin:0;font-size:var(--fs-title);">${langLabel}를 듣고 알맞은 뜻을 고르세요</h2><div class="card mt-16" style="text-align:center;padding:22px;"><div class="flex-center" style="justify-content:center;"><button class="btn btn-blue btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">다시 듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div>${quiz.answered ? `<div class="t-target" style="margin-top:14px;font-size:var(--fs-title);font-weight:800;">${p.jp}</div><div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;">${readingOf(p) ? `${p.kana} · ` : ''}${p.ko}</div>` : `<p class="muted" style="margin:14px 0 0;font-size:var(--fs-small);">문장은 답을 고른 뒤에 보여드려요. 잘 안 들리면 [천천히]를 눌러 보세요.</p><button type="button" class="ticket-link listen-fallback" onclick="listenAsText()">소리가 안 나요 · 글자로 풀기</button>`}</div><div class="option-grid">${quiz.currentOptions.map(o => {
       let cls = '', mark = '';
       if (quiz.answered) { if (o.id === p.id) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (o.id === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
       else if (o.id === quiz.selectedVal) cls = 'selected';
       return `<button class="option-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="selectPhraseQuizOption(${o.id}, false)"><span style="font-size:var(--fs-body);font-weight:700;">${o.mean}</span>${mark}</button>`;
     }).join('')}</div></div>`;
   } else if (q.qType === 'read_mean') {
-    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center" style="margin-bottom:8px;"><span class="badge badge-blue">읽고 뜻 고르기</span> ${retryBadge}</div><h2 style="margin:0;font-size:var(--fs-title);">이 문장의 알맞은 뜻을 고르세요</h2><div class="card mt-16" style="text-align:center;padding:22px;"><div class="t-target" style="font-size:var(--fs-title);font-weight:800;word-break:keep-all;overflow-wrap:anywhere;">${p.jp}</div><div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;margin-top:4px;">${p.kana}</div><div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:4px;">${p.ko}</div></div><div class="option-grid">${quiz.currentOptions.map(o => {
+    document.getElementById('quiz-body').innerHTML = `<div><div class="flex-center" style="margin-bottom:8px;"><span class="badge badge-blue">읽고 뜻 고르기</span> ${retryBadge}</div><h2 style="margin:0;font-size:var(--fs-title);">이 문장의 알맞은 뜻을 고르세요</h2><div class="card mt-16" style="text-align:center;padding:22px;"><div class="t-target" style="font-size:var(--fs-title);font-weight:800;word-break:keep-all;overflow-wrap:anywhere;">${p.jp}</div>${readingOf(p) ? `<div class="muted t-target" style="font-size:var(--fs-small);font-weight: 400;margin-top:4px;">${p.kana}</div>` : ''}<div style="font-size:var(--fs-body);font-weight:700;color:var(--pron-ink);margin-top:4px;">${p.ko}</div></div><div class="option-grid">${quiz.currentOptions.map(o => {
       let cls = '', mark = '';
       if (quiz.answered) { if (o.id === p.id) { cls = 'correct'; mark = '<span class="option-mark ok">정답</span>'; } else if (o.id === quiz.selectedVal) { cls = 'wrong'; mark = '<span class="option-mark no">선택함</span>'; } }
       else if (o.id === quiz.selectedVal) cls = 'selected';
@@ -2594,7 +2624,7 @@ function renderQuizFooter(q) {
     const ok = quiz.lastCorrect;
     footer.classList.add(ok ? 'correct' : 'wrong');
     const ans = q.kind === 'char' ? (q.charTab === 'kanji' ? `${q.item.char} = ${q.item.meaning} (${q.item.ko} / ${q.item.reading})` : `${q.item.char} = ${q.item.ko} (${q.item.romaji}) · ${q.item.tip}`) : `${q.phrase.jp} (${q.phrase.ko}) — ${q.phrase.mean}`;
-    inner.innerHTML = `<div style="flex:1;min-width:220px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="verdict-pill ${ok ? 'ok' : 'no'}">${ok ? '✓ 정답' : '✕ 오답'}</span><strong style="font-size:var(--fs-body);color:${ok ? 'var(--pastel-sage-dark)' : 'var(--pastel-rose-dark)'};">${ok ? '정확히 맞혔습니다.' : '정답을 확인하고 나중에 다시 복습합니다.'}</strong></div><div style="font-size:var(--fs-small);font-weight: 400;margin-top:6px;">${ans}</div></div><button class="btn ${ok ? 'btn-primary' : 'btn-rose'}" onclick="nextQuizQuestion()">계속 →</button>`;
+    inner.innerHTML = `<div style="flex:1;min-width:220px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="verdict-pill ${ok ? 'ok' : 'no'}">${ok ? '✓ 정답' : '✕ 오답'}</span><strong style="font-size:var(--fs-body);color:${ok ? 'var(--pastel-sage-dark)' : 'var(--pastel-rose-dark)'};">${ok ? '정확히 맞혔습니다.' : '정답을 확인하고 나중에 다시 복습합니다.'}</strong></div><div style="font-size:var(--fs-small);font-weight: 400;margin-top:6px;">${ans}</div></div><button class="btn btn-primary" onclick="nextQuizQuestion()">계속 →</button>`;
     announceQuiz(`${ok ? '정답입니다.' : '오답입니다.'} ${ans}`);
   }
 }
@@ -2714,7 +2744,7 @@ function renderWrongNotebook() {
   listEl.innerHTML = items.map(item => {
     if (item._kind === 'phrase') {
       const cat = pack.categories[item.cat] || { name: '회화' };
-      return `<div class="phrase-item"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;"><span class="badge badge-rose">오답 ${item.wrongTimes}회</span><span class="badge badge-gray">#${item.id}</span><span class="badge badge-blue">${cat.name}</span><span class="muted" style="font-size:var(--fs-micro);">${item.lastWrongAt || ''}</span></div><div class="phrase-jp">${item.jp}</div>${readingOf(item) ? `<div class="phrase-kana">${readingOf(item)}</div>` : ''}${state.showKoPron ? `<div class="phrase-ko">${item.ko}</div>` : ''}<div class="phrase-mean">${item.mean}</div><div class="phrase-tip">${item.tip}</div></div><div class="phrase-actions"><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${item.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="openShowCard(${item.id})">크게 보기</button><button class="btn btn-outline btn-sm" onclick="removeWrongItem('phrase', ${item.id})">삭제</button></div></div>`;
+      return `<div class="phrase-item"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;"><span class="badge badge-rose">오답 ${item.wrongTimes}회</span><span class="badge badge-blue">${cat.name}</span><span class="muted" style="font-size:var(--fs-micro);">${item.lastWrongAt || ''}</span></div><div class="phrase-jp">${item.jp}</div>${readingOf(item) ? `<div class="phrase-kana">${readingOf(item)}</div>` : ''}${state.showKoPron ? `<div class="phrase-ko">${item.ko}</div>` : ''}<div class="phrase-mean">${item.mean}</div><div class="phrase-tip">${item.tip}</div></div><div class="phrase-actions"><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${item.id}, 1.0)">듣기</button><button class="btn btn-outline btn-sm" onclick="openShowCard(${item.id})">크게 보기</button><button class="btn btn-outline btn-sm" onclick="removeWrongItem('phrase', ${item.id})">삭제</button></div></div>`;
     } else {
       return `<div class="phrase-item"><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;"><span class="badge badge-rose">오답 ${item.wrongTimes}회</span><span class="badge badge-purple">문자·한자</span><span class="muted" style="font-size:var(--fs-micro);">${item.lastWrongAt || ''}</span></div><div class="phrase-jp" style="font-size:var(--fs-glyph);">${item.char}</div><div class="phrase-ko">${item.title} · <span class="muted" style="font-weight: 400;">${item.sub}</span></div><div class="phrase-tip">${item.tip}</div></div><div class="phrase-actions"><button class="btn btn-outline btn-sm" onclick="speakText('${(item.char || '').split('/')[0].trim()}', 0.9)">듣기</button><button class="btn btn-outline btn-sm" onclick="removeWrongItem('char', '${item.key.replace(/'/g, "\'")}')">삭제</button></div></div>`;
     }
@@ -2886,8 +2916,19 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.4.3';
+const VERSION = '2.5.0';
 const PATCH_NOTES = [
+  { v: '2.5.0', d: '2026-12-12', i: [
+    '휴대폰에서 20분 타이머가 켜져도 상단 이름이 도움말 버튼에 가려지지 않게 함',
+    'DAY를 끝내거나 학습 화면을 닫으면 20분 타이머가 멈추고 상단 칩도 사라짐, 칩 색은 차분한 회색으로',
+    '오답 뒤 [계속] 버튼을 초록 기본 버튼으로, 포커스 테두리를 진한 먹색으로 바꿈',
+    '탑승권 "내일의 게이트"를 "다음 게이트"로 고침',
+    '휴대폰 치트시트: 음성·보기 방식·한글 발음을 [보기 설정] 하나로 접고, 고른 분류 칩이 화면 안에 보이도록 함',
+    '크게 보기 화면에서 음성 선택을 빼 점원에게 보여줄 때 화면을 단순하게',
+    '현지 모드에서는 탑승권 아래쪽·학습 기록을 접고, ★ 문장을 2×2로 놓고 "★ 전체 보기"를 둠',
+    '미리 보기를 10장씩 묶어 남은 양이 보이게 하고, 가나와 원문이 같으면 한 번만 보여줌',
+    '문장 번호(#1 등)를 화면에서 뺌'
+  ] },
   { v: '2.4.3', d: '2026-12-12', i: [
     'PC 탑승권에 찍히는 마지막 도장이 바코드를 가리지 않도록 자리를 옮김',
     '7일 코스 도장첩처럼 한 장뿐일 때는 쓸 수 없는 "앞 장·다음 장" 버튼을 숨김',

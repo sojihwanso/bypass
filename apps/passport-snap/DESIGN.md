@@ -40,6 +40,12 @@ colors:
   accent-soft: "#fbeceb"
   accent-dark: "#8e2c25"
 typography:
+  stamp-fallback:
+    fontSize: "40px"
+    fontWeight: 800
+  stamp-count:
+    fontSize: "26px"
+    fontWeight: 800
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif"
     fontSize: "clamp(23px, 2.6vw, 30px)"
@@ -108,6 +114,8 @@ typography:
     fontSize: "11.5px"
     fontWeight: 700
 rounded:
+  hairline: "2px"
+  underline: "3px"
   micro: "6px"
   tag: "7px"
   thumb: "8px"
@@ -279,7 +287,7 @@ components:
 
 ## Elevation & Depth
 
-평평한 종이 수첩이다. 면은 1.5px 테두리와 바탕 단계(paper → surface → surface-sunk)로 나누고, 그림자는 카드에 거의 보이지 않는 한 겹(`0 4px 16px rgba(45,52,54,0.04)`)만 쓴다. 입체감은 누를 수 있는 것에만 준다. 주요 버튼과 위험 버튼은 아래쪽에 3px 진한 테두리(`box-shadow: 0 3px 0`)가 있다가 누르면 2px 내려가며 1px로 줄고, 퀴즈 답 버튼은 2px rule 테두리를 깐다.
+평평한 종이 수첩이다. 면은 1.5px 테두리와 바탕 단계(paper → surface → surface-sunk)로 나누고, 그림자는 카드에 거의 보이지 않는 한 겹(`0 4px 16px rgba(45,52,54,0.04)`)만 쓴다. 예외는 도장첩 두 곳뿐이다: 펼친 수첩 창 그림자(`0 24px 60px rgba(30,30,30,0.25)`)와 왼쪽 면 안쪽 접힘 그늘(`inset -14px 0 18px -12px rgba(0,0,0,0.22)`). 입체감은 누를 수 있는 것에만 준다. 주요 버튼과 위험 버튼은 아래쪽에 3px 진한 테두리(`box-shadow: 0 3px 0`)가 있다가 누르면 2px 내려가며 1px로 줄고, 퀴즈 답 버튼은 2px rule 테두리를 깐다.
 
 ### Shadow Vocabulary
 - **Paper Lift** (`0 4px 16px rgba(45, 52, 54, 0.04)`): 카드·hero·hover한 강의 카드.
