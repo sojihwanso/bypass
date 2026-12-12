@@ -927,7 +927,7 @@
 
     /* 가장 최근 도장이 꼬리표 경계에 걸쳐 찍힘 */
     .ticket-main { position: relative; }
-    .has-stamp-img .ticket-lastink:not([hidden]) { display: block; position: absolute; right: -40px; bottom: -44px; width: 92px; height: 92px; z-index: 3;
+    .has-stamp-img .ticket-lastink:not([hidden]) { display: block; position: absolute; right: 22px; bottom: -44px; width: 92px; height: 92px; z-index: 3;
       font-size: 0; background: var(--stamp-img) center / contain no-repeat; mix-blend-mode: multiply; opacity: 0.8; transform: rotate(-14deg); pointer-events: none; }
 
     .flap { display: inline-block; transform-origin: 50% 55%; animation: flap-in 0.42s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
@@ -974,6 +974,7 @@
   @keyframes leaf-fwd { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
   @keyframes leaf-back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
   .book-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
+  .book-nav[hidden] { display: none; }
   .book-pg { font-family: var(--font-mono, monospace); font-size: var(--fs-small); color: var(--text-muted); min-width: 48px; text-align: center; }
   @media (min-width: 761px) { .book-open-btn { display: flex; } }
 .listen-fallback{display:inline-flex;margin:10px auto 0;min-height:44px;align-items:center}
@@ -2885,8 +2886,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '2.4.2';
+const VERSION = '2.4.3';
 const PATCH_NOTES = [
+  { v: '2.4.3', d: '2026-12-12', i: [
+    'PC 탑승권에 찍히는 마지막 도장이 바코드를 가리지 않도록 자리를 옮김',
+    '7일 코스 도장첩처럼 한 장뿐일 때는 쓸 수 없는 "앞 장·다음 장" 버튼을 숨김',
+    '디자인 규칙 문서를 지금 화면(탑승권·도장첩·현지 모드·선택 색 규칙)에 맞게 정리',
+  ] },
   { v: '2.4.2', d: '2026-12-12', i: [
     '휴대폰 퀴즈 화면: 타이머를 한 줄로 줄여 문제가 더 위에 보이고, "정답 확인"·"계속" 버튼을 화면 너비로 넓혀 엄지로 누르기 쉽게 함',
     'PC 치트시트 분류 칩이 잘리지 않고 모두 보이도록 줄바꿈(긴급상황 칩이 화면 밖에 숨던 문제), 검색 안내 문구를 짧게 고쳐 휴대폰에서 잘리지 않게 함',
