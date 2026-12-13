@@ -70,7 +70,7 @@ if (!ch.full) fails.push('1440: 한자 탭이 한 칸으로 돌아가지 않음'
 const cols = await page.evaluate(async () => {
   const P = LANGUAGE_PACKS[state.lang].phrases; recordWrongItem({ kind: 'phrase', phrase: P[0] }); recordWrongItem({ kind: 'phrase', phrase: P[1] });
   switchView('notes'); renderWrongNotebook(); await new Promise(r => setTimeout(r, 300));
-  return getComputedStyle(document.getElementById('wrong-notes-list')).gridTemplateColumns.split(' ').length;
+  const l = document.getElementById('wrong-notes-list'), xs = new Set([...l.children].map(c => Math.round(c.getBoundingClientRect().left))); return xs.size; // 두 단(column)으로 흐르는지
 });
 if (cols !== 2) fails.push('1440: 오답노트 칸 ' + cols);
 for (const lang of ['th', 'vi']) {

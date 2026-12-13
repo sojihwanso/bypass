@@ -973,7 +973,7 @@
   .book-slot.is-done .book-day { color: var(--accent-dark); }
   .book-name { font-size: var(--fs-small); font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .book-slot:not(.is-done):not(.is-today) .book-name { color: var(--text-muted); font-weight: 600; }
-  .book-date { font-family: var(--font-mono, monospace); font-size: var(--fs-label); color: var(--text-muted); }
+  .book-date { font-size: var(--fs-label); font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
   .book-slot.is-blank { pointer-events: none; }
   .book-leaf { position: absolute; top: 10px; bottom: 10px; width: calc(50% - 10px); pointer-events: none; opacity: 0; background: #fbf8f1; transform-style: preserve-3d; }
   .book-leaf.turn-fwd { left: 50%; transform-origin: left center; border-radius: 2px 8px 8px 2px; }
@@ -1364,10 +1364,6 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
 .kana-table.char-grid .kana-cell.selected { box-shadow: inset 0 0 0 2px var(--text); }
 html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
 .phrase-preview[hidden] { display: none !important; }
-@media (max-width: 960px) {
-  #view-home.is-trip #today-actions { display: flex; flex-direction: column; gap: 12px; }
-  #view-home.is-trip .trip-tools { order: -1; }
-}
 @media (min-width: 1200px) {
   .kana-table.char-grid[style*="--cols"] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
   #view-phrases.active { grid-template-columns: minmax(0, 960px) minmax(420px, 1fr); }
@@ -1384,6 +1380,52 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
   .pc-home-grid { grid-template-columns: minmax(0, 1020px) minmax(316px, 1fr); }
   #view-chars:not(.kanji-mode) .kana-table:not(.char-grid) .kana-char { font-size: var(--fs-glyph-lg); }
   #view-chars:not(.kanji-mode) .kana-table:not(.char-grid) .kana-cell { min-height: 96px; }
+}
+
+/* v4.2 8차 평가 반영 */
+.session-pill { display: none !important; } /* 진도는 홈 탑승권·도장에서만 보여 준다 */
+.trip-fav-tag { align-self: flex-start; font-size: var(--fs-label); font-weight: 800; color: var(--accent-dark); }
+.trip-fav-tag.is-rec { color: var(--text-muted); }
+.trip-scenes { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+#view-home.is-trip .section-head, #view-home.is-trip #lesson-grid { display: none; }
+.phrase-big-tip { margin: 6px 0 0; font-size: var(--fs-small); color: var(--text-muted); }
+.pp-jp { overflow-wrap: normal !important; }
+#phrase-preview .pp-jp { line-height: 1.3; }
+@media (max-width: 760px) {
+  .quiz-header { flex-wrap: wrap; row-gap: 8px; }
+  .quiz-header .progress-track { order: 5; flex-basis: 100%; }
+  .quiz-header #quiz-counter { margin-left: auto; }
+}
+@media (min-width: 961px) {
+  .quiz-body > :first-child { margin-top: clamp(8px, 6vh, 72px); }
+  #wrong-notes-list { display: block !important; columns: 2; column-gap: 14px; }
+  #wrong-notes-list > * { break-inside: avoid; margin: 0 0 14px; }
+  #wrong-notes-list > .card:only-child { column-span: all; }
+}
+@media (min-width: 1200px) {
+  /* 치트시트: 음성·보기·발음 설정은 [보기 설정]에 접고, 장면 칩은 한 줄로 */
+  .settings-toggle { display: inline-flex; min-height: 40px; flex-shrink: 0; }
+  #view-phrases > .flex-between { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+  #view-phrases > .flex-between > .phrase-tools { grid-column: 1 / -1; margin-top: 8px; }
+  #phrase-tools:not(.open) { display: none; }
+  #phrase-cat-chips { flex-wrap: nowrap; overflow-x: auto; }
+  .phrase-item.compact { padding-top: 8px; padding-bottom: 8px; }
+  .phrase-item.compact .phrase-actions { flex-direction: row; }
+  .char-grid .kana-char { font-size: var(--fs-glyph-lg); }
+  /* 현지 정보 긴급 판: 왼쪽 번호·주의, 오른쪽 말하기 판 */
+  .sign-sos { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); grid-template-areas: "top say" "hint say" "nums say" "nums lines"; grid-template-rows: auto auto auto 1fr; align-items: start; }
+  .sign-sos > .sign-sos-top { grid-area: top; }
+  .sign-sos > .sos-hint { grid-area: hint; }
+  .sign-sos > .sos-nums { grid-area: nums; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 20px; }
+  .sign-sos > .sign-lines { grid-area: lines; padding: 4px 20px 18px 0; }
+  .sign-sos > .sign-say { grid-area: say; margin: 18px 20px 12px 0; padding: 16px 18px; border-top: 0; border-radius: 14px; background: rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; }
+  .sign-sos .sign-say .say-btn { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+  .sign-sos .sign-say .say-btn:first-of-type { border-top: 0; }
+  .sign-sos .sign-say .say-jp { font-size: var(--fs-strong); }
+}
+@media (min-width: 1500px) {
+  #view-home { max-width: 1462px; margin-inline: auto; }
+  .pc-home-grid { grid-template-columns: minmax(0, 1020px) minmax(316px, 420px); }
 }
 </style>
 </head>
@@ -1465,6 +1507,7 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
               <div class="phrase-big t-target" id="mini-phrase-jp"></div>
               <div class="phrase-big-ko" id="mini-phrase-ko"></div>
               <div class="phrase-big-mean" id="mini-phrase-mean"></div>
+              <p class="phrase-big-tip" id="mini-phrase-tip"></p>
               <div class="flex-center mt-12">
                 <button class="btn btn-outline btn-sm" onclick="speakMiniPhrase(1.0)"><svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>듣기</button>
               </div>
@@ -1595,7 +1638,7 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
       <div class="chip-row" id="phrase-cat-chips" onscroll="syncChipFade()"></div>
     </div>
     <div class="phrase-list" id="phrase-list"></div>
-    <aside class="phrase-preview" id="phrase-preview" aria-label="문장 미리보기" aria-live="polite"></aside>
+    <aside class="phrase-preview" id="phrase-preview" aria-label="문장 미리보기"></aside>
   </section>
 
   <section id="view-notes" class="view">
@@ -2230,7 +2273,7 @@ function renderFacts() {
     return r.spec ? `<button type="button" class="fact-row" onclick="openSpec('${r.spec}')">${inner}${right}</button>` : `<div class="fact-row">${inner}<span></span></div>`;
   }).join('');
   const cities = `<details class="fact-cities"><summary>주요 도시 비행시간${down}</summary><ul>${f.cities.map(c => `<li${c[2] ? ' class="here"' : ''}><span>${escHtml(c[0])}</span><span>${escHtml(c[1])}</span></li>`).join('')}</ul><p class="fact-note">인천 출발 직항 기준이에요. 항공편마다 달라요.</p></details>`;
-  const html = `<h3 class="facts-title">${escHtml(f.title)}</h3><p class="facts-clock${/같아요/.test(f.zone) ? ' is-same' : ''}"><span class="facts-time" data-clock></span><span class="facts-zone">현지 시각, ${escHtml(f.zone)}</span></p><div class="facts-rows">${rows}</div>${cities}<button type="button" class="facts-more" onclick="this.closest('.dest-facts').classList.add('expanded')">더 보기</button>`;
+  const html = `<h3 class="facts-title">${escHtml(f.title)}</h3><p class="facts-clock"><span class="facts-time" data-clock></span><span class="facts-zone">현지 시각, ${escHtml(f.zone)}</span></p><div class="facts-rows">${rows}</div>${cities}<button type="button" class="facts-more" onclick="this.closest('.dest-facts').classList.add('expanded')">더 보기</button>`;
   document.querySelectorAll('[data-facts]').forEach(el => { el.innerHTML = html; el.classList.remove('expanded'); el.setAttribute('aria-label', f.title); });
   tickFacts();
 }
@@ -2331,6 +2374,12 @@ function openPhraseSearch() { switchView('phrases'); setTimeout(() => { const el
 function openEmergencyPhrases() { const c = LANGUAGE_PACKS[state.lang].categories.find(x => /긴급/.test(x.name)); switchView('phrases'); if (c) setPhraseCat(c.id); }
 // ★가 없을 때 탑승권에 꺼내 둘 생존 문장: 저기요, 화장실, 이것 주세요, 얼마예요 (문장 id)
 const TRIP_PICKS = { ja: [5, 151, 69, 91], zh: [3, 151, 63, 91], th: [5, 151, 69, 91], vi: [5, 151, 69, 91] };
+function tripSceneChips(pack) {
+  // 현지에서 자주 찾는 장면 셋: 식당·이동·쇼핑을 한 번에 연다
+  const want = [/식당|카페/, /공항|이동|교통/, /쇼핑|결제/];
+  const cats = want.map(r => pack.categories.find(c => r.test(c.name))).filter(Boolean);
+  return cats.length ? `<span class="trip-scenes" role="group" aria-label="장면으로 찾기">${cats.map(c => `<button type="button" class="chip" onclick="switchView('phrases'); setPhraseCat(${c.id})">${escHtml(c.name)}</button>`).join('')}</span>` : '';
+}
 function renderTripLauncher() {
   document.getElementById('view-home').classList.toggle('is-trip', tripActive());
   document.getElementById('stub-k1').textContent = 'DAY'; document.getElementById('stub-k2').textContent = '문장';
@@ -2343,16 +2392,17 @@ function renderTripLauncher() {
   document.getElementById('stub-k1').textContent = '여행';
   { const b = document.getElementById('today-badge'); b.textContent = info.days; b.dataset.flap = String(info.days); b.removeAttribute('aria-label'); } document.getElementById('stub-of').textContent = '일째';
   const recommended = (TRIP_PICKS[state.lang] || []).map(id => pack.phrases.find(p => p.id === id)).filter(Boolean);
-  const picks = favs.length ? favs.slice(0, 4) : (recommended.length ? recommended : pack.categories.map(c => pack.phrases.find(p => p.cat === c.id)).filter(Boolean).slice(0, 4));
+  const fallback = recommended.length ? recommended : pack.categories.map(c => pack.phrases.find(p => p.cat === c.id)).filter(Boolean);
+  const picks = [...favs.slice(0, 4), ...fallback.filter(p => !favs.includes(p))].slice(0, 4); // ★가 4개보다 적으면 추천으로 채운다
   document.getElementById('stub-k2').textContent = favs.length ? '★ 문장' : '추천'; document.getElementById('stub-count').textContent = favs.length || picks.length;
   document.getElementById('today-gate-label').textContent = '현지 모드';
   document.getElementById('today-title').textContent = '현지에서 바로 꺼내 쓰기';
   document.getElementById('today-sub').textContent = favs.length
-    ? '문장을 누르면 점원에게 보여줄 큰 화면이 열려요.'
+    ? '문장을 누르면 상대에게 보여 줄 큰 화면이 열려요. ★ 문장이 4개보다 적으면 추천 문장으로 채워요.'
     : '현지에서 가장 자주 꺼내는 문장이에요. 누르면 큰 화면이 열리고, 치트시트에서 ★를 누르면 내 문장으로 바뀌어요.';
   const emergency = pack.specs.find(x => x.contacts);
   const sosNums = emergency ? ` ${escHtml(emergency.contacts.slice(0, 2).map(c => c.number).join(', '))}` : '';
-  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})"><span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="pron-ko trip-fav-ko">${escHtml(p.ko)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline trip-sos-btn" onclick="openEmergencyPhrases()">긴급${sosNums}</button>${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}${(() => { const hs = homeState(); return hs.kind === 'todo' && hs.lesson ? `<button type="button" class="ticket-link" onclick="startTodayLesson()">DAY ${hs.lesson.day} ${resumeOf(hs.lesson.key) ? '이어서 하기' : '공부하기'}</button>` : ''; })()}</div>`;
+  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})">${isFavorite(p.id) ? '<span class="trip-fav-tag">★ 내 문장</span>' : '<span class="trip-fav-tag is-rec">추천</span>'}<span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="pron-ko trip-fav-ko">${escHtml(p.ko)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline trip-sos-btn" onclick="openEmergencyPhrases()">긴급${sosNums}</button>${tripSceneChips(pack)}${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}${(() => { const hs = homeState(); return hs.kind === 'todo' && hs.lesson ? `<button type="button" class="ticket-link" onclick="startTodayLesson()">DAY ${hs.lesson.day} ${resumeOf(hs.lesson.key) ? '이어서 하기' : '공부하기'}</button>` : ''; })()}</div>`;
 }
 function stampCell(l, i, st) {
   const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
@@ -2376,7 +2426,7 @@ function bookSlot(l, st) {
   const date = fmtEntry(v);
   const mark = done
     ? `<span class="book-ink" style="transform:translate(${dx}px,${dy}px) rotate(${rot}deg)" aria-hidden="true"><span class="book-ink-n">${l.day}</span></span>`
-    : `<span class="book-empty" aria-hidden="true">DAY ${l.day}</span>`;
+    : `<span class="book-empty" aria-hidden="true">${l.day}</span>`;
   const meta = done ? `<span class="book-date">${date ? date + ' 입국' : '입국 완료'}</span>` : `<span class="book-date">${isToday ? '오늘의 게이트' : '입국 전'}</span>`;
   return `<li class="book-slot${done ? ' is-done' : ''}${isToday ? ' is-today' : ''}" aria-label="${escHtml(`DAY ${l.day} ${l.title} · ${done ? (date ? date + ' 입국' : '입국 완료') : isToday ? '오늘' : '입국 전'}`)}">${mark}<span class="book-cap"><span class="book-day">DAY ${String(l.day).padStart(2, '0')}</span><span class="book-name">${escHtml(l.title)}</span>${meta}</span></li>`;
 }
@@ -2623,6 +2673,18 @@ function renderPhraseCatChips() {
     + cats.filter(c => /긴급/.test(c.name)).map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length, 'chip-sos')).join('')
     + chip('all', '전체', hits.length)
     + cats.filter(c => !/긴급/.test(c.name)).map(c => chip(c.id, c.name, hits.filter(p => p.cat === c.id).length)).join('');
+  const all = [...document.querySelectorAll('#phrase-cat-chips .chip')], on = all.find(c => c.classList.contains('active')) || all[0];
+  all.forEach(c => c.tabIndex = c === on ? 0 : -1); initChipRoving();
+}
+function initChipRoving() {
+  const row = document.getElementById('phrase-cat-chips'); if (!row || row.dataset.roving) return; row.dataset.roving = '1';
+  row.addEventListener('keydown', e => {
+    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }; if (!(e.key in keys) && e.key !== 'Home' && e.key !== 'End') return;
+    const chips = [...row.querySelectorAll('.chip')], i = chips.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault();
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? chips.length - 1 : (i + keys[e.key] + chips.length) % chips.length;
+    chips.forEach((c, k) => c.tabIndex = k === j ? 0 : -1); chips[j].focus(); chips[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 }
 function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); syncChipFade(); }
 // 고른 분류 칩이 가로 줄 밖에 있으면 줄만 옆으로 밀어 보이게 한다 (페이지는 움직이지 않음)
@@ -2694,6 +2756,14 @@ function renderPhrasePreview(p) {
   previewPid = p.id;
   const pack = LANGUAGE_PACKS[state.lang], cat = pack.categories[p.cat];
   el.innerHTML = `<span class="pp-cat">${escHtml(cat ? cat.name : '')}</span><div class="pp-jp t-target" lang="${state.lang}">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="pp-kana">${escHtml(readingOf(p))}</div>` : ''}${state.showKoPron ? `<div class="pp-ko pron-ko">${escHtml(p.ko)}</div>` : ''}<div class="pp-mean">${escHtml(p.mean)}</div>${p.tip ? `<p class="pp-tip">${escHtml(p.tip)}</p>` : ''}<div class="pp-acts"><button type="button" class="btn btn-primary pp-show" onclick="openShowCard(${p.id})">크게 보기</button><button type="button" class="btn btn-outline" onclick="speakPhraseById(${p.id}, 1.0)">${ICO_SPEAK}발음 듣기</button><button type="button" class="btn btn-outline" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button>${favBtnHTML(p)}</div>`;
+  fitPreviewText(el.querySelector('.pp-jp'));
+}
+function fitPreviewText(el) {
+  if (!el || !el.offsetWidth) return;
+  const fits = px => { el.style.fontSize = px + 'px'; return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= px * 1.3 * 3 + 2; };
+  let lo = 28, hi = 56;
+  if (fits(lo)) { while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (fits(mid)) lo = mid; else hi = mid; } }
+  el.style.fontSize = lo + 'px';
 }
 function previewFromEvent(e) {
   const it = e.target.closest && e.target.closest('[data-pid]'); if (!it) return;
@@ -2739,8 +2809,9 @@ function lineUnits(text, lang) {
     const g = x.segment, prev = units.length ? units[units.length - 1] : '';
     // 가타카나 외래어가 사전 밖이라 잘리면(スマ|ホ) 가타카나끼리 다시 붙인다
     const sameScript = /[\u30a0-\u30ff]$/.test(prev) && /^[\u30a0-\u30ff]/.test(g);
+    const kanjiRun = lang === 'ja' && /[\u4e00-\u9fff々]$/.test(prev) && /^[\u4e00-\u9fff々]/.test(g);
     const honorific = lang === 'ja' && /^[ごお]$/.test(g) && /[\u3041-\u309f]$/.test(prev) && [...prev].length >= 3; // ありがとう|ございます: 높임 접두사 앞에서 끊을 수 있게
-    const glue = units.length && !honorific && (!x.isWordLike || /^[\u3041-\u309f\u30fc]{1,2}$/.test(g) || sameScript);
+    const glue = units.length && !honorific && (!x.isWordLike || /^[\u3041-\u309f\u30fc]{1,2}$/.test(g) || sameScript || kanjiRun);
     if (glue) units[units.length - 1] += g; else units.push(g);
   }
   return units;
@@ -3472,6 +3543,7 @@ function renderMiniPhrase() {
   document.getElementById('mini-phrase-jp').textContent = p.jp;
   document.getElementById('mini-phrase-ko').textContent = p.ko;
   document.getElementById('mini-phrase-mean').textContent = p.mean;
+  { const t = document.getElementById('mini-phrase-tip'); if (t) t.textContent = p.tip || ''; }
 }
 function cycleMiniPhrase() { state.miniPhraseIdx = (state.miniPhraseIdx || 0) + 1; renderMiniPhrase(); }
 function speakMiniPhrase(rate) { const p = currentTodayPhrase().phrase; if (p) speakText(p.jp, rate); }
@@ -3563,8 +3635,18 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '4.1.0';
+const VERSION = '4.2.0';
 const PATCH_NOTES = [
+  { v: '4.2.0', d: '2026-12-13', i: [
+    'PC 현지 정보: 긴급 판을 두 칸으로 나눴어요. 왼쪽은 전화번호 두 줄 배열, 오른쪽은 "이럴 때 이렇게 말해요" 판과 주의 사항이라 빈 곳 없이 한눈에 보여요',
+    '현지 모드: ★ 문장이 4개보다 적으면 추천 문장으로 채우고 "★ 내 문장"·"추천" 표시를 달았어요. 식당·공항·쇼핑 장면 바로가기를 넣고, 여행 중에는 학습 노선을 접어요. 휴대폰에서도 문장 카드가 버튼보다 먼저 나와요',
+    '큰 글자 줄바꿈: 미리보기 글자 크기를 칸에 맞춰 정하고, 何番線·韓国語처럼 한자로 이어진 낱말은 가운데서 끊지 않아요',
+    'PC 치트시트: 음성·보기 방식·한글 발음을 [보기 설정]에 접고, 장면 칩을 한 줄로 두었어요(화살표 키로 이동). 문장 줄의 ★·듣기 버튼을 가로로 놓아 줄 높이가 낮아졌어요',
+    'PC 홈: 오른쪽 칸 폭을 420px까지로 줄이고, 오늘 배울 문장 아래에 쓰는 상황 설명을 넣었어요. 위쪽 기록 알약은 없애고 진도는 탑승권과 도장에서만 보여요',
+    '도장첩: 빈 도장 안에는 숫자만 두어 DAY 글자가 겹치지 않고, 한글 설명은 본문 글꼴로 바꿨어요',
+    '도착 안내 시계를 모든 언어에서 같은 크기로 보여 줘요. 휴대폰 학습 화면은 진행 막대를 버튼 아래 한 줄로 내렸고, PC는 위쪽 빈 곳을 줄였어요',
+    '오답노트 두 단 배치를 카드 높이에 맞춰 흐르게 했고, 미리보기가 마우스를 올릴 때마다 화면 낭독기로 읽히지 않게 했어요',
+  ] },
   { v: '4.1.0', d: '2026-12-13', i: [
     'PC 메뉴: 선택한 칸을 언어 색 대신 짙은 회색으로 채웠어요. 빨간 오답·긴급 표시와 겹치지 않고, 중국어에서도 글자가 잘 보여요',
     'PC 치트시트: 넓은 화면에서는 촘촘히 보기가 기본이에요. 오른쪽 미리보기에서 크게 보기·발음 듣기·천천히·★ 고정을 바로 할 수 있고, 검색 결과가 없으면 미리보기를 접어요',
