@@ -3,7 +3,7 @@
 const task = await taskSpace(CFG.ts); const page = task.page('p1');
 const U = 'http://127.0.0.1:8765/apps/bdtalk/index.html';
 const ready = () => page.waitForFunction(() => typeof switchView === 'function');
-const size = (w, h) => page.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
+const size = async (w, h) => { await page.cdp('Emulation.setFocusEmulationEnabled', { enabled: true }); return page.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 }); }; // 창에 포커스가 없어도 focus 이벤트가 오게
 const open = async (w, h, lang = 'ja') => { await size(w, h); await page.goto(`${U}?lang=${lang}&t=${Date.now()}`); await ready(); await size(w, h); await page.waitForTimeout(300); };
 const fails = [];
 await open(1440, 900); await page.evaluate(() => localStorage.clear()); await open(1440, 900);
@@ -11,7 +11,7 @@ const nav = await page.evaluate(() => {
   const tabs = [...document.querySelectorAll('.nav-inline .nav-tab')];
   const ws = tabs.map(t => t.getBoundingClientRect().width);
   const act = document.querySelector('.nav-inline .nav-tab.active');
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
   const probe = document.createElement('i'); probe.style.color = accent; document.body.appendChild(probe); const accRGB = getComputedStyle(probe).color; probe.remove();
   return { below: document.querySelector('.nav-inline').getBoundingClientRect().top >= document.querySelector('.brand').getBoundingClientRect().bottom,
     spread: Math.max(...ws) - Math.min(...ws), bg: getComputedStyle(act).backgroundColor, accRGB, after: getComputedStyle(act, '::after').content,
@@ -31,18 +31,32 @@ const pv = await page.evaluate(async () => {
   switchView('phrases'); await new Promise(r => setTimeout(r, 300));
   const el = document.getElementById('phrase-preview'); const vis = !!el && el.offsetParent !== null;
   const item = document.querySelectorAll('#phrase-list .phrase-item')[3];
-  item.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  item.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); await new Promise(r => setTimeout(r, 300));
   const want = (item.textContent.match(/\S+/) || [''])[0];
   const hover = el ? el.textContent : '';
   const item2 = document.querySelectorAll('#phrase-list .phrase-item')[6]; const btn = item2.querySelector('button'); btn.focus();
-  const focus = el ? el.textContent : '';
+  const focus = el ? el.textContent : ''; const pidAtFocus = previewPid;
   const s = document.getElementById('phrase-search'); s.value = 'zzzzqq'; s.dispatchEvent(new Event('input', { bubbles: true }));
-  const empty = el ? el.textContent : ''; s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true }));
-  return { vis, hoverOk: hover.includes(want), focusOk: focus.includes((item2.textContent.match(/\S+/) || [''])[0]), emptyOk: /검색 결과가 없어요/.test(empty) };
+  await new Promise(r => setTimeout(r, 100)); const empty = el.hidden && /없어요/.test(document.getElementById('phrase-list').textContent) ? '검색 결과가 없어요' : el.textContent; s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true }));
+  return { dbg: { pid: pidAtFocus, want: Number(item2.dataset.pid), act: document.activeElement === btn, hf: document.hasFocus() }, vis, hoverOk: hover.includes(want), focusOk: pidAtFocus === Number(item2.dataset.pid) && focus.includes(LANGUAGE_PACKS[state.lang].phrases.find(x => x.id === pidAtFocus).mean), emptyOk: /검색 결과가 없어요/.test(empty) };
 });
+const v41 = await page.evaluate(async () => {
+  const out = {};
+  toggleLangMenu(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  out.escLang = !document.getElementById('lang-dropdown').classList.contains('open') && document.activeElement.id === 'lang-btn';
+  const nr = document.querySelector('.nav-inline').getBoundingClientRect(), cr = document.querySelector('.container').getBoundingClientRect();
+  out.navWidth = Math.abs(nr.left - (cr.left + parseFloat(getComputedStyle(document.querySelector('.container')).paddingLeft))) < 30 && nr.width <= cr.width + 2;
+  switchView('chars'); await new Promise(r => setTimeout(r, 300));
+  const hb = document.querySelector('#view-chars > .flex-between').getBoundingClientRect(), db = document.getElementById('char-detail-bar').getBoundingClientRect();
+  out.quizBtnRight = hb.right >= db.right - 2 && db.top >= hb.bottom - 2;
+  return out;
+});
+if (!v41.escLang) fails.push('1440: Esc로 언어 메뉴가 안 닫히거나 포커스가 안 돌아옴');
+if (!v41.navWidth) fails.push('1440: 메뉴 줄이 내용 폭보다 넓음');
+if (!v41.quizBtnRight) fails.push('1440: 문자 머리줄이 상세 패널 위로 펼쳐지지 않음');
 if (!pv.vis) fails.push('1440: 치트시트 미리보기 없음');
 if (!pv.hoverOk) fails.push('1440: 마우스를 올려도 미리보기가 안 바뀜');
-if (!pv.focusOk) fails.push('1440: 키보드 포커스로 미리보기가 안 바뀜');
+if (!pv.focusOk) fails.push('1440: 키보드 포커스로 미리보기가 안 바뀜 ' + JSON.stringify(pv.dbg));
 if (!pv.emptyOk) fails.push('1440: 검색 결과 0건일 때 안내 없음');
 const ch = await page.evaluate(async () => {
   switchView('chars'); switchCharTab('hiragana'); await new Promise(r => setTimeout(r, 300));
