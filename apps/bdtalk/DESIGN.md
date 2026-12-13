@@ -533,3 +533,9 @@ _마지막 정리: v2.4.3 (2026-12-12). v2.0.0 부록의 내용은 위 각 절�
 - 새 색 토큰: `--on-fill`(#fff, 채운 버튼·짙은 판 위 글자), `--book-paper`(#fbf8f1), `--sos-sub`(#f7e1e1), `--sos-text`(#fbeeee). :root 밖 직접 색은 mask의 #000뿐.
 - 검색칸 `:focus-visible`은 2px ink 윤곽.
 - 성능: 4배 느린 CPU에서 첫 화면 0.30초, 미리보기 2.8ms, 데이터 해석 1.7ms라 언어 데이터 나누기는 하지 않는다(나누면 오프라인에서 언어를 못 바꿈).
+
+## v4.3.2 (2026-12-13, 2차 기술 점검 반영)
+
+- 터치(`pointer: coarse`)에서 `.tip-nav` 44×44, `.ticket-link`·문자 상세 `.btn` min-height 44px. 버전·로고는 `::after` 44px 누름 칸(기존).
+- ≤760px에서 `.topbar`·`.tabbar`·`.overlay`·`.egg`의 backdrop-filter 없음. 팝업 막은 rgba(45,52,54,0.58)로 조금 짙게.
+- 점검 메모: 휴대폰 터치 크기는 화면 크기만 바꾸면 `pointer: coarse` 규칙이 안 걸려 작게 재진다. `Emulation.setTouchEmulationEnabled`를 켜고 잴 것.
