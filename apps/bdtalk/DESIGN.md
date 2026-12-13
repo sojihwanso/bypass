@@ -539,3 +539,12 @@ _마지막 정리: v2.4.3 (2026-12-12). v2.0.0 부록의 내용은 위 각 절�
 - 터치(`pointer: coarse`)에서 `.tip-nav` 44×44, `.ticket-link`·문자 상세 `.btn` min-height 44px. 버전·로고는 `::after` 44px 누름 칸(기존).
 - ≤760px에서 `.topbar`·`.tabbar`·`.overlay`·`.egg`의 backdrop-filter 없음. 팝업 막은 rgba(45,52,54,0.58)로 조금 짙게.
 - 점검 메모: 휴대폰 터치 크기는 화면 크기만 바꾸면 `pointer: coarse` 규칙이 안 걸려 작게 재진다. `Emulation.setTouchEmulationEnabled`를 켜고 잴 것.
+
+## v4.4.0 (2026-12-13, 다크 모드)
+
+- `prefers-color-scheme: dark`를 따르고, `html[data-theme="light|dark"]`로 고정한다(localStorage `bdtalk.theme`, head 첫 스크립트에서 먼저 적용해 깜빡임 없음). 도움말 아래 [화면] 세그먼트: 기기 설정대로/밝게/어둡게.
+- 다크 토큰: bg #17191a, surface #212426, surface-2 #2a2e30, text #ecebe6, text-muted #a9b0ad, border #33393c/#4a5256. 파스텔은 -dark를 밝은 글자색, -soft를 어두운 틴트로 뒤집는다.
+- 언어 색: JS는 `--trip-accent/--trip-soft/--trip-dark` 원료만 넣고, 화면 토큰 `--accent-soft`·`--accent-dark`는 다크에서 color-mix로 만든다. 채움(브랜드 마크·도장첩 판)은 `--trip-dark`를 그대로 쓴다.
+- 흰 글자를 얹는 채움은 모드와 무관한 토큰을 쓴다: `--rose-fill` #8f3c3c(긴급 판·전화·SOS 칩·배지), `--cta`. `var(--text)` 바탕 위 글자는 `var(--bg)`.
+- 픽토그램 바탕(`--picto-bg`)은 다크에서도 밝게(#e9e7e0) 둔다.
+- 대비 점검: 다크 390·1440, ja·th 10개 화면 위반 0.
