@@ -1313,6 +1313,50 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
 .result-wrongs-ko, .trip-fav-ko { font-size: var(--fs-small); }
 .polite-now { min-height: 36px; margin-top: 4px; font-size: var(--fs-small); }
 .note-del { min-height: 36px; margin-left: 4px; color: var(--text-muted); }
+
+/* v4.0 PC 개편: 두 줄 메뉴바, 화면을 채우는 배치 (960px 이하는 그대로) */
+.nav-ico { display: none; }
+.phrase-preview { display: none; }
+@media (min-width: 961px) {
+  .topbar { background: var(--surface); border-bottom: 2px solid var(--text); }
+  .topbar-inner { flex-wrap: wrap; padding: 10px 24px 0; row-gap: 10px; }
+  .topbar-left { display: contents; }
+  .brand { order: 1; font-size: 19px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .topbar-right { order: 2; margin-left: auto; }
+  .nav-inline { order: 3; flex: 0 0 calc(100% + 48px); margin: 0 -24px; padding: 0 24px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1.5px solid var(--border); overflow: visible; }
+  .nav-tab { border-radius: 0; padding: 13px 8px; gap: 8px; font-size: 15px; color: var(--text); }
+  .nav-ico { display: block; width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-tab:hover { background: var(--surface-2); color: var(--text); }
+  .nav-tab.active { background: var(--accent); color: #fff; }
+  .nav-tab.active::after { content: none; }
+  .nav-tab.active .badge { background: #fff; color: var(--accent-dark); border-color: #fff; }
+  .char-detail-bar { top: 128px; }
+}
+@media (min-width: 1200px) {
+  .topbar-inner, .container { max-width: min(1680px, 94vw); }
+  #view-phrases.active { display: grid; grid-template-columns: minmax(0, 1fr) 420px; column-gap: 24px; align-items: start; }
+  #view-phrases > :not(.phrase-preview) { grid-column: 1; }
+  .phrase-preview { display: flex; flex-direction: column; gap: 10px; grid-column: 2; grid-row: 1 / span 5; position: sticky; top: 136px; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 18px; padding: 24px; min-height: 380px; }
+  .pp-cat { font-size: var(--fs-label); font-weight: 800; color: var(--text-muted); }
+  .pp-jp { font-size: 44px; font-weight: 800; line-height: 1.25; margin: 14px 0 4px; word-break: keep-all; line-break: strict; overflow-wrap: anywhere; }
+  .pp-kana { color: var(--text-muted); font-size: var(--fs-strong); }
+  .pp-ko { font-weight: 800; font-size: var(--fs-strong); }
+  .pp-mean { font-weight: 800; }
+  .pp-tip { color: var(--text-muted); font-size: var(--fs-small); margin: 0; }
+  .pp-acts { margin-top: auto; padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pp-empty { color: var(--text-muted); margin: auto 0; }
+  .phrase-item.is-previewed { background: var(--surface-2); }
+  #view-chars.active:not(.kanji-mode) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px; align-items: start; }
+  #view-chars > * { grid-column: 1; }
+  #view-chars:not(.kanji-mode) > #char-detail-bar { grid-column: 2; grid-row: 1 / span 4; top: 136px; margin: 0; flex-direction: column; align-items: stretch; padding: 24px 22px; gap: 18px; min-height: 320px; }
+  #view-chars > #char-detail-bar .cd-main { flex-direction: column; align-items: flex-start !important; }
+  #view-chars > #char-detail-bar #cd-char { font-size: 96px !important; text-align: left !important; line-height: 1.1; }
+  #view-chars > #char-detail-bar > .flex-center:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #wrong-notes-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  #wrong-notes-list > .card:only-child { grid-column: 1 / -1; }
+  .kana-table.char-grid { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -1326,11 +1370,11 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
         <span>보딩톡</span>
       </button>
       <nav class="nav-inline" aria-label="주요 기능 메뉴">
-        <button class="nav-tab active" data-view="home" onclick="switchView('home')">학습</button>
-        <button class="nav-tab" data-view="chars" onclick="switchView('chars')">문자</button>
-        <button class="nav-tab" data-view="phrases" onclick="switchView('phrases')">치트시트</button>
-        <button class="nav-tab" data-view="notes" onclick="switchView('notes')">오답노트 <span class="badge badge-rose" id="nav-notes-count" style="padding:1px 6px;font-size:var(--fs-micro);margin-left:2px;">0</span></button>
-        <button class="nav-tab" data-view="specs" onclick="switchView('specs')">현지 정보</button>
+        <button class="nav-tab active" data-view="home" onclick="switchView('home')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.8c2.6-1.1 5.4-1 8.5.9v12.6c-3.1-1.9-5.9-2-8.5-.9z"/><path d="M20.5 5.8c-2.6-1.1-5.4-1-8.5.9v12.6c3.1-1.9 5.9-2 8.5-.9z"/></svg><span>학습</span></button>
+        <button class="nav-tab" data-view="chars" onclick="switchView('chars')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5 8.5 5.5l5 13"/><path d="M5.6 13.6h5.8"/><circle cx="17.6" cy="15.3" r="2.9"/><path d="M20.5 12v6.5"/></svg><span>문자</span></button>
+        <button class="nav-tab" data-view="phrases" onclick="switchView('phrases')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.3h8M8 12.5h5"/></svg><span>치트시트</span></button>
+        <button class="nav-tab" data-view="notes" onclick="switchView('notes')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.2"/><path d="m9.6 9.6 4.8 4.8M14.4 9.6l-4.8 4.8"/></svg><span>오답노트</span> <span class="badge badge-rose" id="nav-notes-count" style="padding:1px 6px;font-size:var(--fs-micro);margin-left:2px;">0</span></button>
+        <button class="nav-tab" data-view="specs" onclick="switchView('specs')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.8s-6.4-5.5-6.4-10.8a6.4 6.4 0 0 1 12.8 0c0 5.3-6.4 10.8-6.4 10.8z"/><circle cx="12" cy="10" r="2.3"/></svg><span>현지 정보</span></button>
       </nav>
     </div>
     <div class="topbar-right">
@@ -1523,6 +1567,7 @@ body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY
       <div class="chip-row" id="phrase-cat-chips" onscroll="syncChipFade()"></div>
     </div>
     <div class="phrase-list" id="phrase-list"></div>
+    <aside class="phrase-preview" id="phrase-preview" aria-label="문장 미리보기" aria-live="polite"></aside>
   </section>
 
   <section id="view-notes" class="view">
@@ -2481,7 +2526,8 @@ function renderCharContent() {
   const pack = LANGUAGE_PACKS[state.lang];
   const wrap = document.getElementById('char-content');
   const curTab = charTabsOf().find(t => t.key === state.charTab);
-  document.getElementById('char-detail-bar').hidden = state.charTab === 'kanji'; // 한자·표지 카드는 팁을 카드에 담고 있어 막대가 첫 카드를 되풀이하지 않게
+  document.getElementById('char-detail-bar').hidden = state.charTab === 'kanji';
+  document.getElementById('view-chars').classList.toggle('kanji-mode', state.charTab === 'kanji'); // 한자·표지 카드는 팁을 카드에 담고 있어 막대가 첫 카드를 되풀이하지 않게
   if (curTab && curTab.layout === 'cards' && curTab.key !== 'kanji') {
     // 태국어 자음·베트남어 성조: 가나처럼 격자로 늘어놓아 나란히 비교하고, 팁은 위 상세 막대에서 본다
     const list = pack[state.charTab];
@@ -2583,6 +2629,7 @@ function renderPhraseList() {
     document.getElementById('phrase-list').innerHTML = emptyFav
       ? `<div class="card phrase-empty" id="phrase-empty"><p class="phrase-empty-title">고정한 문장이 없어요</p><p>현지에서 자주 쓸 문장 옆의 ★를 누르면 여기에 모여요.</p><button class="search-clear" type="button" onclick="setPhraseCat('all')">전체 문장 보기</button></div>`
       : `<div class="card phrase-empty" id="phrase-empty"><p class="phrase-empty-title">‘${escHtml(q)}’에 맞는 문장이 없어요</p><p>장면으로 찾아보세요.</p><div class="row">${scenes}</div><button class="search-clear" type="button" onclick="clearPhraseSearch()">검색어 지우기</button></div>`;
+    renderPhrasePreview(null);
     return;
   }
   const favs = langData().favorites.map(id => pack.phrases.find(x => x.id === id)).filter(Boolean);
@@ -2599,12 +2646,30 @@ function renderPhraseList() {
   document.getElementById('phrase-list').innerHTML = sosStrip + favTicket + filtered.map(p => {
     const cat = pack.categories[p.cat];
     if (density === 'compact') {
-      return `<div class="phrase-item compact"><button class="phrase-main" type="button" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.jp)}, ${escHtml(p.mean)}"><div class="phrase-jp">${p.jp}${ICO_ZOOM}</div>${ko(p)}<div class="phrase-mean">${p.mean}</div></button><div class="phrase-actions">${favBtn(p)}<button class="btn-icon" type="button" onclick="speakPhraseById(${p.id}, 1.0)" aria-label="듣기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div></div>`;
+      return `<div class="phrase-item compact" data-pid="${p.id}"><button class="phrase-main" type="button" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.jp)}, ${escHtml(p.mean)}"><div class="phrase-jp">${p.jp}${ICO_ZOOM}</div>${ko(p)}<div class="phrase-mean">${p.mean}</div></button><div class="phrase-actions">${favBtn(p)}<button class="btn-icon" type="button" onclick="speakPhraseById(${p.id}, 1.0)" aria-label="듣기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div></div>`;
     }
     const catTag = showCat ? `<div class="u12"><span class="badge badge-blue">${cat.name}</span></div>` : '';
-    return `<div class="phrase-item"><div class="u11">${catTag}<button type="button" class="phrase-jp" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.jp)}, ${escHtml(p.mean)}">${p.jp}${ICO_ZOOM}</button>${reading(p)}${ko(p)}<div class="phrase-mean">${p.mean}</div><div class="phrase-tip">${p.tip}</div></div><div class="phrase-actions">${favBtn(p)}<button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">${ICO_SPEAK}듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
+    return `<div class="phrase-item" data-pid="${p.id}"><div class="u11">${catTag}<button type="button" class="phrase-jp" onclick="openShowCard(${p.id})" aria-label="크게 보기: ${escHtml(p.jp)}, ${escHtml(p.mean)}">${p.jp}${ICO_ZOOM}</button>${reading(p)}${ko(p)}<div class="phrase-mean">${p.mean}</div><div class="phrase-tip">${p.tip}</div></div><div class="phrase-actions">${favBtn(p)}<button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 1.0)">${ICO_SPEAK}듣기</button><button class="btn btn-outline btn-sm" onclick="speakPhraseById(${p.id}, 0.65)">천천히</button></div></div>`;
   }).join('');
+  renderPhrasePreview(filtered.find(p => p.id === previewPid) || filtered[0]);
 }
+let previewPid = null;
+// PC 치트시트 오른쪽 미리보기: 마우스를 올리거나 키보드로 옮긴 문장을 크게 보여 준다
+function renderPhrasePreview(p) {
+  const el = document.getElementById('phrase-preview'); if (!el) return;
+  if (!p) { previewPid = null; el.innerHTML = '<p class="pp-empty">검색 결과가 없어요. 다른 낱말이나 장면으로 찾아보세요.</p>'; return; }
+  previewPid = p.id;
+  const pack = LANGUAGE_PACKS[state.lang], cat = pack.categories[p.cat];
+  el.innerHTML = `<span class="pp-cat">${escHtml(cat ? cat.name : '')}</span><div class="pp-jp t-target" lang="${state.lang}">${segmentedHTML(p.jp, state.lang)}</div>${readingOf(p) ? `<div class="pp-kana">${escHtml(readingOf(p))}</div>` : ''}${state.showKoPron ? `<div class="pp-ko pron-ko">${escHtml(p.ko)}</div>` : ''}<div class="pp-mean">${escHtml(p.mean)}</div>${p.tip ? `<p class="pp-tip">${escHtml(p.tip)}</p>` : ''}<div class="pp-acts"><button type="button" class="btn btn-primary" onclick="openShowCard(${p.id})">크게 보기</button><button type="button" class="btn btn-outline" onclick="speakPhraseById(${p.id}, 1.0)">${ICO_SPEAK}듣기</button></div>`;
+}
+function previewFromEvent(e) {
+  const it = e.target.closest && e.target.closest('[data-pid]'); if (!it) return;
+  const id = Number(it.dataset.pid); if (id === previewPid) return;
+  const p = LANGUAGE_PACKS[state.lang].phrases.find(x => x.id === id); if (!p) return;
+  document.querySelectorAll('#phrase-list .is-previewed').forEach(x => x.classList.remove('is-previewed'));
+  it.classList.add('is-previewed'); renderPhrasePreview(p);
+}
+document.addEventListener('DOMContentLoaded', () => { const l = document.getElementById('phrase-list'); if (l) { l.addEventListener('mouseover', previewFromEvent); l.addEventListener('focusin', previewFromEvent); } });
 // Kana-only phrases would repeat themselves on the reading line; show it only when it adds something.
 function readingOf(p) {
   const norm = t => String(t || '').replace(/[\s。、．，！？!?,.・…〜~「」]/g, '');
@@ -3462,8 +3527,15 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '3.6.0';
+const VERSION = '4.0.0';
 const PATCH_NOTES = [
+  { v: '4.0.0', d: '2026-12-13', i: [
+    'PC 화면 개편: 메뉴바를 두 줄로 바꾸고 메뉴 5개를 화면 폭에 고르게 펼쳤어요. 메뉴마다 아이콘을 붙이고, 지금 보는 메뉴는 언어 색으로 칸을 꽉 채워요',
+    '넓은 화면에서 양옆이 비지 않게 내용 폭을 화면의 94%(최대 1680px)까지 넓혔어요',
+    'PC 치트시트: 목록 오른쪽에 미리보기를 두었어요. 문장에 마우스를 올리거나 키보드로 옮기면 큰 글씨로 보이고, 바로 크게 보기·듣기를 할 수 있어요',
+    'PC 문자: 표 오른쪽에 큰 글자 상세를 두었어요. PC 오답노트는 두 칸으로 보여요',
+    '휴대폰 화면은 그대로예요'
+  ] },
   { v: '3.6.0', d: '2026-12-13', i: [
     '크게 보기 원문 크기를 화면에 실제로 맞춰 정해요. 휴대폰에서 "本当にありがとうございます。" 같은 자주 쓰는 문장이 작게 나오던 것을 고쳤고, 태국어·베트남어 발음 줄은 낱말 중간에서 끊지 않아요',
     '7일↔14일 코스를 바꿀 때 받은 도장이 있으면 먼저 물어보고, 코스마다 기록이 따로라는 것을 알려 줘요',
