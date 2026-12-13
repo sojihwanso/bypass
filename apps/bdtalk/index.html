@@ -729,7 +729,7 @@
   .sc-tip { font-size: var(--fs-small); color: var(--text-muted); margin-top: 6px; line-height: 1.55; }
   .sc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .sc-actions .btn { min-height: 54px; font-size: var(--fs-body); padding: 12px 14px; }
-  .sc-sub { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+  .sc-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .sc-sub .btn { min-height: 46px; font-size: var(--fs-small); }
   body.sc-open { overflow: hidden; }
 
@@ -1004,7 +1004,7 @@
 .trip-tools { align-items: center; }
 .trip-fav { display: flex; flex-direction: column; gap: 3px; min-height: 64px; padding: 12px 14px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
 .trip-fav:hover { border-color: var(--text-muted); background: var(--surface-2); }
-.trip-fav-jp { font-size: var(--fs-strong); font-weight: 800; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.trip-fav-jp { font-size: var(--fs-strong); font-weight: 800; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; line-break: strict; } /* 낱말 단위(<wbr>)로만 끊어 「。」만 떨어지거나 낱말이 갈리지 않게 */
 .trip-fav-mean { font-size: var(--fs-small); color: var(--text-muted); word-break: keep-all; }
 .trip-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 /* v2.4.2 휴대폰·PC 다듬기 */
@@ -1089,7 +1089,7 @@ body:has(#view-home.active) .session-pill { display: none; }
 .is-trip #course-strip, .is-trip .stub-routine { display: none !important; }
 #spec-emergency:focus { outline: none; }
 /* 학습 화면에서는 알림을 위쪽에 띄워 하단 버튼(이전·퀴즈로·정답 확인)을 가리지 않는다 */
-body:has(#quiz-screen.open) .toast { top: calc(68px + env(safe-area-inset-top)); bottom: auto; transform: translateX(-50%) translateY(-12px); }
+body:has(#quiz-screen.open) .toast { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); } /* 학습 중 알림은 아래 버튼 위에: 나가기·타이머·진행 막대를 가리지 않게 */
 body:has(#quiz-screen.open) .toast.show { transform: translateX(-50%) translateY(0); }
 .chunk-break .result-sub { max-width: 46ch; margin-inline: auto; line-height: 1.6; }
 .trip-sos-btn { color: var(--pastel-rose-dark); border-color: var(--pastel-rose-border); }
@@ -1424,9 +1424,38 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
   .sign-sos .sign-say .say-jp { font-size: var(--fs-strong); }
 }
 @media (min-width: 1500px) {
-  #view-home { max-width: 1462px; margin-inline: auto; }
-  .pc-home-grid { grid-template-columns: minmax(0, 1020px) minmax(316px, 420px); }
+  .pc-home-grid { grid-template-columns: minmax(0, 1fr) minmax(316px, 420px); }
 }
+
+/* v4.3 9차 평가 반영 */
+html { scrollbar-gutter: stable; }
+.is-trip .stub-routine { display: none; }
+.stub-trip:not([hidden]) { display: contents; }
+.stub-trip[hidden] { display: none; }
+@media (max-width: 760px) { .stub-trip { display: none !important; } }
+.stub-sos { color: var(--pastel-rose-dark); font-size: var(--fs-strong) !important; }
+.stub-date { font-size: var(--fs-strong) !important; }
+.trip-main { margin: 0 0 4px; }
+.chip.chip-sos:not(.active) { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+#view-home:has(#polite-ask:not([hidden])) #today-actions { display: none; } /* 말끝을 먼저 고르고 탑승 */
+#wrong-notes-list:has(> :only-child) { columns: 1 !important; }
+@media (max-width: 760px) {
+  #view-home.is-trip .ticket-route, #view-home.is-trip .ticket-brand, #view-home.is-trip #today-sub { display: none; }
+  #view-home.is-trip .hero-title { margin-bottom: 8px; }
+  #view-home.is-trip .trip-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-home.is-trip .trip-fav { min-height: 0; padding: 10px 12px; }
+  #view-home.is-trip .trip-fav-mean { display: none; }
+  #view-home.is-trip .trip-fav-jp { font-size: min(var(--fs-strong), 4.4vw); } /* 두 칸 카드에서 한 낱말(ください。)이 칸을 넘지 않게 */
+  #view-home.is-trip .trip-main .btn { flex: 1 1 0; justify-content: center; }
+}
+@media (min-width: 961px) {
+  .quiz-body { flex: 0 1 auto; margin-top: auto; }
+  .quiz-body > :last-child { margin-bottom: 0; }
+  .quiz-footer { position: relative; width: min(740px, calc(100% - 36px)); margin: 12px auto auto; border: 2px solid var(--border); border-radius: 16px; }
+  body:has(#quiz-screen.open) .toast { bottom: 24px; }
+  .quiz-footer::after { content: "키보드: 1~4로 고르고 Enter로 확인, 카드는 ←/→로 넘겨요"; position: absolute; left: 0; right: 0; top: 100%; margin-top: 10px; text-align: center; font-size: var(--fs-label); color: var(--text-muted); }
+}
+@media (min-width: 961px) and (hover: none) { .quiz-footer::after { display: none; } }
 </style>
 </head>
 <body>
@@ -1471,7 +1500,6 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
   <h1 class="sr-only">보딩톡</h1>
   <section id="view-home" class="view active">
     <div class="polite-ask" id="polite-ask" hidden><p>태국어는 말하는 사람에 따라 문장 끝이 달라요. 어느 쪽으로 배울까요?</p><div class="polite-ask-btns"><button type="button" class="btn btn-outline btn-sm" onclick="setPolite('khrap')">남성 <span lang="th">ครับ</span></button><button type="button" class="btn btn-outline btn-sm" onclick="setPolite('kha')">여성 <span lang="th">ค่ะ</span></button></div></div>
-    <p class="course-strip" id="course-strip" hidden><span id="course-strip-text">7일 코스, 하루 30문장으로 시작해요.</span> <button type="button" class="ticket-link" id="course-strip-swap" onclick="chooseCourse(state.courseMode === 7 ? 14 : 7)">14일 · 하루 15문장으로 바꾸기</button></p>
     <div class="pc-home-grid">
       <div>
         <section class="ticket" id="today" aria-labelledby="today-title">
@@ -1494,6 +1522,7 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
               <div class="stub-cell stub-day"><span class="stub-k" id="stub-k1">DAY</span><strong id="today-badge">1</strong><span class="stub-of" id="stub-of">/ 7</span></div>
               <div class="stub-cell"><span class="stub-k" id="stub-k2">문장</span><strong id="stub-count">30</strong></div>
               <div class="stub-cell stub-routine"><span class="stub-k">루틴</span><strong>20분</strong></div>
+              <div class="stub-trip" id="stub-trip" hidden></div>
               <svg class="stub-barcode" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0v34M6 0v34M8 0v34M13 0v34M15 0v34M17 0v34M22 0v34M27 0v34M29 0v34M34 0v34M36 0v34M41 0v34M43 0v34M45 0v34M50 0v34M55 0v34M57 0v34M62 0v34M64 0v34M69 0v34M71 0v34M73 0v34M78 0v34M83 0v34M85 0v34M90 0v34M92 0v34M97 0v34M99 0v34M101 0v34M106 0v34M111 0v34M113 0v34M118 0v34"/></svg>
             </div>
           </div>
@@ -1520,6 +1549,7 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
           </div>
         </section>
 
+        <p class="course-strip" id="course-strip" hidden><span id="course-strip-text">7일 코스, 하루 30문장으로 시작해요.</span> <button type="button" class="ticket-link" id="course-strip-swap" onclick="chooseCourse(state.courseMode === 7 ? 14 : 7)">14일 · 하루 15문장으로 바꾸기</button></p>
         <div class="section-head">
           <div class="flex-center"><h2 style="margin:0;font-size:var(--fs-strong);line-height:1.35;" id="course-heading">전체 노선 (7일, 하루 30문장)</h2>
             <div class="course-toggle" role="group" aria-label="코스 기간 바꾸기"><button class="course-opt active" id="mode-7" onclick="setCourseMode(7)">7일</button><button class="course-opt" id="mode-14" onclick="setCourseMode(14)">14일</button></div></div>
@@ -1707,6 +1737,7 @@ html:has(#quiz-screen.open), html:has(.overlay.open) { overflow: hidden; }
     </div>
     <div class="sc-sub">
       <button class="btn btn-outline" onclick="copyShowCard()">복사</button>
+      <button class="btn btn-outline" onclick="closeShowCard()">닫기</button>
     </div>
   </div>
 </div>
@@ -2064,7 +2095,12 @@ function speakText(text, rate = 1.0) {
     speakText.warned[state.lang] = true;
     showToast(`이 기기에 ${pack.name} 음성이 없어 발음이 어색할 수 있어요. 기기 설정에서 ${pack.name} 음성을 추가해 주세요.`);
   }
-  utter.onerror = ev => { if (ev.error !== 'interrupted' && ev.error !== 'canceled') showToast('발음을 재생하지 못했어요. 기기 소리가 켜져 있는지, 기기 설정에 이 언어 음성이 있는지 확인해 주세요.'); };
+  utter.onerror = ev => {
+    if (ev.error === 'interrupted' || ev.error === 'canceled') return;
+    const first = !speakText.failed; speakText.failed = true;
+    if (first) showToast('발음을 재생하지 못했어요. 기기 소리와 이 언어 음성을 확인해 주세요. 그동안 듣기 문제는 글자로 내요.');
+    if (quiz && !quiz.answered && quiz.queue.length && quiz.queue[0].qType === 'listen_mean') listenAsText();
+  };
   window.speechSynthesis.speak(utter);
 }
 
@@ -2217,6 +2253,7 @@ function switchView(viewName) {
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
   if (viewName === 'notes') renderWrongNotebook();
+  if (viewName === 'phrases' && !state.phraseCatTouched && langData().favorites.length && !phraseQuery()) { state.phraseCat = 'fav'; renderPhraseCatChips(); renderPhraseList(); }
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function setTimerMode(mode) { state.timerMode = mode; document.getElementById('tmode-down').classList.toggle('active', mode === 'countdown'); document.getElementById('tmode-up').classList.toggle('active', mode === 'stopwatch'); resetTimer(); }
@@ -2383,8 +2420,12 @@ function tripSceneChips(pack) {
 function renderTripLauncher() {
   document.getElementById('view-home').classList.toggle('is-trip', tripActive());
   document.getElementById('stub-k1').textContent = 'DAY'; document.getElementById('stub-k2').textContent = '문장';
+  const stubTrip = document.getElementById('stub-trip'); stubTrip.hidden = !tripActive();
   if (!tripActive()) return;
   const pack = LANGUAGE_PACKS[state.lang];
+  { const f = pack.facts || {}, sos = pack.specs.find(x => x.contacts), d = langData().departDate;
+    stubTrip.innerHTML = `<div class="stub-cell"><span class="stub-k">현지 시각</span><strong data-clock></strong></div>${sos ? `<div class="stub-cell"><span class="stub-k">긴급</span><strong class="stub-sos">${escHtml(sos.contacts.slice(0, 2).map(c => c.number).join(', '))}</strong></div>` : ''}${d ? `<div class="stub-cell"><span class="stub-k">출발일</span><strong class="stub-date">${escHtml(String(d).slice(5).replace('-', '.'))}</strong></div>` : ''}`;
+    tickFacts(); }
   const favs = langData().favorites.map(id => pack.phrases.find(p => p.id === id)).filter(Boolean);
   // 여행 중에는 탑승권 오른쪽을 코스 대신 여행 정보로: 며칠째인지, ★ 문장 몇 개인지
   const info = departInfo(langData().departDate);
@@ -2402,7 +2443,7 @@ function renderTripLauncher() {
     : '현지에서 가장 자주 꺼내는 문장이에요. 누르면 큰 화면이 열리고, 치트시트에서 ★를 누르면 내 문장으로 바뀌어요.';
   const emergency = pack.specs.find(x => x.contacts);
   const sosNums = emergency ? ` ${escHtml(emergency.contacts.slice(0, 2).map(c => c.number).join(', '))}` : '';
-  document.getElementById('today-actions').innerHTML = `<div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})">${isFavorite(p.id) ? '<span class="trip-fav-tag">★ 내 문장</span>' : '<span class="trip-fav-tag is-rec">추천</span>'}<span class="t-target trip-fav-jp">${escHtml(p.jp)}</span><span class="pron-ko trip-fav-ko">${escHtml(p.ko)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline trip-sos-btn" onclick="openEmergencyPhrases()">긴급${sosNums}</button>${tripSceneChips(pack)}${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}${(() => { const hs = homeState(); return hs.kind === 'todo' && hs.lesson ? `<button type="button" class="ticket-link" onclick="startTodayLesson()">DAY ${hs.lesson.day} ${resumeOf(hs.lesson.key) ? '이어서 하기' : '공부하기'}</button>` : ''; })()}</div>`;
+  document.getElementById('today-actions').innerHTML = `<div class="trip-tools trip-main"><button type="button" class="btn btn-primary" onclick="openPhraseSearch()">문장 찾기</button><button type="button" class="btn btn-outline trip-sos-btn" onclick="openEmergencyPhrases()">긴급${sosNums}</button></div><div class="trip-favs">${picks.map(p => `<button type="button" class="trip-fav" onclick="openShowCard(${p.id})">${isFavorite(p.id) ? '<span class="trip-fav-tag">★ 내 문장</span>' : '<span class="trip-fav-tag is-rec">추천</span>'}<span class="t-target trip-fav-jp">${segmentedHTML(p.jp, state.lang)}</span><span class="pron-ko trip-fav-ko">${escHtml(p.ko)}</span><span class="trip-fav-mean">${escHtml(p.mean)}</span></button>`).join('')}</div><div class="trip-tools">${tripSceneChips(pack)}${favs.length > picks.length ? `<button type="button" class="ticket-link" onclick="switchView('phrases'); setPhraseCat('fav')">★ ${favs.length}개 전체 보기</button>` : ''}${(() => { const hs = homeState(); return hs.kind === 'todo' && hs.lesson ? `<button type="button" class="ticket-link" onclick="startTodayLesson()">DAY ${hs.lesson.day} ${resumeOf(hs.lesson.key) ? '이어서 하기' : '공부하기'}</button>` : ''; })()}</div>`;
 }
 function stampCell(l, i, st) {
   const done = isLessonDone(l.key), isToday = st.kind === 'todo' && st.lesson && st.lesson.key === l.key;
@@ -2449,6 +2490,7 @@ function renderStampBook() {
   document.querySelector('.book-nav').hidden = n < 2;
 }
 function openStampBook() {
+  document.getElementById('toast').classList.remove('show');
   const st = homeState();
   // 오늘 할 DAY(없으면 마지막으로 찍힌 DAY)가 있는 장을 펼친다
   const lessons = getLessons(), target = st.lesson ? st.lesson : lessons.filter(l => isLessonDone(l.key)).pop();
@@ -2686,7 +2728,7 @@ function initChipRoving() {
     chips.forEach((c, k) => c.tabIndex = k === j ? 0 : -1); chips[j].focus(); chips[j].scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }
-function setPhraseCat(cat) { state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); syncChipFade(); }
+function setPhraseCat(cat) { state.phraseCatTouched = true; state.phraseCat = cat; renderPhraseCatChips(); renderPhraseList(); revealActiveChip(); syncChipFade(); }
 // 고른 분류 칩이 가로 줄 밖에 있으면 줄만 옆으로 밀어 보이게 한다 (페이지는 움직이지 않음)
 function syncChipFade() { const row = document.getElementById('phrase-cat-chips'); if (row) row.classList.toggle('at-end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 4); }
 function revealActiveChip() {
@@ -2809,9 +2851,10 @@ function lineUnits(text, lang) {
     const g = x.segment, prev = units.length ? units[units.length - 1] : '';
     // 가타카나 외래어가 사전 밖이라 잘리면(スマ|ホ) 가타카나끼리 다시 붙인다
     const sameScript = /[\u30a0-\u30ff]$/.test(prev) && /^[\u30a0-\u30ff]/.test(g);
+    const afterParticle = lang === 'ja' && x.isWordLike && /[をはがへ]$/.test(prev) && /^[\u3041-\u309f]{2}$/.test(g); // これを|くだ さい: 조사 뒤에서는 끊을 수 있게
     const kanjiRun = lang === 'ja' && /[\u4e00-\u9fff々]$/.test(prev) && /^[\u4e00-\u9fff々]/.test(g);
     const honorific = lang === 'ja' && /^[ごお]$/.test(g) && /[\u3041-\u309f]$/.test(prev) && [...prev].length >= 3; // ありがとう|ございます: 높임 접두사 앞에서 끊을 수 있게
-    const glue = units.length && !honorific && (!x.isWordLike || /^[\u3041-\u309f\u30fc]{1,2}$/.test(g) || sameScript || kanjiRun);
+    const glue = units.length && !honorific && !afterParticle && (!x.isWordLike || /^[\u3041-\u309f\u30fc]{1,2}$/.test(g) || sameScript || kanjiRun);
     if (glue) units[units.length - 1] += g; else units.push(g);
   }
   return units;
@@ -3204,10 +3247,10 @@ function renderQuizScreen() {
   if (isChunked(quiz)) {
     const n = chunkCount(quiz), size = chunkPhrases(quiz).length, solved = Math.max(0, size - quiz.queue.length);
     setLessonProgress(0.4 + Math.min(0.98, solved / size) * 0.6);
-    document.getElementById('quiz-counter').textContent = n > 1 ? `${(quiz.chunk || 0) + 1}/${n}묶음, 남은 ${quiz.queue.length}문제` : `남은 ${quiz.queue.length}문제`;
+    document.getElementById('quiz-counter').textContent = n > 1 ? `${(quiz.chunk || 0) + 1}/${n}묶음, 퀴즈 ${solved}/${size}` : `퀴즈 ${solved}/${size}`;
   } else {
     const doneQ = quiz.answeredCount || 0; document.getElementById('quiz-progress').style.width = `${Math.min(98, (doneQ / (doneQ + quiz.queue.length)) * 100)}%`;
-    document.getElementById('quiz-counter').textContent = `남은 ${quiz.queue.length}문제`;
+    document.getElementById('quiz-counter').textContent = `퀴즈 ${doneQ}/${doneQ + quiz.queue.length}`;
   }
   if (q.kind === 'char') { prepareCharQuestion(q); renderCharQuestion(q); } else { preparePhraseQuestion(q); renderPhraseQuestion(q); }
 }
@@ -3254,7 +3297,7 @@ function phraseDistractors(p, n) {
 }
 // 이 기기에서 그 언어 소리를 낼 수 있는지 (음성 목록을 아직 못 받았으면 낼 수 있다고 본다)
 function canSpeakLang() {
-  if (!('speechSynthesis' in window)) return false;
+  if (!('speechSynthesis' in window) || speakText.failed) return false;
   return !ttsVoices.length || !!pickVoice(currentLangTag(), voicePrefs[state.lang]);
 }
 function listenAsText() {
@@ -3635,8 +3678,16 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '4.2.0';
+const VERSION = '4.3.0';
 const PATCH_NOTES = [
+  { v: '4.3.0', d: '2026-12-13', i: [
+    '휴대폰 현지 모드: 노선 줄을 접고 [문장 찾기]·[긴급]을 맨 위에 두었어요. 문장 카드는 두 줄 두 칸으로 줄여 첫 화면에 모두 들어와요',
+    '발음이 나오지 않는 기기에서는 안내를 한 번만 띄우고, 그 뒤 듣기 문제는 글자 문제로 바꿔 내요. 학습 중 안내는 아래쪽에 떠서 나가기·진행 막대를 가리지 않아요',
+    'PC 현지 모드: 탑승권 오른쪽 칸에 현지 시각·긴급 번호·출발일을 넣었어요. PC 홈은 다른 탭과 같은 폭으로 맞추고, 탭을 바꿀 때 화면이 옆으로 흔들리지 않게 했어요',
+    '치트시트: ★ 문장이 있으면 처음 열 때 고정 문장부터 보여 줘요. 긴급 칩은 고르기 전에는 테두리 없는 빨간 글자라 선택한 칩과 헷갈리지 않아요',
+    'PC 퀴즈: [정답 확인] 줄을 보기 바로 아래로 옮기고, 그 밑에 키보드 사용법을 적었어요. 퀴즈 칸 수는 "퀴즈 3/10"처럼 푼 수로 보여 줘요',
+    '크게 보기 아래에 [닫기]를 두었어요. 코스 안내 줄은 탑승권 아래로 옮겼고, 태국어는 말끝을 고른 뒤에 탑승 버튼이 나와요. 도장첩을 열면 남아 있던 안내가 사라지고, 오답이 하나뿐이면 한 칸으로 넓게 보여 줘요',
+  ] },
   { v: '4.2.0', d: '2026-12-13', i: [
     'PC 현지 정보: 긴급 판을 두 칸으로 나눴어요. 왼쪽은 전화번호 두 줄 배열, 오른쪽은 "이럴 때 이렇게 말해요" 판과 주의 사항이라 빈 곳 없이 한눈에 보여요',
     '현지 모드: ★ 문장이 4개보다 적으면 추천 문장으로 채우고 "★ 내 문장"·"추천" 표시를 달았어요. 식당·공항·쇼핑 장면 바로가기를 넣고, 여행 중에는 학습 노선을 접어요. 휴대폰에서도 문장 카드가 버튼보다 먼저 나와요',
