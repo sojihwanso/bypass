@@ -1313,11 +1313,11 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     I('a-dragging', '11강', 'cloze', '닻이 해저에 박혀 있지 않은 상태', 'The anchor is said to be {{dragging}} when it is not held in the sea bed.', { anchor: 'dragging' }),
     I('a-sighted', '11강', 'cloze', '앵커 크라운 섀클이 수면 위로 나오는 순간', "When the anchor is hove home, it is '{{sighted and clear}}' at the point when the anchor crown shackle breaks the surface of the water.", { anchor: 'sighted' }),
     // ── 제12·13강 조타 관련 용어 (ECDIS terms)
-    I('t-course', '12·13강', 'cloze', '선박이 물을 기준으로 나아가려는 방향', '{{Course}}: The intended direction of movement of a vessel through the water.', { term: 'course' }),
-    I('t-cmg', '12·13강', 'cloze', '외력의 결과 실제로 간 대지 침로', '{{Course Made Good}}: That course which a vessel makes good over ground, as a result of the effect of currents, tidal streams and leeway caused by wind and sea.', { term: 'cmg' }),
-    I('t-ctmg', '12·13강', 'cloze', '외력을 미리 감안해 가려는 대지 침로', '{{Course to Make Good}}: That course which a vessel intends to make good over ground, after allowing for the effect of currents, tidal streams and leeway caused by wind and sea.', { term: 'ctmg' }),
-    I('t-track', '12·13강', 'cloze', '한 위치와 다른 위치 사이의 경로', '{{Track}}: The path followed, or to be followed, between one position and another.', { term: 'track' }),
-    I('t-heading', '12·13강', 'cloze', '어느 순간 선수가 가리키는 방향', "{{Heading}}: The horizontal direction of the vessel's bows at a given moment measured in degrees clockwise from north.", { term: 'heading' }),
+    I('t-course', '12·13강', 'cloze', '선박이 물을 기준으로 나아가려는 방향', '{{Course}}: The intended direction of movement of a vessel {{through the water}}.', { term: 'course' }),
+    I('t-cmg', '12·13강', 'cloze', '외력의 결과 실제로 간 대지 침로', '{{Course Made Good}}: That course which a vessel makes good over ground, {{as a result of}} the effect of currents, tidal streams and leeway caused by wind and sea.', { term: 'cmg' }),
+    I('t-ctmg', '12·13강', 'cloze', '외력을 미리 감안해 가려는 대지 침로', '{{Course to Make Good}}: That course which a vessel {{intends}} to make good over ground, {{after allowing for}} the effect of currents, tidal streams and leeway caused by wind and sea.', { term: 'ctmg' }),
+    I('t-track', '12·13강', 'cloze', '한 위치와 다른 위치 사이의 경로', '{{Track}}: The {{path}} followed, or to be followed, between one position and another.', { term: 'track' }),
+    I('t-heading', '12·13강', 'cloze', '어느 순간 선수가 가리키는 방향', "{{Heading}}: The horizontal direction of the vessel's {{bows at a given moment}} measured in degrees clockwise from north.", { term: 'heading' }),
     // ── 제12강 Message Markers (cloze: the marker)
     I('k-instruction', '12·13강', 'cloze', '권한 있는 VTS의 지시: 항로에 들어오지 마십시오.', '{{INSTRUCTION}}. Do not enter the fairway.', { marker: true }),
     I('k-advice', '12·13강', 'cloze', '관제사의 권고: 목표 대지침로 215도를 권고합니다.', '{{ADVICE}}. Recommend course to make good 215 degrees.', { marker: true }),
@@ -2453,7 +2453,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "scene.v-danger": "VTS 경고를 받아 적으세요.",
  "scene.v-clearance": "VTS 안내를 받아 적으세요.",
  "scene.marker": "VTS 메시지 앞의 Message Marker가 잡음으로 끊겼습니다. 메시지 성격을 보고 채우세요.",
- "scene.term": "ECDIS 화면의 선 이름이 지워졌습니다. 정의를 보고 용어를 채우세요.",
+ "scene.term": "ECDIS 화면의 선 이름과 정의 일부가 지워졌습니다. 용어와 정의의 핵심 말(시험장표 굵은 글씨)을 채우세요.",
  "scene.a5": "협수로 출구에 출항 여객선이 있습니다. 기다릴까요(12분), 흘수 제약을 근거로 우선 통항을 요청할까요? 흘수표를 보세요.",
  "scene.a-cockbill": "묘박지 도착. 닻을 투하 준비 위치로 내렸습니다. 닻 상태를 일지에 적으세요.",
  "scene.a-broughtup": "닻을 내리고 묘쇄가 올라왔다 다시 처집니다.",
@@ -4403,8 +4403,11 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.5.0';
+  const VERSION = '1.6.0';
   const PATCH = [
+    { v: '1.6.0', d: '2026-12-15', items: [
+      '조타 관련 용어 괄호넣기에 정의 속 핵심 말(시험장표 굵은 글씨)도 빈칸으로 냄: through the water, as a result of, intends, after allowing for, path, bows at a given moment',
+    ] },
     { v: '1.5.0', d: '2026-12-15', items: [
       '채점을 더 엄격하게: 어형이 다른 단어(increasing↔increased, ladder↔ladders, stand↔standing)는 철자 실수(−0.5)가 아니라 틀린 단어로 봄. 반대말을 다른 어형으로 써도(increasing 자리에 decreased) 반대말 0점',
       '시간을 더 엄격하게: 1~3막에서 잃은 시간(여울 좌초, 도선사 승선 실패, 다시 말하기, 수첩 보기 등)이 협수로 앞 조류 예보에서 지워지지 않고 그대로 남음 (전에는 최대 2분만 남음)',
