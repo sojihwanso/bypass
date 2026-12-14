@@ -1436,6 +1436,18 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   function opposite(a, b) {
     return D().ANTONYMS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
   }
+  // Word forms (1.5.0, stricter): the same word with another ending (increasing/increased, rig/rigs,
+  // stand/standing) is a different word, not a spelling slip; an opposite in another form
+  // (increasing -> decreased) is still an opposite.
+  const stem = (w) => (w.length > 3 ? w.replace(/(ing|ed|es|e|s)$/, '') : w.replace(/s$/, ''));
+  function otherForm(a, b) {
+    const sa = stem(a), sb = stem(b);
+    return a !== b && sa.length >= 3 && sa === sb;
+  }
+  function oppositeForm(a, b) {
+    const sa = stem(a), sb = stem(b);
+    return D().ANTONYMS.some(([x, y]) => (stem(x) === sa && stem(y) === sb) || (stem(y) === sa && stem(x) === sb));
+  }
   function nearMiss(typed, want) {
     if (typed === want) return false;
     const dist = lev(typed, want);
@@ -1454,7 +1466,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       if (c === Infinity) continue;
       if (i < m && j < n) {
         const a = typed[i], b = want[j];
-        const [k, cost] = a === b ? ['ok', 0] : opposite(a, b) ? ['antonym', 1] : nearMiss(a, b) ? ['spell', 1] : ['wrong', 3];
+        const [k, cost] = a === b ? ['ok', 0] : opposite(a, b) || oppositeForm(a, b) ? ['antonym', 1] : otherForm(a, b) ? ['wrong', 3] : nearMiss(a, b) ? ['spell', 1] : ['wrong', 3];
         if (c + cost < C[i + 1][j + 1]) { C[i + 1][j + 1] = c + cost; P[i + 1][j + 1] = [i, j, k]; }
       }
       // One word typed for two (aweigh = a weigh, panpan = pan pan) or two for one: the same word, no penalty.
@@ -1871,7 +1883,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     S.blanks = sc && sc.k === 'say' && isCloze(sc) ? Array(blankCount(sc)).fill('') : [];
   }
   // At the narrows VTS gives the tide forecast: the rest of a clean run plus this run's spare minutes,
-  // less a little for time already lost (a third of it, at most 3 minutes).
+  // less all the time already lost (1.5.0, stricter: grounding, a late pilot, SAY AGAIN all carry over).
   function setTide(S) {
     S.flags.tideSet = true;
     let clean = 0;
@@ -1882,7 +1894,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     }
     const lost = Math.max(0, S.clockStart - S.clock - clean);
     S.flags.lostEarly = lost;
-    S.clock = minutesLeft(S) + S.ship.spare - Math.min(2, Math.floor(lost / 4));
+    S.clock = minutesLeft(S) + S.ship.spare - lost;
     S.events.push({ kind: 'tideForecast' });
   }
   function checkNarrows(S) {
@@ -4117,8 +4129,8 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   const HELP = [
     ['이 게임은', ['목포 앞바다에서 기관이 고장 난 화물선을 6막(긴급 → 안전통신 → 도선 → 브리지 → VTS → 투묘·접안)에 걸쳐 선석까지 데려갑니다.', '장면마다 나오는 한글 뜻을 보고 SMCP 영어 문장을 직접 쳐서 송신합니다. 빈칸 문제는 빈칸만 칩니다.', '해도·조석 곡선·검조기·흘수표 같은 화면의 계기를 보고 port/starboard, rising/falling 같은 단어를 골라야 하는 문장도 있습니다.']],
     ['조류 시계 (시간 제한)', ['조류 시계는 실제 시간이 아닙니다. 송신하거나 수첩을 보는 등 행동을 할 때만 줄어듭니다. 생각하는 동안이나 천천히 치는 동안에는 줄지 않습니다.', '일시정지와 도움말이 열려 있는 동안에도 줄지 않습니다.', '문장 송신 1분 · 브리지 질문 0분(연습, 다시 말하기·수첩도 0분) · 다시 말하기(SAY AGAIN) 1분 · SMCP 수첩 보기 1분 · 긴급 전문 2분 · 수신 대기 1분', '송신 없이 자판을 아주 오래 두드리면(문장 길이의 5배 넘게) 10타마다 1분이 지납니다.', '조류가 바뀐 뒤에 접안하면 정지 여유 −2, 바뀐 뒤 45분이 지나면 물때를 놓쳐 항차 실패입니다.']],
-    ['채점', ['대소문자는 보지 않습니다. 숫자는 아라비아 숫자로 쳐도 되고 한 자리씩 읽어도 됩니다 (70 → seven zero, 1.5 → one decimal five).', '철자 실수 1단어 −0.5점, 2단어 이상 −1점. metres/meters 같은 영국·미국 철자는 둘 다 정답입니다.', '반대말(port↔starboard, ahead↔astern, rising↔falling 등)을 쓰면 그 문장은 0점입니다.', 'SMCP와 다른 표현은 0점입니다. 처음 한 번은 SAY AGAIN으로 다시 칠 기회를 줍니다.', '송신 뒤에는 단어마다 색으로 보여 줍니다: 초록 맞음 · 노랑 철자 · 빨강 틀림 · [+단어] 빠진 단어.']],
-    ['표준긴급메시지 (PAN PAN)', ['PAN PAN ×3 → ALL STATIONS ×3 → THIS IS + MMSI 한 자리씩 → MOTOR VESSEL 선명 CALL SIGN 음성문자 → POSITION 위도·경도 (DECIMAL, NORTH/EAST) → I HAVE PROBLEMS WITH ENGINES I REQUIRE TUG ASSISTANCE → OUT', '6구간을 따로 채점합니다. 구간 하나에 틀린 단어가 있으면 −1, 철자만 틀리면 −0.5 (4점 만점). 송신하면 구간마다 무엇이 빠졌고 틀렸는지 알려 줍니다.']],
+    ['채점', ['대소문자는 보지 않습니다. 숫자는 아라비아 숫자로 쳐도 되고 한 자리씩 읽어도 됩니다 (70 → seven zero, 1.5 → one decimal five).', '철자 실수 1단어 −0.5점, 2단어 이상 −1점. metres/meters 같은 영국·미국 철자는 둘 다 정답입니다.', '어형이 다르면(increasing↔increased, ladder↔ladders, stand↔standing) 철자 실수가 아니라 틀린 단어입니다. 반대말을 다른 어형으로 써도(increasing 자리에 decreased) 반대말 0점입니다.', '반대말(port↔starboard, ahead↔astern, rising↔falling 등)을 쓰면 그 문장은 0점입니다.', 'SMCP와 다른 표현은 0점입니다. 처음 한 번은 SAY AGAIN으로 다시 칠 기회를 줍니다.', '송신 뒤에는 단어마다 색으로 보여 줍니다: 초록 맞음 · 노랑 철자 · 빨강 틀림 · [+단어] 빠진 단어.']],
+    ['표준긴급메시지 (PAN PAN)', ['PAN PAN ×3 → ALL STATIONS ×3 → THIS IS + MMSI 한 자리씩 → MOTOR VESSEL 선명 CALL SIGN 음성문자 → POSITION 위도·경도 (DECIMAL, NORTH/EAST) → I HAVE PROBLEMS WITH ENGINES(장면의 고장: STEERING GEAR · PROPELLER) I REQUIRE TUG ASSISTANCE → OUT', '6구간을 따로 채점합니다. 구간 하나에 틀린 단어가 있으면 −1, 철자만 틀리면 −0.5 (4점 만점). 송신하면 구간마다 무엇이 빠졌고 틀렸는지 알려 줍니다.']],
     ['정지 여유 (접안 판정)', ['확인하지 않은 큰 위험 −2 · 작은 위험 −1 · 조류가 바뀐 뒤 도착 −2 · 계류줄 순서 맞음 +1 / 틀림 −1', '접안할 때 정지 여유가 0 이상이면 성공입니다. 브리지에서 선장의 말을 듣고 위험과 관련된 질문을 골라 확인하세요.']],
     ['키보드', ['Enter 송신 (빈칸이 남아 있으면 다음 빈칸으로)', 'Tab 또는 ↓ 다음 빈칸 · ↑ 이전 빈칸', '← → 커서 이동 (빈칸 맨 끝에서 → , 맨 앞에서 ← 를 누르면 옆 빈칸으로)', 'Home / End 줄의 처음과 끝 · Backspace 지우기 · Esc 일시정지', '한글 입력 상태면 영문으로 바꾸라고 알려 줍니다.', '휴대폰: 문장 칸을 누르면 키보드가 열리고, 빈칸을 눌러 고릅니다.']],
     ['끝난 뒤', ['채점표와 오답 노트가 나옵니다. 오답 노트에는 정답과 내가 쓴 답이 나란히 나오고, 틀린 단어가 표시됩니다.', '"오답만 다시 치기"로 틀린 문장만 다시 칠 수 있습니다 (조류 시계 없음).', '첫 화면의 "연습 모드"는 점수와 조류 시계 없이 단원별로 연습하고, 막히면 답을 보며 칠 수 있습니다.']],
@@ -4391,8 +4403,13 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.4.1';
+  const VERSION = '1.5.0';
   const PATCH = [
+    { v: '1.5.0', d: '2026-12-15', items: [
+      '채점을 더 엄격하게: 어형이 다른 단어(increasing↔increased, ladder↔ladders, stand↔standing)는 철자 실수(−0.5)가 아니라 틀린 단어로 봄. 반대말을 다른 어형으로 써도(increasing 자리에 decreased) 반대말 0점',
+      '시간을 더 엄격하게: 1~3막에서 잃은 시간(여울 좌초, 도선사 승선 실패, 다시 말하기, 수첩 보기 등)이 협수로 앞 조류 예보에서 지워지지 않고 그대로 남음 (전에는 최대 2분만 남음)',
+      '도움말 채점 설명에 어형 규칙, 긴급 전문에 고장 종류(STEERING GEAR · PROPELLER) 추가',
+    ] },
     { v: '1.4.1', d: '2026-12-15', items: [
       '계류줄 문제: "①이 선수 쪽, ⑥이 선미 쪽"을 문제 문장에 적고, 순서를 거꾸로(선미부터) 쓰면 "순서가 거꾸로입니다"라고 알려 줌',
       '긴급 전문: 고장이 조타장치·추진기인 판에서도 ENGINES만 정답이던 문제 수정 (장면의 고장에 맞춰 STEERING GEAR·PROPELLER로 채점)',
