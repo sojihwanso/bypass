@@ -1352,7 +1352,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     I('v-heaveup', '12·13강', 'cloze', '닻을 감아올려야 합니다.', 'You must {{heave up}} anchor.'),
     I('v-wrongpos', '12·13강', 'cloze', '귀선은 잘못된 위치에 투묘하고 있습니다.', 'You are at anchor in a {{wrong position}}.'),
     // ── Mooring Lines (cloze: name the numbered line)
-    I('ml-all', 'Mooring', 'cloze', '계류줄 6가닥: 선수 → 선미 순서로 그림의 번호 자리에 이름을 쓰십시오.', '① {{Head rope}} ② {{Forward breast rope}} ③ {{Forward spring rope}} ④ {{Aft spring rope}} ⑤ {{Aft breast rope}} ⑥ {{Stern rope}}'),
+    I('ml-all', 'Mooring', 'cloze', '계류줄 6가닥: 그림의 ①(선수 쪽)부터 ⑥(선미 쪽)까지 번호 자리에 이름을 쓰십시오.', '① {{Head rope}} ② {{Forward breast rope}} ③ {{Forward spring rope}} ④ {{Aft spring rope}} ⑤ {{Aft breast rope}} ⑥ {{Stern rope}}'),
   ];
 
   // Words whose opposite turns the whole sentence to 0 points (exam rule).
@@ -1532,7 +1532,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       { id: 'mmsi', label: 'THIS IS + MMSI 한 자리씩', text: `THIS IS ${say(ship.mmsi)}` },
       { id: 'name', label: '선명 · 호출부호 음성문자', text: `MOTOR VESSEL ${ship.name} CALL SIGN ${call}` },
       { id: 'pos', label: '위치 (도·DECIMAL·분·방위)', text: `POSITION ${pos(ship.latD, ship.latM, 'NORTH')} ${pos(ship.lonD, ship.lonM, 'EAST')}` },
-      { id: 'text', label: '긴급 내용', text: 'I HAVE PROBLEMS WITH ENGINES I REQUIRE TUG ASSISTANCE' },
+      { id: 'text', label: '긴급 내용', text: `I HAVE PROBLEMS WITH ${ship.failEn || 'ENGINES'} I REQUIRE TUG ASSISTANCE` },
       { id: 'out', label: '끝맺음 OUT', text: 'OUT' },
     ].map((s) => ({ ...s, text: s.text.toUpperCase() }));
   }
@@ -1669,7 +1669,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     'e-revs': ['aa', ['ahead', 'astern']], 'm-card': ['card', OPT.card.map((o) => o[0])], 'm-blast': ['blast', OPT.blast.map((o) => o[0])],
     'm-lookout': ['look', OPT.look.map((o) => o[0])], 'm-speedat': ['tel', OPT.tel.map((o) => o[0])], 'm-seaspeed': ['sea', ['full sea', 'fairway']],
     'v-draftfa': ['fa', ['forward', 'aft']], 'v-fullspeed': ['fs', ['full speed', 'full manoeuvring speed']], 'p-lee': ['lee', ['port', 'starboard']],
-    's-tide': ['tideDir', ['rising', 'falling']], 'v-tide3': ['tide3', ['rising', 'falling', 'slack']], 'v-datum': ['datum', ['above', 'below']],
+    's-tide': ['tideDir', ['rising', 'falling']], 'v-trim': ['trim', ['head', 'stern']], 'v-tide3': ['tide3', ['rising', 'falling', 'slack']], 'v-datum': ['datum', ['above', 'below']],
     'v-buoy': ['cardinal', ['north', 'south', 'east', 'west']], 'st-steer': ['courseNum', COURSES.map((c) => String(c).padStart(3, '0'))],
   };
   const variantKey = (id, vars) => (VARIANT[id] ? `${id}|${vars?.[VARIANT[id][0]]}` : id);
@@ -1697,8 +1697,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const heading = (course + (t.chance(0.5) ? 25 : -25) + 360) % 360;
     // Loaded ships run on even keel or trimmed by the stern; here always a little by the stern (0.4–0.6 m).
     // As before, the aft draft is 9.0 m or more, so the ship is draft-constrained in the channel (balance unchanged).
-    const draftF = t.int(0, 1) ? 8.8 : 8.6;
-    const draftA = Math.round((draftF + (t.int(0, 1) ? 0.6 : 0.4)) * 10) / 10;
+    let draftF = t.int(0, 1) ? 8.8 : 8.6;
+    let draftA = Math.round((draftF + (t.int(0, 1) ? 0.6 : 0.4)) * 10) / 10;
+    if (least(['stern', 'head'], (x) => `v-trim|${x}`, t, () => 'stern') === 'head') [draftF, draftA] = [draftA, draftF];
     const tideRising = least([true, false], (r) => `s-tide|${r ? 'rising' : 'falling'}`, t, () => t.chance(0.5));
     return {
       windFrom, windStrong: t.chance(0.5),
@@ -1910,7 +1911,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   function consequence(S, scene, cls) {
     if (cls !== 'antonym') return;
     if (scene.item === 'p-lee') { S.clock -= PEN.boardFail; S.flags.boardFail = true; S.events.push({ kind: 'boardFail' }); }
-    else { S.clock -= PEN.antonym; S.events.push({ kind: 'reversed', item: scene.item }); }
+    else { if (!freeQ(scene)) S.clock -= PEN.antonym; S.events.push({ kind: 'reversed', item: scene.item }); }
   }
 
   // Scene values the instruments and prompts show on screen (the rest stays hidden).
@@ -1921,11 +1922,6 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   const KEYCHAR = { sp: ' ', '-': '-', '.': '.', ',': ',', '?': '?' };
   const blankCount = (scene) => (DATA().byId[scene.item].en.match(/\{\{/g) || []).length;
   function typeKey(S, sc, k) {
-    // Keying far past the sentence without transmitting: the watch moves on, a minute every ten keys.
-    S.keys = (S.keys || 0) + 1;
-    const T = targetsFor(S, sc);
-    const idleAfter = 80 + 5 * (T ? T.parts.reduce((n, p) => n + p.good.length, 0) : 60);
-    if (S.keys > idleAfter && (S.keys - idleAfter) % 10 === 0) { S.clock -= 1; S.events.push({ kind: 'idleKeys' }); }
     const cloze = sc.k === 'say' && isCloze(sc);
     if (k === 'tab') { S.cur = (S.cur + 1) % S.blanks.length; S.caret = S.blanks[S.cur].length; return; }
     const cur = cloze ? S.blanks[S.cur] : S.draft;
@@ -1933,6 +1929,12 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const at = Math.max(0, Math.min(cur.length, S.caret ?? cur.length));
     if (k === 'left') { S.caret = Math.max(0, at - 1); return; }
     if (k === 'right') { S.caret = Math.min(cur.length, at + 1); return; }
+    // Keying far past the sentence without transmitting: the watch moves on, a minute every ten keys.
+    // Only letters and backspace count; moving the caret (Home/End, arrows, Tab) is free.
+    S.keys = (S.keys || 0) + 1;
+    const T = targetsFor(S, sc);
+    const idleAfter = 80 + 5 * (T ? T.parts.reduce((n, p) => n + p.good.length, 0) : 60);
+    if (S.keys > idleAfter && (S.keys - idleAfter) % 10 === 0) { S.clock -= 1; S.events.push({ kind: 'idleKeys' }); }
     const limit = sc.k === 'urg' ? 700 : 240;
     let next = cur, caret = at;
     if (k === 'bs') { if (at > 0) { next = cur.slice(0, at - 1) + cur.slice(at); caret = at - 1; } }
@@ -1945,6 +1947,8 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const G = SMCP();
     const vars = varsFor(S, sc);
     let cls, pts, last;
+    const blank = sc.k === 'say' && isCloze(sc) ? S.blanks.every((b) => !b.trim()) : !S.draft.trim();
+    if (blank) { if (isCloze(sc)) S.cur = 0; S.events.push({ kind: 'blankEmpty' }); return; }
     if (sc.k === 'urg') {
       const r = G.gradeUrgency(S.draft, S.ship);
       pts = r.points; cls = pts === 4 ? 'ok' : pts >= 3 ? 'spell' : pts > 0 ? 'partial' : 'nonstd';
@@ -2150,6 +2154,10 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       };
       S.v = makeVars(t);
       S.ship = makeShip(t);
+      if (S.ship.hazards.includes('thruster')) Object.assign(S.v, { thr: 'bow', thrKo: '선수 추진기' });
+      // 1. the urgency message reports the failure the scene names
+      S.ship.failEn = S.v.fail === '[engine|engines]' ? 'ENGINES' : S.v.fail.toUpperCase();
+      S.ship.failKo = S.v.failKo;
       S.known = Object.fromEntries(S.ship.hazards.map((h) => [h, false]));
       S.queue = buildQueue(S, t);
       S.clockStart = cleanCost(S.queue) + 30;
@@ -2378,7 +2386,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "scene.a1": "예선이 필요합니다. 표준긴급메시지 전문(위치 포함)을 지금 보낼까요, 짧게 먼저 알릴까요? 바람이 셀수록 표류가 빠릅니다.",
  "scene.urg": "표준긴급메시지 전문을 무선전화로 말하는 방식으로 치세요. 숫자는 한 자리씩 읽어(예: 70 → seven zero) 쓰거나 아라비아 숫자로 써도 됩니다. 호출부호는 음성문자, 위도·경도 뒤에 NORTH·EAST, 끝은 OUT.",
  "scene.short": "짧게 먼저 알립니다. 무슨 고장인지만 말하세요.",
- "scene.difficulty": "기관이 일부 살아났지만 출력이 약합니다. 주변에 알리세요.",
+ "scene.difficulty": "조종 능력이 조금 돌아왔지만 아직 마음대로 움직이지 못합니다. 주변에 알리세요.",
  "scene.standby": "VTS가 대기 채널을 지시합니다. 받아 적으세요.",
  "scene.standing": "VTS 지시에 응답하세요.",
  "scene.menu2": "도선 기지입니다. 승선 지점의 상황을 미리 물어 두면 다음 장면의 단서가 됩니다. 시간이 있어 세 가지까지 물을 수 있습니다.",
@@ -2399,7 +2407,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "scene.p-dist": "본선에서 도선점까지 거리를 물으세요.",
  "scene.p-where": "김 선장이 묻습니다. 받아 적으세요.",
  "scene.p-when": "김 선장이 묻습니다. 받아 적으세요.",
- "scene.a3": "도선선이 출발합니다. 본선이 짐을 거의 싣지 않아 선체가 높아 보입니다. 사다리를 걸기 전에 건현을 물어볼까요?",
+ "scene.a3": "도선선이 출발합니다. 사다리를 걸기 전에 건현(수면에서 승선 갑판까지 높이)을 물어볼까요?",
  "scene.freeboard": "본선에 건현을 물으세요.",
  "scene.accom": "건현이 9 m를 넘습니다. 콤비네이션 사다리를 요청하세요.",
  "scene.accomLate": "사다리가 너무 짧아 오를 수 없었습니다. 콤비네이션 사다리를 요청하세요.",
@@ -2444,7 +2452,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "scene.a-aweigh": "닻이 해저에서 떨어졌습니다.",
  "scene.a-sighted": "닻을 끝까지 감아올립니다. 앵커 크라운 섀클이 수면에 보입니다.",
  "scene.a6": "선석입니다. 해도의 조류 화살표를 보세요. 어느 계류줄부터 먼저 보낼까요?",
- "scene.mooring": "계류줄 여섯 가닥의 이름을 그림 번호대로 쓰세요.",
+ "scene.mooring": "계류줄 여섯 가닥의 이름을 그림 번호대로 쓰세요. ①이 선수(뱃머리) 쪽, ⑥이 선미 쪽입니다.",
+ "diff.reversed": "단어는 모두 맞지만 순서가 거꾸로입니다. ① 자리부터 그림 번호대로 쓰세요(계류줄은 ①이 선수 쪽).",
+ "diff.shuffled": "단어는 모두 맞지만 자리가 바뀌었습니다. 그림의 번호 자리를 다시 확인하세요.",
  "scene.berth": "기관을 후진으로 걸고 선석 정지선에 맞춥니다.",
  "choice.a1.full": "전문을 지금 보낸다 (2분, 예선이 정확한 위치로 출발)",
  "choice.a1.short": "짧게 먼저 알린다 (1분, 바람이 세면 표류가 길어짐)",
@@ -2580,7 +2590,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "q4.m-auto": "자동조타장치",
  "q4.m-speedat": "텔레그래프별 속력",
  "q4.m-seaspeed": "항해·항로 속력",
- "grade.again": "SAY AGAIN — SMCP와 다른 표현입니다. 고쳐서 다시 송신하세요 (−1분)",
+ "grade.again": "SAY AGAIN — SMCP와 다른 표현입니다. 고쳐서 다시 송신하세요 (−1분, 브리지 질문은 0분)",
  "grade.ime": "한글 입력 상태입니다. 영문 입력으로 바꾸세요",
  "grade.pts": "{pts} / {max}점",
  "grade.peeked": "수첩을 본 문장 (오답 노트에 남김)",
@@ -2596,7 +2606,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "report.variantsAll": "낱말이 바뀌는 표현까지 {total}개를 모두 만났습니다. 이제부터는 덜 친 문장부터 나옵니다.",
  "choice.new": "새 문장",
  "report.units": "단원별",
- "urg.need": "기관 고장 · 예선 필요",
+ "urg.need": "{fail} 고장 · 예선 필요",
  "prompt.first": "영어 문장을 쳐서 Enter(송신)로 보내세요. 첫 글자는 I입니다.",
  "part.boardFail": "도선사 승선 실패 −2",
  "part.ladderFail": "사다리 짧아 승선 지연 −2",
@@ -3473,7 +3483,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
         if (sc.k === 'say') lcd.append(el('p', 'ko', fill(cur.item.ko, cur.vars)));
         if (sc.k === 'urg') {
           const sh = S.ship;
-          lcd.append(el('p', 'ko small', `MMSI ${sh.mmsi} · M/V ${sh.name} · ${sh.call} · ${sh.latD}°${sh.latM}′N ${sh.lonD}°${sh.lonM}′E · ${t('urg.need')}`));
+          lcd.append(el('p', 'ko small', `MMSI ${sh.mmsi} · M/V ${sh.name} · ${sh.call} · ${sh.latD}°${sh.latM}′N ${sh.lonD}°${sh.lonM}′E · ${t('urg.need', { fail: sh.failKo ?? '기관' })}`));
         }
         if (!S.turn) {
           lcd.append(el('div', 'prompt', t(phone ? 'prompt.firstPhone' : 'prompt.first')));
@@ -3601,9 +3611,22 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     return box;
   }
   // Cloze: each blank with what was typed and, when it is not right, what was due.
+  // Every word right but in the wrong places (e.g. the mooring lines typed stern first): say so,
+  // since each blank alone only shows as an opposite word.
+  function orderNote(per) {
+    if (per.length < 3) return null;
+    const n = (x) => String(x ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const typed = per.map((p) => n(p.typed)), want = per.map((p) => n(p.want));
+    if (typed.every((x, i) => x === want[i])) return null;
+    if (typed.every((x, i) => x === want[want.length - 1 - i])) return t('diff.reversed');
+    if ([...typed].sort().join('|') === [...want].sort().join('|')) return t('diff.shuffled');
+    return null;
+  }
   function perDiff(per) {
     const box = el('div', 'fb-marks');
     per.forEach((p, i) => box.append(el('span', `mk mk-${p.cls}`, p.cls === 'ok' ? `${i + 1}. ${p.typed} ✓` : `${i + 1}. ${String(p.typed ?? '').trim() || t('diff.empty')} → ${p.want}`)));
+    const note = orderNote(per);
+    if (note) box.append(el('div', 'fb-clue', note));
     return box;
   }
   const hintKo = (id, vars) => { const k = fill(D.byId[id].ko, vars); return PR_HINT[id] ? PR_HINT[id](k, vars) : k; };
@@ -3726,7 +3749,11 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     meter.dataset.gaValue = String(pct); meter.dataset.gaTarget = '100';
     meter.dataset.gaLevel = S.clock < 8 && status === 'playing' ? 'danger' : 'ok';
     total.replaceChildren(document.createTextNode(`${pct}%`), el('span', 'sub', t('hud.score', { score: S.score, max: S.max })));
-    marginV.textContent = String(S.flags.margin); marginEl.title = t('hud.marginHelp');
+    const bm = R.berthMargin(S);
+    // Unasked hazards only count once the narrows are entered (the bridge questions come first).
+    const hzBack = S.act < 5 ? bm.parts.filter((p) => p.startsWith('hz-')).reduce((n, p) => n + (S.ship.severity?.[S.ship.hazards.indexOf(p.slice(3))] ?? 2), 0) : 0;
+    const nowM = S.end ? S.end.margin : (S.flags.lines ? bm.m : bm.m - (bm.parts.includes('linesRight') ? 1 : bm.parts.includes('linesWrong') ? -1 : 0)) + hzBack;
+    marginV.textContent = S.end?.cause === 'tideLost' ? '—' : String(nowM); marginEl.title = t('hud.marginHelp');
     // Once the lines are chosen, everything the stop depends on is on screen (traits confirmed,
     // tide clock, lines): forecast it, so a doomed approach is flagged before the berth.
     const fc = status === 'playing' && S.flags.lines ? R.berthMargin(S).m : null;
@@ -3791,7 +3818,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     report.append(el('h2', `outcome ${st}`, outcome), el('h3', 'first', t('report.title')),
       el('p', 'score', t('report.score2', { score: S.score, max: S.max })), el('p', 'exam', t('report.exam', { exam })));
     const parts = S.end?.parts ?? [];
-    report.append(el('p', 'margin', t('report.margin', { m: S.end.margin })));
+    if (S.end.cause !== 'tideLost') report.append(el('p', 'margin', t('report.margin', { m: S.end.margin })));
     const pl = el('ul', 'parts');
     for (const x of parts) pl.append(el('li', '', x.startsWith('hz-') ? t('part.hz', { name: t(`hz.${x.slice(3)}`), pts: S.ship.severity?.[S.ship.hazards.indexOf(x.slice(3))] ?? 2 }) : t(`part.${x}`)));
     if (parts.length) report.append(pl);
@@ -3881,7 +3908,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       const inputs = [];
       if (id === 'urgency') {
         const sh = S.ship;
-        form.append(el('p', 'drill-ko', t('drill.urg')), el('p', 'pr-facts', `MMSI ${sh.mmsi} · M/V ${sh.name} · ${sh.call} · ${sh.latD}°${sh.latM}′N ${sh.lonD}°${sh.lonM}′E · ${t('urg.need')}`));
+        form.append(el('p', 'drill-ko', t('drill.urg')), el('p', 'pr-facts', `MMSI ${sh.mmsi} · M/V ${sh.name} · ${sh.call} · ${sh.latD}°${sh.latM}′N ${sh.lonD}°${sh.lonM}′E · ${t('urg.need', { fail: sh.failKo ?? '기관' })}`));
         const x = el('textarea', 'drill-in'); x.rows = 5; ['autocomplete', 'autocorrect', 'autocapitalize', 'spellcheck'].forEach((k) => x.setAttribute(k, k === 'autocapitalize' ? 'none' : 'off')); inputs.push(x); form.append(x);
       } else {
         form.append(el('p', 'drill-ko', hintKo(id, vars)));
@@ -4015,6 +4042,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const probe = window.GAKernel(R); probe.api.reset(1 + Math.floor(Math.random() * 99999));
     const PS = probe.S;
     const items = ids.map((id) => ({ id, vars: id === 'urgency' ? {} : R.varsFor(PS, PS.queue.find((q) => q.item === id) ?? { item: id, k: 'say' }) }));
+    for (const x of items) if (x.id === 'v-withyou') x.vars.withAgainst = Math.random() < 0.5 ? 'with' : 'against';
     let i = 0, right = 0, peekedN = 0;
     const field = (ph) => { const x = el('input', 'drill-in'); Object.entries({ type: 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false', placeholder: ph }).forEach(([k, v]) => x.setAttribute(k, v)); return x; };
     function show() {
@@ -4035,7 +4063,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       const ghost = el('p', 'pr-ghost'); ghost.hidden = true; ghost.append(markerize(answer)); ghost.setAttribute('aria-live', 'polite');
       if (id === 'urgency') {
         const sh = PS.ship;
-        form.append(el('p', 'drill-ko', t('drill.urg')), el('p', 'pr-facts', `MMSI ${sh.mmsi} · M/V ${sh.name} · ${sh.call} · ${sh.latD}°${sh.latM}′N ${sh.lonD}°${sh.lonM}′E · ${t('urg.need')}`), ghost);
+        form.append(el('p', 'drill-ko', t('drill.urg')), el('p', 'pr-facts', `MMSI ${sh.mmsi} · M/V ${sh.name} · ${sh.call} · ${sh.latD}°${sh.latM}′N ${sh.lonD}°${sh.lonM}′E · ${t('urg.need', { fail: sh.failKo ?? '기관' })}`), ghost);
         const x = el('textarea', 'drill-in'); x.rows = 5; ['autocomplete', 'autocorrect', 'autocapitalize', 'spellcheck'].forEach((k) => x.setAttribute(k, k === 'autocapitalize' ? 'none' : 'off')); inputs.push(x); form.append(x);
       } else {
         const ko0 = fill(it.ko, vars);
@@ -4363,8 +4391,20 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.4.0';
+  const VERSION = '1.4.1';
   const PATCH = [
+    { v: '1.4.1', d: '2026-12-15', items: [
+      '계류줄 문제: "①이 선수 쪽, ⑥이 선미 쪽"을 문제 문장에 적고, 순서를 거꾸로(선미부터) 쓰면 "순서가 거꾸로입니다"라고 알려 줌',
+      '긴급 전문: 고장이 조타장치·추진기인 판에서도 ENGINES만 정답이던 문제 수정 (장면의 고장에 맞춰 STEERING GEAR·PROPELLER로 채점)',
+      '커서 이동(←→, Home/End, Tab)이 "송신 없이 계속 치기"로 세어져 조류 시계가 줄던 문제 수정',
+      '아무것도 안 쓰고 송신하면 SAY AGAIN(−1분)이나 0점이 되던 문제 수정: 시간 없이 "비어 있다"고만 알림',
+      '브리지 질문에서 반대말을 쓰면 2분이 깎이던 문제 수정 (브리지 질문은 시간 0분)',
+      '"trimmed by the head"(선수 트림)가 실전에 한 번도 안 나오던 문제 수정: 선수·선미 트림이 번갈아 나옴',
+      '연습 모드에서 "The tide is with you"(순조)도 나오게 함',
+      '선수 추진기 위험이 있는 판에서 stern thruster를 물어도 위험이 확인되던 문제 수정 (그 판은 선수 추진기를 물음)',
+      '정지 여유 표시가 계류줄을 고르기 전까지 늘 0이던 문제 수정: 지금까지의 감점을 바로 보여 줌',
+      '건현 질문 장면의 "짐을 거의 싣지 않아 선체가 높다" 문구가 흘수 9 m와 맞지 않아 고침',
+    ] },
     { v: '1.4.0', d: '2026-12-15', items: [
       '브리지 질문이 조류 시간을 쓰지 않음 (질문 1개 6분 → 0분, 질문 중 다시 말하기·수첩 보기도 0분): 20개를 모두 물어도 시간 초과로 실패하지 않으니 매판 브리지 문장을 다 연습할 수 있음',
       '브리지 질문 개수 제한(8개) 없앰',
