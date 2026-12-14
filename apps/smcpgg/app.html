@@ -199,6 +199,7 @@ button { font-family: var(--ui); }
 .choices.many .lcd-btn { min-height: 44px; font-size: 16px; padding: 6px 12px; }
 .lcd-btn.done { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; text-align: center; }
 .lcd-btn.done:is(:hover, :focus-visible) { background: #ff9d5c; color: var(--accent-ink); }
+.lcd-btn .new-tag { display: inline-block; margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.5; vertical-align: 1px; color: var(--cyan); border: 1px solid rgba(102, 205, 245, .5); background: rgba(102, 205, 245, .1); white-space: nowrap; }
 
 /* ── On-screen keypad */
 #keypad { display: grid; grid-template-rows: repeat(5, 1fr); gap: 6px; padding: 4px; }
@@ -1594,6 +1595,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   const Q4 = ['e-diesel', 'e-manned', 'e-astern', 'e-start', 'e-pitch', 'e-hand', 'e-twin', 'e-thruster', 'e-power', 'e-revs', 'e-inward',
     'm-circle', 'm-crash', 'm-hardover', 'm-effect', 'm-whistle', 'm-notice', 'm-auto', 'm-speedat', 'm-seaspeed'];
   const Q4_MAX = 8;
+  const Q4_FORCED = 3; // blanks on the pilot card the pilot asks about himself
   const Q2 = { wind: 's-wind', baro: 's-baro', sea: 's-sea', vis: 's-vis' };
   const VTS_FIXED = ['v-constrained', 'v-trim', 'v-datum', 'v-buoy', 'v-tide3', 'v-withyou'];
   const VTS_POOL = ['v-name', 'v-flag', 'v-course', 'v-from', 'v-dest', 'v-lastport', 'v-draftfa', 'v-maxdraft', 'v-fullspeed', 'v-permitted',
@@ -1621,44 +1623,91 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
 
   const say = (item, extra = {}) => ({ k: 'say', item, ...extra });
   const shuffle = (arr, t) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i -= 1) { const j = t.int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Rotation: main.js hands in, as window.SMCP_PREF, how often each sentence (id) and each wording of
+  // it (id|word) has come up on this browser. With it, every draw that changes what the player types
+  // goes to the least-met option first, so a few voyages walk the whole exam range. Without it
+  // (the headless harness) each draw is exactly the old one.
+  const PREF = () => W.SMCP_PREF || null;
+  const met = (key) => PREF()?.[key] || 0;
+  function least(opts, keyOf, t, draw = (a) => a[t.int(0, a.length - 1)]) {
+    if (!PREF()) return draw(opts);
+    const low = Math.min(...opts.map((o) => met(keyOf(o))));
+    const c = opts.filter((o) => met(keyOf(o)) === low);
+    return c[t.int(0, c.length - 1)];
+  }
+  function leastN(arr, n, t) {
+    const a = shuffle(arr, t);
+    if (!PREF()) return a.slice(0, n);
+    return a.map((x, i) => [x, i]).sort((p, q) => met(p[0]) - met(q[0]) || p[1] - q[1]).map((p) => p[0]).slice(0, n);
+  }
+  // The scene words that change a sentence's English: one entry per wording to learn.
+  const OPT = {
+    fail: [['[engine|engines]', '기관'], ['steering gear', '조타장치'], ['propeller', '추진기']],
+    vis: [['increasing', '좋아지고'], ['decreasing', '나빠지고'], ['variable', '변하고']],
+    hl: [['high', '고조', 'shoal'], ['low', '저조', 'bridge']],
+    inc: [['increased', '증가'], ['decreased', '감소']],
+    thr: [['bow', '선수 추진기'], ['stern', '선미 추진기']],
+    aa: [['ahead', '전진'], ['astern', '후진']],
+    card: [['pilot card', '도선사 카드가'], ['manoeuvring data', '조종성능 자료가']],
+    blast: [['two short blasts', '단음 2회'], ['one prolonged blast', '장음 1회'], ['three short blasts', '단음 3회']],
+    look: [['bridge', '선교'], ['forecastle', '선수루'], ['port wing', '좌현 윙'], ['starboard wing', '우현 윙']],
+    tel: [['full', '전속'], ['half', '반속'], ['slow', '미속'], ['dead slow', '극미속']],
+    sea: [['full sea', '항해 전속력'], ['fairway', '항로 속력']],
+    fa: [['forward', '선수'], ['aft', '선미']],
+    fs: [['full speed', '전속력'], ['full manoeuvring speed', '최대 조종 속력']],
+  };
+  const COURSES = [182, 82, 305];
+  const VARIANT = {
+    'u-problems-a': ['fail', OPT.fail.map((o) => o[0])], 's-vistrend': ['vis', OPT.vis.map((o) => o[0])], 's-wait': ['hl', ['high', 'low']],
+    's-depth': ['inc', ['increased', 'decreased']], 'e-thruster': ['thr', ['bow', 'stern']], 'e-power': ['aa', ['ahead', 'astern']],
+    'e-revs': ['aa', ['ahead', 'astern']], 'm-card': ['card', OPT.card.map((o) => o[0])], 'm-blast': ['blast', OPT.blast.map((o) => o[0])],
+    'm-lookout': ['look', OPT.look.map((o) => o[0])], 'm-speedat': ['tel', OPT.tel.map((o) => o[0])], 'm-seaspeed': ['sea', ['full sea', 'fairway']],
+    'v-draftfa': ['fa', ['forward', 'aft']], 'v-fullspeed': ['fs', ['full speed', 'full manoeuvring speed']], 'p-lee': ['lee', ['port', 'starboard']],
+    's-tide': ['tideDir', ['rising', 'falling']], 'v-tide3': ['tide3', ['rising', 'falling', 'slack']], 'v-datum': ['datum', ['above', 'below']],
+    'v-buoy': ['cardinal', ['north', 'south', 'east', 'west']], 'st-steer': ['courseNum', COURSES.map((c) => String(c).padStart(3, '0'))],
+  };
+  const variantKey = (id, vars) => (VARIANT[id] ? `${id}|${vars?.[VARIANT[id][0]]}` : id);
+  const allVariantKeys = () => DATA().items.flatMap((x) => (VARIANT[x.id] ? VARIANT[x.id][1].map((w) => `${x.id}|${w}`) : [x.id])).concat('urgency');
   const digitsWords = (n) => String(n).padStart(3, '0').split('').map((c) => DATA().DIGITS[+c]).join(' ');
 
   function makeVars(t) {
-    const pick = (o) => o[t.int(0, o.length - 1)];
-    const windFrom = pick(['starboard', 'port']);
-    const fail = pick([['[engine|engines]', '기관'], ['steering gear', '조타장치'], ['propeller', '추진기']]);
-    const vis = pick([['increasing', '좋아지고'], ['decreasing', '나빠지고'], ['variable', '변하고']]);
-    const hl = pick([['high', '고조', 'shoal'], ['low', '저조', 'bridge']]);
-    const inc = pick([['increased', '증가'], ['decreased', '감소']]);
-    const thr = pick([['bow', '선수 추진기'], ['stern', '선미 추진기']]);
-    const aaP = pick([['ahead', '전진'], ['astern', '후진']]);
-    const aaR = pick([['ahead', '전진'], ['astern', '후진']]);
-    const card = pick([['pilot card', '도선사 카드가'], ['manoeuvring data', '조종성능 자료가']]);
-    const blast = pick([['two short blasts', '단음 2회'], ['one prolonged blast', '장음 1회'], ['three short blasts', '단음 3회']]);
-    const look = pick([['bridge', '선교'], ['forecastle', '선수루'], ['port wing', '좌현 윙'], ['starboard wing', '우현 윙']]);
-    const tel = pick([['full', '전속'], ['half', '반속'], ['slow', '미속'], ['dead slow', '극미속']]);
-    const sea = pick([['full sea', '항해 전속력'], ['fairway', '항로 속력']]);
-    const fa = pick([['forward', '선수'], ['aft', '선미']]);
-    const fs = pick([['full speed', '전속력'], ['full manoeuvring speed', '최대 조종 속력']]);
-    const course = t.pick([182, 82, 305]);
+    const pick = (id, o) => least(o, (x) => `${id}|${x[0]}`, t);
+    const windFrom = least(['starboard', 'port'], (w) => `p-lee|${otherSide(w)}`, t);
+    const fail = pick('u-problems-a', OPT.fail);
+    const vis = pick('s-vistrend', OPT.vis);
+    const hl = pick('s-wait', OPT.hl);
+    const inc = pick('s-depth', OPT.inc);
+    const thr = pick('e-thruster', OPT.thr);
+    const aaP = pick('e-power', OPT.aa);
+    const aaR = pick('e-revs', OPT.aa);
+    const card = pick('m-card', OPT.card);
+    const blast = pick('m-blast', OPT.blast);
+    const look = pick('m-lookout', OPT.look);
+    const tel = pick('m-speedat', OPT.tel);
+    const sea = pick('m-seaspeed', OPT.sea);
+    const fa = pick('v-draftfa', OPT.fa);
+    const fs = pick('v-fullspeed', OPT.fs);
+    const course = least(COURSES, (c) => `st-steer|${String(c).padStart(3, '0')}`, t, t.pick);
     const heading = (course + (t.chance(0.5) ? 25 : -25) + 360) % 360;
     // Loaded ships run on even keel or trimmed by the stern; here always a little by the stern (0.4–0.6 m).
     // As before, the aft draft is 9.0 m or more, so the ship is draft-constrained in the channel (balance unchanged).
     const draftF = t.int(0, 1) ? 8.8 : 8.6;
     const draftA = Math.round((draftF + (t.int(0, 1) ? 0.6 : 0.4)) * 10) / 10;
-    const tideRising = t.chance(0.5);
+    const tideRising = least([true, false], (r) => `s-tide|${r ? 'rising' : 'falling'}`, t, () => t.chance(0.5));
     return {
       windFrom, windStrong: t.chance(0.5),
-      fail: fail[0], failKo: fail[1], vis: vis[0], visKo: vis[1], fogRun: t.chance(0.5),
+      fail: fail[0], failKo: fail[1], vis: vis[0], visKo: vis[1], fogRun: least([true, false], (f) => (f ? 's-fog' : `s-vistrend|${vis[0]}`), t, () => t.chance(0.5)),
       hl: hl[0], hlKo: hl[1], hlWhy: hl[2], inc: inc[0], incKo: inc[1],
       thr: thr[0], thrKo: thr[1], aaP: aaP[0], aaPKo: aaP[1], aaR: aaR[0], aaRKo: aaR[1],
       card: card[0], cardKo: card[1], blast: blast[0], blastKo: blast[1], look: look[0], lookKo: look[1],
       tel: tel[0], telKo: tel[1], sea: sea[0], seaKo: sea[1], fa: fa[0], faKo: fa[1], fs: fs[0], fsKo: fs[1],
       heading, courseNum: String(course).padStart(3, '0'), turn: ((course - heading + 540) % 360) - 180 < 0 ? 'port' : 'starboard', courseWords: digitsWords(course),
       draftF, draftA, trim: draftF > draftA ? 'head' : 'stern',
-      tideDir: tideRising ? 'rising' : 'falling', tide3: t.pick(['rising', 'falling', 'slack']),
-      datum: t.chance(0.5) ? 'above' : 'below', cardinal: t.pick(['north', 'south', 'east', 'west']),
-      freeboardM: t.chance(0.5) ? 11 : 6, freeboard: 0, storm: t.chance(0.5),
+      tideDir: tideRising ? 'rising' : 'falling', tide3: least(['rising', 'falling', 'slack'], (x) => `v-tide3|${x}`, t, t.pick),
+      datum: least(['above', 'below'], (x) => `v-datum|${x}`, t, () => (t.chance(0.5) ? 'above' : 'below')),
+      cardinal: least(['north', 'south', 'east', 'west'], (x) => `v-buoy|${x}`, t, t.pick),
+      // The combination ladder (p-accom) only comes with the high freeboard: give it until it has been met once.
+      freeboardM: t.chance(0.5) || (PREF() && !met('p-accom')) ? 11 : 6, freeboard: 0, storm: t.chance(0.5),
     };
   }
   function makeShip(t) {
@@ -1705,7 +1754,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     // Act 4 — on the bridge
     q.push(say('m-card', { act: 4, speaker: 'pilot', line: 'scene.card' }));
     const hazardQs = new Set(S.ship.hazards.flatMap((h) => HAZARDS[h]));
-    for (const id of shuffle(Q4.filter((x) => !hazardQs.has(x)), t).slice(0, 2)) {
+    for (const id of leastN(Q4.filter((x) => !hazardQs.has(x)), Q4_FORCED, t)) {
       q.push(say(id, { act: 4, speaker: 'pilot', line: 'scene.cardBlank', forced: true }));
     }
     q.push({ k: 'menu4', act: 4, speaker: 'captain', line: 'scene.menu4' });
@@ -1715,9 +1764,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     q.push(say('st-meet', { act: 4, speaker: 'helmsman', line: 'scene.meet' }));
     q.push(say('st-steady', { act: 4, speaker: 'helmsman', line: 'scene.steady' }));
     // Act 5 — VTS
-    const pool = shuffle(VTS_POOL, t).slice(0, 4);
-    const marks = shuffle(MARKERS, t).slice(0, 3);
-    const terms = shuffle(TERMS, t).slice(0, 2);
+    const pool = leastN(VTS_POOL, 5, t);
+    const marks = leastN(MARKERS, 3, t);
+    const terms = leastN(TERMS, 2, t);
     const vts = [...VTS_FIXED.slice(0, 2), ...pool.slice(0, 2), ...marks.slice(0, 1), ...VTS_FIXED.slice(2, 4), ...terms, ...pool.slice(2),
       ...marks.slice(1), ...VTS_FIXED.slice(4)];
     for (const id of vts) {
@@ -1764,6 +1813,17 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     out.withAgainst = id === 'v-withyou' && S.flags.wa ? S.flags.wa : S.clock < 0 ? 'with' : 'against';
     out.lee = P.K1.leeSide === 'opposite' ? otherSide(v.windFrom) : v.windFrom;
     return out;
+  }
+  // The sentences (as variant keys) a menu or decision choice would bring into this voyage, so the
+  // view can flag choices that lead to wording the player has not met yet.
+  function choiceKeys(S, id) {
+    const [kind, arg] = id.split(':');
+    const k = (item) => variantKey(item, varsFor(S, { item, k: 'say' }));
+    if (kind === 'ask2') return arg === 'done' ? [] : arg === 'vis' ? [k('s-vis'), k(S.v.fogRun ? 's-fog' : 's-vistrend')] : [k(Q2[arg])];
+    if (kind === 'ask4') return [k(arg)];
+    if (kind === 'a1') return arg === 'full' ? ['urgency'] : [k('u-problems-a')];
+    if (kind === 'a3') return arg === 'ask' ? [k('p-freeboard'), ...(S.v.freeboardM > P.K5.comboOver ? [k('p-accom')] : [])] : [];
+    return [];
   }
   function maxFor(scene) {
     if (scene.k === 'urg') return 4;
@@ -2074,7 +2134,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   }
 
   window.GAME_RULES = {
-    ACTS, Q4, Q4_MAX, Q2, SHIPKINDS, HAZARDS, PEN, COST, TIDE_LOST, minutesLeft,
+    ACTS, Q4, Q4_MAX, Q2, variantKey, allVariantKeys, choiceKeys, SHIPKINDS, HAZARDS, PEN, COST, TIDE_LOST, minutesLeft,
     init(seed, t) {
       const S = {
         act: 1, qi: 0, queue: [], v: {}, ship: {}, known: {}, asked2: [], asked4: [], results: [],
@@ -2277,7 +2337,6 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     },
   };
 })();
-
 </script>
 <script>
 // Browser locale boot. The game ships in Korean only (kickoff R5).
@@ -2525,6 +2584,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "report.peeked": "수첩 보고 씀",
  "report.score": "이번 항차 점수 {score} / {max} (시험 34점 기준 {exam}점)",
  "report.seen": "{seen} / {total}문장",
+ "report.variants": "낱말이 바뀌는 표현까지 합치면 {seen} / {total}개를 만났습니다. 남은 {left}개는 다음 항해에 먼저 나옵니다.",
+ "report.variantsAll": "낱말이 바뀌는 표현까지 {total}개를 모두 만났습니다. 이제부터는 덜 친 문장부터 나옵니다.",
+ "choice.new": "새 문장",
  "report.units": "단원별",
  "urg.need": "기관 고장 · 예선 필요",
  "prompt.first": "영어 문장을 쳐서 Enter(송신)로 보내세요. 첫 글자는 I입니다.",
@@ -3300,6 +3362,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   function actionButton(id, text, cls = '') {
     const b = el('button', `ga-button lcd-btn ${cls}`.trim(), text);
     b.type = 'button'; b.setAttribute('data-ga-action', id); b.dataset.gaWorldObject = 'radio';
+    if (R.choiceKeys && K.S?.v && R.choiceKeys(K.S, id).some((k) => !MET[k])) { b.append(el('span', 'new-tag', t('choice.new'))); b.classList.add('has-new'); }
     return b;
   }
   function sceneLine(S, sc) {
@@ -3669,16 +3732,34 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   // ── Range coverage across runs (local only)
   const STORE = 'nightpilot.v1';
   const loadP = () => { try { return JSON.parse(localStorage.getItem(STORE)) || { seen: {}, missed: {}, runs: 0 }; } catch { return { seen: {}, missed: {}, runs: 0 }; } };
-  const saveP = (p) => { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* private mode */ } };
+  // MET: how often each sentence (id) and each wording (id|word) has come up. The rules read it as
+  // SMCP_PREF and hand out the least-met sentences and wordings first, so a few voyages cover the range.
+  let MET = {};
+  const saveP = (p) => { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* private mode */ } refreshMet(p); };
+  function refreshMet(p = loadP()) {
+    MET = { ...(p.cnt || {}) };
+    for (const id of Object.keys(p.seen || {})) if (!MET[id]) MET[id] = 1; // progress from before 1.3.0
+    window.SMCP_PREF = MET;
+  }
+  function countMet(p, id, vars) {
+    p.cnt = p.cnt || {};
+    p.cnt[id] = (p.cnt[id] || 0) + 1;
+    const k = R.variantKey(id, vars);
+    if (k !== id) p.cnt[k] = (p.cnt[k] || 0) + 1;
+  }
   function trackGrade(S) {
     const p = loadP(); const last = S.last;
     if (!last || last.cls === 'again') return;
     const id = last.item;
     p.seen[id] = true;
+    const sc = S.queue.find((q) => q.item === id) ?? { item: id, k: 'say' };
+    countMet(p, id, id === 'urgency' ? {} : { ...R.varsFor(S, sc), ...(S.results.at(-1)?.vars || {}) });
     if (last.pts < last.max || last.peeked) p.missed[id] = true; else delete p.missed[id];
     saveP(p);
   }
   const ALL = D.items.map((x) => x.id).concat('urgency');
+  const ALLV = R.allVariantKeys();
+  refreshMet();
   function renderReport(S) {
     const p = loadP();
     report.replaceChildren();
@@ -3722,7 +3803,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     }
     report.append(ul);
     const seen = ALL.filter((id) => p.seen[id]).length;
-    report.append(el('h3', '', t('report.coverage')), el('p', '', t('report.seen', { seen, total: ALL.length })));
+    const seenV = ALLV.filter((k) => MET[k]).length;
+    report.append(el('h3', '', t('report.coverage')), el('p', '', t('report.seen', { seen, total: ALL.length })),
+      el('p', 'pr-help', seenV < ALLV.length ? t('report.variants', { seen: seenV, total: ALLV.length, left: ALLV.length - seenV }) : t('report.variantsAll', { total: ALLV.length })));
     const units = el('ul', 'units');
     for (const u of ['7강', '8강', '11강', '12·13강', 'Mooring']) {
       const ids = D.items.filter((x) => x.unit === u).map((x) => x.id);
@@ -3965,7 +4048,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
         const { cls } = g0;
         if (cls === 'ok') right += 1;
         graded = true;
-        const p = loadP(); p.seen[id] = true;
+        const p = loadP(); p.seen[id] = true; countMet(p, id, vars);
         if (cls === 'ok' && !peeked) delete p.missed[id]; else p.missed[id] = true;
         saveP(p);
         out.replaceChildren(el('b', `drill-v v-${cls}`, (g0.label ?? t(`pr.v.${cls}`)) + (peeked && cls === 'ok' ? ` · ${t('pr.keptPeeked')}` : '')));
@@ -4049,6 +4132,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   function nextSeed() {
     if (params.get('seed')) return Number(params.get('seed'));
     const p = loadP();
+    refreshMet(p);
     const want = new Set(ALL.filter((id) => !p.seen[id] || p.missed[id]));
     const probe = window.GAKernel(R);
     let best = 1, bestN = -1;
@@ -4056,7 +4140,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     for (let i = 0; i < 40; i += 1) {
       const seed = base + i + 1;
       probe.api.reset(seed);
-      const n = probe.S.queue.filter((q) => q.item && want.has(q.item)).length;
+      const n = probe.S.queue.filter((q) => q.item && (want.has(q.item) || !MET[R.variantKey(q.item, R.varsFor(probe.S, q))])).length;
       if (n > bestN) { bestN = n; best = seed; }
     }
     return best;
@@ -4257,8 +4341,15 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   const PATCH = [
+    { v: '1.3.0', d: '2026-12-15', items: [
+      '실전 항해 문제를 돌려 내기로 바꿈: 아직 안 나온 문장과 표현이 다음 항해에 먼저 나옴 (몇 번 반복하면 시험범위 문장을 모두 만남)',
+      '한 판에 나오는 VTS 문구 4개 → 5개, 도선사가 묻는 조종성능 카드 빈칸 2개 → 3개',
+      '문장 안에서 바뀌는 낱말(단음 2회·장음 1회, 견시 위치, 전속·반속, 동서남북, 고조·저조 등)도 따로 세어 아직 안 친 표현을 먼저 냄',
+      '메뉴·선택지에서 아직 안 나온 문장으로 이어지는 항목에 "새 문장" 표시',
+      '결과 화면에 표현까지 합친 진행도(지금까지 만난 표현 수 / 128) 표시',
+    ] },
     { v: '1.2.0', d: '2026-12-14', items: [
       '투묘 장면 그림 추가: 6막에서 닻 문장(A-Cockbill, Aweigh, Up and down, Brought up, Dragging, Sighted and clear, 잘못된 위치 투묘, 닻 감아올리기)이 나오면 해도 칸에 그 닻 상태 그림이 나옴',
       'Up and down은 묘쇄가 수직, Brought up은 묘쇄가 해저에 길게 누운 모습으로 그림',
