@@ -1586,7 +1586,10 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   const otherSide = (x) => (x === 'port' ? 'starboard' : 'port');
   const ACTS = ['', '긴급', '안전통신', '도선', '브리지', 'VTS', '투묘·접안'];
   const TIDE_LOST = -45;
-  const COST = { say: 1, retry: 1, peek: 1, urg: 2, bridgeQ: 5 };
+  // Bridge questions the player picks are practice: they take no tide time (1.4.0), so every one of
+  // them can be typed in any voyage. The game left in the menu is finding the captain's two hazards.
+  const COST = { say: 1, retry: 1, peek: 1, urg: 2, bridgeQ: 0 };
+  const freeQ = (s) => !!s && Q4.includes(s.item) && !s.forced;
   // Tide forecast at the narrows: minutes to spare beyond the remaining clean run.
   // 1.0.0: both kinds of run fit the two hazard questions (6 each) and still leave room for slips
   // (SAY AGAIN, a peek or two, a spelling retry), so a careful player is not squeezed by the clock.
@@ -1594,7 +1597,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   const PEN = { aground: 10, boardFail: 10, ladderFail: 6, fog: 4, dragging: 4, antonym: 2, ferry: 12, refused: 3 };
   const Q4 = ['e-diesel', 'e-manned', 'e-astern', 'e-start', 'e-pitch', 'e-hand', 'e-twin', 'e-thruster', 'e-power', 'e-revs', 'e-inward',
     'm-circle', 'm-crash', 'm-hardover', 'm-effect', 'm-whistle', 'm-notice', 'm-auto', 'm-speedat', 'm-seaspeed'];
-  const Q4_MAX = 8;
+  const Q4_MAX = 20; // all of them
   const Q4_FORCED = 4; // blanks on the pilot card the pilot asks about himself
   const Q2 = { wind: 's-wind', baro: 's-baro', sea: 's-sea', vis: 's-vis' };
   const VTS_FIXED = ['v-constrained', 'v-trim', 'v-datum', 'v-buoy', 'v-tide3', 'v-withyou'];
@@ -1824,9 +1827,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const [kind, arg] = id.split(':');
     const k = (item) => variantKey(item, varsFor(S, { item, k: 'say' }));
     if (kind === 'ask2') return arg === 'done' ? [] : arg === 'vis' ? [k('s-vis'), k(S.v.fogRun ? 's-fog' : 's-vistrend')] : [k(Q2[arg])];
-    // No tag on bridge questions: each costs six minutes of tide, and chasing new ones turned the tide
-    // before the berth. Unmet bridge sentences come as the pilot's own card blanks instead (free).
-    if (kind === 'ask4') return [];
+    if (kind === 'ask4') return [k(arg)];
     // The short report only when it is safe (a strong wind sets the ship aground while it is sent).
     if (kind === 'a1') return arg === 'full' ? ['urgency'] : S.v.windStrong ? [] : [k('u-problems-a')];
     if (kind === 'a3') return arg === 'ask' ? [k('p-freeboard'), ...(S.v.freeboardM > P.K5.comboOver ? [k('p-accom')] : [])] : [];
@@ -1875,7 +1876,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     let clean = 0;
     for (let i = 0; i < S.qi; i += 1) {
       const s = S.queue[i];
-      if (s.k === 'say') clean += COST.say + (Q4.includes(s.item) && !s.forced ? COST.bridgeQ : 0);
+      if (s.k === 'say') clean += (freeQ(s) ? COST.bridgeQ : COST.say);
       else if (s.k === 'urg') clean += COST.urg;
     }
     const lost = Math.max(0, S.clockStart - S.clock - clean);
@@ -1981,7 +1982,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       last = { item: sc.item, cls, pts, max: 2, typed: S.draft, answer: r.answer, share,
         words: r.ops.map((o) => ({ kind: o.kind, typed: o.typed, want: o.want })),
         marks: r.ops.filter((o) => o.kind !== 'ok').map((o) => ({ kind: o.kind, typed: o.typed, want: o.want })) };
-      S.clock -= COST.say + (Q4.includes(sc.item) && !sc.forced ? COST.bridgeQ : 0);
+      S.clock -= freeQ(sc) ? COST.bridgeQ : COST.say;
     }
     last.peeked = S.peeked;
     S.last = last;
@@ -2000,7 +2001,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     advance(S);
   }
   function sayAgain(S, sc, detail) {
-    S.tries += 1; S.clock -= COST.retry;
+    S.tries += 1; if (!freeQ(sc)) S.clock -= COST.retry;
     S.last = { item: sc.item, cls: 'again', ...detail };
     // Clear what has to be said again so a retry does not run on after the old words:
     // the whole line, or only the blanks that were wrong.
@@ -2100,7 +2101,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     let m = 0;
     for (let i = S.qi; i < S.queue.length; i += 1) {
       const s = S.queue[i];
-      if (s.k === 'say') m += COST.say + (Q4.includes(s.item) && !s.forced ? COST.bridgeQ : 0);
+      if (s.k === 'say') m += (freeQ(s) ? COST.bridgeQ : COST.say);
       else if (s.k === 'urg') m += COST.urg;
     }
     if (S.flags.narrowsClock === undefined && S.v.fogRun && !S.known.vis) m += PEN.fog;
@@ -2207,7 +2208,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       if (a.id === 'standby') { S.clock -= 1; S.events.push({ kind: 'standby' }); return; }
       const sc = sceneOf(S);
       const [kind, arg] = a.id.split(':');
-      if (a.id === 'peek') { S.peeked = true; S.clock -= COST.peek; S.events.push({ kind: 'peek' }); return; }
+      if (a.id === 'peek') { S.peeked = true; if (!freeQ(sc)) S.clock -= COST.peek; S.events.push({ kind: 'peek' }); return; }
       if (kind === 'k') { typeKey(S, sc, arg); return; }
       if (a.id === 'send') { send(S, sc); return; }
       if (sc.k === 'decide') {
@@ -2405,7 +2406,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
  "scene.ladder": "도선선에서 본선에 사다리 위치를 지시하세요.",
  "scene.lee": "도선선이 붙을 쪽에 바람막이를 만들게 하세요. 해도의 바람 화살표를 보세요.",
  "scene.speed": "승선 속력을 지시하세요.",
- "scene.menu4": "협수로 진입 전입니다. 선장의 말: “{hint1} {hint2}” 위험을 확인할 질문을 고르세요. 질문 1개 = 6분. 남은 교신을 다 하고도 조류가 바뀌기 전까지 {spare}분이 남습니다(질문 {fit}개분). 조류가 바뀐 뒤 접안하면 정지 여유 −2, 확인 안 한 큰 위험 −2, 작은 위험 −1입니다.",
+ "scene.menu4": "협수로 진입 전입니다. 선장의 말: “{hint1} {hint2}” 위험을 확인할 질문을 고르세요. 브리지 질문은 조류 시간을 쓰지 않으니 모두 물어봐도 됩니다(연습). 남은 교신을 다 하고도 조류가 바뀌기 전까지 {spare}분이 남습니다. 확인 안 한 큰 위험은 정지 여유 −2, 작은 위험 −1입니다.",
  "scene.q4": "선장에게 확인하세요.",
  "scene.steer": "협수로 굽이입니다. 목표 침로로 조타 명령을 내리세요.",
  "scene.meet": "선수가 목표 침로 쪽으로 빠르게 돌고 있습니다.",
@@ -4087,7 +4088,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   // ── Help: the voyage, the tide clock, grading and the keys, in one panel.
   const HELP = [
     ['이 게임은', ['목포 앞바다에서 기관이 고장 난 화물선을 6막(긴급 → 안전통신 → 도선 → 브리지 → VTS → 투묘·접안)에 걸쳐 선석까지 데려갑니다.', '장면마다 나오는 한글 뜻을 보고 SMCP 영어 문장을 직접 쳐서 송신합니다. 빈칸 문제는 빈칸만 칩니다.', '해도·조석 곡선·검조기·흘수표 같은 화면의 계기를 보고 port/starboard, rising/falling 같은 단어를 골라야 하는 문장도 있습니다.']],
-    ['조류 시계 (시간 제한)', ['조류 시계는 실제 시간이 아닙니다. 송신하거나 수첩을 보는 등 행동을 할 때만 줄어듭니다. 생각하는 동안이나 천천히 치는 동안에는 줄지 않습니다.', '일시정지와 도움말이 열려 있는 동안에도 줄지 않습니다.', '문장 송신 1분 · 브리지 질문 6분 · 다시 말하기(SAY AGAIN) 1분 · SMCP 수첩 보기 1분 · 긴급 전문 2분 · 수신 대기 1분', '송신 없이 자판을 아주 오래 두드리면(문장 길이의 5배 넘게) 10타마다 1분이 지납니다.', '조류가 바뀐 뒤에 접안하면 정지 여유 −2, 바뀐 뒤 45분이 지나면 물때를 놓쳐 항차 실패입니다.']],
+    ['조류 시계 (시간 제한)', ['조류 시계는 실제 시간이 아닙니다. 송신하거나 수첩을 보는 등 행동을 할 때만 줄어듭니다. 생각하는 동안이나 천천히 치는 동안에는 줄지 않습니다.', '일시정지와 도움말이 열려 있는 동안에도 줄지 않습니다.', '문장 송신 1분 · 브리지 질문 0분(연습, 다시 말하기·수첩도 0분) · 다시 말하기(SAY AGAIN) 1분 · SMCP 수첩 보기 1분 · 긴급 전문 2분 · 수신 대기 1분', '송신 없이 자판을 아주 오래 두드리면(문장 길이의 5배 넘게) 10타마다 1분이 지납니다.', '조류가 바뀐 뒤에 접안하면 정지 여유 −2, 바뀐 뒤 45분이 지나면 물때를 놓쳐 항차 실패입니다.']],
     ['채점', ['대소문자는 보지 않습니다. 숫자는 아라비아 숫자로 쳐도 되고 한 자리씩 읽어도 됩니다 (70 → seven zero, 1.5 → one decimal five).', '철자 실수 1단어 −0.5점, 2단어 이상 −1점. metres/meters 같은 영국·미국 철자는 둘 다 정답입니다.', '반대말(port↔starboard, ahead↔astern, rising↔falling 등)을 쓰면 그 문장은 0점입니다.', 'SMCP와 다른 표현은 0점입니다. 처음 한 번은 SAY AGAIN으로 다시 칠 기회를 줍니다.', '송신 뒤에는 단어마다 색으로 보여 줍니다: 초록 맞음 · 노랑 철자 · 빨강 틀림 · [+단어] 빠진 단어.']],
     ['표준긴급메시지 (PAN PAN)', ['PAN PAN ×3 → ALL STATIONS ×3 → THIS IS + MMSI 한 자리씩 → MOTOR VESSEL 선명 CALL SIGN 음성문자 → POSITION 위도·경도 (DECIMAL, NORTH/EAST) → I HAVE PROBLEMS WITH ENGINES I REQUIRE TUG ASSISTANCE → OUT', '6구간을 따로 채점합니다. 구간 하나에 틀린 단어가 있으면 −1, 철자만 틀리면 −0.5 (4점 만점). 송신하면 구간마다 무엇이 빠졌고 틀렸는지 알려 줍니다.']],
     ['정지 여유 (접안 판정)', ['확인하지 않은 큰 위험 −2 · 작은 위험 −1 · 조류가 바뀐 뒤 도착 −2 · 계류줄 순서 맞음 +1 / 틀림 −1', '접안할 때 정지 여유가 0 이상이면 성공입니다. 브리지에서 선장의 말을 듣고 위험과 관련된 질문을 골라 확인하세요.']],
@@ -4362,8 +4363,14 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.3.2';
+  const VERSION = '1.4.0';
   const PATCH = [
+    { v: '1.4.0', d: '2026-12-15', items: [
+      '브리지 질문이 조류 시간을 쓰지 않음 (질문 1개 6분 → 0분, 질문 중 다시 말하기·수첩 보기도 0분): 20개를 모두 물어도 시간 초과로 실패하지 않으니 매판 브리지 문장을 다 연습할 수 있음',
+      '브리지 질문 개수 제한(8개) 없앰',
+      '브리지 질문에 "새 문장" 표시를 다시 붙임 (이제 골라도 손해가 없음)',
+      '선장이 힌트로 말한 위험을 확인하지 않으면 접안 때 정지 여유가 깎이는 규칙은 그대로',
+    ] },
     { v: '1.3.2', d: '2026-12-15', items: [
       '"새 문장" 표시를 따라 브리지 질문을 더 하면 조류가 바뀌어 정지선을 넘던 문제 수정: 브리지 질문(질문 1개 = 6분)에는 "새 문장" 표시를 붙이지 않음',
       '대신 도선사가 직접 묻는 조종성능 카드 빈칸을 3개 → 4개로 늘리고, 아직 안 나온 브리지 질문과 표현이 여기에 먼저 나옴 (시간이 들지 않음)',
