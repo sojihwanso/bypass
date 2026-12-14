@@ -1595,7 +1595,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   const Q4 = ['e-diesel', 'e-manned', 'e-astern', 'e-start', 'e-pitch', 'e-hand', 'e-twin', 'e-thruster', 'e-power', 'e-revs', 'e-inward',
     'm-circle', 'm-crash', 'm-hardover', 'm-effect', 'm-whistle', 'm-notice', 'm-auto', 'm-speedat', 'm-seaspeed'];
   const Q4_MAX = 8;
-  const Q4_FORCED = 3; // blanks on the pilot card the pilot asks about himself
+  const Q4_FORCED = 4; // blanks on the pilot card the pilot asks about himself
   const Q2 = { wind: 's-wind', baro: 's-baro', sea: 's-sea', vis: 's-vis' };
   const VTS_FIXED = ['v-constrained', 'v-trim', 'v-datum', 'v-buoy', 'v-tide3', 'v-withyou'];
   const VTS_POOL = ['v-name', 'v-flag', 'v-course', 'v-from', 'v-dest', 'v-lastport', 'v-draftfa', 'v-maxdraft', 'v-fullspeed', 'v-permitted',
@@ -1635,10 +1635,13 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const c = opts.filter((o) => met(keyOf(o)) === low);
     return c[t.int(0, c.length - 1)];
   }
-  function leastN(arr, n, t) {
+  // keyOf: the variant key this voyage would use, so a sentence whose wording for this voyage is
+  // still unmet comes before one already typed in that wording.
+  function leastN(arr, n, t, keyOf = (x) => x) {
     const a = shuffle(arr, t);
     if (!PREF()) return a.slice(0, n);
-    return a.map((x, i) => [x, i]).sort((p, q) => met(p[0]) - met(q[0]) || p[1] - q[1]).map((p) => p[0]).slice(0, n);
+    const w = (x) => Math.min(met(x), met(keyOf(x)));
+    return a.map((x, i) => [x, i]).sort((p, q) => w(p[0]) - w(q[0]) || p[1] - q[1]).map((p) => p[0]).slice(0, n);
   }
   // The scene words that change a sentence's English: one entry per wording to learn.
   const OPT = {
@@ -1754,7 +1757,8 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     // Act 4 — on the bridge
     q.push(say('m-card', { act: 4, speaker: 'pilot', line: 'scene.card' }));
     const hazardQs = new Set(S.ship.hazards.flatMap((h) => HAZARDS[h]));
-    for (const id of leastN(Q4.filter((x) => !hazardQs.has(x)), Q4_FORCED, t)) {
+    const vk = (id) => variantKey(id, varsFor(S, { item: id, k: 'say' }));
+    for (const id of leastN(Q4.filter((x) => !hazardQs.has(x)), Q4_FORCED, t, vk)) {
       q.push(say(id, { act: 4, speaker: 'pilot', line: 'scene.cardBlank', forced: true }));
     }
     q.push({ k: 'menu4', act: 4, speaker: 'captain', line: 'scene.menu4' });
@@ -1764,7 +1768,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     q.push(say('st-meet', { act: 4, speaker: 'helmsman', line: 'scene.meet' }));
     q.push(say('st-steady', { act: 4, speaker: 'helmsman', line: 'scene.steady' }));
     // Act 5 — VTS
-    const pool = leastN(VTS_POOL, 5, t);
+    const pool = leastN(VTS_POOL, 5, t, vk);
     const marks = leastN(MARKERS, 3, t);
     const terms = leastN(TERMS, 2, t);
     const vts = [...VTS_FIXED.slice(0, 2), ...pool.slice(0, 2), ...marks.slice(0, 1), ...VTS_FIXED.slice(2, 4), ...terms, ...pool.slice(2),
@@ -1820,8 +1824,11 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const [kind, arg] = id.split(':');
     const k = (item) => variantKey(item, varsFor(S, { item, k: 'say' }));
     if (kind === 'ask2') return arg === 'done' ? [] : arg === 'vis' ? [k('s-vis'), k(S.v.fogRun ? 's-fog' : 's-vistrend')] : [k(Q2[arg])];
-    if (kind === 'ask4') return [k(arg)];
-    if (kind === 'a1') return arg === 'full' ? ['urgency'] : [k('u-problems-a')];
+    // No tag on bridge questions: each costs six minutes of tide, and chasing new ones turned the tide
+    // before the berth. Unmet bridge sentences come as the pilot's own card blanks instead (free).
+    if (kind === 'ask4') return [];
+    // The short report only when it is safe (a strong wind sets the ship aground while it is sent).
+    if (kind === 'a1') return arg === 'full' ? ['urgency'] : S.v.windStrong ? [] : [k('u-problems-a')];
     if (kind === 'a3') return arg === 'ask' ? [k('p-freeboard'), ...(S.v.freeboardM > P.K5.comboOver ? [k('p-accom')] : [])] : [];
     return [];
   }
@@ -4355,8 +4362,13 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.3.1';
+  const VERSION = '1.3.2';
   const PATCH = [
+    { v: '1.3.2', d: '2026-12-15', items: [
+      '"새 문장" 표시를 따라 브리지 질문을 더 하면 조류가 바뀌어 정지선을 넘던 문제 수정: 브리지 질문(질문 1개 = 6분)에는 "새 문장" 표시를 붙이지 않음',
+      '대신 도선사가 직접 묻는 조종성능 카드 빈칸을 3개 → 4개로 늘리고, 아직 안 나온 브리지 질문과 표현이 여기에 먼저 나옴 (시간이 들지 않음)',
+      '바람이 센 판에서는 "짧게 먼저 알린다"에 "새 문장" 표시를 붙이지 않음 (센 바람에서 고르면 표류로 시간이 크게 줆)',
+    ] },
     { v: '1.3.1', d: '2026-12-15', items: [
       '안드로이드 휴대폰에서 자판을 열면 화면이 가로 모드로 잘못 바뀌어 글 칸이 반쪽으로 줄고 입력 칸이 안 보이던 문제 수정 (스크롤하지 않아도 바로 보임)',
       '휴대폰에서 왼쪽 아래 bypass 커뮤니티 버튼이 수첩 버튼을 가리던 문제 수정 (자판을 열면 커뮤니티 버튼은 잠시 숨김)',
