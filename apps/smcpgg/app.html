@@ -2775,16 +2775,20 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     inst: { x: 820, y: 600, w: 760, h: 284 },
   };
   const cam = { s: 1, ox: 0, oy: 0, W: 0, H: 0 };
+  // Screen height without the on-screen keyboard. Android shrinks innerHeight when the keyboard
+  // opens, which made a portrait phone look like landscape; orientation is judged from this instead.
+  const base = { W: 0, H: 0 };
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     cam.W = innerWidth; cam.H = innerHeight;
+    if (cam.W !== base.W || cam.H > base.H) { base.W = cam.W; base.H = cam.H; }
     canvas.width = Math.round(cam.W * dpr); canvas.height = Math.round(cam.H * dpr);
     canvas.style.width = `${cam.W}px`; canvas.style.height = `${cam.H}px`;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Phones: the chart is scaled into the free area; the LCD and keypad keep real CSS sizes.
-    phone = Math.min(cam.W, cam.H) < 560;
+    phone = Math.min(cam.W, base.H) < 560;
     document.body.classList.toggle('phone', phone);
-    document.body.classList.toggle('land', phone && cam.W >= cam.H);
+    document.body.classList.toggle('land', phone && cam.W >= base.H);
     if (!phone) {
       // The console (world y 56–890) sits below the top bar instead of under it.
       const bar = Math.max(60, (document.querySelector('.band.top')?.offsetHeight ?? 52) + 8), y0 = 56, span = 834;
@@ -2799,7 +2803,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     // The phone's own keyboard covers the bottom of the screen: lay out inside the visible part only.
     const vv = window.visualViewport;
     const H = Math.round(vv ? vv.height : cam.H), oy = Math.round(vv ? vv.offsetTop : 0);
-    const kbOpen = H < cam.H - 120;
+    const kbOpen = H < base.H - 120;
     document.body.classList.toggle('kb-open', kbOpen);
     document.body.classList.toggle('chart-zoom', chartZoom);
     const keyH = 56;
@@ -2816,7 +2820,10 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       phoneBox = { lcdH: 0, keyH };
       return;
     }
-    if (cam.W < cam.H) {
+    // Inside the bypass shell, its community button floats over the bottom-left corner (drawn by the
+    // parent page, out of reach): keep the bottom row clear of it.
+    const home = window.self !== window.top ? 56 : 0;
+    if (cam.W < base.H) {
       const top = (document.querySelector('.band.top')?.offsetHeight ?? 86) + 6, lcdH = Math.round(kbOpen ? H - keyH - 10 - Math.min(top, H * 0.2) : Math.min(330, cam.H * 0.42));
       phoneBox = { lcdH, keyH };
       fitChart({ x: 0, y: top, w: cam.W, h: Math.max(40, H - keyH - lcdH - top - 6) }, c);
@@ -2826,8 +2833,8 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
         const Hb = H - 18; // room for the version label at the bottom centre
         const lcdTop = Math.round(top + c.h * cam.s + 6), h2 = Hb - keyH - lcdTop - 6;
         phoneBox = { lcdH: h2, keyH };
-        box(lcd, 6, oy + lcdTop, cam.W - 12, h2); box(keypad, 4, oy + Hb - keyH, cam.W - 8, keyH - 4);
-      } else { box(lcd, 6, oy + H - keyH - lcdH - 4, cam.W - 12, lcdH); box(keypad, 4, oy + H - keyH, cam.W - 8, keyH - 4); }
+        box(lcd, 6, oy + lcdTop, cam.W - 12, h2); box(keypad, 4 + home, oy + Hb - keyH, cam.W - 8 - home, keyH - 4);
+      } else { box(lcd, 6, oy + H - keyH - lcdH - 4, cam.W - 12, lcdH); box(keypad, 4 + home, oy + H - keyH, cam.W - 8 - home, keyH - 4); }
     } else {
       // Landscape: chart on the right, display and the action row on the left.
       const left = Math.round(cam.W * 0.58), top = Math.max(52, (document.querySelector('.band.top')?.offsetHeight ?? 40) + 8); // under the bar and the pause button
@@ -2835,7 +2842,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
       fitChart({ x: left, y: top, w: cam.W - left - 6, h: cam.H - top - 6 }, c);
       const lcdT = kbOpen ? oy + 4 : top, lcdH = (kbOpen ? H - 8 : cam.H - top - 4 - 18) - keyH;
       phoneBox = { lcdH, keyH, left };
-      box(lcd, 6, lcdT, left - 12, lcdH); box(keypad, 4, lcdT + lcdH + 2, left - 8, keyH - 4);
+      box(lcd, 6, lcdT, left - 12, lcdH); box(keypad, 4 + home, lcdT + lcdH + 2, left - 8 - home, keyH - 4);
     }
   }
   let phone = false;
@@ -3519,6 +3526,13 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
           const rows = [...rl.querySelectorAll('.rl-row')];
           while (rows.length && lcd.scrollHeight > lcd.clientHeight + 1) rows.pop().remove();
           if (!rows.length && S.results.length) rl.remove(); // a heading with no rows under it says nothing
+        }
+        // Keyboard open: the display is short, so scroll it until the line being typed is in view.
+        const dr = document.body.classList.contains('kb-open') && lcd.querySelector('.draft');
+        if (dr) {
+          const r = dr.getBoundingClientRect(), L = lcd.getBoundingClientRect();
+          if (r.bottom > L.bottom - 4) lcd.scrollTop += r.bottom - L.bottom + 8;
+          else if (r.top < L.top) lcd.scrollTop -= L.top - r.top + 8;
         }
       }
     }
@@ -4341,8 +4355,12 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.3.0';
+  const VERSION = '1.3.1';
   const PATCH = [
+    { v: '1.3.1', d: '2026-12-15', items: [
+      '안드로이드 휴대폰에서 자판을 열면 화면이 가로 모드로 잘못 바뀌어 글 칸이 반쪽으로 줄고 입력 칸이 안 보이던 문제 수정 (스크롤하지 않아도 바로 보임)',
+      '휴대폰에서 왼쪽 아래 bypass 커뮤니티 버튼이 수첩 버튼을 가리던 문제 수정 (자판을 열면 커뮤니티 버튼은 잠시 숨김)',
+    ] },
     { v: '1.3.0', d: '2026-12-15', items: [
       '실전 항해 문제를 돌려 내기로 바꿈: 아직 안 나온 문장과 표현이 다음 항해에 먼저 나옴 (몇 번 반복하면 시험범위 문장을 모두 만남)',
       '한 판에 나오는 VTS 문구 4개 → 5개, 도선사가 묻는 조종성능 카드 빈칸 2개 → 3개',
