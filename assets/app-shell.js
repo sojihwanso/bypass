@@ -17,6 +17,12 @@
   const me = document.currentScript;
   const APP = (me && me.dataset.app) || location.pathname.split('/')[2] || '';
   if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(APP)) return;
+  // 방문 기록(HQ 통계 › 페이지별 방문): 껍데기 페이지 주소(/apps/<주소이름>/ 등)로 한 줄 남긴다. 개인 정보는 남기지 않는다(assets/track.js).
+  if (!document.querySelector('script[src="/assets/track.js"]')) {
+    const t = document.createElement('script');
+    t.src = '/assets/track.js'; t.defer = true;
+    document.head.append(t);
+  }
   const B = window.BYPASS;
   const sb = B && B.sb;
   const KEY = 'bp-app:' + APP;
