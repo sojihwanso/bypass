@@ -1872,6 +1872,7 @@ img, svg { display: block; max-width: 100%; }
 <meta property="og:image" content="https://itzdjdgjqcpmxdfssfel.supabase.co/storage/v1/object/public/post-thumbs/c79f3d81-36c2-4afb-986e-9aed7eaac357/mwthflth-qudrm4.webp">
 <meta property="og:image:alt" content="공부노트 - 클릭 두번으로 만드는 요약/오답노트">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/assets/track.js" defer></script>
 </head>
 <body>
 <!-- Shared organic white die-cut vinyl sticker SVG filter -->
@@ -1922,7 +1923,7 @@ img, svg { display: block; max-width: 100%; }
 
     <div class="top-right">
       <span class="offline-dot" id="offline-indicator" style="display:none">오프라인</span>
-      <button type="button" class="mver" data-version-tap title="버전" aria-label="버전 정보">v. 2.1.0</button>
+      <button type="button" class="mver" data-version-tap title="버전" aria-label="버전 정보">v. 2.1.1</button>
       <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
     </div>
   </div>
@@ -2517,7 +2518,7 @@ img, svg { display: block; max-width: 100%; }
 <!-- ==================== Footer (Centered Version, 5-tap trigger) ==================== -->
 <footer class="site-footer no-print">
   <div>공부노트 · 모든 원본 파일과 API 키는 이 브라우저 안에서만 처리됩니다.</div>
-  <button type="button" class="ver" data-version-tap title="버전" aria-label="버전 정보">v. 2.1.0 · TEAM BYPASS</button>
+  <button type="button" class="ver" data-version-tap title="버전" aria-label="버전 정보">v. 2.1.1 · TEAM BYPASS</button>
 </footer>
 
 <!-- ==================== Shared Dialog Modal ==================== -->
@@ -2546,10 +2547,17 @@ img, svg { display: block; max-width: 100%; }
 /* ==========================================================================
    app-core.js — 상태 관리, IndexedDB 오프라인 저장소(이 기기에만 보관), 샘플 데이터
    ========================================================================== */
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const STORAGE_LIMIT_BYTES = 100 * 1024 * 1024; // 100MB
 
 const PATCH_NOTES = [
+  {
+    version: '2.1.1',
+    date: '2026-12-15',
+    items: [
+      '방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)'
+    ]
+  },
   {
     version: '2.1.0',
     date: '2026-11-26',

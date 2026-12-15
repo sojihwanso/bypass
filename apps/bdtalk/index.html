@@ -1528,6 +1528,7 @@ html.is-dark .theme-btn .theme-sun { display: block; }
 /* 태블릿 폭(761~880px)은 메뉴 다섯 칸이 다 들어가도록 상단 이름 글자를 숨기고 로고만 */
 @media (min-width: 761px) and (max-width: 880px) { .brand > span:last-child { display: none; } }
 </style>
+<script src="/assets/track.js" defer></script>
 </head>
 <body>
 
@@ -3779,8 +3780,11 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '4.5.0';
+const VERSION = '4.5.1';
 const PATCH_NOTES = [
+  { v: '4.5.1', d: '2026-12-15', i: [
+    '방문 수 집계를 추가했어요. 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 남고, 이름·아이디 같은 개인 정보는 남지 않아요.'
+  ]},
   { v: '4.5.0', d: '2026-12-13', i: [
     '상단 도움말 왼쪽에 화면 전환 버튼이 생겼어요. 달을 누르면 어두운 화면, 해를 누르면 밝은 화면으로 바로 바뀌고, 고른 화면은 다음에 열 때도 그대로예요',
     '휴대폰과 태블릿에서는 버튼 자리를 내려고 상단 보딩톡 글자를 숨기고 로고만 보여요',

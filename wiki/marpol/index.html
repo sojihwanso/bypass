@@ -571,6 +571,7 @@ header.top .ver{margin-left:auto;flex:none}
 
 </style>
 <meta name="twitter:card" content="summary_large_image">
+<script src="/assets/track.js" defer></script>
 </head>
 <body>
 <button type="button" class="skip" onclick="(document.querySelector('#app h1')||document.getElementById('app')).focus()">본문으로 건너뛰기</button>
@@ -586,7 +587,7 @@ header.top .ver{margin-left:auto;flex:none}
       <a href="#exam" data-r="exam" class="star">★ 시험 모드</a>
       <a href="#wrong" data-r="wrong">오답 노트</a>
     </nav>
-    <button class="ver" type="button" aria-label="버전 2.11.1">v2.11.1</button>
+    <button class="ver" type="button" aria-label="버전 2.11.2">v2.11.2</button>
     <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
   </div>
 </header>
@@ -598,7 +599,7 @@ header.top .ver{margin-left:auto;flex:none}
   <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>시험</span></a>
   <a href="#wrong" data-r="wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>오답</span></a>
 </nav>
-<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.1">v2.11.1</button></div></div></footer>
+<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.2">v2.11.2</button></div></div></footer>
 
 <script>
 /* ================= DATA ================= */
@@ -4042,8 +4043,9 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ================= EASTER EGG ================= */
-const VERSION="2.11.1";
+const VERSION="2.11.2";
 const PATCH=[
+ ["2.11.2","2026-12-15",["방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)"]],
  ["2.11.1","2026-12-11",["퀴즈 범위에서 고른 칩(예: 기말 전체 319)의 숫자가 어두운 배경에 묻혀 잘 안 보이던 문제 수정","중간 범위 칩도 화면 읽기 프로그램이 선택 여부를 읽어 줌","문서 목록에서 Shift+Tab으로 거꾸로 이동할 때 위쪽 바로가기 막대가 포커스를 가리던 문제 수정","글자 간격을 넓히는 설정에서 시험 결과의 영역 이름(선박평형수관리협약 등)이 잘리지 않고 줄바꿈됨"]],
  ["2.11.0","2026-12-11",["키보드로 시험·퀴즈를 풀 때 Enter가 무엇을 누르든 '다음 문제'로 넘어가던 문제 수정: 보기·버튼·링크 위에서는 그 항목이 눌림","답을 고르거나 문제가 바뀌면 포커스가 그 자리에 남고, 화면을 옮기면 탭 제목이 바뀜. '본문으로 건너뛰기' 버튼, 채점 확인 창은 Esc로 닫힘","화면 읽기 프로그램용: 범위·문항 수·해역 칩의 선택 상태, 판정기 거리·선속 단위와 판정 결과 알림, 서술형 답안 칸과 문제 연결","흐리게 보이던 글자(문서 옆 규칙 번호, 퀴즈 범위 숫자, 폐기물 표 보조 글자, 특별해역 지도의 해당 없는 해역)를 또렷하게, 다크 모드 판정기 배 위치 점을 밝게","글꼴 굵기를 줄이고 글꼴을 받는 동안에도 화면이 먼저 보이게, 느린 회선에서 하단 안내문이 튀던 문제 수정","판정기 슬라이더 위를 세로로 밀어 스크롤해도 값이 바뀌지 않게, 키보드 이동 때 위아래 고정 막대가 포커스를 가리지 않게"]],
  ["2.10.0","2026-12-10",["일부만 풀고 채점하면 '전체 기준' 점수와 '푼 문제 기준' 점수를 같은 크기로 나란히 보여 줌","휴대폰에서 영역별 막대 길이를 모두 같게 맞추고 숫자는 막대 아래로 (2.9.0에서 막대 길이가 줄마다 달라지던 문제 수정)","배출 판정기에서 거리 조건이 없는 항목은 거리 슬라이더를 잠그고 배 위치 점을 숨김","문서 제목·홈 접힘 제목에 남아 있던 '부속서 Ⅳ' 같은 표기를 Annex IV로 통일","결과 카드의 '안 푼 영역'·'문제 번호로 보기' 간격을 맞춤"]],

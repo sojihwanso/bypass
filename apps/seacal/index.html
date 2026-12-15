@@ -373,6 +373,7 @@ table.lv tr.fut td{color:var(--muted)}
 <meta property="og:image" content="https://itzdjdgjqcpmxdfssfel.supabase.co/storage/v1/object/public/post-thumbs/c79f3d81-36c2-4afb-986e-9aed7eaac357/mwijvth2-n4yr1k.webp">
 <meta property="og:image:alt" content="바다생활 계산기">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/assets/track.js" defer></script>
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -399,8 +400,11 @@ table.lv tr.fut td{color:var(--muted)}
 
 <script>
 'use strict';
-const VERSION = '2.5.1';   // 버전 규칙: 첫째 자리 큰 기능 추가 · 둘째 자리 하위 기능 추가·변경 · 셋째 자리 오타·버그 수정 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '2.5.2';   // 버전 규칙: 첫째 자리 큰 기능 추가 · 둘째 자리 하위 기능 추가·변경 · 셋째 자리 오타·버그 수정 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  { v: '2.5.2', d: '2026. 12. 15', i: [
+    '방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)'
+  ]},
   { v: '2.5.1', d: '2026. 11. 25', i: [
     '이스터에그 창 그림을 새 도도 마스코트(후드티·배낭·노란 장화)가 갑판에서 계산기를 두드리는 그림으로 바꿈'
   ] },

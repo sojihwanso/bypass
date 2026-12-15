@@ -242,20 +242,21 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   #ship{transition:none}
 }
 </style>
+<script src="/assets/track.js" defer></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-label="다크모드로 바꾸기">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.1</button>
+    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.2</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.1 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.2 · TEAM BYPASS</button>
 </footer>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <script src="/apps/ship_info/data/types.js"></script>
@@ -263,8 +264,11 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
 <script src="quiz-data-v1.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '2.0.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '2.0.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'2.0.2', d:'2026-12-15', i:[
+    '방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)',
+  ]},
   {v:'2.0.1', d:'2026-12-08', i:[
     '어색하거나 고르기 망설여지던 문항과 보기 문구를 다듬었습니다. 성향 이름 일부도 알아보기 쉽게 바꿨습니다.',
     '풀던 기록이 망가져 있으면 이어 풀기를 띄우지 않고 새로 시작합니다. 개편 전에 풀다 만 기록도 지웁니다.'

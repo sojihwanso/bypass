@@ -729,6 +729,7 @@ footer .readme-h{display:block;margin-bottom:10px}
 .qz-card-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:var(--r-in);background:var(--qz-btn);color:var(--qz-btn-ink);font-weight:700;font-size:14px;text-decoration:none}
 .qz-card-btn:hover{filter:brightness(1.08)}
 </style>
+<script src="/assets/track.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main" data-skip>본문으로 건너뛰기</a>
@@ -749,7 +750,7 @@ footer .readme-h{display:block;margin-bottom:10px}
         <span id="m-count"></span>
         <a class="cmp-top" href="#compare" id="cmp-top">비교 <small id="cmp-n"></small></a>
         <button type="button" class="theme-btn" id="theme-btn" aria-pressed="false">다크모드</button>
-        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.13.0</button>
+        <button type="button" class="mver" id="ver-top" title="버전" aria-label="버전 정보">v. 3.13.1</button>
         <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
       </div>
     </div>
@@ -1071,7 +1072,7 @@ footer .readme-h{display:block;margin-bottom:10px}
       <li><span class="lines"><span>이 사이트는 개인이 만든 자료 모음이며 회사나 학교와 관계가 없습니다.</span><span>틀린 내용은 정보 제보 게시판으로 알려 주시기 바랍니다.</span></span></li>
     </ul>
     </div>
-    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.13.0 · TEAM BYPASS</button></p>
+    <p class="foot-ver"><button type="button" class="ver" id="ver-foot" title="버전" aria-label="버전 정보">v. 3.13.1 · TEAM BYPASS</button></p>
   </div>
 </footer>
 
@@ -2832,8 +2833,11 @@ $('#nf-from').addEventListener('change', e => { const w = newsWindow(); state.ne
 $('#nf-to').addEventListener('change', e => { const w = newsWindow(); state.newsFrom = w.from; state.newsTo = e.target.value; state.newsRange = 'custom'; renderNews(); });
 
 /* ---------- 버전, 패치노트, 이스터에그 ---------- */
-const VERSION = '3.13.0';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '3.13.1';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'3.13.1', d:'2026-12-15', i:[
+    '방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)',
+  ]},
   {v:'3.13.0', d:'2026-12-10', i:[
     '표 머리를 눌러 정렬할 수 있습니다. 한 번 누르면 큰 순(글자는 가나다순), 두 번 누르면 반대, 세 번 누르면 처음 순서로 돌아갑니다. 값이 없는 줄은 늘 아래에 둡니다.',
     '선사 표는 구분, 규모, 주요 항로 수, 다른 선종 수로도 정렬합니다. 임금 표는 선종 이름과 모든 열, 업종별 총괄 표와 직책별 원값 표도 정렬합니다(합계 줄은 위에 고정).',
