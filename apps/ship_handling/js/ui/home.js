@@ -58,6 +58,16 @@ export function renderHome(root, progress) {
       </div>
     </section>
 
+    <section class="storm" aria-labelledby="stormTitle">
+      <img src="assets/photo/storm-sail-s.webp" srcset="assets/photo/storm-sail-s.webp 800w, assets/photo/storm-sail.webp 1400w" sizes="(max-width: 900px) 100vw, 1100px" alt="번개가 치는 거친 바다에서 옆으로 기운 컨테이너선의 3D 장면" loading="lazy">
+      <div>
+        <h2 id="stormTitle">폭풍 항해</h2>
+        <p><span class="s">배운 것을 황천에서 직접 써 보는 3D 시뮬레이터입니다.</span> <span class="s">타와 속력만으로 횡요 동조를 피하며 컨테이너선을 폭풍 밖으로 몰아 보세요.</span></p>
+        <a class="btn btn-solid" href="/apps/heavywr/" target="_blank" rel="noopener">시뮬레이터 열기</a>
+        <small><span class="s">새 탭에서 열립니다.</span> <span class="s">PC에서 할 수 있습니다.</span></small>
+      </div>
+    </section>
+
     <section class="index" id="index" aria-labelledby="idxTitle">
       <div class="index-head"><h2 id="idxTitle">강의 순서대로 본 전체 목차</h2><p>번호는 강의 S1~S14의 흐름을 따릅니다. 흐리게 보이는 단원은 2단계에서 채웁니다.</p></div>
       <ul class="cats">${CATEGORIES.map(c => {
