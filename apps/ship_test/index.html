@@ -187,7 +187,7 @@ button{font:inherit;color:inherit}
 .pk:hover{border-color:var(--sea2)}
 .pk b{color:var(--sea);flex:none;font-size:12px}
 .pk .g{color:var(--muted);flex:none;font-size:12px}
-.pk .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pk .a{min-width:0}
 .side .empty{margin:0;font-size:13px;color:var(--muted)}
 .keyhint{display:none;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
 @media (hover:hover) and (pointer:fine){.keyhint{display:flex}}
@@ -249,14 +249,14 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
   <a class="brand" href="./">선종 테스트</a>
   <div class="tr">
     <button type="button" class="theme-btn" id="theme-btn" aria-label="다크모드로 바꾸기">다크모드</button>
-    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.2</button>
+    <button type="button" class="mver" id="ver-top" title="버전">v. 2.0.3</button>
     <a class="home-logo" href="https://teambypass.vercel.app/" target="_top" title="Team Bypass 메인 페이지" aria-label="Team Bypass 메인 페이지"><img src="/assets/favicon.svg" alt="" width="30" height="30"></a>
   </div>
 </header>
 <main class="wrap" id="app" tabindex="-1"></main>
 <footer class="foot">
   <p><span class="s">선종 장단점은 <a href="/apps/ship_info/">선사록</a> 자료에서 가져옵니다.</span> <span class="s">결과는 참고용입니다.</span></p>
-  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.2 · TEAM BYPASS</button>
+  <button type="button" class="ver" id="ver-foot" title="버전">v. 2.0.3 · TEAM BYPASS</button>
 </footer>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <script src="/apps/ship_info/data/types.js"></script>
@@ -264,8 +264,13 @@ kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;bor
 <script src="quiz-data-v1.js"></script>
 <script src="quiz-data.js"></script>
 <script>
-const VERSION = '2.0.2';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
+const VERSION = '2.0.3';   // 첫째 자리 큰 기능·개편, 둘째 자리 작은 기능, 셋째 자리 버그·오타 (올릴 때 PATCH_NOTES 맨 앞에 추가)
 const PATCH_NOTES = [
+  {v:'2.0.3', d:'2026-12-28', i:[
+    '결과를 본 뒤 뒤로 가기를 여러 번 눌러야 앱을 벗어나던 문제를 고쳤습니다.',
+    '친구가 보낸 결과에서 \'나도 해 보기\'를 누를 때 풀던 답이 바로 지워지던 것을, 한 번 더 확인하게 했습니다.',
+    '저장한 이미지의 긴 글자가 카드 선에 닿던 문제와, PC에서 고른 답이 잘려 보이던 문제를 고쳤습니다.',
+    '작은 그림을 따로 받아 결과 화면이 더 가벼워졌습니다.']},
   {v:'2.0.2', d:'2026-12-15', i:[
     '방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)',
   ]},
@@ -497,7 +502,7 @@ function renderStart(){
     '</div></div>'+
     /* PC에서만: 어떤 배들이 있나 */
     '<section class="fleet-sec" aria-labelledby="fleet-h"><h2 class="sec" id="fleet-h">어떤 배들이 있나</h2><ul id="fleet">'+
-    TYPES.map(t => '<li><img src="assets/m-'+t.id+'.webp" alt="" width="320" height="240" loading="lazy"><b>'+esc(t.name.split('/')[0])+'</b><span>'+esc(t.short)+'</span></li>').join('')+
+    TYPES.map(t => '<li><img src="assets/s-'+t.id+'.webp" alt="" width="200" height="150" loading="lazy"><b>'+esc(t.name.split('/')[0])+'</b><span>'+esc(t.short)+'</span></li>').join('')+
     '</ul></section></section>';
   badLink = false;
 }
@@ -538,7 +543,7 @@ function renderStep(){
 /* '지금까지 고른 답'에서 앞 문항으로: 바로 앞 문항은 바로 가고, 더 앞이면 지워지는 답 수를 알려 주고 묻는다 */
 function jumpTo(k, sure){
   if (!run || k < 0 || k >= run.ans.length) return;
-  if (sure || k >= run.ans.length - 1){ run.ans.length = k; saveRun(); history.replaceState({app: 1}, '', '#q='+(k + 1)); renderStep(); return; }
+  if (sure || k >= run.ans.length - 1){ run.ans.length = k; saveRun(); history.replaceState(history.state, '', '#q='+(k + 1)); renderStep(); return; }
   $('.nav').innerHTML = '<div class="quitbox"><p class="quitq" role="status">'+sent('No.'+String(k + 1).padStart(2, '0')+' 문항으로 돌아갈까요? 그 문항부터 고른 '+(run.ans.length - k)+'개 답이 지워져요.')+'</p>'+
     '<div class="acts"><button type="button" class="btn" id="jump-stay">계속 풀기</button><button type="button" class="btn q" id="jump-yes" data-n="'+k+'">돌아가기</button></div></div>';
   $('#jump-stay').focus();
@@ -552,7 +557,7 @@ function choose(btn){
     /* 그사이 그만두기·뒤로 가기 등으로 다른 판이 되었으면 아무것도 하지 않는다 */
     if (run !== r0 || run.ans.length >= N){ picking = false; return; }
     run.ans.push(+btn.dataset.o);
-    if (run.ans.length < N){ picking = false; saveRun(); history.pushState({app: 1}, '', '#q='+(run.ans.length + 1)); renderStep(); return; }
+    if (run.ans.length < N){ picking = false; saveRun(); history.pushState({app: 1, d: depth() + 1}, '', '#q='+(run.ans.length + 1)); renderStep(); return; }
     const done = () => {
       picking = false;
       if (run !== r0 || run.ans.length !== N) return;
@@ -628,7 +633,7 @@ function renderResult(code, picks){
   const againHtml = mine ? '<button type="button" class="btn q wide" id="again">다시 하기</button>' : '';
   /* 9척 궁합 순위: 궁합 높은 순. 누르면 그 선종의 묶음별 점수와 장단점을 펼친다 */
   const cmpHtml = '<section class="res-panel" aria-labelledby="cmp-h"><h2 id="cmp-h">'+TYPES.length+'척 궁합 순위</h2><p class="cmp-hint">배를 누르면 묶음별 점수와 장단점을 볼 수 있어요.</p><div class="cmp" id="cmp">'+
-    s.map((x, k) => '<button type="button" class="cmp-card" style="order:'+(k * 2)+'" data-id="'+x.id+'" aria-expanded="false"'+(k === 0 ? ' data-top' : '')+'><img src="assets/m-'+x.id+'.webp" alt="" width="320" height="240" loading="lazy"><b>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</b><span>'+(k + 1)+'위 · '+x.pct+'%</span></button>').join('')+
+    s.map((x, k) => '<button type="button" class="cmp-card" style="order:'+(k * 2)+'" data-id="'+x.id+'" aria-expanded="false"'+(k === 0 ? ' data-top' : '')+'><img src="assets/s-'+x.id+'.webp" alt="" width="200" height="150" loading="lazy"><b>'+esc(TYPE_BY_ID[x.id].name.split('/')[0])+'</b><span>'+(k + 1)+'위 · '+x.pct+'%</span></button>').join('')+
     '</div></section>';
   const hl = mine ? historyList() : [];
   const histHtml = hl.length >= 2 ? '<section class="res-panel" id="hist" aria-labelledby="hist-h"><h2 id="hist-h">내 기록</h2><ul>'+hl.map(h => {
@@ -699,7 +704,7 @@ async function saveImage(){
   const c = document.createElement('canvas'), ctx = c.getContext('2d');
   /* 높이를 먼저 잰다 */
   ctx.font = '500 34px '+F;
-  const pl = ev.pros.map(x => wrapLines(ctx, x, W - 220)), cl = ev.cons.map(x => wrapLines(ctx, x, W - 220));
+  const pl = ev.pros.map(x => wrapLines(ctx, x, W - 260)), cl = ev.cons.map(x => wrapLines(ctx, x, W - 260));
   const H = 720 + [...pl, ...cl].reduce((n, l) => n + l.length * 48 + 14, 0) + 140 + 560 + 120;
   c.width = W; c.height = H;
   ctx.fillStyle = '#fbf7ef'; ctx.fillRect(0, 0, W, H);
@@ -712,7 +717,8 @@ async function saveImage(){
   if (img.naturalWidth){ const k = Math.min(260 / img.naturalWidth, 260 / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k; ctx.drawImage(img, 260 - iw / 2, 370 - ih / 2, iw, ih); }
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#55657a'; ctx.font = '500 32px '+F; ctx.fillText('나와 가장 잘 맞는 배', 450, 280);
-  ctx.fillStyle = '#12263d'; ctx.font = '800 70px '+F; ctx.fillText(t.name, 450, 365);
+  ctx.fillStyle = '#12263d'; ctx.font = '800 70px '+F; for (let fs = 70; fs > 40 && ctx.measureText(t.name).width > W - 560; fs -= 2) ctx.font = '800 '+(fs - 2)+'px '+F;
+  ctx.fillText(t.name, 450, 365);
   ctx.fillStyle = '#55657a'; ctx.font = '500 28px '+F; wrapLines(ctx, t.short, W - 560).slice(0, 2).forEach((l, i) => ctx.fillText(l, 450, 415 + i * 38));
   ctx.font = '800 36px '+F; const pt = TYPES.length+'척 중 1위  ·  궁합 '+s[0].pct+'%', pw = ctx.measureText(pt).width + 44;
   card(450, 470, pw, 60, 30); ctx.fillStyle = '#fff1e6'; ctx.fill(); ctx.fillStyle = '#b04a16'; ctx.fillText(pt, 472, 513);
@@ -745,10 +751,11 @@ async function saveImage(){
 }
 
 /* 주소: #r=결과, #q=문항 번호. 문항마다 기록을 남겨 휴대폰 뒤로 가기가 이전 문항으로 가게 한다 */
+const depth = () => (history.state && history.state.d) || 0;
 function startRun(fresh){
   run = fresh ? {draw: drawAxes(), ans: []} : loadRun();
   if (!run) run = {draw: drawAxes(), ans: []};
-  saveRun(); history.pushState({app: 1}, '', '#q='+(run.ans.length + 1)); renderStep();
+  saveRun(); history.pushState({app: 1, d: depth() + 1}, '', '#q='+(run.ans.length + 1)); renderStep();
 }
 function route(){
   let m = /^#r=([0-9a-z]+)$/.exec(location.hash);
@@ -766,6 +773,7 @@ function route(){
       if (+m[1] !== n) history.replaceState(history.state, '', '#q='+n);
       renderStep(); return;
     }
+    if (depth()){ history.go(-depth()); return; }
     history.replaceState(null, '', location.pathname);
   }
   renderStart();
@@ -774,12 +782,14 @@ app.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   /* 답을 받는 중(선택 표시·결과 공개)에는 문항 화면의 다른 동작을 막는다 */
   if (picking && (b.id === 'back' || b.id === 'quit' || b.id === 'quit-yes' || b.id === 'jump-yes' || b.classList.contains('pk'))) return;
+  const old = (b.id === 'try' || b.id === 'try-top') && !b.dataset.sure ? loadRun() : null;
+  if (old && old.ans.length){ b.dataset.sure = '1'; b.textContent = '풀던 답 '+old.ans.length+'개 지우고 시작'; return; }
   if (b.id === 'go' || b.id === 'try' || b.id === 'try-top') startRun(true);
   else if (b.id === 'resume') startRun(false);
   else if (b.classList.contains('opt')) choose(b);
   else if (b.id === 'back' && run){
-    if (history.state && history.state.app && run.ans.length >= 1) history.back();
-    else { run.ans.pop(); saveRun(); history.replaceState({app: 1}, '', '#q='+(run.ans.length + 1)); renderStep(); }
+    if (depth() > 1 && run.ans.length >= 1) history.back();
+    else { run.ans.pop(); saveRun(); history.replaceState(history.state, '', '#q='+(run.ans.length + 1)); renderStep(); }
   }
   else if (b.id === 'quit' && run){
     const nav = $('.nav');
