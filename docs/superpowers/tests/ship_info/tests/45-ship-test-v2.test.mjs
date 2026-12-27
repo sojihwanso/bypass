@@ -150,7 +150,7 @@ export default [
    assert(!(await p.$('#traits')), 'no trait line on old result');
  })},
  {name:'v2-version', fn: () => withApp({}, async p => {
-   assert((await p.textContent('#ver-top')).includes('2.0.1'), 'ver');
+   assert((await p.textContent('#ver-top')).includes('2.0.3'), 'ver');
    assert(!(await p.content()).includes('승선 장면'), 'old copy');
    assert((await p.textContent('.desc')).includes('일상 질문 18개'), 'start copy');
  })},
