@@ -110,7 +110,6 @@ button{font:inherit;color:inherit}
 .perf::before{left:-26px;clip-path:inset(0 0 0 50%)}.perf::after{right:-26px;clip-path:inset(0 50% 0 0)}
 .tk-body{padding:14px 16px 18px;font-size:14px}
 .tk-body h2{margin:16px 0 6px;font-size:13.5px;color:var(--sea)}
-.tk-body > h2:first-child{margin-top:4px}
 .tk-body h2.minus{color:var(--minus)}
 .tk-body ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .radar{display:block;width:100%;max-width:340px;margin:0 auto}
@@ -180,7 +179,6 @@ button{font:inherit;color:inherit}
 .side .panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:0}
 .side .panel + .panel{margin-top:14px}
 .side h2{margin:0 0 8px;font-size:13.5px;color:var(--sea)}
-.route.big{margin:0}
 #picked{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #picked li{min-width:0}
 .pk{display:flex;gap:8px;align-items:baseline;width:100%;min-height:36px;padding:7px 10px;border:1.5px solid transparent;border-radius:9px;background:var(--sea3);color:var(--ink);font:inherit;font-size:13px;line-height:1.45;text-align:left;cursor:pointer}
@@ -508,7 +506,7 @@ function renderStart(){
 }
 
 const ROUTE_W = 346, routePts = Array.from({length: N}, (_, k) => [22 + k * (ROUTE_W - 44) / (N - 1), 40 + 9 * Math.sin(k * 0.85)]);
-function routeSVG(i, big){
+function routeSVG(i){
   const W = ROUTE_W, pts = routePts;
   const d = pts.map((p, k) => (k ? 'L' : 'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   const [sx, sy] = pts[Math.min(i, N - 1)];
