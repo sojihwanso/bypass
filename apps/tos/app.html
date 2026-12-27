@@ -260,10 +260,10 @@ const variants = (list) => { const out = new Set(); for (const a of list) { out.
 const matches = (input, list) => {
   const n = norm(input); if (!n) return false;
   const v = variants(list); if (v.has(n)) return true;
-  if (/아님|아니|않|말고|제외|\bnot\b/i.test(input)) return false;
+  if (/아님|아니|않|말고|제외|틀림|틀린|없|\bnot\b/i.test(input)) return false;
   const words = new Set(list.flatMap((a) => String(a).split(/[()\/,·\s]+/)).map(norm));
   const pieces = String(input).split(/[()\/,·\s]+/);
-  if (pieces.some((p) => /^[a-z][a-z0-9-]+$/i.test(p) && !words.has(norm(p)) && !v.has(norm(p)))) return false;
+  if (pieces.some((p) => /^[a-z][a-z0-9]+$/.test(norm(p)) && !words.has(norm(p)) && !v.has(norm(p)))) return false;
   return pieces.some((p) => { const x = norm(p); return x.length > 1 && v.has(x); });
 };
 const weekOf = (n) => WEEKS.find((w) => w.week === n);
