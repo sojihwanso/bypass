@@ -4143,8 +4143,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     }
     show();
   }
-  // Enter that only settles a Hangul syllable must not hand in the answer.
-  for (const box of [practice, report]) box.addEventListener('keydown', (e) => { if (e.isComposing && e.key === 'Enter') e.preventDefault(); });
+  // Enter that only settles a Hangul syllable must not hand in the answer. Phone keyboards also compose
+  // English words, so composing alone is no reason to hold the answer back.
+  for (const box of [practice, report]) box.addEventListener('keydown', (e) => { if (e.isComposing && e.key === 'Enter' && /[ㄱ-힝]/.test(e.target.value || '')) e.preventDefault(); });
   practice.addEventListener('keydown', (e) => { if (!e.isComposing && e.key === 'Escape') { e.preventDefault(); closePractice(); } });
   // ── Help: the voyage, the tide clock, grading and the keys, in one panel.
   const HELP = [
@@ -4454,8 +4455,11 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.6.1';
+  const VERSION = '1.6.2';
   const PATCH = [
+    { v: '1.6.2', d: '2026-12-28', items: [
+      '휴대폰 자판으로 연습 모드나 오답만 다시 치기를 할 때 엔터로 채점되지 않을 수 있던 문제 고침',
+    ] },
     { v: '1.6.1', d: '2026-12-28', items: [
       '빈칸이 여러 개인 문장에서 반대말을 하나라도 쓰면 도움말대로 그 문장 전체를 0점으로 채점 (전에는 나머지 빈칸 점수가 남음)',
       '시정이나 기압을 묻지 않아 안개·닻 끌림으로 잃는 4분이 실제로 조류 시계에서 빠지도록 고침',
