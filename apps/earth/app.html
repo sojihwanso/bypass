@@ -346,7 +346,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--sh
     <button class="btn" id="btn-reset" type="button"><span class="label-long">전체 보기</span><span class="label-short">전체</span></button>
     <button class="btn" id="btn-insight" type="button"><span class="label-long">기후 인사이트</span><span class="label-short">인사이트</span></button>
     <button class="btn" id="btn-sound" type="button" aria-pressed="false"><span class="label-long">사운드 꺼짐</span><span class="label-short">소리 꺼짐</span></button>
-    <button class="version" id="ver-top" type="button" aria-label="버전 3.2.2">v3.2.2</button>
+    <button class="version" id="ver-top" type="button" aria-label="버전 3.2.3">v3.2.3</button>
     <a class="bp-link" href="https://teambypass.vercel.app/" target="_top" rel="noopener" aria-label="BYPASS 사이트로 가기" title="BYPASS 사이트로 가기"><svg width="24" height="24" viewBox="1 1 130 130" aria-hidden="true"><path d="M66 4 L128 66 L66 128 L4 66 Z" fill="#EE6A1F" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 15 L117 66 L66 117 L15 66 Z" fill="none" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><g transform="translate(34 32) scale(0.64)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45 C55 37 58 31 61 25 L72 30 C68 36 66 44 64 53 Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20 C83 19 93 24 95 32 C96 38 91 41 88 37 C86 34 82 33 74 33 Z"/><path d="M19 52 C10 47 7 40 11 34 C14 43 20 46 23 46 Z"/><path d="M37 80 L35 92 L27 95 L41 95 L42 81 Z"/><path d="M51 80 L51 92 L44 95 L58 95 L56 81 Z"/></g></svg></a>
   </div>
 </header>
@@ -378,7 +378,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--sh
   </div>
   <div class="indicators" id="indicators"></div>
 </section>
-<button id="footver" type="button" aria-label="버전 3.2.2">v3.2.2</button>
+<button id="footver" type="button" aria-label="버전 3.2.3">v3.2.3</button>
 
 <button id="pin" type="button" class="hidden" aria-label="한반도 체감 영향 보기"><span class="tag">한반도</span><span class="stem"></span></button>
 <div id="hint" class="glass" role="note">지구를 돌리거나 아래 시나리오를 눌러 바다와 기후의 연결고리를 확인하세요. 지구의 바다나 땅을 누르면 그곳의 기상현상을 볼 수 있어요</div>
@@ -1445,17 +1445,29 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--sh
 </script>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-<script type="module">
+<script>
+function loadFailed(){ document.getElementById('loading').innerHTML = '<div><b>3D 지구를 불러오지 못했어요</b><span>인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요.</span></div>'; }
+</script>
+<script type="module" onerror="loadFailed()">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ───────── 콘텐츠 ───────── */
-const VERSION = '3.2.2';
+const VERSION = '3.2.3';
 const PATCH_NOTES = [
+  { v:'3.2.3', date:'2026-12-29', title:'가볍게 다듬고 버그 고침', items:[
+    '지구 그림을 화면과 따로 계산해 시작할 때 멈추는 시간을 줄이고, 가만히 있을 때 쓰는 힘도 줄임',
+    '지구가 돌아간 뒤 태풍 구름이 기울거나 보이지 않던 문제 고침',
+    '휴대폰에서 지구를 누르면 목록이 뜨자마자 항목까지 눌리던 문제 고침',
+    '켜 둔 소리가 다음에 열 때 소리 단추를 누르면 꺼지던 문제, 다른 탭에서도 소리가 나던 문제, 번개를 꺼도 천둥이 이어지던 문제 고침',
+    '단계를 바꿀 때 단면도가 부드럽게 움직이고, 키보드 선택 위치와 읽던 자리가 유지됨',
+    '화면을 가로에서 세로로 돌리면 지구가 잘리던 문제, 3D 파일을 받지 못하면 안내 없이 멈추던 문제 고침',
+    '도감 선택 표시, 자동 재생 막대, 라니냐 색, 선택 고리가 어긋나던 문제 고침'
+  ]},
   { v:'3.2.2', date:'2026-11-25', title:'이스터에그 창 그림', items:[
     '이스터에그 창을 다른 BYPASS 앱과 같은 모양(그림 · 버전 · Made by "Bypass")으로 바꾸고, 도도 마스코트가 홀로그램 지구본을 살피는 그림을 넣음'
   ]},
@@ -1660,11 +1672,13 @@ function periodicNoise(w, h, octaves, seed, baseX=6, baseY=3){
   for (let o=0;o<octaves;o++){
     const gx = baseX<<o, gy = baseY<<o, grid = new Float32Array(gx*(gy+1));
     for (let i=0;i<grid.length;i++) grid[i] = rnd();
+    const X0 = new Int32Array(w), X1 = new Int32Array(w), TX = new Float64Array(w);
+    for (let x=0;x<w;x++){ const fx = x/w*gx, x0 = fx|0, t = fx-x0; X0[x] = x0; X1[x] = (x0+1)%gx; TX[x] = t*t*(3-2*t); }
     for (let y=0;y<h;y++){
       const fy = y/h*gy, y0 = fy|0, ty0 = fy-y0, ty = ty0*ty0*(3-2*ty0), y1 = Math.min(y0+1, gy);
       const r0 = y0*gx, r1 = y1*gx, row = y*w;
       for (let x=0;x<w;x++){
-        const fx = x/w*gx, x0 = fx|0, tx0 = fx-x0, tx = tx0*tx0*(3-2*tx0), x1 = (x0+1)%gx;
+        const x0 = X0[x], x1 = X1[x], tx = TX[x];
         const a = grid[r0+x0]+(grid[r0+x1]-grid[r0+x0])*tx, b = grid[r1+x0]+(grid[r1+x1]-grid[r1+x0])*tx;
         out[row+x] += (a+(b-a)*ty)*amp;
       }
@@ -1674,11 +1688,11 @@ function periodicNoise(w, h, octaves, seed, baseX=6, baseY=3){
   for (let i=0;i<out.length;i++) out[i] /= total;
   return out;
 }
-function canvas(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function canvas(w,h){ if (typeof document === 'undefined') return new OffscreenCanvas(w,h); const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 // 캔버스를 단계적으로 줄였다 키워 부드러운 흐림 필드를 만든다 (Safari 호환)
-function blurField(src, factor, outW, outH){
-  let cur = src, w = src.width, h = src.height;
-  while (w/2 >= src.width/factor){ const c = canvas(Math.max(1,w/2|0), Math.max(1,h/2|0)); const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(cur,0,0,c.width,c.height); cur=c; w=c.width; h=c.height; }
+function blurField(src, factor, outW, outH, down){ // down: 줄인 캔버스를 모아 두는 배열 (같은 원본이면 함께 쓴다)
+  let cur = src, w = src.width, h = src.height, n = 0;
+  while (w/2 >= src.width/factor){ let c = down[n]; if (!c){ c = down[n] = canvas(Math.max(1,w/2|0), Math.max(1,h/2|0)); const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(cur,0,0,c.width,c.height); } n++; cur=c; w=c.width; h=c.height; }
   while (w*2 <= outW){ const c = canvas(w*2, h*2); const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(cur,0,0,c.width,c.height); cur=c; w=c.width; h=c.height; }
   const c = canvas(outW,outH), g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(cur,0,0,outW,outH);
   const d = g.getImageData(0,0,outW,outH).data, f = new Float32Array(outW*outH);
@@ -1704,18 +1718,39 @@ const FLOODS = [ // 저지대 해안 (lat, lon, 반경 도)
   [22.6,90.2,2.2],[10.0,105.8,1.6],[31.3,121.5,1.5],[22.6,113.5,1.0],[52.4,5.0,1.2],[31.0,31.0,1.0],[29.5,-90.0,1.3],[26.0,-80.8,1.4],[-6.2,106.8,.8],[13.6,100.5,1.0],[37.4,126.6,.6],[35.6,139.9,.6],[16.5,95.5,1.2],[25.0,67.5,.8],[40.7,-74.0,.6],[45.4,12.3,.6],[-1.5,-48.5,.9],[6.4,3.4,.7]
 ];
 
-async function buildTextures(W, step){
+const sm = (a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+// 구름 (단일 채널). 나머지 그림과 관계가 없어 따로 계산한다.
+function computeCloud(W){
+  const w2 = W/2, h2 = W/4;
+  const cn = periodicNoise(w2, h2, 7, 77, 10, 5);
+  const cn2 = periodicNoise(w2, h2, 4, 91, 4, 2);
+  const cloud = new Uint8Array(w2*h2);
+  for (let y=0;y<h2;y++){
+    const lat = 90-(y+.5)/h2*180, al=Math.abs(lat), rowOut=(h2-1-y)*w2;
+    const g1=(lat-6)/7, g2=(al-24)/7, g3=(al-55)/10;
+    const band = .13*Math.exp(-g1*g1/2) - .11*Math.exp(-g2*g2/2) + .1*Math.exp(-g3*g3/2) - .32*sm(58,78,al);
+    for (let x=0;x<w2;x++){
+      const i=y*w2+x, v = cn[i]*.78 + cn2[i]*.35 + band - .1;
+      const c = sm(.52,.74,v), o=rowOut+x;
+      cloud[o]=c*235;
+    }
+  }
+  return { cloud };
+}
+// 지구 그림의 원자료를 계산한다. Worker 안에서도 돌도록 화면(DOM)이나 THREE를 쓰지 않는다.
+// 쓰는 함수·상수가 늘면 아래 TEX_PARTS에도 넣어야 한다.
+async function computeTextures(W, LAND_RINGS, step, nextFrame){
   const H = W/2, w2 = W/2, h2 = H/2;
-  step('대륙 윤곽을 그리는 중'); console.debug('[tex]', '대륙 윤곽을 그리는 중', Math.round(performance.now()));
+  step('대륙 윤곽을 그리는 중');
   // 1) 육지 마스크
-  const mc = canvas(W,H), mg = mc.getContext('2d');
+  const mc = canvas(W,H), mg = mc.getContext('2d', { willReadFrequently:true });
   mg.fillStyle='#000'; mg.fillRect(0,0,W,H); mg.fillStyle='#fff'; mg.beginPath();
   // 경도 180°를 넘는 링은 경도를 이어 붙인 뒤(언랩) -360/0/+360 세 번 그린다.
   // 극을 감싸는 링(남극)은 극까지 내려가 닫는다.
   // 해안선 윤곽 캔버스 (안티그래비티 버전에서 가져온 또렷한 해안선)
-  const cc = canvas(W,H), cg = cc.getContext('2d');
+  const cc = canvas(W,H), cg = cc.getContext('2d', { willReadFrequently:true });
   cg.fillStyle='#000'; cg.fillRect(0,0,W,H); cg.beginPath();
-  for (const r of window.LAND_RINGS){
+  for (const r of LAND_RINGS){
     const pts = []; let off = 0, prev = r[0], latSum = 0;
     for (let i=0;i<r.length;i+=2){ let lon = r[i]; if (i){ const d = lon - prev; if (d > 180) off -= 360; else if (d < -180) off += 360; } prev = lon; pts.push(lon+off, r[i+1]); latSum += r[i+1]; }
     const span = pts[pts.length-2] - pts[0], polar = Math.abs(span) > 300, coastN = pts.length;
@@ -1735,12 +1770,12 @@ async function buildTextures(W, step){
     cg.globalCompositeOperation='lighter'; cg.globalAlpha=0.28; cg.imageSmoothingQuality='high'; cg.drawImage(s,0,0,W,H); cg.globalAlpha=1; cg.globalCompositeOperation='source-over'; }
   const maskFull = mg.getImageData(0,0,W,H).data;
   await nextFrame();
-  step('바다 깊이를 계산하는 중'); console.debug('[tex]', '바다 깊이를 계산하는 중', Math.round(performance.now()));
-  const near = blurField(mc, 24, w2, h2);    // 해안 근처(대륙붕)
-  const far  = blurField(mc, 96, w2, h2);    // 넓은 영역
-  const fine = blurField(mc, 6, w2, h2);     // 아주 가까운 해안선
+  step('바다 깊이를 계산하는 중');
+  const down = [], near = blurField(mc, 24, w2, h2, down);    // 해안 근처(대륙붕)
+  const far  = blurField(mc, 96, w2, h2, down);    // 넓은 영역
+  const fine = blurField(mc, 6, w2, h2, down);     // 아주 가까운 해안선
   await nextFrame();
-  step('땅과 구름의 무늬를 만드는 중'); console.debug('[tex]', '땅과 구름의 무늬를 만드는 중', Math.round(performance.now()));
+  step('땅과 구름의 무늬를 만드는 중');
   const noise = periodicNoise(w2, h2, 7, 11, 8, 4);
   const noise2 = periodicNoise(w2, h2, 5, 29, 6, 3);
   await nextFrame();
@@ -1757,17 +1792,16 @@ async function buildTextures(W, step){
     const x0 = fx|0, y0 = fy|0, tx = fx-x0, ty = fy-y0, i = y0*qW+x0;
     const a = arr[i]+(arr[i+1]-arr[i])*tx, b = arr[i+qW]+(arr[i+qW+1]-arr[i+qW])*tx; return a+(b-a)*ty;
   };
-  step('지구 표면을 칠하는 중'); console.debug('[tex]', '지구 표면을 칠하는 중', Math.round(performance.now()));
+  step('지구 표면을 칠하는 중');
   await nextFrame();
   // 3) 색상 맵 (W×H, 알파 = 노이즈)
   const day = new Uint8Array(W*H*4);
-  const lerp=(a,b,k)=>a+(b-a)*k, sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   const C = { deep:[6,22,58], mid:[12,52,104], shelf:[30,118,150], shallow:[56,168,176],
     trop:[38,82,44], sav:[112,112,64], temp:[74,100,54], bor:[40,64,44], tun:[118,116,100], des:[198,170,122], rock:[120,104,86] };
   // 위도별 육지 기본색은 행마다 한 번만 계산
   const out = [0,0,0], mixIn = (r,g,b,k)=>{ out[0]+=(r-out[0])*k; out[1]+=(g-out[1])*k; out[2]+=(b-out[2])*k; };
   for (let y=0;y<H;y++){
-    const lat = 90-(y+.5)/H*180, alat=Math.abs(lat), y2=Math.min(h2-1,y>>1), yq=Math.min(qH-1,(y>>3));
+    const lat = 90-(y+.5)/H*180, alat=Math.abs(lat), y2=Math.min(h2-1,y>>1);
     const rowOut = (H-1-y)*W; // DataTexture: 0행 = 남쪽
     out[0]=C.trop[0]; out[1]=C.trop[1]; out[2]=C.trop[2];
     mixIn(...C.sav, sm(9,20,alat)); mixIn(...C.temp, sm(28,40,alat)); mixIn(...C.bor, sm(48,58,alat)); mixIn(...C.tun, sm(62,70,alat));
@@ -1799,18 +1833,19 @@ async function buildTextures(W, step){
     }
     if ((y & 255) === 255) await nextFrame();
   }
-  step('높낮이와 얼음을 정리하는 중'); console.debug('[tex]', '높낮이와 얼음을 정리하는 중', Math.round(performance.now()));
+  step('높낮이와 얼음을 정리하는 중');
   // 4) 데이터 맵 (w2×h2): R=육지, G=흐림 필드, B=빙상 영역, A=침수 위험
-  const data = new Uint8Array(w2*h2*4), bump = new Uint8Array(w2*h2*4), hgt = new Float32Array(w2*h2);
+  const data = new Uint8Array(w2*h2*4), bump = new Uint8Array(w2*h2*4), hgt = new Float32Array(w2*h2), fcos = FLOODS.map(f => Math.cos(f[0]*Math.PI/180));
   for (let y=0;y<h2;y++){
-    const lat = 90-(y+.5)/h2*180, yq=Math.min(qH-1,y>>2), rowOut=(h2-1-y)*w2;
+    const lat = 90-(y+.5)/h2*180, rowOut=(h2-1-y)*w2;
     for (let x=0;x<w2;x++){
       const lon=(x+.5)/w2*360-180, i=y*w2+x, m = maskFull[((y*2)*W+x*2)*4]/255;
       const green = (lat>59 && lon<-11 && ((lat<75 && lon>-60) || (lat>=75 && lon>-73.5))) ? 1 : 0, ant = lat < -60 ? 1 : 0;
-      let fl = 0; if (m>0) for (const [la,lo,r] of FLOODS){ const dl=lat-la, dn=(lon-lo)*Math.cos(la*Math.PI/180); fl=Math.max(fl, gauss(dl*dl+dn*dn, r*.6)); }
+      let fl = 0; if (m>0 && fine[i]<.85) for (let f=0;f<FLOODS.length;f++){ const la=FLOODS[f][0], lo=FLOODS[f][1], r=FLOODS[f][2], dl=lat-la, dn=(lon-lo)*fcos[f]; fl=Math.max(fl, gauss(dl*dl+dn*dn, r*.6)); }
       fl *= sm(.85,.55,fine[i]); // 해안에 가까울수록
       const o=(rowOut+x)*4;
       data[o]=m*255; data[o+1]=near[i]*255; data[o+2]=Math.max(green,ant)*m*255; data[o+3]=Math.min(1,fl*1.3)*255;
+      if (!(m>0)) continue; // 바다는 높이 0
       const mt = bq(mountQ, (x+0.5)/4-0.5, (y+0.5)/4-0.5);
       hgt[i] = Math.min(1, m*(0.18 + 0.32*noise[i]*sm(.3,.9,near[i]) + 0.55*mt*(0.5+noise[i])));
     }
@@ -1826,13 +1861,12 @@ async function buildTextures(W, step){
     }
   }
   await nextFrame();
-  step('밤의 도시 불빛을 켜는 중'); console.debug('[tex]', '밤의 도시 불빛을 켜는 중', Math.round(performance.now()));
+  step('밤의 도시 불빛을 켜는 중');
   // 5) 도시 불빛 (Canvas, 불투명)
-  const lc = canvas(W,H), lg = lc.getContext('2d');
+  const lc = canvas(W,H), lg = lc.getContext('2d', { willReadFrequently:true });
   lg.fillStyle='#000'; lg.fillRect(0,0,W,H); lg.globalCompositeOperation='lighter';
   const rnd = mulberry32(5), sc = W/4096;
   const onLand = (x,y)=> x>=0&&x<W&&y>=0&&y<H && maskFull[((y|0)*W+(x|0))*4]>127;
-  const gx = ()=>{ let u=0; for(let k=0;k<3;k++) u+=rnd(); return (u-1.5)/0.5; };
   for (const [la,lo,wt,sp] of METROS){
     const cx=(lo+180)/360*W, cy=(90-la)/180*H, cosl=Math.max(.3,Math.cos(la*Math.PI/180));
     const count = Math.round(1400*wt*sp*sc);
@@ -1857,25 +1891,36 @@ async function buildTextures(W, step){
     lg.fillStyle=`rgba(255,196,110,${(.06+rnd()*.14).toFixed(3)})`; lg.fillRect(x,y,Math.max(1,sc),Math.max(1,sc));
   }
   await nextFrame();
-  step('구름을 띄우는 중'); console.debug('[tex]', '구름을 띄우는 중', Math.round(performance.now()));
-  // 6) 구름 (w2×h2 단일 채널을 RGBA에)
-  const cn = periodicNoise(w2, h2, 7, 77, 10, 5);
-  const cn2 = periodicNoise(w2, h2, 4, 91, 4, 2);
-  const cloud = new Uint8Array(w2*h2*4);
-  for (let y=0;y<h2;y++){
-    const lat = 90-(y+.5)/h2*180, al=Math.abs(lat), rowOut=(h2-1-y)*w2;
-    const g1=(lat-6)/7, g2=(al-24)/7, g3=(al-55)/10;
-    const band = .13*Math.exp(-g1*g1/2) - .11*Math.exp(-g2*g2/2) + .1*Math.exp(-g3*g3/2) - .32*sm(58,78,al);
-    for (let x=0;x<w2;x++){
-      const i=y*w2+x, v = cn[i]*.78 + cn2[i]*.35 + band - .1;
-      const c = sm(.52,.74,v), o=(rowOut+x)*4;
-      cloud[o]=cloud[o+1]=cloud[o+2]=255; cloud[o+3]=c*235;
-    }
-  }
-  const mk = (arr,w,h)=>{ const t=new THREE.DataTexture(arr,w,h,THREE.RGBAFormat); t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.wrapS=THREE.RepeatWrapping; t.needsUpdate=true; return t; };
-  const lightsTex = new THREE.CanvasTexture(lc); lightsTex.wrapS=THREE.RepeatWrapping;
-  const coastTex = new THREE.CanvasTexture(cc); coastTex.wrapS=THREE.RepeatWrapping;
-  return { day:mk(day,W,H), data:mk(data,w2,h2), bump:mk(bump,w2,h2), cloud:mk(cloud,w2,h2), lights:lightsTex, coast:coastTex, texel:new THREE.Vector2(1/w2,1/h2) };
+  // 캔버스는 0행이 북쪽이라, DataTexture에 맞게 위아래를 뒤집어 담는다
+  const flip = (g, one) => { const s = g.getImageData(0,0,W,H).data, n = one ? 1 : 4, out = new Uint8Array(W*H*n);
+    for (let y=0;y<H;y++){ const a = y*W*4, b = (H-1-y)*W*n; if (one) for (let x=0;x<W;x++) out[b+x] = s[a+x*4]; else out.set(s.subarray(a, a+W*4), b); } return out; };
+  const res = { day, data, bump, lights:flip(lg, false), coast:flip(cg, true) };
+  for (const c of [mc, cc, lc, ...down]) c.width = c.height = 1; // 다 쓴 캔버스 메모리를 돌려준다
+  return res;
+}
+const TEX_PARTS = () => `const DESERTS=${JSON.stringify(DESERTS)},MOUNTAINS=${JSON.stringify(MOUNTAINS)},METROS=${JSON.stringify(METROS)},FLOODS=${JSON.stringify(FLOODS)},gauss=${gauss},sm=${sm};\n` + [mulberry32, periodicNoise, canvas, blurField, computeCloud, computeTextures].join('\n');
+function texWorker(W, part, step){
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(new Blob([TEX_PARTS(), `\nonmessage = async e => { try { const r = e.data.part === 'cloud' ? computeCloud(e.data.W) : await computeTextures(e.data.W, e.data.rings, s => postMessage({ step:s }), () => 0); postMessage({ r }, Object.values(r).map(a => a.buffer)); } catch (err){ postMessage({ err:String(err) }); } };`], { type:'text/javascript' }));
+    const w = new Worker(url), end = () => { w.terminate(); URL.revokeObjectURL(url); };
+    w.onmessage = e => { const d = e.data; if (d.step) step(d.step); else { end(); d.r ? ok(d.r) : no(new Error(d.err)); } };
+    w.onerror = e => { end(); no(new Error(e.message || 'worker')); };
+    w.postMessage({ W, part, rings:part === 'cloud' ? null : window.LAND_RINGS });
+  });
+}
+// 화면이 멈추지 않게 따로 계산하고, 안 되는 브라우저에서는 예전처럼 여기서 나눠 계산한다
+function rawTextures(W, step){
+  window.__texBy = 'worker';
+  const part = (name, here) => texWorker(W, name, step).catch(err => { console.warn('화면 쪽에서 계산합니다:', name, err); window.__texBy = 'main'; return here(); });
+  return Promise.all([
+    part('surface', () => computeTextures(W, window.LAND_RINGS, step, nextFrame)),
+    part('cloud', async () => { await nextFrame(); return computeCloud(W); })
+  ]).then(r => ({ ...r[0], ...r[1] }));
+}
+function toTextures(raw, W){
+  const H = W/2, w2 = W/2, h2 = H/2;
+  const mk = (arr,w,h,one)=>{ const t=new THREE.DataTexture(arr,w,h, one ? (renderer.capabilities.isWebGL2 ? THREE.RedFormat : THREE.LuminanceFormat) : THREE.RGBAFormat); t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.wrapS=THREE.RepeatWrapping; t.needsUpdate=true; return t; };
+  return { day:mk(raw.day,W,H), data:mk(raw.data,w2,h2), bump:mk(raw.bump,w2,h2), cloud:mk(raw.cloud,w2,h2,true), lights:mk(raw.lights,W,H), coast:mk(raw.coast,W,H,true) };
 }
 
 /* ───────── 셰이더 ───────── */
@@ -1893,7 +1938,7 @@ void main(){
 }`;
 const EARTH_FS = `
 uniform sampler2D dayMap, dataMap, bumpMap, lightsMap, coastMap;
-uniform vec3 sunDir; uniform vec2 texel;
+uniform vec3 sunDir;
 uniform float uTime, uTemp, uPulse, uTurb, uIceShift;
 varying vec2 vUv; varying vec3 vN; varying vec3 vE; varying vec3 vNo; varying vec3 vWP;
 void main(){
@@ -1931,8 +1976,6 @@ void main(){
   // 조명
   float diff = smoothstep(-0.08, 1.0, ndl);
   vec3 lit = col * (0.11 + 1.02*diff);
-  vec3 H = normalize(L + V);
-  float water = (1.0-land)*(1.0-seaIce);
   // 바다 태양 반사광(스페큘러)은 제거: 태양이 카메라에 고정돼 있어 늘 같은 자리에 번진 빛 덩어리로 보였음
   // 밤 도시 불빛
   vec3 lights = texture2D(lightsMap, vUv).rgb;
@@ -1957,7 +2000,7 @@ const CLOUD_FS = `
 uniform sampler2D cloudMap; uniform vec3 sunDir; uniform float uOpacity;
 varying vec2 vUv; varying vec3 vN;
 void main(){
-  float a = texture2D(cloudMap, vUv).a * uOpacity;
+  float a = texture2D(cloudMap, vUv).r * uOpacity;
   float d = dot(normalize(vN), normalize(sunDir));
   float lightK = smoothstep(-0.15, 0.6, d);
   vec3 c = mix(vec3(0.05,0.07,0.1), vec3(1.0), lightK);
@@ -1987,8 +2030,12 @@ try {
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLow ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
+const uDpr = { value:renderer.getPixelRatio() }; // 점 크기용. 배율이 바뀌면 fitCanvas가 갱신한다
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 $('#stage').appendChild(renderer.domElement);
+const TEX_W = Math.min(isLow ? 2048 : 4096, renderer.capabilities.maxTextureSize);
+const texReady = rawTextures(TEX_W, s => { $('#loading-step').textContent = s; });
+texReady.catch(() => {}); // 오류는 buildEarth에서 처리한다
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.05, 400);
@@ -2012,7 +2059,7 @@ function makeStars(n){
     const warm = rnd(); col.set(warm<.15?[1,.85,.7]:warm>.85?[.75,.85,1]:[1,1,1], i*3);
   }
   g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('phase', new THREE.BufferAttribute(ph,1)); g.setAttribute('size', new THREE.BufferAttribute(sz,1)); g.setAttribute('color', new THREE.BufferAttribute(col,3));
-  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{ uTime:{value:0}, uDpr:{value:renderer.getPixelRatio()} },
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{ uTime:{value:0}, uDpr },
     vertexShader:`attribute float phase; attribute float size; attribute vec3 color; uniform float uTime; uniform float uDpr; varying float vA; varying vec3 vC;
       void main(){ vC=color; vA = 0.45 + 0.55*sin(uTime*(0.6+fract(phase)*1.4) + phase); gl_PointSize = size*uDpr; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader:`varying float vA; varying vec3 vC; void main(){ vec2 d=gl_PointCoord-0.5; float r=length(d); float a=smoothstep(0.5,0.0,r); gl_FragColor=vec4(vC, a*vA*0.85); }` });
@@ -2041,26 +2088,27 @@ const airPoints = new THREE.LineSegments(airGeo, airMat); airPoints.renderOrder 
 const airRnd = mulberry32(17);
 function seedAir(i){ air.lat[i] = Math.asin(airRnd()*2-1)*180/Math.PI*0.92; air.lon[i] = airRnd()*360-180; air.age[i]=0; air.life[i]=3+airRnd()*5; }
 for (let i=0;i<AIR_N;i++){ seedAir(i); air.age[i]=airRnd()*air.life[i]; }
+let windU = 0, windV = 0;
 function windAt(lat){ // 경도 방향(도/초), 위도 방향(도/초) — 이상화한 대기 대순환
   const a = Math.abs(lat), s = Math.sign(lat)||1;
-  if (a < 30) return [-5.5*(0.4+0.6*Math.sin(a/30*Math.PI)), -s*0.9*Math.sin(a/30*Math.PI)];
-  if (a < 60) return [8.5*Math.sin((a-30)/30*Math.PI)+1.2, s*0.5*Math.sin((a-30)/30*Math.PI)];
-  return [-4.0*Math.sin((a-60)/30*Math.PI), -s*0.3];
+  if (a < 30){ const k = Math.sin(a/30*Math.PI); windU = -5.5*(0.4+0.6*k); windV = -s*0.9*k; }
+  else if (a < 60){ const k = Math.sin((a-30)/30*Math.PI); windU = 8.5*k+1.2; windV = s*0.5*k; }
+  else { windU = -4.0*Math.sin((a-60)/30*Math.PI); windV = -s*0.3; }
 }
+// latLonToVec3와 같은 자리를 객체를 만들지 않고 배열에 바로 쓴다
+function putLatLon(arr, j, lat, lon, r){ const a = lat*Math.PI/180, o = lon*Math.PI/180, c = r*Math.cos(a); arr[j] = c*Math.cos(o); arr[j+1] = r*Math.sin(a); arr[j+2] = -c*Math.sin(o); }
 function updateAir(dt){
   const speed = 1 + state.temp*0.55;
   for (let i=0;i<AIR_N;i++){
     air.age[i] += dt;
     if (air.age[i] > air.life[i]) seedAir(i);
-    const [u,v] = windAt(air.lat[i]);
+    windAt(air.lat[i]); const u = windU, v = windV;
     air.lon[i] += u*speed*dt/Math.max(.25,Math.cos(air.lat[i]*Math.PI/180));
     air.lat[i] = Math.max(-85, Math.min(85, air.lat[i] + v*speed*dt));
     if (air.lon[i] > 180) air.lon[i] -= 360; if (air.lon[i] < -180) air.lon[i] += 360;
-    const p = latLonToVec3(air.lat[i], air.lon[i], 1.018);
+    const j = i*6; putLatLon(airPos, j, air.lat[i], air.lon[i], 1.018);
     const tl = 0.32; // 꼬리 길이(초 단위 이동량)
-    const q = latLonToVec3(air.lat[i] - v*speed*tl, air.lon[i] - u*speed*tl/Math.max(.25,Math.cos(air.lat[i]*Math.PI/180)), 1.018);
-    const j = i*6;
-    airPos[j]=p.x; airPos[j+1]=p.y; airPos[j+2]=p.z; airPos[j+3]=q.x; airPos[j+4]=q.y; airPos[j+5]=q.z;
+    putLatLon(airPos, j+3, air.lat[i] - v*speed*tl, air.lon[i] - u*speed*tl/Math.max(.25,Math.cos(air.lat[i]*Math.PI/180)), 1.018);
     const k = air.age[i]/air.life[i]; airAlpha[i*2] = Math.sin(k*Math.PI); airAlpha[i*2+1] = 0;
   }
   airGeo.attributes.position.needsUpdate = true; airGeo.attributes.alpha.needsUpdate = true;
@@ -2074,14 +2122,12 @@ for (const m of [pinRing, pinDot]){ m.position.copy(pinLocal); m.lookAt(pinLocal
 
 let earth, clouds, atmo;
 async function buildEarth(){
-  const maxTex = renderer.capabilities.maxTextureSize;
-  const W = Math.min(isLow ? 2048 : 4096, maxTex);
-  const tex = await buildTextures(W, s => { $('#loading-step').textContent = s; });
+  const tex = toTextures(await texReady, TEX_W);
   const aniso = renderer.capabilities.getMaxAnisotropy();
   for (const k of ['day','data','bump','lights','cloud','coast']) tex[k].anisotropy = Math.min(8, aniso);
   const seg = isLow ? 96 : 160;
   earth = new THREE.Mesh(new THREE.SphereGeometry(1, seg, seg/2), new THREE.ShaderMaterial({
-    uniforms:{ ...uniforms, dayMap:{value:tex.day}, dataMap:{value:tex.data}, bumpMap:{value:tex.bump}, lightsMap:{value:tex.lights}, coastMap:{value:tex.coast}, texel:{value:tex.texel} },
+    uniforms:{ ...uniforms, dayMap:{value:tex.day}, dataMap:{value:tex.data}, bumpMap:{value:tex.bump}, lightsMap:{value:tex.lights}, coastMap:{value:tex.coast} },
     vertexShader:EARTH_VS, fragmentShader:EARTH_FS }));
   earthGroup.add(earth);
   clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, seg, seg/2), new THREE.ShaderMaterial({
@@ -2118,15 +2164,15 @@ function stepTween(now){
   camera.position.copy(dir.multiplyScalar(len)); camera.lookAt(0,0,0);
   if (k >= 1){ tween = null; controls.enabled = true; controls.update(); }
 }
-function resetView(){ setFocus('globe'); flyTo(START.lat, START.lon, START.dist); tween && (tween.onDone = true); spinOn = !reduceMotion; }
+function resetView(){ setFocus('globe'); flyTo(START.lat, START.lon, START.dist); spinOn = !reduceMotion; }
 
 /* ───────── 태양 방향 (항상 화면 오른쪽 위에서 비춰 밤이 왼쪽 가장자리에 보이게) ───────── */
 const tmpV = new THREE.Vector3(), upV = new THREE.Vector3(0,1,0);
 let sunAng = 1.05, sunAngTarget = 1.05; // 오로라 시연 때는 밤 쪽을 보여 준다
-function updateSun(){
+function updateSun(dt){
   const c = camera.position.clone().normalize();
   const right = tmpV.crossVectors(upV, c).normalize().negate(); // 카메라 기준 오른쪽
-  sunAng += (sunAngTarget - sunAng)*0.04;
+  sunAng += (sunAngTarget - sunAng)*(1 - Math.pow(0.96, dt*60));
   sunDir.copy(c).multiplyScalar(Math.cos(sunAng)).addScaledVector(right, -Math.sin(sunAng)).addScaledVector(upV, 0.28).normalize();
 }
 
@@ -2186,14 +2232,19 @@ function renderIndicators(){
   for (const m of IMPACTS){ const el = host.querySelector(`[data-id="${m.id}"] [data-v]`); el.textContent = m.val(d); }
 }
 function bandText(){ return L(BANDS.find(b => state.temp < b.max) || BANDS[BANDS.length-1]); }
-let explainKey = '';
+let explainKey = '', explainBase = '';
 function renderExplain(force=false){
   const body = $('#explain-body'), e = state.level==='easy';
   const now = `<div class="temp-now"><h4>지금 온도 +${state.temp.toFixed(1)}°C에서는</h4><p>${bandText()}</p></div>`;
   const key = [state.focus, state.level, state.stage, state.nina, demo && demo.id, demo && demo.region.id].join('|');
   const tn = body.querySelector('.temp-now');
   if (!force && key === explainKey && tn){ tn.outerHTML = now; return; }
-  explainKey = key; body.scrollTop = 0;
+  explainKey = key;
+  // 같은 시나리오에서 단계나 엘니뇨·라니냐만 바뀌면 값만 바꾼다 (단면도 전환, 키보드 초점, 스크롤이 이어지도록)
+  const base = state.focus + '|' + state.level;
+  if (base === explainBase && SCN_ANIM[state.focus] && tn){ patchScenario(body); tn.outerHTML = now; return; }
+  explainBase = base; body.scrollTop = 0;
+  const act = body.contains(document.activeElement) ? document.activeElement.dataset.phen : null;
   const more = `<button class="link-btn" type="button" data-insight>${e?'바다를 지키는 방법 보기':'기후 인사이트와 실천 방법 보기'}</button>`;
   if (state.focus === 'globe'){
     body.innerHTML = `<h3>${e?'바다는 지구의 거대한 열 저장고예요':'바다는 기후 시스템의 열 완충 장치입니다'}</h3>
@@ -2201,6 +2252,7 @@ function renderExplain(force=false){
       <p class="note">${e?'아래 막대를 밀어 지구 온도를 올려 보세요. 왼쪽 이야기를 누르면 바다의 연쇄 반응을 단계별로 볼 수 있어요.':'하단 슬라이더로 산업화 이전 대비 기온 상승폭을 바꾸고, 왼쪽 시나리오를 선택해 단계별 연쇄 작용과 수직 단면을 확인하세요.'}</p>${now}${more}`;
   } else if (state.focus === 'phen'){
     body.innerHTML = demo ? phenPanel() + now + more : '';
+    if (act){ const b = body.querySelector(`[data-phen="${act}"]`); if (b) b.focus({ preventScroll:true }); }
   } else if (state.focus === 'korea'){
     body.innerHTML = koreaPanel() + now + more;
   } else {
@@ -2273,14 +2325,16 @@ $('#reopen-right').addEventListener('click', () => openPanel('right'));
 let verClicks = 0, verTimer = 0;
 function onVer(){ verClicks++; clearTimeout(verTimer); verTimer = setTimeout(() => verClicks = 0, 1500); if (verClicks >= 5){ verClicks = 0; openEgg(); } }
 $('#ver-top').addEventListener('click', onVer); $('#footver').addEventListener('click', onVer);
-function openEgg(){ $('#egg-ver').textContent = 'Ver.' + VERSION; $('#egg-main').hidden = false; $('#egg-notes').hidden = true; $('#egg').classList.add('open'); $('#btn-notes').focus(); }
+let eggReturn = null;
+function closeEgg(){ if (!$('#egg').classList.contains('open')) return; $('#egg').classList.remove('open'); eggReturn && eggReturn.focus && eggReturn.focus(); }
+function openEgg(){ eggReturn = document.activeElement; $('#egg-ver').textContent = 'Ver.' + VERSION; $('#egg-main').hidden = false; $('#egg-notes').hidden = true; $('#egg').classList.add('open'); $('#btn-notes').focus(); }
 $('#btn-notes').addEventListener('click', () => {
   $('#notes-list').innerHTML = PATCH_NOTES.map(n => `<li><b>v${n.v}</b><span>${n.date}, ${n.title}</span><ul>${n.items.map(i=>`<li>${i}</li>`).join('')}</ul></li>`).join('');
   $('#egg-main').hidden = true; $('#egg-notes').hidden = false;
 });
 $('#btn-notes-back').addEventListener('click', () => { $('#egg-main').hidden = false; $('#egg-notes').hidden = true; });
-$('#egg').addEventListener('click', e => { if (e.target.id === 'egg' || e.target.hasAttribute('data-close')) $('#egg').classList.remove('open'); });
-addEventListener('keydown', e => { if (e.key === 'Escape') $('#egg').classList.remove('open'); });
+$('#egg').addEventListener('click', e => { if (e.target.id === 'egg' || e.target.hasAttribute('data-close')) closeEgg(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeEgg(); });
 
 // 안내 배지: 3.5초 뒤 또는 첫 조작 때 사라짐
 let hintGone = false;
@@ -2298,10 +2352,22 @@ function applyViewOffset(){
   camera.setViewOffset(innerWidth, innerHeight, 0, shift, innerWidth, innerHeight);
 }
 new ResizeObserver(applyViewOffset).observe($('#dock'));
+// 가로·세로가 바뀌면 보던 거리도 새 화면의 기준 거리에 맞춰 늘리거나 줄인다
+const baseDist = (tall, w) => state.focus === 'globe' ? (tall ? 5.6 : w < 900 ? 3.9 : 3.65) : state.focus === 'korea' ? (tall ? 3.4 : KOREA.view.dist) : tall ? 1.55 : 1;
+let fitTall = portrait(), fitW = innerWidth;
+function fitDistance(){
+  const tall = portrait(), k = tall === fitTall ? 1 : baseDist(tall, innerWidth)/baseDist(fitTall, fitW); fitTall = tall; fitW = innerWidth;
+  if (k === 1) return;
+  const c = d => Math.max(controls.minDistance, Math.min(controls.maxDistance, d*k));
+  if (tween){ tween.fromLen = c(tween.fromLen); tween.toLen = c(tween.toLen); } else camera.position.setLength(c(camera.position.length()));
+}
 function fitCanvas(){
+  fitDistance();
   camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); applyViewOffset();
   renderer.setPixelRatio(Math.min(devicePixelRatio, isLow ? 1.5 : 2));
+  uDpr.value = renderer.getPixelRatio();
   renderer.setSize(innerWidth, innerHeight);
+  if ($('#region-pop').classList.contains('show')) placePop();
 }
 addEventListener('resize', fitCanvas);
 // 트랙패드 핀치(ctrl+휠)·사파리 제스처가 페이지 전체를 확대해 UI가 잘리는 것을 막는다.
@@ -2311,23 +2377,30 @@ for (const t of ['gesturestart','gesturechange','gestureend']) document.addEvent
 // 전체화면 전환·화면 배율 변경 때도 캔버스 해상도를 다시 맞춘다
 document.addEventListener('fullscreenchange', () => requestAnimationFrame(fitCanvas));
 document.addEventListener('webkitfullscreenchange', () => requestAnimationFrame(fitCanvas));
-matchMedia('(resolution: ' + devicePixelRatio + 'dppx)').addEventListener?.('change', fitCanvas);
+(function watchDpr(){ matchMedia('(resolution: ' + devicePixelRatio + 'dppx)').addEventListener?.('change', () => { fitCanvas(); watchDpr(); }, { once:true }); })();
 
 /* ───────── 핀 위치 (화면 좌표) ───────── */
 const pinEl = $('#pin'), wp = new THREE.Vector3();
+const moved = new Map(); // 자리가 그대로면 다시 쓰지 않는다
+function moveTo(el, p, dy){ const s = `translate(${((p.x*.5+.5)*innerWidth).toFixed(2)}px, ${((-p.y*.5+.5)*innerHeight).toFixed(2)}px) translate(-50%,${dy})`; if (moved.get(el) !== s){ moved.set(el, s); el.style.transform = s; } }
+let pinVis = null;
 function updatePin(){
   wp.copy(pinLocal).applyMatrix4(earthGroup.matrixWorld);
   const facing = wp.clone().normalize().dot(camera.position.clone().sub(wp).normalize());
   const vis = facing > 0.18;
-  pinEl.classList.toggle('hidden', !vis);
-  pinEl.tabIndex = vis ? 0 : -1;
+  if (vis !== pinVis){ pinVis = vis; pinEl.classList.toggle('hidden', !vis); pinEl.tabIndex = vis ? 0 : -1; }
+  if (!vis) return;
   const p = wp.clone().project(camera);
-  pinEl.style.transform = `translate(${(p.x*.5+.5)*innerWidth}px, ${(-p.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`;
+  moveTo(pinEl, p, '-100%');
 }
 
 /* ───────── 루프 ───────── */
-let last = performance.now();
+let last = performance.now(), nextAt = 0;
+const FRAME_MS = 1000/60; // 주사율이 높은 화면에서도 1초에 60장까지만 그린다
 function frame(now){
+  requestAnimationFrame(frame);
+  if (now < nextAt - 1) return;
+  nextAt = Math.max(nextAt + FRAME_MS, now);
   const dt = Math.min(0.05, (now-last)/1000); last = now;
   uniforms.uTime.value = now/1000;
   stars.material.uniforms.uTime.value = now/1000;
@@ -2335,15 +2408,14 @@ function frame(now){
   if (clouds) clouds.rotation.y += dt*0.006;
   stepTween(now);
   if (!tween) controls.update();
-  updateSun();
+  updateSun(dt);
   pulse = Math.max(0, pulse - dt*0.7); uniforms.uPulse.value = Math.sin(Math.min(1,pulse)*Math.PI*0.5) * (pulse>0?1:0);
   updateAir(dt);
   const s = 1 + 0.35*Math.sin(now/420); pinRing.scale.setScalar(s); pinRing.material.opacity = 0.95 - 0.5*(s-0.65);
   earthGroup.updateMatrixWorld();
   updateStage2(dt);
   updatePin();
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  renderer.render(scene, camera); drawn = true;
 }
 
 /* ═════════════ 2단계: 콘텐츠 ═════════════ */
@@ -2435,7 +2507,8 @@ function setPatch(i, lat, lon, rDeg, hex, a){
   if (patchU.uA.value[i] < 0.01) patchU.uR.value[i] = rDeg*toRad*0.4;
 }
 function clearPatches(){ for (const t of patchTarget) t.a = 0; }
-function updatePatches(dt){ const k = Math.min(1, dt*1.6); for (let i=0;i<PATCH_N;i++){ patchU.uA.value[i] = lerpN(patchU.uA.value[i], patchTarget[i].a, k); patchU.uR.value[i] = lerpN(patchU.uR.value[i], patchTarget[i].r, k*0.8); } }
+let drawn = false; // 첫 장은 셰이더 준비를 위해 빈 반점 층도 그린다
+function updatePatches(dt){ const k = Math.min(1, dt*1.6); let any = !drawn; for (let i=0;i<PATCH_N;i++){ if (patchTarget[i].a > 0 || patchU.uA.value[i] >= 0.003) any = true; patchU.uA.value[i] = lerpN(patchU.uA.value[i], patchTarget[i].a, k); patchU.uR.value[i] = lerpN(patchU.uR.value[i], patchTarget[i].r, k*0.8); } patchMesh.visible = any; }
 
 // 흐름 경로 (위경도 경로를 따라 흐르는 점 + 옅은 경로선)
 function makeFlow(path, {color='#F2A04E', count=110, r=1.012, size=3.4, speed=0.05, line=0.22}={}){
@@ -2449,7 +2522,7 @@ function makeFlow(path, {color='#F2A04E', count=110, r=1.012, size=3.4, speed=0.
   for (let i=0;i<count;i++) off[i] = i/count + Math.random()*0.004;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('fade', new THREE.BufferAttribute(fade,1));
   const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-    uniforms:{ uColor:{value:new THREE.Color(color)}, uDpr:{value:renderer.getPixelRatio()}, uSize:{value:size}, uOp:{value:1} },
+    uniforms:{ uColor:{value:new THREE.Color(color)}, uDpr, uSize:{value:size}, uOp:{value:1} },
     vertexShader:`attribute float fade; uniform float uDpr, uSize; varying float vF; void main(){ vF=fade; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=uSize*uDpr*(3.0/-mv.z); gl_Position=projectionMatrix*mv; }`,
     fragmentShader:`uniform vec3 uColor; uniform float uOp; varying float vF; void main(){ float r=length(gl_PointCoord-0.5); gl_FragColor=vec4(uColor, smoothstep(0.5,0.05,r)*vF*uOp); }` });
   const pts = new THREE.Points(g, m); pts.renderOrder = 3; obj.add(pts);
@@ -2481,6 +2554,10 @@ function makeArc(a, b, color, h=0.16){
   return { obj, target:0, update(dt){ const p = m.uniforms.uProg.value; m.uniforms.uProg.value = this.target ? Math.min(1, p + dt*0.55) : Math.max(0, p - dt*1.5); dot.material.opacity = Math.max(0, (m.uniforms.uProg.value-0.9)*10)*0.9; obj.visible = m.uniforms.uProg.value > 0.001; } };
 }
 
+// 지표면에서 바깥을 보게 세운다. lookAt은 목표를 월드 좌표로 받아, 지구가 돈 뒤에는 기울어진다.
+const OUT = new THREE.Vector3(0,0,1);
+function faceOut(obj, p){ obj.quaternion.setFromUnitVectors(OUT, p.clone().normalize()); }
+
 // 태풍 소용돌이
 function spiralTexture(){
   const c = canvas(256,256), g = c.getContext('2d'); g.translate(128,128);
@@ -2502,7 +2579,7 @@ function makeVortex(){
   const pm = new THREE.PointsMaterial({ color:0xBFE6F0, size:0.006, transparent:true, opacity:0.0, depthWrite:false, blending:THREE.AdditiveBlending });
   const vapor = new THREE.Points(g, pm); vapor.renderOrder = 5; obj.add(vapor);
   const v = { obj, strength:0, sTarget:0, vapor:0, vTarget:0, lat:16, lon:136, path:null, pathT:0,
-    place(lat, lon){ this.lat=lat; this.lon=lon; const p = latLonToVec3(lat, lon, 1.016); obj.position.copy(p); obj.lookAt(p.clone().multiplyScalar(2)); },
+    place(lat, lon){ this.lat=lat; this.lon=lon; const p = latLonToVec3(lat, lon, 1.016); obj.position.copy(p); faceOut(obj, p); },
     update(dt){
       this.strength = lerpN(this.strength, this.sTarget, Math.min(1, dt*0.9)); this.vapor = lerpN(this.vapor, this.vTarget, Math.min(1, dt*1.5));
       const sc = 0.05 + 0.17*this.strength; spin.scale.setScalar(sc); disc.material.opacity = Math.min(0.95, this.strength*1.3);
@@ -2538,7 +2615,7 @@ function makeCO2(){
   const pts = new THREE.Points(g, m); pts.renderOrder = 3;
   return { obj:pts, target:0, update(dt){
     m.opacity = lerpN(m.opacity, this.target*0.8, Math.min(1, dt*2)); pts.visible = m.opacity > 0.01; if (!pts.visible) return;
-    for (let i=0;i<N;i++){ const s = seeds[i]; s.h -= dt*0.12; if (s.h < 0) s.h += 1; const p = latLonToVec3(s.lat, s.lon, 1.004 + s.h*0.08); pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; }
+    for (let i=0;i<N;i++){ const s = seeds[i]; s.h -= dt*0.12; if (s.h < 0) s.h += 1; putLatLon(pos, i*3, s.lat, s.lon, 1.004 + s.h*0.08); }
     g.attributes.position.needsUpdate = true; } };
 }
 
@@ -2556,8 +2633,8 @@ function updateLabels(){
   for (const r of labels){
     let vis = r.on && r.owner.visible;
     if (vis){ lw.copy(r.local).applyMatrix4(earthGroup.matrixWorld); const f = lw.clone().normalize().dot(camera.position.clone().sub(lw).normalize()); vis = f > 0.2;
-      if (vis){ const p = lw.clone().project(camera); r.el.style.transform = `translate(${(p.x*.5+.5)*innerWidth}px, ${(-p.y*.5+.5)*innerHeight}px) translate(-50%,-130%)`; } }
-    r.el.classList.toggle('show', vis);
+      if (vis){ const p = lw.clone().project(camera); moveTo(r.el, p, '-130%'); } }
+    if (vis !== r.vis){ r.vis = vis; r.el.classList.toggle('show', vis); }
   }
 }
 
@@ -2611,8 +2688,8 @@ SCN_ANIM.enso = (() => {
     setPatch(0, -2,-112, 16, hot, n>=2 ? 0.8 : 0.25);
     setPatch(1, 0,-145, 10, hot, n>=2 ? 0.45 : 0);
     setPatch(2, 2,150, 11, cold, n>=2 ? 0.4 : 0);
-    arcs[0].obj.children[0].material.uniforms.uColor.value.set(nina ? '#6FA8DC' : '#F2A04E');
-    arcs[2].obj.children[0].material.uniforms.uColor.value.set(nina ? '#F2A04E' : '#6FA8DC');
+    arcs[0].obj.children[0].material.uniforms.uColor.value.set(nina ? '#6FA8DC' : '#F2A04E'); arcs[0].obj.children[1].material.color.set(nina ? '#6FA8DC' : '#F2A04E');
+    arcs[2].obj.children[0].material.uniforms.uColor.value.set(nina ? '#F2A04E' : '#6FA8DC'); arcs[2].obj.children[1].material.color.set(nina ? '#F2A04E' : '#6FA8DC');
     arcs.forEach(a => a.target = n===3 ? 1 : 0);
     const r = nina ? RES.la : RES.el; lb[2].text = r[0]; lb[3].text = r[1]; lb[4].text = r[2]; refreshLabelText();
     lb[0].on = true; lb[1].on = n>=2; lb[2].on = lb[3].on = lb[4].on = n===3;
@@ -2691,7 +2768,7 @@ const KOREA_FX = (() => {
 
 /* ═════════════ 2단계: 시나리오 전환·단계 추적기 ═════════════ */
 state.stage = 1; state.nina = false;
-let activeScn = null, autoTimer = 0, autoOn = false;
+let activeScn = null, autoTimer = 0, autoOn = false, autoAt = 0, autoHeld = 0; // autoAt: 지금 단계를 시작한 시각
 const STEP_MS = 7000;
 function activateScenario(id){
   activeScn = id;
@@ -2709,13 +2786,15 @@ function setStage(n, fly=true){
 }
 function stopAuto(){ autoOn = false; clearTimeout(autoTimer); const b = $('#auto-btn'); if (b){ b.textContent = '자동 재생'; b.setAttribute('aria-pressed','false'); } document.querySelectorAll('.stepper button').forEach(x => x.classList.remove('playing')); }
 function startAuto(){
-  autoOn = true; setStage(1);
-  const tick = () => { if (!autoOn) return; if (state.stage < 3){ setStage(state.stage+1); markPlaying(); autoTimer = setTimeout(tick, STEP_MS); } else stopAuto(); };
-  markPlaying(); autoTimer = setTimeout(tick, STEP_MS);
+  autoOn = true; autoStep(1);
 }
+function autoStep(n){ autoAt = performance.now(); setStage(n); markPlaying(); autoTimer = setTimeout(autoTick, STEP_MS); }
+function autoTick(){ if (!autoOn) return; if (state.stage < 3) autoStep(state.stage+1); else stopAuto(); }
+function holdAuto(){ if (!autoOn) return; clearTimeout(autoTimer); autoHeld = performance.now() - autoAt; }
+function resumeAuto(){ if (!autoOn) return; clearTimeout(autoTimer); autoAt = performance.now() - autoHeld; markPlaying(); autoTimer = setTimeout(autoTick, Math.max(0, STEP_MS - autoHeld)); }
 function markPlaying(){
   const b = $('#auto-btn'); if (b){ b.textContent = '멈춤'; b.setAttribute('aria-pressed','true'); }
-  document.querySelectorAll('.stepper button').forEach(x => { x.classList.remove('playing'); void x.offsetWidth; if (+x.dataset.step === state.stage && autoOn) x.classList.add('playing'); });
+  document.querySelectorAll('.stepper button').forEach(x => { x.classList.remove('playing'); void x.offsetWidth; if (+x.dataset.step === state.stage && autoOn){ x.querySelector('.bar').style.animationDelay = `${Math.round(autoAt - performance.now())}ms`; x.classList.add('playing'); } });
 }
 function scenarioPanel(s){
   const st = STAGES[s.id][state.stage-1], nina = s.id === 'enso' && state.nina;
@@ -2728,6 +2807,13 @@ function scenarioPanel(s){
     <p class="section-cap">${L(SECTION_CAP[s.id])}</p>
     <div class="step-text"><h4>${STEP_NAMES[state.stage-1].b}: ${L(STEP_NAMES[state.stage-1].s)}</h4><p>${txt}</p></div>
     <div class="step-tools"><button class="btn" id="auto-btn" type="button" aria-pressed="${autoOn}">${autoOn ? '멈춤' : '자동 재생'}</button><span class="section-cap" style="margin:0">${state.level==='easy'?'1단계부터 차례로 보여 줘요':'단계당 7초씩 순서대로 재생'}</span></div>`;
+}
+function patchScenario(body){
+  const id = state.focus, st = STAGES[id][state.stage-1], nina = id === 'enso' && state.nina, sec = body.querySelector('.section'), txt = body.querySelector('.step-text');
+  body.querySelectorAll('[data-nina]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.nina === '1') === state.nina)));
+  body.querySelectorAll('[data-step]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === state.stage)));
+  sec.style.setProperty('--s', (state.stage-1)/2); sec.style.setProperty('--nina', state.nina ? 1 : 0);
+  txt.querySelector('h4').textContent = `${STEP_NAMES[state.stage-1].b}: ${L(STEP_NAMES[state.stage-1].s)}`; txt.querySelector('p').textContent = nina ? L(st.nina) : L(st);
 }
 function koreaPanel(){
   const k = L(KOREA_TEXT);
@@ -2774,7 +2860,7 @@ const audio = {
       nf.frequency.cancelScheduledValues(t); nf.frequency.setValueAtTime(350, t); nf.frequency.linearRampToValueAtTime(1100, t + up); nf.frequency.linearRampToValueAtTime(400, t + up + down);
       this.waveTimer = setTimeout(wave, (up + down + 2 + Math.random()*5)*1000);
     };
-    this.waveTimer = setTimeout(wave, 1500);
+    this.wave = wave; this.waveTimer = setTimeout(wave, 1500);
     // 긴장 드론: 110Hz 톱니파 + 배음(220·330Hz)을 필터로 서서히 열어 작은 스피커에서도 들리게
     const df = this.droneFilter = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 300; df.Q.value = 2.5;
     const dg = this.droneGain = ctx.createGain(); dg.gain.value = 0;
@@ -2785,11 +2871,13 @@ const audio = {
     master.gain.linearRampToValueAtTime(this.muted ? 0 : 0.6, now + 2.0);
     this.setTension(state.temp); updateSoundBtn();
   },
+  rest(){ clearTimeout(this.waveTimer); if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); },
+  wake(){ if (!this.ctx || this.muted || document.hidden) return; this.ctx.resume(); clearTimeout(this.waveTimer); this.waveTimer = setTimeout(this.wave, 1500); },
   setMuted(b){ this.muted = b; try { localStorage.setItem('ecc-sound', b ? 'off' : 'on'); } catch(e){}
     if (this.ctx){
       const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t);
-      if (b){ this.master.gain.linearRampToValueAtTime(0, t + 0.4); setTimeout(() => { if (this.muted && this.ctx.state === 'running') this.ctx.suspend(); }, 500); }
-      else { if (this.ctx.state === 'suspended') this.ctx.resume(); this.master.gain.linearRampToValueAtTime(0.6, t + 0.8); }
+      if (b){ this.master.gain.linearRampToValueAtTime(0, t + 0.4); setTimeout(() => { if (this.muted) this.rest(); }, 500); }
+      else { this.wake(); this.master.gain.linearRampToValueAtTime(0.6, t + 0.8); }
     }
     updateSoundBtn(); },
   blip(freq, dur, type='sine', vol=0.06, to=null, delay=0){
@@ -2798,13 +2886,20 @@ const audio = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+0.05); },
   click(){ this.blip(880, 0.09, 'sine', 0.05, 640); },
+  noiseBuf:null, thunders:new Set(),
+  stopThunder(){ // 울리는 것은 짧게 줄이고, 아직 시작하지 않은 것은 취소한다
+    if (!this.ctx) return; const t = this.ctx.currentTime;
+    for (const { src, g } of this.thunders){ const v = g.gain.value; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(v, t); g.gain.linearRampToValueAtTime(0, t+0.15); src.stop(t+0.16); }
+    this.thunders.clear();
+  },
   thunder(delay=0){
     if (!this.ctx || this.muted) return; const c = this.ctx, t = c.currentTime + delay, len = 2.4;
-    const buf = c.createBuffer(1, c.sampleRate*len, c.sampleRate), d = buf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
-    const src = c.createBufferSource(); src.buffer = buf;
+    if (!this.noiseBuf){ this.noiseBuf = c.createBuffer(1, c.sampleRate*len, c.sampleRate); const d = this.noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
+    const src = c.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(260, t+1.4);
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t+0.03); g.gain.exponentialRampToValueAtTime(0.07, t+0.45); g.gain.exponentialRampToValueAtTime(0.0001, t+len);
-    src.connect(lp); lp.connect(g); g.connect(this.master); src.start(t); src.stop(t+len);
+    src.connect(lp); lp.connect(g); g.connect(this.master); src.start(t, Math.random()*len); src.stop(t+len);
+    const rec = { src, g }; this.thunders.add(rec); src.onended = () => this.thunders.delete(rec);
   },
   chime(){ this.blip(659.25, 0.5, 'triangle', 0.06); this.blip(987.77, 0.7, 'triangle', 0.05, null, 0.12); },
   alarm(){ this.blip(523.25, 0.45, 'sine', 0.09, 440); this.blip(392, 0.6, 'sine', 0.08, 330, 0.28); },
@@ -2816,6 +2911,8 @@ const audio = {
     this.tremolo.frequency.setTargetAtTime(0.4 + 3.2*ten, c, 0.6);
   }
 };
+// 다른 탭으로 가면 소리와 자동 재생을 멈췄다가 돌아오면 잇는다
+document.addEventListener('visibilitychange', () => { if (document.hidden){ audio.rest(); holdAuto(); } else { audio.wake(); resumeAuto(); } });
 function updateSoundBtn(){
   const on = !!audio.ctx && !audio.muted, b = $('#btn-sound');
   b.querySelector('.label-long').textContent = on ? '사운드 켜짐' : '사운드 꺼짐';
@@ -2824,8 +2921,9 @@ function updateSoundBtn(){
 }
 // 예전에 켜 둔 경우에만 첫 상호작용 때 다시 켠다 (브라우저 자동 재생 정책 준수)
 if (!audio.muted){
-  const firstStart = () => { audio.start(); removeEventListener('pointerdown', firstStart); removeEventListener('keydown', firstStart); };
-  addEventListener('pointerdown', firstStart); addEventListener('keydown', firstStart);
+  // 소리 단추를 누른 것이면 그 단추의 처리에 맡긴다. 터치는 손을 뗄 때부터 소리를 낼 수 있어 pointerup을 쓴다.
+  const firstStart = e => { if (e.target.closest && e.target.closest('#btn-sound')) return; audio.start(); removeEventListener('pointerup', firstStart); removeEventListener('keydown', firstStart); };
+  addEventListener('pointerup', firstStart); addEventListener('keydown', firstStart);
 }
 $('#btn-sound').addEventListener('click', () => { if (!audio.ctx){ audio.muted = false; audio.start(); audio.setMuted(false); } else audio.setMuted(!audio.muted); });
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.closest('#scn-list') || b.id === 'btn-sound') return; audio.click(); });
@@ -2978,7 +3076,7 @@ function localPoints(N, color, size, blending=THREE.AdditiveBlending){
   const pos = new Float32Array(N*3), al = new Float32Array(N);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('al', new THREE.BufferAttribute(al,1));
   const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending,
-    uniforms:{ uColor:{value:new THREE.Color(color)}, uSize:{value:size}, uDpr:{value:renderer.getPixelRatio()}, uOp:{value:1} },
+    uniforms:{ uColor:{value:new THREE.Color(color)}, uSize:{value:size}, uDpr, uOp:{value:1} },
     vertexShader:`attribute float al; uniform float uSize, uDpr; varying float vA; void main(){ vA=al; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=uSize*uDpr*(3.0/-mv.z); gl_Position=projectionMatrix*mv; }`,
     fragmentShader:`uniform vec3 uColor; uniform float uOp; varying float vA; void main(){ float r=length(gl_PointCoord-0.5); gl_FragColor=vec4(uColor, smoothstep(0.5,0.1,r)*vA*uOp); }` });
   const p = new THREE.Points(g, m); p.renderOrder = 5;
@@ -3006,6 +3104,7 @@ FX.lightning = (() => {
     if (rnd() < 0.55) audio.thunder(0.25 + rnd()*0.9);
   }
   return { g, start(a){ c = a.at; g.visible = true; setPatch(1, c[0], c[1], 3.2, '#B4BFCC', 0.8); },
+    stop(){ flash = 0; for (const b of bolts){ b.life = 0; b.t = rnd()*1.2; b.m.material.opacity = 0; } audio.stopThunder(); },
     update(dt){ flash = Math.max(0, flash - dt*3.5);
       for (const b of bolts){ b.t -= dt; if (b.t <= 0){ strike(b); b.t = 0.25 + rnd()*0.8; } b.life = Math.max(0, b.life - dt); const k = b.life/0.45; b.m.material.opacity = k > 0 ? (k > 0.55 ? 1 : (Math.sin(k*40) > 0 ? k*1.6 : k*0.4)) : 0; }
       setPatch(0, c[0], c[1], 2.2, '#EAF1FF', 0.2 + 0.8*flash); } };
@@ -3107,10 +3206,12 @@ FX.drought = (() => {
 })();
 // 황사·모래폭풍 (경로를 따라 흐름)
 FX.dust = (() => {
-  const g = fxBase(); let flow = null, lastPath = null;
+  const g = fxBase(); let flow = null; const flows = {}; // 경로마다 한 번만 만든다
   return { g, start(a){ g.visible = true;
       const path = a.path || [[a.at[0],a.at[1]],[a.at[0]+1,a.at[1]+6],[a.at[0]+1.5,a.at[1]+12],[a.at[0]+1,a.at[1]+18]];
-      if (path !== lastPath){ if (flow) g.remove(flow.obj); flow = makeFlow(path, { color:'#D9B676', count:isLow?160:280, size:6.5, r:1.02, speed:0.07, line:0 }); g.add(flow.obj); lastPath = path; }
+      const key = path.join(';'); if (flow) flow.obj.visible = false;
+      if (!flows[key]){ flows[key] = makeFlow(path, { color:'#D9B676', count:isLow?160:280, size:6.5, r:1.02, speed:0.07, line:0 }); g.add(flows[key].obj); }
+      flow = flows[key]; flow.obj.visible = true;
       setPatch(0, path[0][0], path[0][1], 6, '#C8A96A', 0.6); setPatch(1, path[Math.floor(path.length/2)][0], path[Math.floor(path.length/2)][1], 7, '#C8A96A', 0.3); },
     update(dt){ flow && flow.update(dt); } };
 })();
@@ -3181,6 +3282,7 @@ function startDemo(id, region, clickAt){
   const d = ph.dist * (portrait() ? 1.55 : 1);
   flyTo(opts.at[0] + (id==='aurora' || id==='jet' ? 0 : id==='tornado' ? -8 : (id==='lightning' || id==='tornado' || id==='heavyrain' || id==='snow' || id==='wildfire' || id==='heatwave' ? -4.5 : -1.5)), opts.at[1], d, 1900);
   audio.chime(); renderExplain(true); openPanel('right');
+  if (!$('#phen-list').hidden) renderCatalog();
 }
 function stopDemoFx(){ for (const k in FX){ FX[k].g.visible = false; FX[k].stop && FX[k].stop(); } demoLabel.on = false; }
 function stopDemo(){ stopDemoFx(); demo = null; sunAngTarget = 1.05; }
@@ -3201,29 +3303,36 @@ function phenPanel(){
 const pickRing = new THREE.Mesh(new THREE.RingGeometry(0.016, 0.022, 48), new THREE.MeshBasicMaterial({ color:0xF2A04E, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false }));
 pickRing.renderOrder = 6; fx.add(pickRing);
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let downAt = null, popRegion = null, popAt = null;
-renderer.domElement.addEventListener('pointerdown', e => { downAt = { x:e.clientX, y:e.clientY, t:performance.now(), b:e.button }; });
+let downAt = null, tapped = false, popRegion = null, popAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { tapped = false; downAt = e.isPrimary && e.button === 0 ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }); // 두 번째 손가락이 닿으면 누르기가 아니다
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!downAt || downAt.b !== 0) return; const moved = Math.hypot(e.clientX-downAt.x, e.clientY-downAt.y), dt = performance.now()-downAt.t; downAt = null;
-  if (moved > 6 || dt > 500 || !earth || tween) return;
+  tapped = !!downAt && Math.hypot(e.clientX-downAt.x, e.clientY-downAt.y) <= 6 && performance.now()-downAt.t <= 500; downAt = null;
+});
+// 카드는 click에서 연다. pointerup에서 열면 휴대폰에서 같은 누르기의 click이 손가락 밑에 뜬 카드 항목까지 누른다.
+renderer.domElement.addEventListener('click', e => {
+  const ok = tapped; tapped = false;
+  if (!ok || !earth || tween) return;
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
   const hit = ray.intersectObject(earth, false)[0]; if (!hit){ hidePop(); return; }
   const p = earthGroup.worldToLocal(hit.point.clone()).normalize();
   const lat = Math.asin(p.y)*180/Math.PI; let lon = Math.atan2(p.z, -p.x)*180/Math.PI - 180; if (lon < -180) lon += 360;
-  pickRing.position.copy(p.clone().multiplyScalar(1.006)); pickRing.lookAt(p.clone().multiplyScalar(2)); pickRing.material.opacity = 0.95;
+  pickRing.position.copy(p.clone().multiplyScalar(1.006)); faceOut(pickRing, p); pickRing.material.opacity = 0.95;
   popAt = [lat, lon]; showPop(regionAt(lat, lon), e.clientX, e.clientY);
 });
 function showPop(region, x, y){
   popRegion = region; const icons = window.PHEN_ICONS || {}, pop = $('#region-pop');
   pop.innerHTML = `<div class="pop-head"><div><b>${L(region.name)}</b><small>${state.level==='easy'?'여기서 생길 수 있는 현상이에요. 눌러서 보세요.':'발생 가능한 기상현상·재해 (눌러서 시연)'}</small></div><button class="collapse" type="button" data-close-pop aria-label="목록 닫기">✕</button></div>
     <div class="pop-list">${region.list.map(id => { const k = region.over && region.over[id] && region.over[id].kind; return `<button type="button" class="pop-item" data-phen="${id}"><span class="ph-ic" aria-hidden="true">${icons[id]||''}</span><span><b>${k ? L(KIND[k]) : L(PHEN[id].name)}</b><small>${L(PHEN[id].short)}</small></span></button>`; }).join('')}</div>`;
-  pop.classList.add('show');
-  const w = pop.offsetWidth, h = pop.offsetHeight, m = 12;
+  pop.classList.add('show'); popXY = [x, y]; placePop();
+  pop.querySelector('.pop-item').focus({ preventScroll:true });
+}
+let popXY = [0, 0];
+function placePop(){
+  const pop = $('#region-pop'), [x, y] = popXY, w = pop.offsetWidth, h = pop.offsetHeight, m = 12;
   let left = x + 16, top = y - h/2;
   if (left + w > innerWidth - m) left = x - w - 16;
   left = Math.max(m, Math.min(innerWidth - w - m, left)); top = Math.max(72, Math.min(innerHeight - h - m, top));
   pop.style.left = left + 'px'; pop.style.top = top + 'px';
-  pop.querySelector('.pop-item').focus({ preventScroll:true });
 }
 function hidePop(){ $('#region-pop').classList.remove('show'); popRegion = null; }
 $('#region-pop').addEventListener('click', e => {
@@ -3238,7 +3347,10 @@ $('#explain-body').addEventListener('click', e => {
   if (e.target.closest('[data-stop-demo]')){ resetView(); }
 });
 // 왼쪽 패널 탭: 바다 이야기 / 기상현상 도감
+let catLevel = '';
 function renderCatalog(){
+  if (catLevel === state.level){ document.querySelectorAll('#phen-list [data-cat]').forEach(b => b.setAttribute('aria-pressed', String(!!demo && demo.id === b.dataset.cat))); return; }
+  catLevel = state.level;
   const icons = window.PHEN_ICONS || {};
   $('#phen-list').innerHTML = Object.keys(PHEN).map(id => `<button class="scn ph-row" type="button" data-cat="${id}" aria-pressed="${!!demo && demo.id===id}"><span class="ph-ic" aria-hidden="true">${icons[id]||''}</span><span><b>${L(PHEN[id].name)}</b><small>${L(PHEN[id].short)}</small></span></button>`).join('');
 }
@@ -3247,7 +3359,7 @@ document.querySelectorAll('.left-tab').forEach(t => t.addEventListener('click', 
   const which = t.dataset.tab; document.querySelectorAll('.left-tab').forEach(x => x.setAttribute('aria-selected', String(x === t)));
   $('#scn-list').hidden = which !== 'scn'; $('#phen-list').hidden = which !== 'phen'; if (which === 'phen') renderCatalog();
 }));
-function updatePick(dt){ if (pickRing.material.opacity > 0){ const s = 1 + 0.25*Math.sin(performance.now()/300); pickRing.scale.setScalar(s); if (!$('#region-pop').classList.contains('show') && !demo) pickRing.material.opacity = Math.max(0, pickRing.material.opacity - dt*1.5); } }
+function updatePick(dt){ if (pickRing.material.opacity > 0){ const s = 1 + 0.25*Math.sin(performance.now()/300); pickRing.scale.setScalar(s); if (!$('#region-pop').classList.contains('show')) pickRing.material.opacity = Math.max(0, pickRing.material.opacity - dt*1.5); } }
 
 /* ───────── 시작 ───────── */
 camera.position.copy(latLonToVec3(START.lat, START.lon, START.dist));
