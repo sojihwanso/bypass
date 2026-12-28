@@ -4246,7 +4246,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector('.bp-egg') || !helpPanel.hidden) return; // the easter egg or help is open: keys belong to it
-    if (e.target === typer) { if (e.key === 'Tab') tabbed = true; return; } // the phone keyboard goes through the input and its form
+    if (e.target === typer) { if (e.key === 'Tab') typerTab(e); return; } // the phone keyboard goes through the input and its form
     if (!playing()) {
       // A letter typed on the start panel starts the voyage and still counts as the first key.
       const start = document.querySelector('[data-ga-ui="start"]');
@@ -4332,6 +4332,22 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     if (typer.value.toLowerCase() !== line) typer.value = line;
     if (document.activeElement === typer) { const at = Math.min(line.length, S.caret ?? line.length); try { typer.setSelectionRange(at, at); } catch { /* ignore */ } }
   }
+  // The selection just before an edit: with a run of equal letters the text alone cannot tell where it was made.
+  let editAt = null;
+  typer.addEventListener('beforeinput', () => { editAt = { old: typer.value.toLowerCase(), p: typer.selectionStart, end: typer.selectionEnd }; });
+  // Going to another blank or the next sentence: the input is refilled at once, not at the next redraw, so that
+  // neither a second quick Tab nor a word still being composed carries the old text along.
+  function typerLeft() {
+    const c = typingScene(); if (!c) return;
+    composing = false; typer.value = lineOf(K.S, c); syncTyper();
+  }
+  const typingHangul = () => composing && /[ㄱ-힝]/.test(typer.value);
+  // A keyboard attached to a phone: Tab goes to the next blank, as on a computer; Shift+Tab reaches the buttons.
+  function typerTab(e) {
+    if (typingHangul()) { e.preventDefault(); return; }
+    if (e.shiftKey || !K.api.legalActions().some((a) => a.id === 'k:tab')) { tabbed = true; return; }
+    e.preventDefault(); applyTyper(); K.api.step('k:tab'); typerLeft();
+  }
   function applyTyper() {
     const c = typingScene(); if (!c) return;
     const raw = typer.value;
@@ -4341,6 +4357,9 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     if (want === old) return;
     let p = 0; while (p < old.length && p < want.length && old[p] === want[p]) p += 1;
     let q = 0; while (q < old.length - p && q < want.length - p && old[old.length - 1 - q] === want[want.length - 1 - q]) q += 1;
+    const ed = editAt; editAt = null;
+    if (want.length > R.lineLimit(c.scene) && ed && ed.old === old && ed.p + old.length - ed.end <= want.length
+      && want.startsWith(old.slice(0, ed.p)) && want.endsWith(old.slice(ed.end))) { p = ed.p; q = old.length - ed.end; }
     let at = K.S.caret ?? old.length; const end = old.length - q;
     while (at < end) { K.api.step('k:right'); at += 1; }
     while (at > end) { K.api.step('k:left'); at -= 1; }
@@ -4354,10 +4373,12 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   typer.addEventListener('compositionend', () => { composing = false; applyTyper(); });
   typer.addEventListener('input', applyTyper);
   typerForm.addEventListener('submit', (e) => {
-    e.preventDefault(); applyTyper();
+    e.preventDefault(); if (typingHangul()) return;
+    applyTyper();
     const S = K.S, legal = new Set(K.api.legalActions().map((a) => a.id));
     const emptyAt = S.blanks?.length > 1 ? S.blanks.findIndex((b, i) => i !== S.cur && !b.trim()) : -1;
     if (emptyAt >= 0 && legal.has('k:tab')) K.api.step('k:tab'); else if (legal.has('send')) K.api.step('send');
+    typerLeft();
   });
   // Tap the line to open the keyboard; tap a blank to type in it.
   lcd.addEventListener('click', (e) => {
@@ -4393,7 +4414,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   K.on((ev, action) => {
     if (ev === 'step') { revision += 1; reaction = { id: action.id, at: action.at, start: window.GAPlayTime?.() ?? performance.now() }; }
     else { reaction = null; shown.clear(); drilling = false; ceremony.classList.remove('go'); }
-    if (ev === 'reset' && booted) { clearTimeout(saveTimer); try { localStorage.removeItem(RUN); } catch { /* ignore */ } } // started over: the old voyage must not come back
+    if (ev === 'reset' && booted) { clearTimeout(saveTimer); try { localStorage.removeItem(RUN); } catch { /* ignore */ } handOver(); } // started over: the old voyage must not come back
     needLayout = true;
     if (ev !== 'step') return;
     const S = K.S;
@@ -4411,7 +4432,7 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
     const graded = (S.events || []).some((e) => e.kind === 'graded');
     if (st === 'won') { stamp(t('ending.won')); const p = loadP(); p.runs += 1; saveP(p); }
     else if (st === 'lost') { stamp(t('ending.lost'), true); const p = loadP(); p.runs += 1; saveP(p); }
-    if (graded || st !== 'playing') saveNow(); else saveRun();
+    if (graded || st !== 'playing') { saveNow(); handOver(); } else saveRun();
   });
   // Resume: the open voyage is kept locally and restored on the next visit.
   const RUN = 'nightpilot.run.v1';
@@ -4419,6 +4440,15 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   function saveNow() {
     clearTimeout(saveTimer);
     try { if (K.api.status() === 'playing') localStorage.setItem(RUN, JSON.stringify(K.api.snapshot())); else localStorage.removeItem(RUN); } catch { /* ignore */ }
+  }
+  // Inside the bypass shell the storage is a stand-in that reaches the page around it 0.3 s later (app-shell.js).
+  // A reload within that time would bring the old state back, so what must not be lost is sent right away.
+  function handOver() {
+    if (!booted || window.parent === window || self.origin !== 'null') return;
+    try {
+      const data = {}; for (let i = 0; i < localStorage.length; i += 1) { const k = localStorage.key(i); data[k] = localStorage.getItem(k); }
+      window.parent.postMessage({ type: 'bp-store', data }, '*');
+    } catch { /* ignore */ }
   }
   function saveRun() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
   function startRun() { try { localStorage.removeItem(RUN); } catch { /* ignore */ } K.api.reset(nextSeed()); }
@@ -4455,8 +4485,14 @@ body.practicing .bp-ver-foot, body.practicing .bp-corner { z-index: 1; }
   });
   window.addEventListener('ga:run-state', () => { if (document.documentElement.dataset.gaState === 'playing') mark(goal, 'start'); });
   // ── BYPASS: version at the top right (logo to its right) and bottom centre; five taps open the easter egg.
-  const VERSION = '1.6.2';
+  const VERSION = '1.6.3';
   const PATCH = [
+    { v: '1.6.3', d: '2026-12-28', items: [
+      '휴대폰에 키보드를 연결해 쓸 때 탭 키로 다음 빈칸으로 이동',
+      '휴대폰에서 한글이 조합되는 중에 엔터를 누르면 치던 문장이 그대로 송신되던 문제 고침',
+      '글자 수 한도 가까이에서 가운데에 붙여넣으면 끝 글자가 달라질 수 있던 문제 고침',
+      '처음부터 다시 시작하거나 송신한 직후 바로 새로고침해도 그 상태가 그대로 저장됨',
+    ] },
     { v: '1.6.2', d: '2026-12-28', items: [
       '휴대폰 자판으로 연습 모드나 오답만 다시 치기를 할 때 엔터로 채점되지 않을 수 있던 문제 고침',
     ] },
