@@ -8,4 +8,3 @@ export function catenary(H, w, h, Lc) {
 }
 /* 파주력 = 앵커 무게×2.0 + 해저에 누운 체인 무게×0.7 (강의 S14) */
 export function holdingPower(lay, anchorWeightN, chainWeightPerM) { return 2.0 * anchorWeightN + 0.7 * lay * chainWeightPerM; }
-export function isDragging(H, hold, lift) { return H > hold || lift > 0.02; }

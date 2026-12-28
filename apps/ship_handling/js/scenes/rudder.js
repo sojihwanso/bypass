@@ -35,7 +35,7 @@ export default {
     this.lA = ctx.label('', 'dim', o => o.copy(this.pA || V3()));
     this.lV = ctx.label('', 'dim', o => o.copy(this.pV || V3()));
     /* 압력 막대: 타와 함께 돈다 */
-    if (this.pg) this.pg.parent && this.pg.parent.remove(this.pg);
+    if (this.pg) { if (this.pg.parent) this.pg.parent.remove(this.pg); this.pg.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
     const T = ctx.THREE; this.pg = new T.Group(); ctx.ship.rudder.add(this.pg); this.bars = [];
     for (const side of [1, -1]) for (let i = 0; i < 9; i++) { const a = Arrow(side > 0 ? P.jet0 : P.cool0, 0.09, { top: true }); this.pg.add(a); this.bars.push({ a, side, s: (i + 0.5) / 9 }); }
   },

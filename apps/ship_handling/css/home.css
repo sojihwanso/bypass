@@ -48,7 +48,6 @@
 .units .d { grid-column: 2; color: var(--muted); font-size: var(--s-16); }
 .units .f { grid-column: 2; font-size: var(--s-13); color: var(--muted); }
 .units .side { grid-row: 1 / span 2; grid-column: 3; align-self: center; }
-.units a.soon .t { color: var(--muted); }
 
 /* 따로 열리는 시뮬레이터 '폭풍 항해' */
 .storm { position: relative; margin: 64px 0 0; border-radius: var(--r-stage); overflow: hidden; background: #08131C; color: #E6EEF2; display: flex; align-items: center; min-height: 380px; }

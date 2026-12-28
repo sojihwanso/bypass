@@ -2,7 +2,7 @@
 import { SH, DEG, smooth } from '../physics/ship.js';
 import { catenary, holdingPower } from '../physics/anchor.js';
 import { HAWSE, makeAnchor, COL } from '../engine/ship.js';
-import { Arrow, Line, V3, setLine, arcPts } from '../engine/draw.js';
+import { Arrow, Line, Tube, V3, setLine, arcPts } from '../engine/draw.js';
 import { hullDeflect, boxSpawn } from '../engine/flow.js';
 import { realTime } from '../engine/player.js';
 const fmt = (v, d = 0) => v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -43,14 +43,14 @@ export default {
     A.dt = dt; A.n = n; this.A = A;
     const R = catenary(0.5 * 1.225 * 0.8 * AF * 14 * 14 + 30000, WC, h, Lc).xh + SH.L; this.R = Lc + SH.L;
     let tOut = null; for (let i = 0; i < n; i++) { const d = Math.hypot(A.gx[i] + SH.L / 2 * Math.cos(A.psi[i]), A.gz[i] + SH.L / 2 * Math.sin(A.psi[i])); if (d > this.R && tOut == null) tOut = i * dt; } this.tOut = tOut; void R;
-    const S = s => s / this.scale;
+    const S = s => s / this.scale, iD = A.H.findIndex((v, i) => v > A.Hold[i] || A.lift[i] > 0.02), tD = iD < 0 ? 180 : iD * dt;
     this.steps = drag ? [
       { t: 0, h: '묘박 중, 바람 12 m/s', p: '앵커와 해저에 누운 체인이 배를 붙잡는다. 배는 바람 방향이 흔들리는 대로 앵커를 중심으로 좌우로 돈다(스윙). 여기까지는 정상이다.' },
       { t: S(120), h: '바람이 세진다', p: '풍속이 26 m/s까지 오른다. 배를 미는 힘이 커져 체인이 펴지고 해저에 누운 부분이 짧아진다. 파주력도 함께 줄어든다.' },
-      { t: S(Math.max(150, (A.H.findIndex((v, i) => v > A.Hold[i]) || 300) * dt)), h: '파주력을 넘는다: 주묘 시작', p: '배를 미는 힘이 앵커와 체인의 파주력을 넘으면 앵커가 해저에서 끌리기 시작한다. 처음에는 일그러진 스윙을 하며 바람 아래로 밀린다. 주황 선(위치 기록)이 지그재그로 바람 아래로 이어진다.' },
+      { t: S(tD), h: '파주력을 넘는다: 주묘 시작', p: '배를 미는 힘이 앵커와 체인의 파주력을 넘으면 앵커가 해저에서 끌리기 시작한다. 처음에는 일그러진 스윙을 하며 바람 아래로 밀린다. 주황 선(위치 기록)이 지그재그로 바람 아래로 이어진다.' },
       { t: S(420), h: '징후: 스윙이 사라지고 옆으로 눕는다', p: '더 밀리면 스윙 없이 일정한 속력으로 표류한다. 선수가 바람을 향하지 않고 바람에 옆으로 누우며, 바람을 받는 현이 바뀌지 않는다. 스윙 끝에서도 체인이 느슨해지지 않고 이상한 진동이 느껴진다.' },
-      { t: tOut ? S(tOut) : S(560), h: '확인: 선회권 밖으로', p: `투묘 위치를 중심으로 반지름 '내준 체인 길이 + 선체 길이'(약 ${fmt(this.R, 0)} m)의 원을 그려 두면, 위치가 이 원 밖으로 나가는 것으로 주묘를 확인할 수 있다. 레이더로 두 물표까지 거리 변화를 재는 방법도 쓴다.` },
-      { t: S(640), h: '대응', p: '끌리기 시작한 초기라면 체인을 더 내거나 반대쪽 앵커를 투하한다. 일정한 속력으로 표류하기 시작하면 이 방법은 효과가 적다. 주기관과 타, 선수 쓰러스터로 선수를 바람 쪽으로 유지하고, 필요하면 양묘해 다시 투묘한다.' }
+      { t: tOut ? S(tOut) : S(560), h: tOut ? '확인: 선회권 밖으로' : '확인: 아직 선회권 안', p: (tOut ? '' : `체인을 길게 내서 원이 크다. 이 장면에서는 앵커가 약 ${fmt(Math.hypot(A.ax[n - 1], A.az[n - 1]), 0)} m 끌렸는데도 위치가 아직 원 안에 있다. 원 안에 있다고 안심하지 말고 앞의 징후를 함께 본다. `) + `투묘 위치를 중심으로 반지름 '내준 체인 길이 + 선체 길이'(약 ${fmt(this.R, 0)} m)의 원을 그려 두면, 위치가 이 원 밖으로 나가는 것으로 주묘를 확인할 수 있다. 레이더로 두 물표까지 거리 변화를 재는 방법도 쓴다.` },
+      { t: S(Math.max(640, (tOut || 0) + 20)), h: '대응', p: '끌리기 시작한 초기라면 체인을 더 내거나 반대쪽 앵커를 투하한다. 일정한 속력으로 표류하기 시작하면 이 방법은 효과가 적다. 주기관과 타, 선수 쓰러스터로 선수를 바람 쪽으로 유지하고, 필요하면 양묘해 다시 투묘한다.' }
     ] : [
       { t: 0, h: '정상적인 묘박 중 선회', p: '풍속 14 m/s. 바람 방향이 흔들리면 배는 앵커를 중심으로 좌우로 돈다(스윙). 이것은 정상이다.' },
       { t: S(60), h: '스윙 양 끝에서 체인이 느슨해진다', p: '배가 한쪽 끝에 이르러 방향을 바꿀 때 잠깐 체인이 느슨해졌다가 다시 팽팽해진다. 장력 그래프가 오르내린다.' },
@@ -60,12 +60,13 @@ export default {
     ctx.stage.setSeabed(depth); ctx.ship.anchors[0].visible = false;
     const am = new ctx.THREE.MeshStandardMaterial({ color: COL.steel, metalness: 0.3, roughness: 0.7, flatShading: true });
     this.anc = makeAnchor(ctx.THREE, am); this.anc.rotation.z = Math.PI / 2 + 0.25; this.anc.scale.setScalar(1.6); ctx.fxW.add(this.anc); ctx.stage.registerPart(this.anc, 'anchor');
-    this.chain = new ctx.THREE.Mesh(new ctx.THREE.BufferGeometry(), new ctx.THREE.MeshStandardMaterial({ color: COL.chain, roughness: 0.5, metalness: 0.4 })); ctx.fxW.add(this.chain);
+    this.chain = Tube(48, 0.75, new ctx.THREE.MeshStandardMaterial({ color: COL.chain, roughness: 0.5, metalness: 0.4 })); ctx.fxW.add(this.chain);
     this.furrow = Line([V3(0, -depth + 0.4, 0), V3(0, -depth + 0.4, 0)], P.amber, {}); ctx.fxW.add(this.furrow);
     const circ = Line(arcPts(0, 0, this.R, 0, Math.PI * 2, 0.8, 120), P.ink, { dash: 18, opacity: 0.7 }); ctx.fxW.add(circ);
     ctx.label('선회권 (체인 + 선체 길이)', 'dim', o => o.set(0, 8, -this.R - 20));
     ctx.label('투묘 위치', 'dim', o => o.set(0, 6, 0));
-    this.trail = Line([V3(), V3(1, 0, 0)], P.amber, { top: true }); ctx.fxW.add(this.trail);
+    const tp = []; for (let k = 0; k < n; k += 4) tp.push(V3(A.gx[k] + (SH.L / 2) * Math.cos(A.psi[k]), 1.2, A.gz[k] + (SH.L / 2) * Math.sin(A.psi[k])));
+    this.trail = Line(tp, P.amber, { top: true }); ctx.fxW.add(this.trail);
     this.wa = []; for (let k = 0; k < 4; k++) { const a = Arrow(P.info, 2.2, { opacity: 0.85 }); ctx.fxW.add(a); this.wa.push(a); }
     this.lW = ctx.label('', 'dim', o => o.copy(this.pW || V3()));
     this.cam = { r: 1500 + Lc, th: 2.2, ph: 0.55, target: () => V3(-this.R * 0.55, 0, 0) };
@@ -83,9 +84,9 @@ export default {
     else for (let k = 0; k <= 44; k++) { const x = x0 + dx * k / 44; pts.push(Pp(x - x0, -depth + 0.5 + a * (Math.cosh(x / a) - Math.cosh(x0 / a)))); }
     const last = pts[pts.length - 1], top = HAWSE.y - SH.T, sc = (top + depth - 0.5) / Math.max(1, last.y + depth - 0.5);
     for (const q of pts) q.y = -depth + 0.5 + (q.y + depth - 0.5) * sc; pts[pts.length - 1].set(hx, top, hz);
-    this.chain.geometry.dispose(); this.chain.geometry = new this.ctx.THREE.TubeGeometry(new this.ctx.THREE.CatmullRomCurve3(pts), 90, 0.75, 6, false);
+    this.chain.setPts(pts);
     setLine(this.furrow, [V3(0, -depth + 0.4, 0), V3(ax, -depth + 0.4, az)]); this.furrow.visible = ax < -1;
-    const tp = []; for (let k = 0; k <= i; k += 4) tp.push(V3(A.gx[k] + (SH.L / 2) * Math.cos(A.psi[k]), 1.2, A.gz[k] + (SH.L / 2) * Math.sin(A.psi[k]))); if (tp.length > 1) setLine(this.trail, tp);
+    this.trail.geometry.setDrawRange(0, Math.floor(i / 4) + 1);
     const W = A.W[i]; this.wa.forEach((w, k) => w.set(V3(A.gx[i] + 300 + k * 30, 35 + k * 6, -90 + k * 60), V3(-1, 0, 0), 15 + W * 2.4));
     this.pW = V3(A.gx[i] + 320, 70, 40); this.lW.set(`<b style="color:var(--info)">바람 ${fmt(W, 0)} m/s</b>`);
     const out = Math.hypot(A.gx[i] + SH.L / 2 * Math.cos(psi), A.gz[i] + SH.L / 2 * Math.sin(psi)) > this.R;

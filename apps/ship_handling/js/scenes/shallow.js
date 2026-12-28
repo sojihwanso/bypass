@@ -56,7 +56,7 @@ export default {
       ctx.label('<b>UKC</b>', 'dim', o => o.copy(this.pU || V3()));
       return;
     }
-    const run = sh => maneuver({ U0: U, dur: 2000, K0: 2.0, Tp: 1.6, nonlin: true, shallow: sh, cmd: st => st.t < 3 ? 0 : 35, stop: st => st.psi > 370 * DEG });
+    const run = sh => maneuver({ U0: U, dur: 9000, K0: 2.0, Tp: 1.6, nonlin: true, shallow: sh, cmd: st => st.t < 3 ? 0 : 35, stop: st => st.psi > 370 * DEG });
     this.deep = run(null); this.shal = run(f); this.sc = this.shal.dur / 36;
     const fd = A => { const e = A.n - 1; return 2 * A.u[e] / Math.max(1e-4, A.r[e]); };
     this.fdD = fd(this.deep); this.fdS = fd(this.shal);
@@ -113,7 +113,7 @@ export default {
       return;
     }
     const a = [], b = []; for (let i = 0; i < this.shal.n; i += 8) a.push([i * this.shal.dt, this.shal.psi[i] / DEG]); for (let i = 0; i < this.deep.n; i += 8) b.push([i * this.deep.dt, this.deep.psi[i] / DEG]);
-    lineChart(cv, P, { x0: 0, x1: this.shal.dur, upto: this.cur.ts, cursor: this.cur.ts, xt: [[0, '0'], [300, '5분'], [600, '10분'], [900, '15분']].filter(x => x[0] <= this.shal.dur), series: [{ data: a, color: P.deck, min: 0, max: 380, yt: [0, 180, 360], label: '얕은 물' }, { data: b, color: P.info, min: 0, max: 380, label: '깊은 물', full: true }] });
+    lineChart(cv, P, { x0: 0, x1: this.shal.dur, upto: this.cur.ts, cursor: this.cur.ts, xt: [[0, '0'], [300, '5분'], [600, '10분'], [900, '15분'], [1800, '30분'], [3600, '1시간'], [5400, '1시간 30분']].filter((x, i, a) => x[0] === 0 || x[0] > this.shal.dur / 8).filter(x => x[0] <= this.shal.dur), series: [{ data: a, color: P.deck, min: 0, max: 380, yt: [0, 180, 360], label: '얕은 물' }, { data: b, color: P.info, min: 0, max: 380, label: '깊은 물', full: true }] });
   },
   field(x, y, z, o, st) {
     o.x = -st.u + st.r * z; o.y = 0; o.z = -st.v - st.r * x; o.k = 0;

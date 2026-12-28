@@ -18,7 +18,8 @@ export function createStage(el, { onPart } = {}) {
   try { if (!nogl && THREE) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
   if (!renderer) {
     const m = document.createElement('div'); m.className = 'stage-nogl';
-    m.innerHTML = '<b>이 브라우저에서는 3D 화면을 열 수 없습니다.</b><span>WebGL을 지원하는 최신 브라우저(크롬, 사파리, 엣지)에서 열어 주세요. 아래 설명과 표, 그림은 그대로 볼 수 있습니다.</span>';
+    m.innerHTML = !THREE ? '<b>3D 화면에 필요한 파일을 받지 못했습니다.</b><span>인터넷 연결을 확인하고 새로고침해 주세요. 아래 설명과 표, 그림은 그대로 볼 수 있습니다.</span>'
+      : '<b>이 브라우저에서는 3D 화면을 열 수 없습니다.</b><span>WebGL을 지원하는 최신 브라우저(크롬, 사파리, 엣지)에서 열어 주세요. 아래 설명과 표, 그림은 그대로 볼 수 있습니다.</span>';
     el.appendChild(m); canvas.remove();
     return { ok: false, el, dispose() { el.innerHTML = ''; } };
   }
@@ -132,6 +133,7 @@ export function createStage(el, { onPart } = {}) {
 
   /* 이름표 */
   const labels = [];
+  let vw = 0, vh = 0, obs = null;   /* 화면 크기와 이름표가 피할 자리: 바뀔 때만 다시 잰다 */
   const _v = new THREE.Vector3();
   let labelsOn = true, obstacles = null, markers = null;
   /* 배 표식: 멀리서 보아 배가 몇 픽셀밖에 안 될 때 선수 방향 화살표로 위치를 알려 준다 */
@@ -146,13 +148,14 @@ export function createStage(el, { onPart } = {}) {
   function addLabel(html, cls, getPos, part) {
     const e = document.createElement(part ? 'button' : 'div'); e.className = 'lbl ' + (cls || ''); e.innerHTML = html;
     if (part) { e.type = 'button'; e.addEventListener('click', () => onPart && onPart(part)); }
-    lbl.appendChild(e); const L = { el: e, getPos, show: true, part, set(h) { if (e.innerHTML !== h) e.innerHTML = h; } }; labels.push(L); return L;
+    lbl.appendChild(e); const L = { el: e, getPos, show: true, part, html, w: 0, h: 0, set(t) { if (t !== L.html) { L.html = t; L.w = 0; e.innerHTML = t; } } }; labels.push(L); return L;
   }
   function clearLabels(keepParts) { for (let i = labels.length - 1; i >= 0; i--) if (!(keepParts && labels[i].part)) { labels[i].el.remove(); labels.splice(i, 1); } }
   function updateLabels() {
-    const w = el.clientWidth, h = el.clientHeight;
+    const w = vw, h = vh;
     /* 이름표가 피해야 할 자리: 장면 위 버튼 줄 등 */
-    const placed = obstacles ? obstacles().map(r => ({ x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 })) : [];
+    if (!obs) obs = obstacles ? obstacles().map(r => ({ x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 })) : [];
+    const placed = obs.slice();
     /* 배 표식 */
     let tiny = false; const ms = markers ? markers() : [];
     ms.forEach((m, i) => {
@@ -168,13 +171,13 @@ export function createStage(el, { onPart } = {}) {
     /* 설명 이름표를 먼저, 부품 이름표를 나중에 놓는다. 겹치면 설명 이름표는 위아래로 비켜 놓고, 부품 이름표는 숨긴다 */
     const order = labels.filter(L => !L.part).concat(labels.filter(L => L.part));
     for (const L of order) {
-      const p = L.show && labelsOn && L.el.innerHTML && !(L.part && tiny) ? L.getPos(_v) : null;
+      const p = L.show && labelsOn && L.html && !(L.part && tiny) ? L.getPos(_v) : null;
       if (!p) { L.el.style.display = 'none'; continue; }
       _v.copy(p).project(camera);
       if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05) { L.el.style.display = 'none'; continue; }
       L.el.style.display = '';
-      const html = L.el.innerHTML; if (L._html !== html) { L._html = html; L._w = L.el.offsetWidth; L._h = L.el.offsetHeight; }
-      const [px, sy] = toPx(_v, w, h), bw = L._w, bh = L._h, step = bh + 4, sx = bw + 8 < w ? clamp(px, bw / 2 + 4, w - bw / 2 - 4) : px;
+      if (!L.w) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+      const [px, sy] = toPx(_v, w, h), bw = L.w, bh = L.h, step = bh + 4, sx = bw + 8 < w ? clamp(px, bw / 2 + 4, w - bw / 2 - 4) : px;
       let dy = null;
       for (const k of L.part ? [0] : [0, 1, -1, 2, -2, 3]) {
         const r = { x: sx - bw / 2, y: sy - 1.3 * bh + k * step, w: bw, h: bh };
@@ -208,7 +211,18 @@ export function createStage(el, { onPart } = {}) {
   function hover(e) { const n = performance.now(); if (n - hoverT < 60) return; hoverT = n; setHover(pickAt(e)); }
   function click(e) { const p = pickAt(e); if (p && onPart) onPart(p); }
 
-  function resize() { dirty = true; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function resize() { dirty = true; obs = null; const w = vw = el.clientWidth, h = vh = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  /* 그래픽 연결이 끊겼다 돌아오면 바로 다시 그린다(three.js가 먼저 상태를 되살린다) */
+  canvas.addEventListener('webglcontextrestored', () => { applyTheme(); touch(); });
+  /* 주어진 점들이 화면 안에 들 때까지 거리를 늘린 값. 이미 들어 있으면 그대로 */
+  function fitR(c, pts) {
+    let r = c.r; if (!pts.length) return r; const cam = camera.clone(), sp = Math.sin(c.ph), v = new THREE.Vector3();
+    for (let i = 0; i < 20; i++, r *= 1.1) {
+      cam.position.set(c.target.x + r * sp * Math.cos(c.th), c.target.y + r * Math.cos(c.ph), c.target.z + r * sp * Math.sin(c.th)); cam.lookAt(c.target); cam.updateMatrixWorld();
+      if (pts.every(p => { v.copy(p).project(cam); return v.z < 1 && Math.abs(v.x) < 0.92 && v.y < 0.8 && v.y > -0.5;   /* 아래쪽은 단추 줄 자리 */ })) return r;
+    }
+    return c.r;
+  }
   const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
   return {
@@ -218,7 +232,7 @@ export function createStage(el, { onPart } = {}) {
     camTo, addLabel, clearLabels, setLabelsOn(b) { labelsOn = b; }, setObstacles(fn) { obstacles = fn; }, setMarkers(fn) { markers = fn; }, registerPart, unregister, setAllowedParts(list) { allowed = new Set(list); },
     setWater({ alpha = 0.6, amp = 0.3, visible = true } = {}) { oceanMat.uniforms.uAlpha.value = alpha; oceanMat.uniforms.uAmp.value = amp; ocean.visible = visible; },
     setSeabed(depth) { if (depth == null) { seabed.visible = false; return; } seabed.visible = true; seabed.position.y = -depth; },
-    invalidate: touch,
+    invalidate() { dirty = true; obs = null; }, remeasure() { for (const L of labels) L.w = 0; obs = null; dirty = true; }, fitR,
     frame(dt, playing) {
       if (!playing && !dirty && !orb.anim && !navOn() && !(follow.on && follow.obj && (!follow.last.equals(follow.obj.position) || follow.lastYaw !== follow.obj.rotation.y))) return;
       dirty = false;

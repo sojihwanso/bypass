@@ -63,7 +63,7 @@ export default {
     this.pR = W(V3(-2.6, Y0 + R + 2.4, 0)); this.lR.set(Math.abs(rpm) > 0.05 ? `<b style="color:var(--amber)">${rpm > 0 ? '시계 방향' : '반시계 방향'}</b><i>선미에서 볼 때</i>` : '');
     /* 피치 나선: 날개 끝 한 점이 한 바퀴 돌며 축 방향으로 나아가는 거리 */
     const hp = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * 2 * Math.PI; hp.push(V3(-pr * PROP.P * i / 60, Y0 + R * Math.cos(a), R * Math.sin(a))); }
-    setLine(this.helix, hp); this.pH = W(V3(-pr * PROP.P - 1, Y0 + R + 1, 0)); this.lH.set(`<b style="color:var(--info)">피치 ${fmt(Math.abs(pr) * PROP.P, 1)} m</b>`);
+    setLine(this.helix, hp); this.pH = W(V3(-pr * PROP.P - 1, Y0 + R + 1, 0)); this.lH.set(`<b style="color:var(--info)">피치 ${fmt(pr * PROP.P, 1)} m</b>${pr < -0.01 ? '<i>−는 후진 쪽</i>' : ''}`);
     Object.assign(this.st, { n: rpm * 70 * Math.sign(pr || 0) * Math.abs(pr), rpmv: rpm });
   },
   propObj() { return this.prop; },

@@ -1,6 +1,5 @@
 /* 학습실: 3D 무대 + 재생바 + 읽기 칸 + 본문 + 시험 칸 + 출처 */
-import { CATEGORIES, UNITS, unitById, STAGE1 } from '../data/catalog.js';
-import { isOpen } from '../router.js';
+import { CATEGORIES, UNITS, unitById } from '../data/catalog.js';
 import { SCIENCE } from '../data/science.js';
 import { roomHref } from '../router.js';
 import { createStage } from '../engine/stage.js';
@@ -29,11 +28,28 @@ export function openScience(part, sceneId) {
     ${here ? `<p class="here"><b>이 장면에서</b> ${here}</p>` : ''}<p class="src">${d.src}</p>`);
 }
 
-export async function openRoom(app, id, { progress, onSeen }) {
+/* three.js는 단원을 처음 열 때 받는다. 못 받으면 false이고(본문은 그대로 보여 준다), 다음 단원을 열 때 다시 받아 본다 */
+const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+let threeP = null;
+function loadThree() {
+  if (window.THREE) return Promise.resolve(true);
+  return threeP || (threeP = new Promise(done => {
+    const s = document.createElement('script'), end = ok => { clearTimeout(tm); threeP = null; if (!ok) s.remove(); done(ok); }, tm = setTimeout(() => end(false), 20000);
+    s.src = THREE_URL; s.onload = () => end(!!window.THREE); s.onerror = () => end(false); document.head.appendChild(s);
+  }));
+}
+/* 첫 화면이 한가할 때 미리 받아 두면 단원이 빨리 열린다 */
+export const warm = () => { loadThree(); };
+/* 단원을 그리기 전에 필요한 것을 모두 받는다. 화면은 건드리지 않는다 */
+export async function loadRoom(id) {
+  const [mod] = await Promise.all([import(`../data/units/${id}.js`), loadThree()]);
+  const content = mod.default, scene = content.scene ? (await import(`../scenes/${content.scene}.js`)).default : null;
+  return { content, scene };
+}
+
+export function openRoom(app, id, { content, scene }, { progress, onSeen }) {
   const u = unitById(id), cat = CATEGORIES.find(c => c.id === u.cat);
-  const content = (await import(`../data/units/${id}.js`)).default;
-  const scene = content.scene ? (await import(`../scenes/${content.scene}.js`)).default : null;
-  const OPEN = UNITS.filter(isOpen), idx = OPEN.findIndex(x => x.id === id), prev = idx >= 0 ? OPEN[idx - 1] : null, next = idx >= 0 ? OPEN[idx + 1] : null;
+  const idx = UNITS.findIndex(x => x.id === id), prev = UNITS[idx - 1] || null, next = UNITS[idx + 1] || null;
   const PARTNAME = { propeller: '프로펠러', rudder: '타', thruster: '선수 쓰러스터', radar: '레이더', engine: '주기관', anchor: '앵커', hull: '선체', tug: '예선' };
 
   app.innerHTML = `<article class="room" aria-labelledby="roomTitle">
@@ -163,12 +179,21 @@ export async function openRoom(app, id, { progress, onSeen }) {
       if (hullOutline) ship.setOutline(true);
       scene.apply(player.t);
     }
-    renderPanel(); if (ui) ui.refresh(); else ui = bindPlayerUI(player, $('#player'), { scale: () => scene.scale || 1, onSeek: () => update(true) });
-    update(true);
+    renderPanel(); if (ui) ui.refresh(); else ui = bindPlayerUI(player, $('#player'), { scale: () => scene.scale || 1, onSeek: seeked });
+    seeked();
+  }
+  /* 멈춘 채 재생 위치나 조건을 바꾸면 흐름선이 이전 시각에 머문다. 손을 멈춘 뒤 그 시각의 흐름으로 다시 채운다 */
+  let settleT = 0;
+  function seeked() {
+    update(true); clearTimeout(settleT);
+    if (player.playing || !scene.field) return;
+    settleT = setTimeout(() => { if (disposed || player.playing || !flowOn) return; flow.reset(scene); flow.obj.visible = true; flow.settle((scene.flowVis || 6) / 60); stage.invalidate(); }, 160);
   }
   function camHome(instant) {
     const c = scene.cam || {}; const tg = c.target ? c.target(ctx) : (() => { ship.root.updateMatrixWorld(); return V3().setFromMatrixPosition(ship.root.matrixWorld); })();
-    stage.camTo({ r: c.r, th: c.th, ph: c.ph, target: tg }, instant ? 0 : 0.8);
+    /* 넓은 장면에서 배가 화면 밖이면(좁은 화면 등) 배가 들어올 때까지 뒤로 물러난다 */
+    ship.yaw.updateMatrixWorld(); const pts = c.r >= 1000 && !c.follow && ship.model.visible ? [-0.5, 0, 0.5].map(k => V3(k * SH.L, 0, 0).applyMatrix4(ship.yaw.matrixWorld)) : [];
+    stage.camTo({ r: stage.fitR({ r: c.r, th: c.th, ph: c.ph, target: tg }, pts), th: c.th, ph: c.ph, target: tg }, instant ? 0 : 0.8);
     stage.follow.heading = false; setFollow(!!c.follow);
   }
   function setFollow(on) {
@@ -178,7 +203,7 @@ export async function openRoom(app, id, { progress, onSeen }) {
 
   /* ---------- 읽기 칸 ---------- */
   function renderPanel() {
-    const ctl = $('#ctl'); ctl.innerHTML = '';
+    const ctl = $('#ctl'), a = document.activeElement, back = ctl.contains(a) ? (a.id ? '#' + a.id : `[data-k="${a.dataset.k}"][data-v="${a.dataset.v}"]`) : ''; ctl.innerHTML = '';
     const cs = (scene.controls || []).filter(c => !c.when || c.when(params));
     $('#ctlBlk').hidden = !cs.length;
     for (const c of cs) {
@@ -190,15 +215,16 @@ export async function openRoom(app, id, { progress, onSeen }) {
         inp.addEventListener('input', () => { out.textContent = c.fmt(+inp.value); });
         inp.addEventListener('change', () => { params[c.k] = +inp.value; build(true); });
       } else {
-        row.innerHTML = `<span class="lab" id="l-${c.k}">${c.label}</span><div class="seg${c.many ? ' many' : ''}" role="radiogroup" aria-labelledby="l-${c.k}">${c.opts.map(([v, t]) => `<button type="button" role="radio" aria-checked="${params[c.k] == v}" class="${params[c.k] == v ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>`;
+        row.innerHTML = `<span class="lab" id="l-${c.k}">${c.label}</span><div class="seg${c.many ? ' many' : ''}" role="radiogroup" aria-labelledby="l-${c.k}">${c.opts.map(([v, t]) => `<button type="button" role="radio" aria-checked="${params[c.k] == v}" class="${params[c.k] == v ? 'on' : ''}" data-k="${c.k}" data-v="${v}">${t}</button>`).join('')}</div>`;
         row.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const v = c.opts.find(o => String(o[0]) === b.dataset.v)[0]; params[c.k] = v; build(!c.restart); if (c.restart) camHome(); }));
       }
       ctl.appendChild(row);
     }
+    if (back) { const e = ctl.querySelector(back); if (e) e.focus({ preventScroll: true }); }   /* 키보드로 이어서 바꿀 수 있게 */
     $('#chartTitle').textContent = scene.chartTitle || '그래프';
     $('#chartBlk').hidden = !scene.chart;
     const ol = $('#steps'); ol.innerHTML = '';
-    scene.steps.forEach(s => { const li = document.createElement('li'); li.innerHTML = `<button type="button">${s.h}</button>`; li.querySelector('button').addEventListener('click', () => { player.seek(s.t + 0.01); update(true); }); ol.appendChild(li); });
+    scene.steps.forEach(s => { const li = document.createElement('li'); li.innerHTML = `<button type="button">${s.h}</button>`; li.querySelector('button').addEventListener('click', () => { player.seek(s.t + 0.01); seeked(); }); ol.appendChild(li); });
     const P = stage.ok ? stage.palette : {};
     $('#legend').innerHTML = (scene.legend || []).map(([c, t]) => `<span><i style="background:${P[c] || c}"></i>${t}</span>`).join('');
     lastStep = -1;
@@ -214,8 +240,8 @@ export async function openRoom(app, id, { progress, onSeen }) {
     const now = performance.now();
     if (force || now - lastChart > 120) {
       lastChart = now;
-      if (stage.ok || scene.readOffline) $('#rd').innerHTML = scene.read(player.t).map(([a, b, c]) => `<dt>${a}</dt><dd class="${c || ''}">${b}</dd>`).join('');
       if (scene.chart && stage.ok) scene.chart($('#chart'), stage.palette, { lineChart, chartBegin, t: player.t });
+      $('#rd').innerHTML = scene.read(player.t).map(([a, b, c]) => `<dt>${a}</dt><dd class="${c || ''}">${b}</dd>`).join('');
     }
   }
 
@@ -310,41 +336,50 @@ export async function openRoom(app, id, { progress, onSeen }) {
     if (document.querySelector('.dlg.open, .toc.open')) return;
     const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' && e.target.type !== 'range') return;
     if (e.code === 'Space' && tag !== 'button' && tag !== 'a') { e.preventDefault(); player.setPlaying(!player.playing); update(true); }
-    else if (e.key === 'ArrowRight' && tag !== 'input') { player.seek(player.t + 1); update(true); }
-    else if (e.key === 'ArrowLeft' && tag !== 'input') { player.seek(player.t - 1); update(true); }
+    else if (e.key === 'ArrowRight' && tag !== 'input') { player.seek(player.t + 1); seeked(); }
+    else if (e.key === 'ArrowLeft' && tag !== 'input') { player.seek(player.t - 1); seeked(); }
     else if (e.key === ']' && next) location.hash = roomHref(next.id);
     else if (e.key === '[' && prev) location.hash = roomHref(prev.id);
   };
   document.addEventListener('keydown', onKey);
 
   build(false);
-  if (stage.ok) camHome(true);
+  camHome(true);
 
-  let last = performance.now();
+  /* 화면 밖이면 쉰다: 3D가 안 보이면 그리지 않고, 재생바와 값 칸까지 모두 안 보이면 재생도 멈춰 둔다 */
+  let stageSeen = true, gridSeen = true;
+  const grid = app.querySelector('.room-grid'), io = new IntersectionObserver(es => { for (const e of es) { if (e.target === stEl) { stageSeen = e.isIntersecting; if (stageSeen) stage.invalidate(); } else gridSeen = e.isIntersecting; } });
+  io.observe(stEl); io.observe(grid);
+  /* 멈춰 있을 때는 값과 그래프를 다시 그리지 않으므로, 그래프 크기가 바뀌면 한 번 그린다 */
+  let chartW = $('#chart').clientWidth; const ro = new ResizeObserver(() => { const w = $('#chart').clientWidth; if (w === chartW || disposed) return; chartW = w; if (!player.playing) update(true); }); ro.observe($('#chart'));
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (!disposed) { stage.remeasure(); update(true); } });
+
+  let last = performance.now(), wasPlaying = false;
   function frame(now) {
     if (disposed) return;
+    raf = requestAnimationFrame(frame);
+    if (now - last < 12) return;   /* 120Hz 화면에서도 초당 60장쯤만 그린다 */
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    player.tick(dt);
-    if (stage.ok) {
-      if (player.playing) scene.apply(player.t);
-      if (player.playing) {
+    if (!gridSeen) return;
+    player.tick(dt); const playing = player.playing;
+    if (playing) {
+      scene.apply(player.t);
+      if (stageSeen) {
         if (flowOn && scene.field) flow.step(dt * player.rate * (scene.flowVis || 6));
         const rpm = scene.st && scene.st.n != null ? scene.st.n : 0;
         ship.prop.rotation.x += rpm / 60 * 2 * Math.PI * dt * player.rate * 0.6;
         for (const r of ship.radars) r.rotation.y += dt * player.rate * 2.1;
         if (scene.tick) scene.tick(dt * player.rate, ctx);
       }
-      stage.frame(dt, player.playing);
-      padZoomSync();
     }
-    update(false);
-    raf = requestAnimationFrame(frame);
+    if (stageSeen) { stage.frame(dt, playing); padZoomSync(); }
+    if (playing) update(false); else if (wasPlaying) update(true);   /* 멈춘 순간의 값으로 맞춘다 */
+    wasPlaying = playing;
   }
   raf = requestAnimationFrame(frame);
 
   return {
     applyTheme() { if (!stage.ok) return; stage.applyTheme(); build(true); },
-    dispose() { stopVideo(); uncount(); disposed = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); navKeysOff(); if (scene.dispose) scene.dispose(); if (stage.ok) stage.dispose(); }
+    dispose() { stopVideo(); uncount(); disposed = true; cancelAnimationFrame(raf); clearTimeout(settleT); io.disconnect(); ro.disconnect(); document.removeEventListener('keydown', onKey); navKeysOff(); if (scene.dispose) scene.dispose(); if (stage.ok) stage.dispose(); }
   };
 }
-export { UNITS };

@@ -48,5 +48,4 @@ export function waterplane() {
   return { A, lcf, IT, IL, V };
 }
 export function bmLong() { const w = waterplane(); return w.IL / w.V; }
-export function bmTrans() { const w = waterplane(); return w.IT / w.V; }
 void XF;

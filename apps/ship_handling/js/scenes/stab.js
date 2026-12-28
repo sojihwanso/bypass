@@ -41,7 +41,8 @@ export default {
     ];
     const X = XA - 6, fx = ctx.fxY, T = ctx.THREE;
     this.secLine = Line([V3(X, 0, 0), V3(X, 1, 0)], P.ink, { top: true, opacity: 0.9 }); fx.add(this.secLine);
-    this.fill = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: P.info, transparent: true, opacity: 0.38, side: T.DoubleSide, depthWrite: false })); this.fill.renderOrder = 5; fx.add(this.fill);
+    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(new Float32Array(600 * 3), 3));
+    this.fill = new T.Mesh(fg, new T.MeshBasicMaterial({ color: P.info, transparent: true, opacity: 0.38, side: T.DoubleSide, depthWrite: false })); this.fill.renderOrder = 5; this.fill.frustumCulled = false; fx.add(this.fill);
     this.cl = Line([V3(X, 0, 0), V3(X, 1, 0)], P.muted, { dash: 1.2, top: true }); fx.add(this.cl);
     fx.add(Line([V3(X, 0, -40), V3(X, 0, 40)], P.info, { top: true, opacity: 0.7 }));
     this.dG = Dot(P.bad, 0.9); this.dB = Dot(P.info, 0.9); this.dM = Dot(P.ok, 0.9); this.dZ = Dot(P.amber, 0.6); fx.add(this.dG, this.dB, this.dM, this.dZ);
@@ -93,7 +94,11 @@ export default {
     ship.pose(0, 0, 0, ph, 0, hv); this.ph = ph;
     const sw = sectionWorld(ph, KG, hv), pts = sw.map(([z, y]) => V3(X, y, z)); pts.push(pts[0].clone()); setLine(this.secLine, pts);
     const poly = clipBelow(sw), ac = polyAC(poly), T = this.ctx.THREE;
-    if (poly.length > 2) { const g = new T.ShapeGeometry(new T.Shape(poly.map(([z, y]) => new T.Vector2(z, y)))); g.rotateY(-Math.PI / 2); g.translate(X, 0, 0); this.fill.geometry.dispose(); this.fill.geometry = g; }
+    if (poly.length > 2) {
+      const q = poly.map(([z, y]) => new T.Vector2(z, y)), g = this.fill.geometry, a = g.attributes.position, tri = T.ShapeUtils.triangulateShape(q, []); let n = 0;
+      for (const f of tri) for (const k of f) if (n < a.count) a.setXYZ(n++, X, q[k].y, q[k].x);
+      a.needsUpdate = true; g.setDrawRange(0, n);
+    }
     const Gy = KG - SH.T + hv, s = Math.sin(ph), c = Math.cos(ph);
     setLine(this.cl, [V3(X, Gy - (KG + 2) * c, -(KG + 2) * s), V3(X, Gy + (SH.D - KG + 30) * c, (SH.D - KG + 30) * s)]);
     this.dG.position.set(X, Gy, 0); this.dB.position.set(X, ac.y, ac.z);

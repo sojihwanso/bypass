@@ -4,7 +4,7 @@
    계선줄은 히빙 라인을 먼저 던져 건네고, 스프링 라인(back spring)을 가장 먼저, 이어 Head line·Stern line·Breast line을 내어
    Head line과 Stern line을 함께 감아 들여 고정한다 */
 import { SH, DEG, KN, hullHalfWidth as hw } from '../physics/ship.js';
-import { Line, Ribbon, Arrow, Dot, V3, setLine } from '../engine/draw.js';
+import { Line, Ribbon, Arrow, Dot, Tube, V3, setLine } from '../engine/draw.js';
 import { realTime } from '../engine/player.js';
 const fmt = (v, d = 0) => v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const M = SH.disp * 1000 * 1.07, TF = 1.2e6; /* 질량+부가 질량(7%), 전속 후진 추력(5장 모델과 같음) */
@@ -17,7 +17,7 @@ export function stopRun(U0, level) {
   o.t.push(t); o.x.push(x); o.u.push(0); o.S = x; o.T = t; return o;
 }
 /* 거리 D에서 안전 여유가 sig가 되는 속력(kn): 이분법 */
-export function speedFor(D, level, sig = 0) { let a = 0.2, b = 16; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; (stopRun(m * KN, level).S < D * (1 - sig)) ? a = m : b = m; } return (a + b) / 2; }
+export function speedFor(D, level, sig = 0) { let a = 0.2, b = 16; for (let k = 0; k < 16; k++) { const m = (a + b) / 2; (stopRun(m * KN, level).S < D * (1 - sig)) ? a = m : b = m; } return (a + b) / 2; }
 
 /* ---- 옆으로 붙이기 ----
    옆 방향 질량은 부가 질량을 배수량만큼 더해 2배(6-2 예선 모델과 같음), 옆 방향 저항 Cv·v|v|. 예선 한 척이 배의 절반을 맡는다 */
@@ -46,9 +46,8 @@ const at = (s, k) => { if (k <= 0) return { y: 0, v: 0, f: 0, on: false }; if (k
 const toW = (X, Z, psi, x, y, z) => V3(X + x * Math.cos(psi) - z * Math.sin(psi), y, Z + x * Math.sin(psi) + z * Math.cos(psi));
 /* 굵기가 있는 밧줄(튜브). 1픽셀 선보다 잘 보이게 실제보다 굵게 그린다 */
 function Rope(T3, color, r) {
-  const m = new T3.Mesh(new T3.BufferGeometry(), new T3.MeshBasicMaterial({ color }));
-  m.frustumCulled = false; m.renderOrder = 5;
-  m.set = pts => { if (pts[0].distanceTo(pts[pts.length - 1]) < 0.5) { m.visible = false; return; } m.geometry.dispose(); m.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), pts.length + 4, r, 6, false); };
+  const m = Tube(17, r, new T3.MeshBasicMaterial({ color })); m.renderOrder = 5;
+  m.set = pts => { if (pts[0].distanceTo(pts[pts.length - 1]) < 0.5) { m.visible = false; return; } m.setPts(pts); };
   return m;
 }
 /* 처진 줄: a→b, 가운데가 sag만큼 처진다 */
@@ -126,11 +125,11 @@ export default {
       tg.visible = true; const xa = k ? -TUG_X : TUG_X;
       const ar = Arrow(P.amber, 1.4, { top: true }); ctx.fxW.add(ar);
       const tow = Line([V3(), V3()], P.ink || '#222', { opacity: 0.9 }); tow.visible = false; ctx.fxW.add(tow);
-      return { tg, xa, ar, tow, pk: 0, lag: k ? LAG : 0, name: k ? '예선 2 (선미 쪽)' : '예선 1 (선수 쪽)' };
+      return { tg, xa, ar, tow, pk: 0, spin: 0, lag: k ? LAG : 0, name: k ? '예선 2 (선미 쪽)' : '예선 1 (선수 쪽)' };
     });
     this.tugs.forEach(T => ctx.label(`<b>${T.name}</b>`, 'dim', o => o.set(T.tg.position.x, 18, T.tg.position.z)));
     this.landL = ctx.label('', 'dim', o => o.set(xs + XF, 26, zq + 10));
-    const lv = ASTERN[p.lv][0], zone = this.zoneOf(p.U, D), ta = s => this.animAt(s);
+    const lv = ASTERN[p.lv][0], zone = this.zone = this.zoneOf(p.U, D), ta = s => this.animAt(s);
     this.steps = [
       { t: 0, h: `${fmt(D, 0)} m 앞에서 ${lv}`, p: `예정 정지점까지 ${fmt(D, 0)} m 남은 곳에서 ${fmt(p.U, 1)}노트로 ${lv}을 건다. 후진 추력이 다 걸리기까지 약 ${RAMP}초가 걸린다고 두었다. 우현 바깥에는 예선 두 척이 기다린다.` },
       { t: ta(run.T * 0.5), h: '타력으로 나아간다', p: '배는 무거워 후진을 걸어도 한참 나아간다. 속력이 줄수록 물의 저항도 줄어 마지막에는 후진 추력만으로 멈춘다.' },
@@ -165,18 +164,18 @@ export default {
     this.tAnim = t;
     const run = this.run, ts = this.realAt(t), i = Math.min(run.x.length - 1, Math.round(ts)), ship = this.ctx.ship, lv = ASTERN[this.p.lv][1];
     const ps = this.poseAt(ts); this.ps = ps; const { Z, psi } = ps, X = run.x[i] - this.D;
-    ship.pose(X, Z, psi); ship.prop.rotation.x += run.u[i] > 0 ? 0.05 * lv : 0; this.rib.setCount(i / 5); this.i = i; this.ts = ts;
+    ship.pose(X, Z, psi); this.rib.setCount(i / 5); this.i = i; this.ts = ts;
     Object.assign(this.st, { u: run.u[i], v: (ps.f.v + ps.a.v) / 2, r: 0, n: run.u[i] > 0 ? -60 * lv : 0 });
     /* 예선: 기다림 → 접근 → 밀기/당기기 → 붙여 두기 → 풀려 나감 */
     const come = sm((ts - this.t1) / T_COME), leave = sm((ts - this.tFree) / 40);
     for (const T of this.tugs) {
-      const st = at(this.side, ts - this.t2 - T.lag), pullK = st.on && !st.done && st.f < 0 ? 1 : 0;
-      T.pk += (pullK - T.pk) * 0.15; if (Math.abs(T.pk - pullK) < 0.02) T.pk = pullK;
+      /* 감속을 시작하면 선체에서 떨어져 당기고, 닿으면 다시 붙는다. 시각만으로 정해 되감아도 같다 */
+      const tk = ts - this.t2 - T.lag, st = at(this.side, tk); T.pk = sm((tk - this.side.tDec) / 12) * (1 - sm((tk - this.side.T) / 12));
       const hz = hw(T.xa, SH.T), off = TUG_OFF + (TUG_PULL - TUG_OFF) * T.pk + 120 * leave;
       const att = toW(X, Z, psi, T.xa, 0, hz + off), wait = V3(this.xs + T.xa, 0, TUG_WAIT);
       T.tg.position.copy(come < 1 ? wait.lerp(att, come) : att); T.tg.rotation.set(0, Math.PI / 2 - psi, 0);
       const f = come >= 1 && leave < 1 ? (st.on ? st.f : 0) : 0, push = f > 0;
-      for (const pr of T.tg.userData.pods || []) pr.rotation.x += 0.02 + 0.06 * Math.min(1, Math.abs(f) / BP) * (push ? 1 : -1);
+      T.spin = 1.2 + 3.6 * Math.min(1, Math.abs(f) / BP) * (push ? 1 : -1);
       const len = Math.abs(f) < 0.3 ? 0 : 10 + 40 * Math.min(1, Math.abs(f) / BP), sideP = toW(X, Z, psi, T.xa, 14, hz + 2), dir = V3(Math.sin(psi), 0, -Math.cos(psi));
       T.ar.set(push ? sideP.clone().addScaledVector(dir, -len) : sideP, push ? dir : dir.clone().negate(), len);
       const showTow = T.pk > 0.3 && leave < 0.5;
@@ -203,8 +202,9 @@ export default {
     const gapF = Math.max(0, this.Y - ps.f.y), gapA = Math.max(0, this.Y - ps.a.y);
     this.landL.set(ts >= this.tStern ? `<b>착안</b><i>선수·선미 ${fmt(VLAND * 100, 0)} cm/s</i>` : ts >= this.tBow ? `<b>선수 착안</b><i>선미까지 ${fmt(gapA, 0)} m</i>` : ts > this.t2 ? `<b>부두까지</b><i>선수 ${fmt(gapF, 0)} m · 선미 ${fmt(gapA, 0)} m</i>` : '');
   },
+  tick(dt) { for (const T of this.tugs) for (const pr of T.tg.userData.pods || []) pr.rotation.x += T.spin * dt; },
   read() {
-    const run = this.run, i = this.i, left = this.D - run.x[i], z = this.zoneOf(this.p.U, this.D), ps = this.ps || { f: { y: 0, v: 0, f: 0 }, a: { y: 0, v: 0, f: 0 }, psi: 0 }, ts = this.ts || 0;
+    const run = this.run, i = this.i, left = this.D - run.x[i], z = this.zone, ps = this.ps || { f: { y: 0, v: 0, f: 0 }, a: { y: 0, v: 0, f: 0 }, psi: 0 }, ts = this.ts || 0;
     const rows = [['경과 시간', realTime(ts)], ['속력', fmt(run.u[i] / KN, 1) + ' kn'], ['예정 정지점까지', left >= 0 ? fmt(left, 0) + ' m' : '지남 ' + fmt(-left, 0) + ' m', left < 0 ? 'bad' : ''], ['정지 거리', fmt(run.S, 0) + ' m'], ['안전 여유 σ = A/D', this.A0 < 0 ? '0 미만 (오버런)' : fmt(this.sig, 2), this.A0 < 0 ? 'bad' : this.sig < 0.3 ? 'warn' : 'ok'], ['속력 범위', z[0], z[0] === '적색' ? 'bad' : z[0] === '황색' ? 'warn' : 'ok']];
     const gap = s => s.done ? '착안' : fmt(Math.max(0, this.Y - s.y), 0) + ' m';
     rows.push(['부두까지 선수 · 선미', gap(ps.f) + ' · ' + gap(ps.a), ps.a.done ? 'ok' : '']);

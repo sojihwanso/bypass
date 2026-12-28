@@ -15,7 +15,7 @@ export default {
     ], caption: '해수 덩어리가 선체에 주는 충격은 1 m²당 1톤이 넘는다. 배가 작을수록 파도의 영향이 크다.' },
     { type: 'h', text: '동조 운동 피하기' },
     { type: 'p', html: '배가 만나는 파도의 주기(조우 주기)가 배의 고유 주기와 같아지면 운동이 불어난다. 롤링이 파도와 동조하면 갑자기 크게 기우는 <b>lurch</b>가 일어나 전복할 수 있고, 피칭이 동조하면 슬래밍이 심해진다.' },
-    { type: 'formula', lines: ['파장 λ = 1.56 · T<sub>w</sub>²,   파속 V<sub>w</sub> = 1.25 · √λ', '조우 주기 T<sub>E</sub> = λ / (V<sub>w</sub> − V · cosθ)', '자유 횡요 주기 T<sub>R</sub> = 0.8 · B / √GM,   동조 횡요: T<sub>E</sub> = T<sub>R</sub>', '자유 종요 주기 T<sub>P</sub> ≈ 0.5 · √L,   동조 종요: T<sub>E</sub> = T<sub>P</sub>'], note: 'Tw: 파도 주기, V: 선속(m/s), θ: 파도를 만나는 각(파도를 따라갈 때 0°), B: 폭, GM: 메타센터 높이, L: 배 길이.' },
+    { type: 'formula', lines: ['파장 λ = 1.56 · T<sub>w</sub>²,   파속 V<sub>w</sub> = 1.25 · √λ', '조우 주기 T<sub>E</sub> = λ / (V<sub>w</sub> − V · cosθ)', '자유 횡요 주기 T<sub>R</sub> = 0.8 · B / √GM,   동조 횡요: T<sub>E</sub> = T<sub>R</sub>', '자유 종요 주기 T<sub>P</sub> ≈ 0.5 · √L,   동조 종요: T<sub>E</sub> = T<sub>P</sub>'], note: 'Tw: 파도 주기, V: 선속(m/s), θ: 파도를 만나는 각(파도를 따라갈 때 0°), B: 폭, GM: 메타센터 높이, L: 배 길이. 배가 파도를 앞질러 V · cosθ가 V<sub>w</sub>보다 커지면 분모가 음수가 되므로 크기(절댓값)만 쓴다.' },
     { type: 'list', items: [
       '롤링은 선미 사파와 횡파에서 커진다. 위 식으로 동조가 되는 침로·속력을 구해 피한다.',
       '선수파에서 피칭과 동조하는 속력은 슬래밍도 키우므로 피한다.',

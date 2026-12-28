@@ -6,7 +6,7 @@ import { maneuverField, maneuverSpawn, MBOX } from './zigzag.js';
 import { realTime } from '../engine/player.js';
 const fmt = (v, d = 0) => v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const TURN = { K0: 1.85, Tp: 1.74, cY: 0.33, loss: 0.71, tauU: 200, drift: 0.09, nonlin: true };   /* 『선박조종학』 4권 표 4.1.4(16.6노트, 35° 종거 3.26L·횡거 1.70L·선회경 3.85L, 15° 선회경 6.36L)에 맞춘 모델 값 */
-export function turnRun(U0, del, dur = 1100) {
+export function turnRun(U0, del, dur = 4000) {
   return maneuver({ U0, dur, ...TURN, cmd: st => st.t < 5 ? 0 : del, stop: st => st.psi > 372 * DEG });
 }
 export function turnMeasures(A) {
@@ -74,6 +74,6 @@ export default {
   },
   chart(cv, P, { lineChart }) {
     const A = this.A, h = [], s = []; for (let i = 0; i < A.n; i += 6) { h.push([i * A.dt, A.psi[i] / DEG]); s.push([i * A.dt, A.u[i] / KN]); }
-    lineChart(cv, P, { x0: 0, x1: A.dur, upto: this.ts, cursor: this.ts, right: true, xt: [[0, '0'], [120, '2분'], [240, '4분'], [360, '6분']].filter(x => x[0] <= A.dur), series: [{ data: h, color: P.deck, min: 0, max: 380, yt: [0, 90, 180, 360], hlines: [90, 180], label: '선수방위 변화 °' }, { data: s, color: P.info, min: 0, max: 22, yt: [0, 10, 20], axis: true, label: '선속 kn' }] });
+    lineChart(cv, P, { x0: 0, x1: A.dur, upto: this.ts, cursor: this.ts, right: true, xt: [[0, '0'], [120, '2분'], [240, '4분'], [360, '6분'], [600, '10분'], [1200, '20분'], [1800, '30분']].filter(x => x[0] === 0 || (x[0] <= A.dur && x[0] > A.dur / 9)), series: [{ data: h, color: P.deck, min: 0, max: 380, yt: [0, 90, 180, 360], hlines: [90, 180], label: '선수방위 변화 °' }, { data: s, color: P.info, min: 0, max: 22, yt: [0, 10, 20], axis: true, label: '선속 kn' }] });
   }
 };

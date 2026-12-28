@@ -8,8 +8,10 @@ export const HA = SH.L / 2 + 3, HB = SH.B / 2 + 2.5;
 export function createFlow(N = 760, M = 16) {
   const THREE = window.THREE;
   const P = new Float32Array(N * 3), tr = new Float32Array(N * M * 3), head = new Int32Array(N), age = new Float32Array(N), life = new Float32Array(N), col = new Float32Array(N * 3), kind = new Uint8Array(N);
-  const S = N * (M - 1) * 2, pos = new Float32Array(S * 3), cbuf = new Float32Array(S * 3), abuf = new Float32Array(S);
-  const g = new THREE.BufferGeometry();
+  /* 꼬리의 점은 한 번만 쓰고, 선분은 고정된 번호로 잇는다. FADE: 꼬리 끝에서 머리로 진해지는 정도 */
+  const S = N * M, FADE = Float32Array.from({ length: M }, (_, k) => Math.pow(k / (M - 1), 1.3)), idx = new Uint16Array(N * (M - 1) * 2), pos = new Float32Array(S * 3), cbuf = new Float32Array(S * 3), abuf = new Float32Array(S);
+  for (let i = 0, n = 0; i < N; i++) for (let k = 0; k < M - 1; k++) { idx[n++] = i * M + k; idx[n++] = i * M + k + 1; }
+  const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('color', new THREE.BufferAttribute(cbuf, 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('alpha', new THREE.BufferAttribute(abuf, 1).setUsage(THREE.DynamicDrawUsage));
@@ -27,7 +29,7 @@ export function createFlow(N = 760, M = 16) {
   const obj = new THREE.Group(); obj.add(mkLine(0), mkLine(1.2 * (window.devicePixelRatio || 1)));
   const C = { w0: new THREE.Color(), w1: new THREE.Color(), j0: new THREE.Color(), j1: new THREE.Color(), a0: new THREE.Color(), a1: new THREE.Color(), c0: new THREE.Color(), c1: new THREE.Color() };
   const _c = new THREE.Color(), o = { x: 0, y: 0, z: 0, k: 0 }, p = { x: 0, y: 0, z: 0, k: 0 };
-  let sc = null, active = N, time = 0, every = 1, tick = 0;
+  let sc = null, active = N, time = 0, every = 1, tick = 0, quiet = false;
 
   function setPalette(pal) { C.w0.set(pal.flow0); C.w1.set(pal.flow1); C.j0.set(pal.jet0); C.j1.set(pal.jet1); C.a0.set(pal.air0); C.a1.set(pal.air1); C.c0.set(pal.cool0); C.c1.set(pal.cool1); }
   function color(spd, k, st) {
@@ -44,15 +46,16 @@ export function createFlow(N = 760, M = 16) {
     const c = color(0, kind[i], sc.st); col[b] = c.r; col[b + 1] = c.g; col[b + 2] = c.b;
   }
   function write() {
-    let v = 0;
-    for (let i = 0; i < N; i++) {
-      const la = i < active ? Math.min(1, age[i] / 0.35) * Math.min(1, (life[i] - age[i]) / 0.5) : 0, cr = col[i * 3], cg = col[i * 3 + 1], cb = col[i * 3 + 2];
-      for (let k = 0; k < M - 1; k++) {
-        const a = (i * M + (head[i] + 1 + k) % M) * 3, b = (i * M + (head[i] + 2 + k) % M) * 3;
-        pos[v * 3] = tr[a]; pos[v * 3 + 1] = tr[a + 1]; pos[v * 3 + 2] = tr[a + 2]; cbuf[v * 3] = cr; cbuf[v * 3 + 1] = cg; cbuf[v * 3 + 2] = cb; abuf[v] = la * Math.pow(k / (M - 1), 1.3) * 0.95; v++;
-        pos[v * 3] = tr[b]; pos[v * 3 + 1] = tr[b + 1]; pos[v * 3 + 2] = tr[b + 2]; cbuf[v * 3] = cr; cbuf[v * 3 + 1] = cg; cbuf[v * 3 + 2] = cb; abuf[v] = la * Math.pow((k + 1) / (M - 1), 1.3) * 0.95; v++;
+    let q = 0, v = 0;
+    for (let i = 0; i < active; i++) {
+      const la = Math.min(1, age[i] / 0.35) * Math.min(1, (life[i] - age[i]) / 0.5) * 0.95, cr = col[i * 3], cg = col[i * 3 + 1], cb = col[i * 3 + 2], base = i * M * 3;
+      let j = (head[i] + 1) % M;
+      for (let k = 0; k < M; k++, v++, q += 3) {
+        const a = base + j * 3; if (++j === M) j = 0;
+        pos[q] = tr[a]; pos[q + 1] = tr[a + 1]; pos[q + 2] = tr[a + 2]; cbuf[q] = cr; cbuf[q + 1] = cg; cbuf[q + 2] = cb; abuf[v] = la * FADE[k];
       }
     }
+    g.setDrawRange(0, active * (M - 1) * 2);
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.alpha.needsUpdate = true;
   }
   return {
@@ -76,8 +79,10 @@ export function createFlow(N = 760, M = 16) {
         col[b] = c.r; col[b + 1] = c.g; col[b + 2] = c.b; age[i] += dt;
         if (age[i] > life[i] || (sc.kill ? sc.kill(x, y, z) : outBox(x, y, z, sc.box)) || insideHull(x, y, z, sc)) spawnOne(i, false);
       }
-      write();
-    }
+      if (!quiet) write();
+    },
+    /* 꼬리가 다 찰 때까지 미리 흘려 보낸다. h: 한 걸음의 시간 */
+    settle(h) { quiet = true; for (let i = (M + 2) * every; i > 0; i--) this.step(h); quiet = false; write(); }
   };
 }
 export function outBox(x, y, z, b) { return x < b[0] || x > b[1] || y < b[2] || y > b[3] || z < b[4] || z > b[5]; }

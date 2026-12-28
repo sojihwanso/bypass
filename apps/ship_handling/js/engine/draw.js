@@ -25,7 +25,32 @@ export function Line(pts, color, o = {}) {
     : new THREE.LineBasicMaterial({ color, transparent: true, opacity: o.opacity ?? 1, depthTest: !o.top });
   const l = new THREE.Line(g, mat); if (o.dash) l.computeLineDistances(); l.renderOrder = o.top ? 6 : 4; l.frustumCulled = false; return l;
 }
-export function setLine(l, pts) { l.geometry.setFromPoints(pts); if (l.material.isLineDashedMaterial) l.computeLineDistances(); l.geometry.computeBoundingSphere(); }
+/* 선의 점을 바꾼다. 자리가 남으면 있던 버퍼에 덮어쓴다(프레임마다 새로 만들지 않게) */
+export function setLine(l, pts) {
+  const g = l.geometry, n = pts.length, p = g.attributes.position;
+  if (!p || p.count < n) { g.dispose(); g.setFromPoints(pts); g.setDrawRange(0, n); if (l.material.isLineDashedMaterial) l.computeLineDistances(); return; }
+  for (let i = 0; i < n; i++) p.setXYZ(i, pts[i].x, pts[i].y, pts[i].z);
+  p.needsUpdate = true; g.setDrawRange(0, n); g.boundingSphere = null;
+  const d = l.material.isLineDashedMaterial && g.attributes.lineDistance;
+  if (d) { let s = 0; for (let i = 0; i < n; i++) { if (i) s += pts[i].distanceTo(pts[i - 1]); d.setX(i, s); } d.needsUpdate = true; }
+}
+/* 굵기가 있는 줄(체인, 밧줄). 점이 바뀌어도 같은 버퍼를 쓴다. cap: 점의 최대 개수 */
+export function Tube(cap, r, mat, k = 6) {
+  const THREE = T(), g = new THREE.BufferGeometry(), pos = new THREE.BufferAttribute(new Float32Array(cap * k * 3), 3), nor = new THREE.BufferAttribute(new Float32Array(cap * k * 3), 3), idx = [];
+  for (let i = 0; i < cap - 1; i++) for (let j = 0; j < k; j++) { const a = i * k + j, b = i * k + (j + 1) % k; idx.push(a, a + k, b, b, a + k, b + k); }
+  g.setAttribute('position', pos); g.setAttribute('normal', nor); g.setIndex(idx);
+  const m = new THREE.Mesh(g, mat), t = V3(), s = V3(1, 0, 0), u = V3(), UP = V3(0, 1, 0), c = V3(); m.frustumCulled = false;
+  m.setPts = pts => {
+    const n = Math.min(cap, pts.length);
+    for (let i = 0; i < n; i++) {
+      t.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]); if (t.lengthSq() > 1e-9) t.normalize();
+      c.crossVectors(t, UP); if (c.lengthSq() > 1e-6) s.copy(c).normalize(); u.crossVectors(s, t).normalize();
+      for (let j = 0; j < k; j++) { const a = j / k * 2 * Math.PI, x = Math.cos(a), y = Math.sin(a), nx = s.x * x + u.x * y, ny = s.y * x + u.y * y, nz = s.z * x + u.z * y, q = i * k + j; nor.setXYZ(q, nx, ny, nz); pos.setXYZ(q, pts[i].x + nx * r, pts[i].y + ny * r, pts[i].z + nz * r); }
+    }
+    pos.needsUpdate = nor.needsUpdate = true; g.setDrawRange(0, Math.max(0, n - 1) * k * 6); g.boundingSphere = null;
+  };
+  return m;
+}
 export function Ribbon(pts, width, color, y = 0.6, opacity = 0.95) {
   const THREE = T(), pos = [], n = pts.length;
   for (let i = 0; i < n - 1; i++) {
@@ -45,10 +70,3 @@ export function footprint() {
 }
 export function Ghost(X, Z, psi, color, opacity = 0.45) { const l = Line(footprint(), color, { opacity }); l.position.set(X, 0.8, Z); l.rotation.y = -psi; return l; }
 export function arcPts(cx, cz, r, a0, a1, y = 0.7, n = 40) { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push(V3(cx + r * Math.cos(a), y, cz + r * Math.sin(a))); } return p; }
-/* 3D 위 글자판(항상 카메라를 보는 스프라이트) */
-export function TextSprite(text, { color = '#fff', bg = 'rgba(0,0,0,.55)', size = 28, scale = 1 } = {}) {
-  const THREE = T(), c = document.createElement('canvas'), g = c.getContext('2d'); g.font = `700 ${size}px Pretendard, sans-serif`;
-  const w = Math.ceil(g.measureText(text).width) + 24, h = size + 18; c.width = w; c.height = h;
-  g.font = `700 ${size}px Pretendard, sans-serif`; g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(text, 12, h / 2);
-  const tex = new THREE.CanvasTexture(c); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false })); s.scale.set(w / h * 6 * scale, 6 * scale, 1); s.renderOrder = 8; return s;
-}

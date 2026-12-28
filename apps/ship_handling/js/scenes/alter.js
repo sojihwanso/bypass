@@ -10,6 +10,9 @@ export function newCourseDistance(U, psiDeg, delDeg) {
   const T = Tp * SH.L / U, K = Kp * U / SH.L, t0 = delDeg / 2.32, R = U / (K * delDeg * DEG);
   return { AB: U * (T + t0 / 2), BC: R * Math.tan(psiDeg * DEG / 2), T, K, R, t0 };
 }
+/* 반대타를 건 뒤 선회가 멈출 때까지 더 도는 각(°): 선회율 r(°/s)에서 반대타 δc가 다 들어갈 때까지 + 그 뒤 감쇠.
+   r′ = −(r + q)/T (q = K·δc)를 r = 0까지 적분하면 T·(r − q·ln(1 + r/q)) */
+export function counterTurn(rd, T, K, delDeg, delC) { const q = K * delC, lag = (delDeg / 2 + delC / 2) / 2.32; return Math.max(0, rd) * lag + T * (rd - q * Math.log(1 + Math.max(0, rd) / q)); }
 export default {
   id: 'alter', dur: 36, flowVis: 9, life: 2.6, box: MBOX, field: maneuverField, spawn: maneuverSpawn,
   controls: [
@@ -24,11 +27,12 @@ export default {
     this.ctx = ctx; this.p = p; const P = ctx.P, U = 16 * KN, psiC = p.psi, del = +p.del, W = 3000;
     const nc = newCourseDistance(U, psiC, del); this.nc = nc; const AC = nc.AB + nc.BC; this.AC = AC;
     const Xw = p.when === 'calc' ? W - AC : p.when === 'late' ? W : W - 2.2 * AC; this.Xw = Xw;
+    const X0 = Math.min(0, Xw - 400); /* 일찍 타를 쓰는 조건에서도 직진 구간이 먼저 보이게 뒤에서 출발한다 */
     let ph = 0; const ev = {};
-    const A = maneuver({ U0: U, dur: 1400, K0: Kp, Tp, cY: 0.12, loss: 0.15, cmd: st => {
+    const A = maneuver({ U0: U, X0, dur: 1400, K0: Kp, Tp, cY: 0.12, loss: 0.15, cmd: st => {
       const d = st.psi / DEG, rd = st.r / DEG;
       if (ph === 0) { if (st.X >= Xw) { ph = 1; ev.wo = st.t; } return 0; }
-      if (ph === 1) { if (d >= psiC - rd * nc.T * 0.9) { ph = 2; ev.check = st.t; } return del; }
+      if (ph === 1) { if (d >= psiC - counterTurn(rd, nc.T, nc.K, del, del / 2)) { ph = 2; ev.check = st.t; ev.rem = psiC - d; ev.mid = rd * nc.T; } return del; }
       if (ph === 2) { if (rd <= 0.02) { ph = 3; ev.steady = st.t; } return -del * 0.5; }
       return Math.max(-10, Math.min(10, 1.5 * (psiC - d) - 25 * rd));
     }, stop: st => ph === 3 && st.t > (ev.steady || 0) + 200 });
@@ -40,14 +44,14 @@ export default {
     const S = t => t / this.scale;
     const tag = { calc: '신침로 거리만큼 앞에서', late: '변침점에 닿아서야', early: '필요한 것보다 훨씬 일찍' }[p.when];
     this.steps = [
-      { t: 0, h: '변침 계획', p: `원침로에서 우현으로 ${psiC}° 바꿔 새 침로에 올라야 한다. 계획 항로의 꺾이는 점(변침점)은 앞쪽 ${fmt(W / 1852, 1)}해리에 있다. 선회 반응 지연과 선회 반지름 때문에 변침점에서 타를 쓰면 늦다.` },
+      { t: 0, h: '변침 계획', p: `원침로에서 우현으로 ${psiC}° 바꿔 새 침로에 올라야 한다. 계획 항로의 꺾이는 점(변침점)은 앞쪽 ${fmt((W - X0) / 1852, 1)}해리에 있다. 선회 반응 지연과 선회 반지름 때문에 변침점에서 타를 쓰면 늦다.` },
       { t: S(ev.wo || 0), h: '조타 개시', p: `${tag} 타를 ${del}° 쓴다. 신침로 거리 AC = V(T + t₀/2) + R·tan(ψ/2) ≈ ${fmt(AC, 0)} m (${fmt(AC / SH.L, 1)}L). 앞의 항은 반응 지연 동안 나아가는 거리(Reach), 뒤의 항은 선회 반지름이 만드는 거리다.` },
       { t: S((ev.wo || 0) + nc.T * 0.6), h: '회두가 붙는다', p: '타가 다 돌아간 뒤에도 선회율이 서서히 붙는다. 선미는 바깥으로 밀리고(킥), 속력이 조금 준다. 회두각과 선회율(ROT)을 계속 확인한다.' },
-      { t: S(ev.check || 0), h: '반대타로 선회를 꺾는다', p: '새 침로에 닿기 전에, 남은 회두 관성으로 더 돌 각(선회율 × T)만큼 미리 반대타를 써서 선회를 줄인다. 이 시점이 늦으면 새 침로를 지나친다(오버슈트).' },
+      { t: S(ev.check || 0), h: '반대타로 선회를 꺾는다', p: '새 침로에 닿기 전에, 반대타를 쓴 뒤에도 더 돌 각만큼 앞에서 반대타를 써서 선회를 줄인다. 이 장면에서는 ' + `새 침로 약 ${fmt(ev.rem || 0, 0)}° 전이다. 타를 가운데로만 되돌리면 훨씬 더 돈다(어림값 선회율 × T ≈ ${fmt(ev.mid || 0, 0)}°). 이 시점이 늦으면 새 침로를 지나친다(오버슈트).` },
       { t: S(ev.steady || 0), h: '정침', p: `선회가 멈추면 작은 타로 새 침로 ${psiC}°에 맞춘다. 이 조타의 오버슈트는 ${fmt(Math.max(0, this.os), 1)}°, 새 침로에서 옆으로 벗어난 거리는 ${fmt(Math.abs(this.xteEnd), 0)} m(${this.xteEnd > 0 ? '선회 안쪽' : '선회 바깥쪽'})다.` }
     ];
     /* 그리기: 계획 항로, 변침점, 조타 개시점, 항적 */
-    ctx.fxW.add(Line([V3(-500, 1, 0), V3(W, 1, 0), V3(W + 4000 * c, 1, 4000 * s)], P.ink, { top: true, opacity: 0.85, dash: 40 }));
+    ctx.fxW.add(Line([V3(X0 - 500, 1, 0), V3(W, 1, 0), V3(W + 4000 * c, 1, 4000 * s)], P.ink, { top: true, opacity: 0.85, dash: 40 }));
     const dW = Dot(P.bad, 14, false); dW.position.set(W, 2, 0); ctx.fxW.add(dW); ctx.label('<b style="color:var(--bad)">변침점</b>', 'dim', o => o.set(W, 40, -60));
     const iw = Math.round((ev.wo || 0) / A.dt), dO = Dot(P.amber, 14, false); dO.position.set(A.X[iw], 2, A.Z[iw]); ctx.fxW.add(dO); ctx.label('<b style="color:var(--amber)">조타 개시점</b>', 'dim', o => o.set(A.X[iw], 40, A.Z[iw] - 60));
     if (p.when === 'calc') { ctx.fxW.add(Line([V3(Xw, 3, -120), V3(W, 3, -120)], P.amber, { top: true })); ctx.label(`신침로 거리 ${fmt(AC, 0)} m`, 'dim', o => o.set((Xw + W) / 2, 10, -150)); }

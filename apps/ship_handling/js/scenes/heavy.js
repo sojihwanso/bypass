@@ -13,10 +13,10 @@ export function wind(dx, dz) {
 }
 const fromBrg = w => (Math.atan2(-w.e, -w.n) / DEG + 360) % 360;
 export function stormRun(side, mode) {
-  let cx = 0, x = 120e3, z = side === 'R' ? 100e3 : -100e3; const o = { x: [], z: [], cx: [], h: [], fb: [], sp: [], d: [] };
+  let cx = 0, x = 120e3, z = side === 'R' ? 100e3 : -100e3; const o = { x: [], z: [], cx: [], h: [], fb: [], tn: [], sp: [], d: [] };
   for (let t = 0; t <= HRS * 3600; t += DT) {
     const w = wind(x - cx, z), fb = fromBrg(w), h = (mode === 'rule' ? (side === 'R' ? fb - 45 : fb - 135) : (side === 'R' ? 270 : 90)) * DEG;
-    o.x.push(x); o.z.push(z); o.cx.push(cx); o.h.push(h); o.fb.push(fb); o.sp.push(w.sp); o.d.push(Math.hypot(x - cx, z));
+    o.x.push(x); o.z.push(z); o.cx.push(cx); o.h.push(h); o.tn.push(o.fb.length ? o.tn[o.tn.length - 1] + ((fb - o.fb[o.fb.length - 1] + 540) % 360 - 180) : 0); o.fb.push(fb); /* tn: 처음부터 풍향이 돈 각(북을 지나도 이어서 센다) */ o.sp.push(w.sp); o.d.push(Math.hypot(x - cx, z));
     x += VS * Math.cos(h) * DT; z += VS * Math.sin(h) * DT; cx += VT * DT;
   }
   o.n = o.x.length; return o;
@@ -32,7 +32,7 @@ export default {
   chartTitle: '태풍 중심까지 거리 (km)',
   build(ctx, p) {
     this.ctx = ctx; this.p = p; const P = ctx.P; ctx.ship.model.visible = false;
-    const A = stormRun(p.side, p.mode), B = stormRun(p.side, p.mode === 'rule' ? 'none' : 'rule'); this.A = A; this.B = B; this.scale = HRS * 3600 / DT / this.dur;
+    const A = stormRun(p.side, p.mode), B = stormRun(p.side, p.mode === 'rule' ? 'none' : 'rule'); this.A = A; this.B = B; this.scale = HRS * 3600 / this.dur;
     ctx.fxW.add(Line([V3(-2000, 2, 0), V3(16000, 2, 0)], P.bad, { dash: 200, opacity: 0.5 }));
     ctx.label('태풍 진로 (북쪽으로 12노트)', 'dim', o => o.set(14500, 40, -700));
     const gA = [], gB = []; for (let i = 0; i < A.n; i += 4) { gA.push([A.x[i] / U, A.z[i] / U]); gB.push([B.x[i] / U, B.z[i] / U]); }
@@ -53,7 +53,7 @@ export default {
     ];
   },
   apply(t) {
-    const A = this.A, B = this.B, i = Math.min(A.n - 1, Math.round(t * this.scale)), cx = A.cx[i] / U;
+    const A = this.A, B = this.B, i = Math.min(A.n - 1, Math.round(t * this.scale / DT)), cx = A.cx[i] / U;
     this.storm.position.set(cx, 0, 0); this.rA.setCount(i / 4); this.rB.setCount(i / 4);
     for (const [ax, az, a] of this.arrows) { const w = wind(ax * U, az * U), L = 120 + w.sp * 14; a.set(V3(ax, 8, az), V3(w.n, 0, w.e).normalize(), L); a.mat?.color?.set(w.sp > 25 ? this.ctx.P.bad : this.ctx.P.air1); }
     const x = A.x[i] / U, z = A.z[i] / U; this.pS = V3(x, 10, z); this.boat.set(V3(x - 260 * Math.cos(A.h[i]), 10, z - 260 * Math.sin(A.h[i])), V3(Math.cos(A.h[i]), 0, Math.sin(A.h[i])), 520);
@@ -62,7 +62,7 @@ export default {
   read() {
     const A = this.A, i = this.i, h = ((A.h[i] / DEG) % 360 + 360) % 360, rel = ((A.fb[i] - h) % 360 + 360) % 360;
     const side = rel < 180 ? '우현' : '좌현', rr = rel < 180 ? rel : 360 - rel, part = rr < 60 ? '선수' : rr > 120 ? '선미' : '정횡';
-    return [['경과 시간', fmt(i * DT / 3600, 1) + ' 시간'], ['태풍 중심까지', fmt(A.d[i] / 1000, 0) + ' km', A.d[i] < 80e3 ? 'bad' : A.d[i] < 150e3 ? 'warn' : 'ok'], ['풍향 · 풍속', fmt(A.fb[i], 0) + '°에서 ' + fmt(A.sp[i], 0) + ' m/s', A.sp[i] > 25 ? 'bad' : ''], ['풍향 변화 (처음부터)', (A.fb[i] - A.fb[0] >= 0 ? '시계 방향 ' : '반시계 방향 ') + fmt(Math.abs(A.fb[i] - A.fb[0]), 0) + '°'], ['본선 침로', fmt(h, 0) + '°'], ['바람을 받는 곳', side + ' ' + part + ' (' + fmt(rr, 0) + '°)']];
+    return [['경과 시간', fmt(i * DT / 3600, 1) + ' 시간'], ['태풍 중심까지', fmt(A.d[i] / 1000, 0) + ' km', A.d[i] < 80e3 ? 'bad' : A.d[i] < 150e3 ? 'warn' : 'ok'], ['풍향 · 풍속', fmt(A.fb[i], 0) + '°에서 ' + fmt(A.sp[i], 0) + ' m/s', A.sp[i] > 25 ? 'bad' : ''], ['풍향 변화 (처음부터)', (Math.abs(A.tn[i]) < 0.5 ? '없음' : (A.tn[i] > 0 ? '시계 방향 ' : '반시계 방향 ') + fmt(Math.abs(A.tn[i]), 0) + '°')], ['본선 침로', fmt(h, 0) + '°'], ['바람을 받는 곳', side + ' ' + part + ' (' + fmt(rr, 0) + '°)']];
   },
   chart(cv, P, { lineChart }) {
     const a = [], b = []; for (let i = 0; i < this.A.n; i += 6) { a.push([i * DT / 3600, this.A.d[i] / 1000]); b.push([i * DT / 3600, this.B.d[i] / 1000]); }

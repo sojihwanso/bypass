@@ -1,5 +1,6 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
-@import url("https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css");
+/* 제목 글꼴: 네이버 마루 부리(수정·재배포 허용)에서 이 앱에 나오는 글자만 뽑은 사본. 사본에 없는 글자가 생기면 그때만 원본을 받는다 */
+@font-face { font-family: "SHS Maru"; src: url("../assets/maru-sub.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "MaruBuri"; src: url("https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2") format("woff2"); font-display: swap; }
 
 :root {
   /* 사진에서 뽑은 색 — 밝은 테마(낮 바다) */
@@ -12,7 +13,7 @@
   --sky: #D9E6EC; --sky2: #EEF3F5; --sea: #3F7E95; --sea2: #1D4D64; --seaLine: #E9F4F7; --sand: #C9BC95;
   --flow0: #1B6672; --flow1: #2FCFC0; --jet0: #D2601C; --jet1: #FFD27A; --air0: #7D93A8; --air1: #FFFFFF; --cool0: #2367B2; --cool1: #BFE9FF;
   /* 글꼴과 크기 (1.25배 단계) */
-  --f-display: "MaruBuri", "Noto Serif KR", "AppleMyungjo", serif;
+  --f-display: "SHS Maru", "MaruBuri", "Noto Serif KR", "AppleMyungjo", serif;
   --f-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --s-13: .8125rem; --s-16: 1rem; --s-20: 1.25rem; --s-25: 1.5625rem; --s-31: 1.953rem; --s-39: 2.441rem; --s-61: clamp(2.2rem, 3.9vw, 3.815rem);
   --r-stage: 14px; --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 10px 28px rgba(0, 0, 0, .10);

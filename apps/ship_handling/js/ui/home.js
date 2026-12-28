@@ -1,6 +1,5 @@
 /* 첫 화면: 사진 반반 구성, 카테고리 목차, 시험 단원 바로가기, 모델 제원과 출처 */
 import { CATEGORIES, UNITS, STAGE1 } from '../data/catalog.js';
-import { isOpen } from '../router.js';
 import { VERSION } from '../data/patchnotes.js';
 import { roomHref } from '../router.js';
 import { esc } from './chrome.js';
@@ -18,8 +17,9 @@ export function renderHome(root, progress) {
   const slides = SLIDES[dark ? 'dark' : 'light'];
   let paused = false; try { paused = localStorage.getItem('shs-hero-pause') === '1'; } catch (e) { /* 무시 */ }
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) paused = true;
-  const slideImg = ([f, c], i) => `<img src="assets/photo/${f}.webp" srcset="assets/photo/${f}-s.webp 900w, assets/photo/${f}.webp 1800w" sizes="(max-width: 900px) 100vw, 58vw" alt="${i === 0 ? c : ''}" ${i === 0 ? 'fetchpriority="high"' : 'aria-hidden="true"'} decoding="async">`;
-  const openCats = new Set(['motion']);
+  const slideImg = ([f, c], i) => `<img ${i === 0 ? '' : 'data-'}srcset="assets/photo/${f}-s.webp 900w, assets/photo/${f}.webp 1800w" sizes="(max-width: 900px) 100vw, 58vw" ${i === 0 ? `src="assets/photo/${f}.webp"` : ''} alt="${i === 0 ? c : ''}" ${i === 0 ? 'fetchpriority="high"' : 'aria-hidden="true"'} decoding="async">`;
+  /* 테마를 바꿔 다시 그릴 때 펼쳐 둔 목차를 그대로 둔다 */
+  const openCats = new Set(root.querySelector('.cat-row') ? [...root.querySelectorAll('.cat-row.open')].map(x => x.dataset.cat) : ['motion']);
   root.innerHTML = `
   <section class="hero" aria-labelledby="heroTitle">
     <div class="hero-text">
@@ -69,12 +69,12 @@ export function renderHome(root, progress) {
     </section>
 
     <section class="index" id="index" aria-labelledby="idxTitle">
-      <div class="index-head"><h2 id="idxTitle">강의 순서대로 본 전체 목차</h2><p>번호는 강의 S1~S14의 흐름을 따릅니다. 흐리게 보이는 단원은 2단계에서 채웁니다.</p></div>
+      <div class="index-head"><h2 id="idxTitle">강의 순서대로 본 전체 목차</h2><p>번호는 강의 S1~S14의 흐름을 따릅니다.</p></div>
       <ul class="cats">${CATEGORIES.map(c => {
-        const us = UNITS.filter(u => u.cat === c.id), ready = us.filter(isOpen).length;
+        const us = UNITS.filter(u => u.cat === c.id);
         return `<li class="cat-row ${openCats.has(c.id) ? 'open' : ''}" data-cat="${c.id}">
-          <button class="cat-btn" type="button" aria-expanded="${openCats.has(c.id)}" aria-controls="u-${c.id}"><span class="no">${c.no}</span><span><span class="tt">${esc(c.title)}</span><span class="ld">${esc(c.lede)}</span></span><span class="cnt">${ready ? `<b>${ready}개 열림</b> / ` : ''}${us.length}개 단원</span>${chev}</button>
-          <ul class="units" id="u-${c.id}">${us.map(u => `<li><a href="${roomHref(u.id)}" class="${isOpen(u) ? '' : 'soon'}"><span class="n">${u.no}</span><span class="t">${esc(u.title)}</span><span class="d">${esc(u.lede)}</span><span class="f">${u.forms.join(', ')}</span><span class="side">${!isOpen(u) ? '<span class="tag soon">준비 중</span>' : progress.has(u.id) ? '<span class="tag exam">봄</span>' : u.exam ? `<span class="tag exam">${u.exam}</span>` : ''}</span></a></li>`).join('')}</ul>
+          <button class="cat-btn" type="button" aria-expanded="${openCats.has(c.id)}" aria-controls="u-${c.id}"><span class="no">${c.no}</span><span><span class="tt">${esc(c.title)}</span><span class="ld">${esc(c.lede)}</span></span><span class="cnt">${us.length}개 단원</span>${chev}</button>
+          <ul class="units" id="u-${c.id}">${us.map(u => `<li><a href="${roomHref(u.id)}"><span class="n">${u.no}</span><span class="t">${esc(u.title)}</span><span class="d">${esc(u.lede)}</span><span class="f">${u.forms.join(', ')}</span><span class="side">${progress.has(u.id) ? '<span class="tag exam">봄</span>' : u.exam ? `<span class="tag exam">${u.exam}</span>` : ''}</span></a></li>`).join('')}</ul>
         </li>`;
       }).join('')}</ul>
     </section>
@@ -91,6 +91,7 @@ export function renderHome(root, progress) {
         <li>『선박조종학』 Kinzo Inoue 저, 정창현·박영수 역, 문현출판사</li>
         <li>『고등학교 선박 운용』</li>
         <li>2026년 2학기 중간·기말시험 준비자료</li>
+        <li>제목 글꼴: 네이버 마루 부리</li>
       </ul><p class="src-line">교재 문장과 그림은 옮기지 않았습니다. 설명은 새로 썼고, 수치와 정의에는 쪽수를 달았습니다.</p></div>
       <div><h2>읽기 전에</h2><p class="note-box"><b>모델 값에 주의.</b> 3D 장면의 숫자는 개념을 보이기 위한 단순 모델의 결과입니다. 실제 선박의 조종 특성은 선박 조종성 자료(Pilot card, Wheelhouse poster)와 시운전 기록을 따릅니다.</p></div>
     </section>
@@ -104,12 +105,15 @@ export function renderHome(root, progress) {
   clearTimeout(heroTimer);
   const fig = root.querySelector('.hero-photo'), track = fig.querySelector('.hero-track'), capEl = fig.querySelector('figcaption'), dots = [...fig.querySelectorAll('.dot')], pbtn = fig.querySelector('.hero-pause');
   let cur = 0;
+  /* 다음 사진은 넘기기 몇 초 전에 받는다 */
+  const load = i => { const im = track.children[i]; if (im && im.dataset.srcset) { im.srcset = im.dataset.srcset; delete im.dataset.srcset; } };
   const show = (i, anim = true) => {
+    load(i);
     track.style.transition = anim ? '' : 'none'; track.style.transform = `translateX(${-i * 100}%)`;
     const k = i % slides.length; capEl.textContent = slides[k][1]; dots.forEach((d, j) => d.classList.toggle('on', j === k)); cur = i;
     if (i === slides.length) setTimeout(() => { if (track.isConnected) { show(0, false); void track.offsetWidth; track.style.transition = ''; } }, 950);
   };
-  const tick = () => { clearTimeout(heroTimer); if (!fig.isConnected) return; if (paused || document.hidden) return; heroTimer = setTimeout(() => { if (!fig.isConnected) return; show(cur + 1); tick(); }, HOLD); };
+  const tick = () => { clearTimeout(heroTimer); if (!fig.isConnected) return; if (paused || document.hidden) return; heroTimer = setTimeout(() => { if (!fig.isConnected) return; load(cur + 1); heroTimer = setTimeout(() => { if (!fig.isConnected) return; show(cur + 1); tick(); }, 4000); }, HOLD - 4000); };
   dots.forEach(d => d.addEventListener('click', () => { show(+d.dataset.i); tick(); }));
   pbtn.addEventListener('click', () => {
     paused = !paused; pbtn.textContent = paused ? '재생' : '중지'; pbtn.setAttribute('aria-pressed', paused);

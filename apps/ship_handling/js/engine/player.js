@@ -13,7 +13,7 @@ export function createPlayer({ dur, steps = [] }) {
 }
 
 const fmt = s => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
-export function realTime(s) { s = Math.max(0, Math.round(s)); if (s < 60) return s + '초'; const m = Math.floor(s / 60), r = s % 60; return m + '분' + (r ? ' ' + r + '초' : ''); }
+export function realTime(s) { s = Math.max(0, Math.round(s)); if (s < 60) return s + '초'; if (s >= 3600) { const h = Math.floor(s / 3600), k = Math.round(s % 3600 / 60); return k === 60 ? h + 1 + '시간' : h + '시간' + (k ? ' ' + k + '분' : ''); } const m = Math.floor(s / 60), r = s % 60; return m + '분' + (r ? ' ' + r + '초' : ''); }
 
 /* root 안의 [data-p] 요소들을 재생기에 연결한다.
    play, restart, scrub(input range 0..1000), fill, ticks, time, rate 버튼(data-rate) */
@@ -26,17 +26,17 @@ export function bindPlayerUI(p, root, { scale = () => 1, onSeek = () => {} } = {
   let was = false;
   scrub.addEventListener('pointerdown', () => { was = p.playing; p.playing = false; icon(); });
   scrub.addEventListener('input', () => { p.seekFrac(scrub.value / 1000); onSeek(); });
-  scrub.addEventListener('pointerup', () => { if (was) { p.playing = true; icon(); } });
+  for (const ev of ['pointerup', 'pointercancel']) scrub.addEventListener(ev, () => { if (was) { was = false; p.playing = true; icon(); } });
   root.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => { p.rate = +b.dataset.rate; root.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('on', x === b)); });
   const drawTicks = () => { ticks.innerHTML = p.steps.slice(1).map(s => `<i style="left:${s.t / p.dur * 100}%"></i>`).join(''); };
   drawTicks(); icon();
-  let lastK = -1;
+  let lastK = -1, lastT = '';
   return {
     refresh() { drawTicks(); lastK = -1; this.update(); icon(); },
     update() {
       const f = p.dur ? p.t / p.dur : 0; scrub.value = Math.round(f * 1000); fill.style.width = f * 100 + '%';
       const sc = scale();
-      time.innerHTML = `${fmt(p.t)} / ${fmt(p.dur)}<small>${sc !== 1 ? '실제 ' + realTime(p.t * sc) + ' · ' + Math.round(sc) + '배속' : '실제 시간과 같음'}</small>`;
+      const html = `${fmt(p.t)} / ${fmt(p.dur)}<small>${sc !== 1 ? '실제 ' + realTime(p.t * sc) + ' · ' + Math.round(sc) + '배속' : '실제 시간과 같음'}</small>`; if (html !== lastT) { lastT = html; time.innerHTML = html; }
       const k = p.stepIndex(); if (k !== lastK) { lastK = k; ticks.querySelectorAll('i').forEach((t, i) => t.classList.toggle('on', i + 1 <= k)); }
       if ((play.getAttribute('aria-label') === '정지') !== p.playing) icon();
       return k;

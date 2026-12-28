@@ -77,7 +77,6 @@ body:has(.bp-home:focus-visible) .toc-btn { transform: translateX(52px); }
 .toc a { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 8px; padding: 10px 10px; margin: 0 -10px; border-radius: 10px; color: var(--ink); text-decoration: none; }
 .toc a:hover { background: var(--soft); }
 .toc a .n { font-size: var(--s-13); color: var(--muted); font-variant-numeric: tabular-nums; }
-.toc a.soon { color: var(--muted); }
 .toc a.cur { background: var(--accent-bg); }
 .toc a .tag { font-size: var(--s-13); }
 .close-x { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--soft); cursor: pointer; display: grid; place-items: center; }
@@ -86,7 +85,6 @@ body:has(.bp-home:focus-visible) .toc-btn { transform: translateX(52px); }
 /* 꼬리표 */
 .tag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--s-13); font-weight: 600; line-height: 1.2; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
 .tag.exam { background: var(--accent-bg); color: var(--deck); }
-.tag.soon { background: var(--soft); color: var(--muted); }
 .tag.lec { background: var(--info-bg); color: var(--info); }
 
 /* 창(원리 창, 이스터에그, 쓰는 법) */
@@ -130,6 +128,7 @@ body:has(.bp-home:focus-visible) .toc-btn { transform: translateX(52px); }
 @keyframes blade { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.72) rotate(-28deg); } }
 .swap { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 88%, transparent); opacity: 0; visibility: hidden; transition: opacity .25s var(--ease), visibility .25s; }
 .swap.on { opacity: 1; visibility: visible; }
+.swap:not(.on) * { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
