@@ -4,4 +4,5 @@
 set -e
 cd "$(dirname "$0")/../.."
 python3 tools/cbttest/scripts/mkdist.py apps/cbttest/index.html
+cp tools/cbttest/site/egg.webp apps/cbttest/egg.webp   # 이스터에그 그림(열 때만 받음)
 echo "built apps/cbttest/index.html"
