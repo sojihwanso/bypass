@@ -614,7 +614,7 @@ body.plan-only #rpScroll [data-box="sens"],body.plan-only #rpScroll [data-box="h
     <div class="htools">
       <div class="seg2" role="group" aria-label="Language"><button type="button" data-act="lang" data-v="ko">한</button><button type="button" data-act="lang" data-v="en">EN</button></div>
       <button class="hbtn" type="button" data-act="fs" id="fsBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="ver" type="button" aria-label="버전 2.10.2">v2.10.2</button>
+      <button class="ver" type="button" aria-label="버전 2.10.3">v2.10.3</button>
       <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
     </div>
   </div>
@@ -652,7 +652,7 @@ body.plan-only #rpScroll [data-box="sens"],body.plan-only #rpScroll [data-box="h
     <span id="footTxt"></span>
     <p class="book" id="footBook"></p>
     <p class="disclaimer" role="note" id="footDisc"></p>
-    <div class="ver-row"><button class="ver" type="button" aria-label="버전 2.10.2">v2.10.2</button></div>
+    <div class="ver-row"><button class="ver" type="button" aria-label="버전 2.10.3">v2.10.3</button></div>
   </div>
 </footer>
 
@@ -665,7 +665,7 @@ body.plan-only #rpScroll [data-box="sens"],body.plan-only #rpScroll [data-box="h
 <div id="dlgRoot"></div>
 
 <script src="../shared/sg-data.js"></script>
-<script src="tutor.js?v=2.10.2"></script>
+<script src="tutor.js?v=2.10.3"></script>
 <script>
 /* ================= I18N ================= */
 let LANG="ko";
@@ -1151,6 +1151,7 @@ function loadCol(ci,force){
     const d=varReader(b64u8(b64)),rv=d.rv,nt=rv();
     for(let t=0;t<nt;t++){const rj=rv(),len=rv(),st=d.pos(),nr=rv(),rings=[];
       for(let r=0;r<nr;r++){const cnt=rv(),q=new Int32Array(cnt*2);let x=0,y=0;for(let i=0;i<cnt*2;i+=2){x+=zigzag(rv());y+=zigzag(rv());q[i]=x;q[i+1]=y}rings.push(q)}
+      if(d.pos()!==st+len||st+len>d.len)throw new Error("cut"); // 잘린 자료
       e.tiles[rj]=rings;
       d.seek(st+len); // 다음 타일로
     }
@@ -1242,7 +1243,8 @@ async function makeCell(lat0,lon0,seed,shoalsLL,cov){
   const P=makeProj(lat0,lon0),R=mulberry32((seed^Math.round(lat0*1000)*7919^Math.round(lon0*1000))>>>0);
   const W=100,N=400,h=W/N,x0=-W/2,y0=-W/2,M=N+1;
   const bb={x0:P.lon(x0)-.4,x1:P.lon(-x0)+.4,y0:P.lat(y0)-.4,y1:P.lat(-y0)+.4};
-  const colsOk=await loadColsFor(bb.x0,bb.x1);
+  const colsOk=await loadColsFor(bb.x0,bb.x1),lowCols=new Set();
+  for(let c=Math.floor((bb.x0+180)/10);c<=Math.floor((bb.x1+180)/10);c++){const ci=((c%36)+36)%36;if(!COLS[ci]||COLS[ci].state!=="ok")lowCols.add(ci)}
   const Cd=rasterLand(M,M,(lo,la)=>[(P.x(lo)-x0)/h+.5,(M-1)-(P.y(la)-y0)/h+.5],bb,true);
   const landD=new Uint8Array(M*M);for(let k=0;k<landD.length;k++)landD[k]=Cd[k]>=.5?1:0;
   const distD=chamferXY(landD,M,M,()=>h,h);
@@ -1270,7 +1272,7 @@ async function makeCell(lat0,lon0,seed,shoalsLL,cov){
   if(typeof tssDepthGuard==="function")tssDepthGuard(Wc);
   if(SG_LAND)sgBurnLand(Wc); /* 싱가포르 통항 모드: OSM 섬·해안을 수심 모델에(TSS 보정 뒤, 거리변환 앞) */
   computeDist(Wc);
-  Wc.R=R;Wc.coarse=!colsOk;
+  Wc.R=R;Wc.coarse=!colsOk;Wc.lowCols=colsOk?null:lowCols; // 수심을 간략 해안선으로 만든 열은 나중에 상세 자료를 받아도 화면을 그대로 둠(해안선과 좌초 판정이 어긋나지 않게)
   return Wc;
 }
 function applyBump(W,cx,cy,sig,minD){
@@ -1290,8 +1292,8 @@ function applyBump(W,cx,cy,sig,minD){
 function stampShoals(W,snd,{route,tss,own,draft,objs,shoalsLL}={}){
   const{M,h,x0,y0,D}=W,cut=(a,f)=>{if(!a)return;const k=a.filter(f);a.length=0;a.push(...k)},rd=d=>d<31?Math.round(d*10)/10:Math.round(d);
   const watch=[];let any=false;
-  if(route)for(let l=0;l<route.length-1;l++){const a=route[l],b=route[l+1],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-9,ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,n=Math.ceil(L/.05);
-    for(let i=0;i<=n;i++)for(const q of[-.3,-.15,0,.15,.3])watch.push([a[0]+ux*L*i/n-uy*q,a[1]+uy*L*i/n+ux*q,20])}
+  if(route)for(let l=0;l<route.length-1;l++){const a=route[l],b=route[l+1]; // 항로 점검(scanLeg)과 같은 점을 지킴. 점 = [x, y, XTD]
+    scanLeg({x:a[0],y:a[1]},{x:b[0],y:b[1]},b[2]||.3,(x,y)=>{watch.push([x,y,20])},W)}
   if(tss)for(let s=tss.s0;s<=tss.s1;s+=.1)for(let d=-.6;d<=2.21;d+=.1)watch.push([...tss.P(s,d),18]);
   const box=(s,r,m)=>{const i0=Math.max(0,Math.floor((s.x-r-x0)/h)),i1=Math.min(M-1,Math.floor((s.x+r-x0)/h)+1),j0=Math.max(0,Math.floor((s.y-r-y0)/h)),j1=Math.min(M-1,Math.floor((s.y+r-y0)/h)+1);
     return{i0,i1,j0,j1,has:(x,y)=>x>=x0+(i0-m)*h&&x<=x0+(i1+m)*h&&y>=y0+(j0-m)*h&&y<=y0+(j1+m)*h}};
@@ -1313,6 +1315,7 @@ function stampShoals(W,snd,{route,tss,own,draft,objs,shoalsLL}={}){
     for(const s of drop){const B=box(s,s.sig*3.2,0);for(const q of snd)if(!q.sh&&B.has(q.x,q.y)){const d=depthAtW(W,q.x,q.y);if(d>q.d)q.d=rd(d)}}
   }
   for(const s of W.shoals){if(s.ll.ns)continue;any=true;const B=box(s,.06,1);for(const q of snd)if(B.has(q.x,q.y)){const d=depthAtW(W,q.x,q.y);if(d<q.d&&d>.3)q.d=rd(d)}}
+  cut(snd,q=>!(q.sh&&q.sh.ll.ns)); // 반영하지 않은 천퇴: 수심 숫자는 빼고 장애물 표지(자체 수심·경보)만 남김
   W.D0=null;if(any)computeDist(W);
 }
 function depthAtW(W,x,y){
@@ -1876,7 +1879,7 @@ function drawLand(ctx,vb,k,W,PL){
   else{
     for(let c=Math.floor((lonL+180)/10);c<=Math.floor((lonR+180)/10);c++){const ci=((c%36)+36)%36,shift=Math.floor(c/36)*360,e=COLS[ci];
       if(!e||e.state==="fail")loadCol(ci);
-      if(!e||e.state!=="ok"){ctx.save();const cx0=P.x(-180+c*10),cx1=P.x(-170+c*10);ctx.beginPath();ctx.rect(cx0,vb.y0,cx1-cx0,vb.y1-vb.y0);ctx.clip();drawLow("i",-180+c*10,-170+c*10);ctx.restore();continue}
+      if(!e||e.state!=="ok"||(S.sc.W.lowCols&&S.sc.W.lowCols.has(ci))){ctx.save();const cx0=P.x(-180+c*10),cx1=P.x(-170+c*10);ctx.beginPath();ctx.rect(cx0,vb.y0,cx1-cx0,vb.y1-vb.y0);ctx.clip();drawLow("i",-180+c*10,-170+c*10);ctx.restore();continue}
       for(let rj=Math.max(0,Math.floor((latB+90)/10));rj<=Math.min(17,Math.floor((latT+90)/10));rj++){const rings=e.tiles[rj];if(!rings)continue;
         const t=fullTilePath(ci,rj,rings,W),m=new DOMMatrix().translate(shift/360*dx360,0);
         ctx.save();ctx.translate(shift/360*dx360,0);ctx.fill(t.fill);ctx.stroke(t.coast);ctx.restore();clip.addPath(t.fill,m)}}
@@ -2596,10 +2599,10 @@ async function newScenario(seed,opts){
 }
 /* ---------- 시나리오 저장 / 이어하기 ---------- */
 const SAVE_KEY="ecdis-sim-save",SAVE_V=1,CNT_KEYS=["shallowContour","safetyContour","deepContour","safetyDepth"];
-function hasSave(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return j&&j.v===SAVE_V?j:null}catch(e){return null}}
+function hasSave(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");return j&&j.v===SAVE_V&&!(j.goal&&j.goal.done)?j:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function saveState(){
-  if(!S.sc||!S.own||S.switching||S.planOnly||S.collided||S.finished||(S.sg&&(S.sg.ended||S.sg.ending)))return false;
+  if(!S.sc||!S.own||S.switching||S.planOnly||S.collided||S.finished||(S.goal&&S.goal.done)||(S.sg&&(S.sg.ended||S.sg.ending)))return false;
   const P=S.sc.W.P,LL=(x,y)=>[+P.lat(y).toFixed(6),+nearLon(P.lon(x),0).toFixed(6)];
   const pt=p=>p?Object.assign({},p,{ll:LL(p.x,p.y),x:undefined,y:undefined}):p;
   const o=S.own;
@@ -2639,7 +2642,7 @@ async function loadState(d){
   const towns=makeTowns(W,R,names,coast,dummy,null);
   objs.forEach(q=>{delete q._iso}); // 예전 저장의 고립 위험물 판정은 다시 계산
   const tssO=objs.find(q=>q.tss),genR=(d.routes||[]).find(r=>r.gen);
-  stampShoals(W,sd.snd,verLt(d.ver,"2.10.2")?{own:XY(d.own.ll),draft:d.own.draft,route:genR&&genR.wps.map(w=>XY(w.ll)),tss:tssO&&tssO.tss}:{});
+  stampShoals(W,sd.snd,verLt(d.ver,"2.10.2")?{own:XY(d.own.ll),draft:d.own.draft,route:genR&&genR.wps.map(w=>[...XY(w.ll),w.xtd]),tss:tssO&&tssO.tss}:{});
   S.seed=d.seed;S.scMode=d.mode;S.planOnly=false;S.collided=null;S.finished=false;S.sg=null;S.ucActive=Array.isArray(d.ucActive)?d.ucActive:[];S.ucNoteIn={};S.R=mulberry32((d.seed^0x51ED27^(d.time/1000|0))>>>0);
   S.sc={W,R,start:[0,0],dest:null,route:null,objs,snd:sd.snd,sndOv:sd.sndOv,names,towns,anch:objs.find(q=>q.cls==="ACHARE")||null,tss:tssO?tssO.tss:null,
     cells:genCells(W,R),paths:null,shoalsLL,cov,oid:()=>oid,add};
@@ -2667,7 +2670,7 @@ async function loadState(d){
   S.plan={editing:false,ri:null,wps:[],undo:[]};
   const vv=d.view||{};
   S.view={cx:o.x,cy:o.y,k:vv.k||PXNM_PER_SCALE/90000,rot:vv.rot||0,pres:vv.pres||"NU-RM",tmReset:true,offset:!!vv.offset,offPt:vv.offPt||null,cuAng:o.hdg,free:false};
-  if(d.cnt)for(const k of CNT_KEYS)if(+d.cnt[k]>0)S.set[k]=+d.cnt[k];saveSet();S.keepCnt=true; // 이어하기: 저장할 때의 안전 수심 설정을 그대로
+  if(d.cnt)for(const k of CNT_KEYS)if(+d.cnt[k]>0)S.set[k]=+d.cnt[k];if(d.cnt){saveSet();S.keepCnt=true} // 이어하기: 저장할 때의 안전 수심 설정을 그대로
   S.simSpeed=d.simSpeed||1;
   S.nextLost=S.time+(d.nextLost>0?d.nextLost:300000);S.lastTrack=S.time;S.dangSet=new Set();S.switching=false;
   logEv("evResume",[]);
@@ -2697,7 +2700,7 @@ async function switchCell(){
     hazardsFromShoals(W,R,W.newShoals,add);addWrecks(W,R,add,cov);
     const coast=coastPoints(W);addLights(W,R,add,coast,S.sc.objs.filter(q=>q.cls==="LIGHTS").map(q=>[q.x,q.y]));
     const sd=makeSoundings(W,R),names=realNames(W);
-    if(!S.planOnly){const g=S.routes.find(r=>r.gen);stampShoals(W,sd.snd,{own:[o.x,o.y],draft:o.draft,route:g&&g.wps.map(w=>[w.x,w.y]),tss:S.sc.tss,objs:S.sc.objs,shoalsLL:S.sc.shoalsLL})}else stampShoals(W,sd.snd);
+    if(!S.planOnly){const g=S.routes.find(r=>r.gen);stampShoals(W,sd.snd,{own:[o.x,o.y],draft:o.draft,route:g&&g.wps.map(w=>[w.x,w.y,w.xtd]),tss:S.sc.tss,objs:S.sc.objs,shoalsLL:S.sc.shoalsLL})}else stampShoals(W,sd.snd);
     S.sc.objs.forEach(q=>{delete q._iso});
     Object.assign(S.sc,{W,snd:sd.snd,sndOv:sd.sndOv,names,towns:makeTowns(W,R,names,coast,add,cov)});
     buildRealTSS();if(S.sg)sgClearLanes();sessionObjs(W,add,(x,y)=>!!inRealTSS(x,y)||S.routes.some(r=>r.wps.some((w,l)=>l&&distSeg(x,y,[r.wps[l-1].x,r.wps[l-1].y],[w.x,w.y])<.6)),cov);
@@ -2791,8 +2794,8 @@ function hitRealTSS(poly){const v=boxOf(poly);return(S.rtss||[]).some(g=>!(g.bb.
 /* 구간 A→B의 항로 폭(±xt)을 직사각형으로 */
 function legRect(A,B,xt){const L=Math.hypot(B.x-A.x,B.y-A.y)||1e-9,nx=(B.y-A.y)/L*xt,ny=-(B.x-A.x)/L*xt;return[[A.x-nx,A.y-ny],[B.x-nx,B.y-ny],[B.x+nx,B.y+ny],[A.x+nx,A.y+ny]]}
 /* 구간의 항로 폭 안 수심을 훑음: 상세 셀 안은 세로 0.04·가로 0.1 NM 이하 간격, 셀 밖(0.25° 개관 격자)은 성기게. fn(x,y,수심)이 true면 멈춤 */
-function scanLeg(A,B,xt,fn){
-  const W=S.sc.W,L=Math.hypot(B.x-A.x,B.y-A.y),l=L||1e-9,ux=(B.x-A.x)/l,uy=(B.y-A.y)/l,nx=uy,ny=-ux,H=W.W/2+xt;
+function scanLeg(A,B,xt,fn,W=S.sc.W){
+  const L=Math.hypot(B.x-A.x,B.y-A.y),l=L||1e-9,ux=(B.x-A.x)/l,uy=(B.y-A.y)/l,nx=uy,ny=-ux,H=W.W/2+xt;
   const fine=Math.min(.04,Math.max(L/4,1e-3)),nF=Math.max(4,2*Math.ceil(xt/.1));
   for(let s=0;;){const cx=A.x+ux*s,cy=A.y+uy*s,out=Math.max(Math.abs(cx)-H,Math.abs(cy)-H),n=out>0?4:nF;
     for(let q=0;q<=n;q++){const e=xt*(2*q/n-1),x=cx+nx*e,y=cy+ny*e;if(fn(x,y,depthAtW(W,x,y)))return}
@@ -2990,7 +2993,7 @@ function ucMonitor(){
   if(!S.sc||!S.own||S.planOnly)return;const o=S.own,LP=S.lookPoly,objs=ucActiveObjs().filter(q=>!q.editing);
   let dang=null;
   const inLP=(x,y)=>LP&&pip(x,y,LP);
-  const segHitsLP=xs=>{for(let i=1;i<xs.length;i++){const a=xs[i-1],b=xs[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.ceil(L/.03));for(let s=0;s<=n;s++){const x=a[0]+(b[0]-a[0])*s/n,y=a[1]+(b[1]-a[1])*s/n;if(inLP(x,y))return true}}return false};
+  const segHitsLP=xs=>{for(let i=1;i<xs.length;i++){const a=xs[i-1],b=xs[i];if(polyHit([a,b],S.lookPoly))return true;const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(2,Math.ceil(L/.03));for(let s=0;s<=n;s++){const x=a[0]+(b[0]-a[0])*s/n,y=a[1]+(b[1]-a[1])*s/n;if(inLP(x,y))return true}}return false};
   const distTo=q=>{if(q.xy&&q.t!=="circle")return Math.hypot(o.x-q.xy[0],o.y-q.xy[1]);if(q.t==="circle")return Math.max(0,Math.hypot(o.x-q.xy[0],o.y-q.xy[1])-(q.r||0));const xs=q.xys||[];if(q.t==="area"&&xs.length>2&&pip(o.x,o.y,xs))return 0;let m=1e9;for(let i=1;i<xs.length;i++)m=Math.min(m,distSeg(o.x,o.y,xs[i-1],xs[i]));if(q.t==="area"&&xs.length>2)m=Math.min(m,distSeg(o.x,o.y,xs[xs.length-1],xs[0]));return m};
   for(const q of objs){if(!q.danger||!LP)continue;let hit=false;
     if(q.t==="label")hit=inLP(q.xy[0],q.xy[1]);
@@ -3068,10 +3071,10 @@ function ucCtxItems(sx,sy,wx,wy){const e=S.ucEdit;if(!e)return[];const items=[{h
 /* 저장 · 취소 */
 function ucSave(){const e=S.ucEdit;if(!e)return;if(isLocked())return;if(e.draft)ucFinishDraft();
   const objs=e.objs.map(o=>{const c=JSON.parse(JSON.stringify(o));delete c._i;return c});
-  const lib=ucLib();let c=ucById(e.id);
+  const lib=ucLib();let c=ucById(e.id);const isNew=!c,old=c&&{name:c.name,objs:c.objs},act0=S.ucActive;
   if(!c){if(lib.length>=UC_MAX){toast(t("ucMax",[UC_MAX]));return}c={id:e.id,name:e.name,objs};lib.push(c);S.ucActive=[...new Set([...(S.ucActive||[]),c.id])]}
   else{c.name=e.name;c.objs=objs}
-  if(!ucStore()){toast(t("saveFail"));return} // 편집 창을 열어 둬 다시 저장할 수 있게
+  if(!ucStore()){if(isNew){lib.pop();S.ucActive=act0}else Object.assign(c,old);toast(t("saveFail"));return} // 편집 창을 열어 둬 다시 저장할 수 있게
   logEv("evUcSave",[e.name]);toast(t("saved")+" · "+e.name+" ("+objs.length+")");S.ucEdit=null;chartDirty=true;buildIA()}
 function ucCancel(){S.ucEdit=null;chartDirty=true;buildIA()}
 function updateUcBar(){
@@ -3173,8 +3176,9 @@ function dlgUCSelect(){const cur=S.ucActive||[];
     d.querySelector("#usOk").onclick=()=>{S.ucActive=ucReadChecks(d,"ucsel");logEv("evUcSel",[S.ucActive.length]);chartDirty=true;lookAheadSafe();close()}}})}
 
 /* ================= UI ================= */
-const VERSION="2.10.2";
+const VERSION="2.10.3";
 const PATCH_NOTES=[
+{v:"2.10.3",d:"2026-12-28",ko:["생성된 항로 가장자리에 천퇴가 걸려 항로 점검에서 안전 수심 미달이 나올 수 있던 것 수정","예전 버전에서 저장한 항해를 이어할 때 안전 수심이 그 배의 흘수에 맞게 계산되도록 수정, 이미 끝난 항해는 이어하기에서 제외","위험 클리어링 라인이 감시 영역 모서리를 짧게 지날 때도 경보가 울리게 함","변침점을 길게 누른 뒤 손가락을 움직이면 변침점이 옮겨지던 것 수정","저장에 실패한 항로·사용자 해도가 저장된 것처럼 남던 것 수정, 백업 비교에 도착 반경과 PI 추가"],en:["Fixed generated routes whose channel edge could touch a shoal and fail the route check","Continuing a voyage saved by an older version now recalculates the safety contour for that ship's draft; finished voyages are no longer offered","Dangerous clearing lines now raise an alert even when they only clip a corner of the look-ahead area","Fixed a waypoint moving when the finger moved after a long press","Routes and user charts that failed to save no longer stay as if saved; backup comparison now includes arrival radius and PI"]},
 {v:"2.10.2",d:"2026-12-28",ko:["첫 화면을 가볍게 하고 시나리오를 시작할 때 멈추는 시간을 줄임(해안선 자료는 첫 화면이 뜬 뒤에 받음)","가상 통항분리대(TSS)의 반대 방향 통항로가 오른쪽에 그려지던 것을 왼쪽으로 바로잡음","천퇴의 표시 수심과 경보·좌초 판정에 쓰는 수심이 다르던 것을 표시 수심에 맞춤","항로에서 멀리 떨어져 지나가도 도착으로 처리되던 것, 180° 변침점을 건너뛰던 것, 강한 조류에서 조타 침로가 덜 보정되던 것 수정","가로지르는 구역과 위험 클리어링 라인의 접근 경보, 해제된 경보에 가려 울리지 않던 경보음 수정","항로 거리·ETA·백업 비교를 항정선 거리로 계산하고, 항로 점검과 UKC가 항로 폭 안을 더 촘촘히 확인","이어하기 때 안전 수심 설정을 그대로 유지, 저장에 실패하면 알림, 끝난 항해가 다시 저장되지 않게 함","두 손가락 확대 뒤 변침점이 추가되던 것, 수동 조타에서 넣은 첫 자동 조타 방위가 무시되던 것 수정"],en:["Lighter first screen and shorter freeze when a scenario starts (coastline data now loads after the first screen)","The opposite lane of the simulated TSS was drawn on the starboard side; it is now on the port side","Shoal depths used for alarms and grounding now match the charted depths","Fixed arrival being declared far off the route, 180° turns being skipped, and too small a current correction in strong currents","Fixed missing alerts for areas crossed by the look-ahead and for dangerous clearing lines, and the alarm sound being masked by a rectified alert","Route distance, ETA and backup comparison use rhumb line distance; route check and UKC sample the channel more closely","Continue keeps your safety contour settings, failed saves are reported, and a finished voyage is no longer saved again","Fixed a waypoint being added after a pinch zoom and the first autopilot heading being ignored in hand steering"]},
 {v:"2.10.1",d:"2026-12-15",ko:["방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)"]},
 {v:"2.10.0",d:"2026-12-02",ko:["시작 화면에 ‘혼잡해역 통항 (싱가포르)’ 모드 추가: Sector 9 진입 5 NM 전부터 Sector 7 서쪽 경계까지 서행 통항로를 지나는 연습(평균 통항량 하루 약 230척 기준)","횡단 페리와 급유선·예인선·소형 어선과 보트·정박선이 함께 다니고, 난이도 보통은 상선·횡단선의 30%가 항법을 무시하고 어려움은 전부 무시","충돌·좌초·역방향 30초는 불합격, 분리대 침범과 0.5 NM 이내 접근은 기록으로 남김","이 모드에서는 항로 자동 추종(TRACK)이 잠기고 직접 조종, 이어하기 저장 지원","싱가포르 해협 통항분리방식(TSS)을 OSM 해도 자료 기반 실제 형상(서행·동행·심수로(동행))으로 교체하고 VTIS Sector 7·8·9 경계 표시","도움말의 시작 화면 설명과 교육 과정 근거(MPA VTIS, 싱가포르 교통부 2016 국회 답변, IMO MSC.73(69) STRAITREP, MPA PC19-020, © OpenStreetMap contributors) 갱신","시드 입력(비우면 무작위): 같은 시드면 레이더 시뮬레이터와 같은 교통, 시작 알림·결과 창에 시드 표시, 결과 창의 다시 하기는 같은 시드·같은 난이도","이 모드의 해도에 OSM 해안선(라플스 등대섬·세인트존스섬 등 작은 섬 포함)을 육지로, 해안 0.1 NM 안을 얕은 물로 넣어 좌초 판정과 맞춤","조류를 레이더 시뮬레이터와 같은 변수로: 방향 0~359°, 세기 0~4 kn 무작위(예전 0.3~1.2 kn), 자선뿐 아니라 주변 배도 똑같이 밀리고 항해 중인 배는 조류를 보정해 침로 유지","혼잡해역 통항(싱가포르) 모드의 조류는 시드로 정해지는 0~2 kn(레이더 시뮬레이터와 같은 값), 역방향 판정은 대수 속력·선수 방위 기준(멈춘 채 떠내려가는 것은 제외)"],en:["New start-screen mode ‘Congested-waters transit (Singapore)’: a slow transit from 5 NM before Sector 9 to the west boundary of Sector 7, with average traffic (about 230 ships a day)","Crossing ferries, tankers, tugs, small fishing boats and boats, and anchored ships share the lanes; Normal has 30% of merchant and crossing ships ignoring the rules, Hard has all of them ignoring them","Collision, grounding and 30 s going the wrong way fail the run; separation-zone entries and approaches within 0.5 NM are logged","Track-following (TRACK) is locked so you steer by hand in this mode; Continue is supported","The Singapore Strait TSS is replaced with real geometry from OpenStreetMap seamark data (westbound, eastbound and the eastbound deep-water route), with VTIS Sector 7, 8 and 9 boundaries drawn","Help text for the start screen and the training references (MPA VTIS, Singapore MOT 2016 parliamentary reply, IMO MSC.73(69) STRAITREP, MPA PC19-020, © OpenStreetMap contributors) updated","Seed entry (blank = random): the same seed gives the same traffic as the radar simulator; the seed is shown in the start notice and the result window, and Try again restarts with the same seed and difficulty","In this mode the chart draws the OSM coastline (small islands such as Raffles Lighthouse and St John’s included) as land and the 0.1 NM coastal margin as shallow water, matching the grounding check","The tidal current now uses the radar simulator's variable: set 0–359° and drift 0–4 kn at random (was 0.3–1.2 kn); other ships are set by it too, and ships under way correct their heading to hold their course","In the Singapore congested-waters mode the current is 0–2 kn, chosen by the seed (the same as in the radar simulator); wrong-way is judged on speed through the water and heading (drifting while stopped does not count)"]},
@@ -3477,7 +3481,7 @@ function updAlertBox(){
   const cls="abox"+(a?" "+a.pri+(a.pri==="A"&&!a.ack?" blink":""):"");if(bx.className!==cls)bx.className=cls;
   if(!a){const k0="none|"+LANG;if(bx._k===k0)return;bx._k=k0;bx.innerHTML=`<span class="ic">✓</span><span class="tx"><b>${t("noAlert")}</b><small>ECDIS</small></span><span class="rt"><span class="cnt">0</span></span>`;return}
   const sil=isSilenced(),canSil=!a.ack&&a.active&&a.pri!=="C";
-  const k=`${a.id}|${a.ack}|${a.active}|${alertText(a)}|${n}|${LANG}|${sil}`;if(bx._k===k)return;bx._k=k;
+  const k=`${a.id}|${a.t}|${a.ack}|${a.active}|${alertText(a)}|${n}|${LANG}|${sil}`;if(bx._k===k)return;bx._k=k;
   bx.innerHTML=`<span class="ic">${a.pri==="A"?"!":a.pri==="W"?"W":"C"}</span><span class="tx"><b>${esc(alertText(a))}</b><small>${t("pri_"+a.pri)} · ${a.active?"":t("rectified")+" · "}${sil&&canSil?t("silenced")+" · ":""}${new Date(a.t).toISOString().slice(11,19)}</small></span><span class="rt"><span class="cnt">${n}</span><span class="abtn">${canSil&&!sil?`<button class="ack sil" data-act="silence" title="${esc(t("silenceTip"))}">${t("silenceB")}</button>`:""}${!a.ack?`<button class="ack" data-act="ack">${t("ackB")}</button>`:""}</span></span>`;
 }
 function clsName(c){return t("cls_"+c)}
@@ -3832,7 +3836,7 @@ function initChartInput(){
     const p=pos(e);
     if(e.pointerType==="mouse"&&!ptr.size){const[wx,wy]=s2w(...p);S.cursor={x:wx,y:wy,valid:true};S.touchCursor=false}
     if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,p);
-    if(!g||g.type==="none")return;
+    if(!g||g.type==="none"||(g.type==="wp"&&g.lp))return;
     if(g.type==="pinch"&&ptr.size>=2){const[a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);setK(g.k0*d/g.d0,g.mid);return}
     if(!g.moved&&Math.hypot(p[0]-g.p0[0],p[1]-g.p0[1])>7){g.moved=true;clearTimeout(lp)}
     if(!g.moved)return;
@@ -4178,12 +4182,12 @@ function bkSave(){try{localStorage.setItem(BK_KEY,JSON.stringify(S.backup||{}));
 const bkKey=r=>r.id||r.name;
 const rtNM=w=>w.reduce((s,p,j,a)=>j?s+legNM(a[j-1],p):0,0); // 항정선 거리
 const bkNM=b=>rtNM(b.wps.map(p=>{const[x,y]=llToXY(p.lat,p.lon);return{x,y}}));
-function backupSend(i){const r=S.routes[i];if(!r)return;bkLoad()[bkKey(r)]={name:r.name,nm:+rtNM(r.wps).toFixed(2),at:S.time,wps:r.wps.map(p=>({lat:toLat(p.y),lon:nearLon(toLon(p.x),0),xtd:p.xtd,rad:p.rad,spd:p.spd}))};return bkSave()}
+function backupSend(i){const r=S.routes[i];if(!r)return;bkLoad()[bkKey(r)]={name:r.name,nm:+rtNM(r.wps).toFixed(2),at:S.time,wps:r.wps.map(p=>({lat:toLat(p.y),lon:nearLon(toLon(p.x),0),xtd:p.xtd,rad:p.rad,spd:p.spd,arr:p.arr??.5,pi:p.pi||0}))};return bkSave()}
 function backupMsg(i){toast(t(backupSend(i)?"bkSent":"saveFail"))}
 function backupCompare(i){const r=S.routes[i],b=r&&bkLoad()[bkKey(r)];if(!b)return{same:false,none:true,rows:[],changed:[]};
   const n=Math.max(r.wps.length,b.wps.length),changed=[];
   for(let k=0;k<n;k++){const p=r.wps[k],q=b.wps[k];if(!p||!q){changed.push(k+1);continue}
-    const dla=Math.abs(toLat(p.y)-q.lat)*60,dlo=Math.abs(nearLon(toLon(p.x),q.lon)-q.lon)*60;if(dla>.01||dlo>.01||["xtd","rad","spd"].some(f=>q[f]!=null&&p[f]!==q[f]))changed.push(k+1)} // 예전 백업에 없는 값은 비교하지 않음
+    const dla=Math.abs(toLat(p.y)-q.lat)*60,dlo=Math.abs(nearLon(toLon(p.x),q.lon)-q.lon)*60;if(dla>.01||dlo>.01||["xtd","rad","spd"].some(f=>q[f]!=null&&p[f]!==q[f])||(q.arr!=null&&(p.arr??.5)!==q.arr)||(q.pi!=null&&(p.pi||0)!==q.pi))changed.push(k+1)} // 예전 백업에 없는 값은 비교하지 않음
   const nm=+rtNM(r.wps).toFixed(2);
   const rows=[[t("name"),r.name,b.name],["WPT",r.wps.length,b.wps.length],["NM",nm.toFixed(2),bkNM(b).toFixed(2)],[t("bkChanged"),changed.length?changed.join(", "):"—",""]];
   return{same:!changed.length&&r.name===b.name,none:false,rows,changed}}
@@ -4257,7 +4261,8 @@ function dlgLLRoute(ri,opt){
       if(plan){S.plan.undo.push(S.plan.wps.map(w=>({...w})));S.plan.wps=wps;S.plan.name=nm;S.plan.uc=ucl;chartDirty=true;toast(t("applied"));return{plan:true}}
       const nr={id:r?r.id:rtId(),gen:r?r.gen:undefined,uc:ucl,name:nm,wps};let idx=ri;
       if(r){S.routes[ri]=nr}else{if(userRouteCount()>=RT_MAX){err(t("rtMax",[RT_MAX]));return null}S.routes.push(nr);idx=S.routes.length-1}
-      const okS=libSave();logEv("evSave",[nm]);if(S.monRoute===idx)selectRoute(idx);chartDirty=true;toast(okS?t("saved")+" · "+nm:t("saveFail"));return nr};
+      const okS=libSave();if(!okS&&!nr.gen){if(r)S.routes[ri]=r;else S.routes.pop();err(t("saveFail"));return null}
+      logEv("evSave",[nm]);if(S.monRoute===idx)selectRoute(idx);chartDirty=true;toast(t("saved")+" · "+nm);return nr};
     d.querySelector("#llSave").onclick=()=>{if(save())close()};
     const go=d.querySelector("#llGo");if(go)go.onclick=()=>{const nr=save();if(!nr)return;if(nr.gen){close();return}close();dlgScenario(false,{sel:"free",routeId:nr.id})};
   }});
