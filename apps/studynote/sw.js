@@ -1,16 +1,16 @@
-/* 공부노트 Service Worker v2.0.2 — 오프라인 열람·복습 및 외부 라이브러리 캐시 */
-const CACHE_NAME = 'studynote-shell-v2.1.1';
+/* 공부노트 Service Worker v2.1.2 — 오프라인 열람·복습 및 외부 라이브러리 캐시 */
+const CACHE_NAME = 'studynote-shell-v2.1.2';
 const LIB_CACHE = 'studynote-libs-v2.0.0';
 
 const APP_SHELL = [
   './',
-  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
 ];
 
-/* 버전 고정 외부 라이브러리 및 웹폰트 (오프라인 캐시) */
+/* 버전 고정 외부 라이브러리 및 웹폰트 (오프라인 캐시). 앱 화면이 뜬 뒤 'cache-libs' 메시지를 받으면 채웁니다.
+   주소는 index.html의 LIBS와 같아야 합니다. */
 const PINNED_LIBS = [
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
@@ -19,24 +19,37 @@ const PINNED_LIBS = [
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
   'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js',
-  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
   'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(CACHE_NAME);
-    await Promise.allSettled(APP_SHELL.map((url) => shell.add(url)));
-    const libs = await caches.open(LIB_CACHE);
-    await Promise.allSettled(
-      PINNED_LIBS.map((url) =>
-        fetch(url, { mode: 'cors' })
-          .then((res) => { if (res.ok) return libs.put(url, res); })
-          .catch(() => {})
-      )
-    );
+    await shell.add('./'); // 앱 화면을 못 받으면 설치를 멈추고 이전 판을 그대로 씀
+    await Promise.allSettled(APP_SHELL.filter((url) => url !== './').map((url) => shell.add(url)));
     self.skipWaiting();
   })());
+});
+
+let libsJob = null;
+async function cacheLibs() {
+  const shell = await caches.open(CACHE_NAME);
+  if (!(await shell.match('./egg.webp'))) await shell.add('./egg.webp').catch(() => {});
+  const libs = await caches.open(LIB_CACHE);
+  // 앱이 쓰는 회선을 막지 않게 하나씩, 없는 것만 받습니다.
+  for (const url of PINNED_LIBS) {
+    if (await libs.match(url)) continue;
+    try {
+      const res = await fetch(url, { mode: 'cors' });
+      if (res.ok) await libs.put(url, res);
+    } catch {}
+  }
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'cache-libs') return;
+  libsJob = libsJob || cacheLibs().catch(() => {}).finally(() => { libsJob = null; });
+  event.waitUntil(libsJob);
 });
 
 self.addEventListener('activate', (event) => {
@@ -44,7 +57,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((k) => k !== CACHE_NAME && k !== LIB_CACHE)
+        .filter((k) => k.startsWith('studynote-') && k !== CACHE_NAME && k !== LIB_CACHE)
         .map((k) => caches.delete(k))
     );
     await self.clients.claim();
@@ -103,7 +116,7 @@ self.addEventListener('fetch', (event) => {
       } catch {
         const cached = await caches.match(req);
         if (cached) return cached;
-        return caches.match('./index.html');
+        return caches.match('./');
       }
     })());
   }
