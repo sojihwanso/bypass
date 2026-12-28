@@ -86,8 +86,8 @@ function segMin(px, py, vx, vy, T0, T1) {
   return { d: Math.hypot(px + vx * t, py + vy * t), t };
 }
 /* Trial maneuver(정적): delayMin 동안 현재 침로·속력, 그 뒤 새 침로·속력 */
-export function trial(own, tts, { course, speed, delayMin = 0 }) {
-  const d = delayMin / 60, nv = { vx: speed * Math.sin(course * D2R), vy: speed * Math.cos(course * D2R) };
+export function trial(own, tts, { course, speed, delayMin = 0, flow = { vx: 0, vy: 0 } }) {
+  const d = delayMin / 60, nv = { vx: speed * Math.sin(course * D2R) + flow.vx, vy: speed * Math.cos(course * D2R) + flow.vy }; // course·speed는 물 기준, flow는 조류·바람 표류(kn)
   return tts.filter((g) => g.state !== 'lost').map((g) => {
     const px = g.x - own.x, py = g.y - own.y;
     const a = segMin(px, py, g.vx - own.vx, g.vy - own.vy, 0, d);

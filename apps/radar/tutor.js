@@ -97,7 +97,7 @@
     if (root) return;
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     root = document.createElement("div"); root.id = "tuRoot";
-    root.innerHTML = `<div class="tu-dim"></div><div class="tu-spot"></div><svg class="tu-cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.5L16 20l-3 1.5-3.5-7.5L4 18z" fill="#FF7A26" stroke="#241008" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="tu-pop" role="dialog" aria-live="polite"></div><button type="button" class="tu-chip"><img src="${DODO}explain.webp" alt="">교육 중 · <span></span></button>`;
+    root.innerHTML = `<div class="tu-dim"></div><div class="tu-spot"></div><svg class="tu-cursor" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.5L16 20l-3 1.5-3.5-7.5L4 18z" fill="#FF7A26" stroke="#241008" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="tu-pop" role="dialog" aria-live="polite"></div><button type="button" class="tu-chip"><img src="img/dodo_explain.webp" alt="">교육 중 · <span></span></button>`;
     snd = document.createElement("button"); snd.type = "button"; snd.className = "tu-snd"; root.appendChild(snd);
     snd.onclick = () => { sndOver = !(sndOver ?? soundStep()); applySnd(); };
     document.body.appendChild(root);

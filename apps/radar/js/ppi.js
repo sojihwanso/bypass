@@ -23,10 +23,11 @@ export function createPPI(canvas, overlay) {
     W = Math.max(1, Math.round(r.width * dpr)); H = Math.max(1, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
     if (overlay) { overlay.width = Math.round(r.width * od); overlay.height = Math.round(r.height * od); }
-    img = g.createImageData(W, H); px = new Uint32Array(img.data.buffer); lutKey = ''; maskKey = '';
+    img = g.createImageData(W, H); px = new Uint32Array(img.data.buffer); lutKey = ''; maskKey = ''; blankKey = '';
   }
-  function clear() { buf.fill(0); written.fill(0); st.stats.clears++; }
-  function writeLine(bi, levels) { const o = bi * NB, n = Math.min(NB, levels.length); for (let i = 0; i < n; i++) buf[o + i] = levels[i]; for (let i = n; i < NB; i++) buf[o + i] = 0; written[bi] = performance.now(); }
+  const lineLit = new Uint8Array(N_BRG); let litN = 0, blankKey = ''; // 영상이 있는 줄 수(0이면 빈 화면), 빈 화면을 마지막으로 칠한 조건
+  function clear() { lineLit.fill(0); litN = 0; buf.fill(0); written.fill(0); st.stats.clears++; }
+  function writeLine(bi, levels) { const o = bi * NB, n = Math.min(NB, levels.length); let any = 0; for (let i = 0; i < n; i++) any |= buf[o + i] = levels[i]; any = any ? 1 : 0; litN += any - lineLit[bi]; lineLit[bi] = any; for (let i = n; i < NB; i++) buf[o + i] = 0; written[bi] = performance.now(); }
 
   function upBrg(v) { return v.orient === 'NU' ? 0 : v.orient === 'CU' ? (v.crs ?? v.hdg) : v.hdg; }
   function layout(v) {
@@ -78,6 +79,7 @@ export function createPPI(canvas, overlay) {
     lastRange = v.rangeNM; bufRange = bufRangeNM;
     if (!img) resize();
     layout(v); buildLut(v); palette(v);
+    const bk = litN ? '' : [Math.round(geom.ox), Math.round(geom.oy), lutKey, maskKey, palKey].join('|'); if (bk && bk === blankKey) return; blankKey = bk; // 빈 화면은 바탕만이라 조건이 같으면 다시 칠하지 않음
     const rot = Math.round((upBrg(v) / 360) * N_BRG), now = performance.now(), per = (st.persistence || 2) * 2500;
     const age = new Uint8Array(N_BRG); for (let i = 0; i < N_BRG; i++) { const a = (now - written[i]) / per; age[i] = a < 0.5 ? 0 : a < 1 ? 1 : a < 1.6 ? 2 : 3; }
     const bg = bgPx;

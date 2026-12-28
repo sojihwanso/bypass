@@ -4,7 +4,7 @@ import { createPPI, COLOR_SETS } from './ppi.js';
 import { MARK_TYPES, MARK_BY_ID, isLineMark, markIcon, markDist } from './marks.js';
 import { buildScene, updateScene, rawLine, processLine, detect, N_BRG, RANGES, RING_INT, PULSE_BY_RANGE } from './echo.js';
 import { createShip, createTarget, stepShip, stepTarget, sensors, setRudderOrder, setTelegraph, setAuto, TELEGRAPH } from './sim.js';
-import { makeProj, brgRng, velXY, cpaTcpa, bcrBct, wrap360 } from './geo.js';
+import { makeProj, brgRng, velXY, bcrBct, wrap360 } from './geo.js';
 import { loadLand, pointInLand } from './coast.js';
 import { createTools, createTrails, createRoute, inZone, anchorWatch, vrmTTG, toUnit } from './tools.js';
 import { createTracker, trial } from './tt.js';
@@ -20,7 +20,7 @@ import { initStart } from './start.js';
 import { worldEnv, scenarioEnv } from './scenarios.js';
 import { initHelp } from './help.js';
 import { COL, piColor } from './overlay.js';
-import { createWeatherRun, stepWeather, windDrift, speedLoss, weatherLabel, currentLabel, WX_CAP, rollWeather, rollCurrent } from './weather.js';
+import { createWeatherRun, stepWeather, weatherLabel, currentLabel, WX_CAP, rollWeather, rollCurrent } from './weather.js';
 import { refillTraffic, steerTraffic, trafficRing } from './traffic.js';
 import { fisheryTick, netLines, segHitsNet, routeClearOfNets } from './fishery.js';
 import { routeClear } from './place.js';
@@ -54,7 +54,7 @@ let offCenter = null, tmOff = { x: 0, y: 0 }, cursor = null, selected = [], uiMo
 let logFn = null, logDump = null, onScenarioTick = null, coastScreen = null, coastKey = '', coastWorld = { land: null, rings: [] };
 const rnd = Math.random;
 const SPEEDS = [1, 2, 4, 8, 16, 32], MARKS = MARK_TYPES.map((t) => t.id);
-let markA = null, markPrev = null, saveT = null; // 선 마크: 첫 점·지금 커서
+let drawNow = true, markA = null, markPrev = null, saveT = null; // 선 마크: 첫 점·지금 커서
 let lastClick = null, eduKey = '', eduSaved = null;
 let markShape = 0, tgtSort = 'rng', tgtTimer = null;
 let wxRun = null, wxPend = [], wxN = 0, trafAcc = 0, steerAcc = 0, netAcc = 0, netPrev = null, netFoulT = null;
@@ -63,7 +63,7 @@ let wxRun = null, wxPend = [], wxN = 0, trafAcc = 0, steerAcc = 0, netAcc = 0, n
 const actions = {};
 const ui = initUI(app, actions);
 const ppi = createPPI(ui.echoCanvas, ui.overCanvas);
-const fit = () => { ui.relayout(); ppi.setShift(ui.shift(), ui.rmax()); ppi.resize(); coastKey = ''; const G = ppi.measure(), wr = document.getElementById('ppiWrap').style; wr.setProperty('--ppiX', G.cx / G.dpr + 'px'); wr.setProperty('--ppiY', G.cy / G.dpr + 'px'); wr.setProperty('--ppiR', G.R / G.dpr + 'px'); }; // 원 중심·반지름(STBY 안내를 원 안에)
+const fit = () => { ui.relayout(); ppi.setShift(ui.shift(), ui.rmax()); ppi.resize(); drawNow = true; coastKey = ''; const G = ppi.measure(), wr = document.getElementById('ppiWrap').style; wr.setProperty('--ppiX', G.cx / G.dpr + 'px'); wr.setProperty('--ppiY', G.cy / G.dpr + 'px'); wr.setProperty('--ppiR', G.R / G.dpr + 'px'); }; // 원 중심·반지름(STBY 안내를 원 안에)
 fit(); addEventListener('resize', fit);
 document.documentElement.dataset.theme = S.disp.palette;
 
@@ -83,16 +83,32 @@ export function startWorld(def) {
   if (sgSt) sgTick(W, sgSt, 0); /* 싱가포르: 시작할 때 반경 24 NM 안 배를 모두 실체화(t=0) */
   eduKey = ''; // 다른 세계가 시작되면 교육 단계는 자기 화면을 다시 만듦
   if (pmSave) pmOff(); // 새 세계(시나리오·교육·이어 하기)는 PM을 끄고 원래 설정으로, OFF CENTER는 아래에서 새로 비움
-  tracker = createTracker({ max: 100 }); ais = createAIS(); alerts = createAlerts(realNow, () => W.t); tools = createTools(); route = createRoute(); if (def.route && def.route.length) { route.add(def.own.lat, def.own.lon); for (const w of def.route) route.add(w.lat, w.lon); route.next = Math.min(route.wpts.length - 1, Math.max(1, def.routeNext ?? 1)); route.start = true; } // 이어 하기면 지난 변침점부터 trails.reset(V.rangeNM, S.disp.trails.mode);
+  tracker = createTracker({ max: 100 }); ais = createAIS(); alerts = createAlerts(realNow, () => W.t); tools = createTools(); route = createRoute(); if (def.route && def.route.length) { route.add(def.own.lat, def.own.lon); for (const w of def.route) route.add(w.lat, w.lon); route.next = Math.min(route.wpts.length - 1, Math.max(1, def.routeNext ?? 1)); route.start = true; } /* 이어 하기면 지난 변침점부터 */ trails.reset(S.disp.rangeNM, S.disp.trails.mode); /* 앞 항해의 항적 지움 */
   W.userMarks = (def.userMarks || []).map((m) => ({ ...m })); trafAcc = 0; steerAcc = 0; netAcc = 0; netPrev = null; netFoulT = null; selected = []; tmOff = { x: 0, y: 0 }; ruler = null; rulerA = null; uiMode = null; azZones = []; piOn = false; speed = 1; offCenter = null; prevScan = new Array(N_BRG); prevRaw = null; ppi.clear();
   scene = buildScene({ own: ownScene(), targets: W.targets, weather: W.weather, aids: W.aids, band: S.ctrl.band, pulse: S.ctrl.pulse, seed: (Math.random() * 1e6) | 0, fine: def.landFine || null });
   trialSet = { course: own.hdg, speed: own.stw };
-  const bb = { lat0: def.own.lat - 0.6, lat1: def.own.lat + 0.6, lon0: def.own.lon - 0.75, lon1: def.own.lon + 0.75 };
-  const myW = W;
   if (restored && !def.portId && !def.sgId) setRange(S.disp.rangeNM);
-  loadLand(bb).then((L) => { if (W !== myW) return; const pc = def.coastOverride && PORT_COAST[def.coastOverride]; let portFrom; if (pc) { const m = mergePortLand(L.ok ? L.rings : [], pc), nP = decodePortCoast(pc).length; portFrom = m.length - nP; L = { rings: m, ok: true }; } /* 히든 시나리오: 항구 구역은 정밀 해안선(뒤쪽 portFrom번째부터) */ W.land = { rings: L.rings, ok: L.ok, tried: true, heightM: 100, portFrom }; if (L.ok) alerts.resolve('coastfail'); coastKey = ''; scene = buildScene({ own: ownScene(), targets: W.targets, land: W.land, weather: W.weather, aids: W.aids, band: S.ctrl.band, pulse: S.ctrl.pulse, seed: scene.seed, fine: def.landFine || null }); if (!L.ok) alerts.raise('coastfail', 'C', lang() === 'en' ? 'Coastline data unavailable' : '해안선 데이터 없음'); });
+  loadLandAround(true);
   return W;
 }
+/* 자선 둘레(사방 약 37 NM) 해안선을 읽어 장면에 넣음. 시작할 때 한 번(first), 그 뒤로는 읽은 자리에서 12 NM 넘게 멀어질 때마다 — 24 NM 거리까지는 섬이 빠지지 않게 */
+const LAND_MOVE_NM = 12, landSig = (rings) => rings.map((r) => r.length + ':' + r[0] + ':' + r[1]).join('|');
+function loadLandAround(first) {
+  const myW = W, def = W.def, at = { lat: W.own.lat, lon: W.own.lon }; W.landBusy = true;
+  const dLon = Math.max(0.75, 0.62 / Math.cos(at.lat * D)); // 북쪽으로 갈수록 경도 1°가 짧아져 넓게(동서도 37 NM)
+  loadLand({ lat0: at.lat - 0.62, lat1: at.lat + 0.62, lon0: at.lon - dLon, lon1: at.lon + dLon }).then((L) => {
+    if (W !== myW) return; W.landBusy = false;
+    if (!first && !L.ok) { W.landRetry = realNow() + 60; return; } // 다시 읽기 실패: 있던 해안선을 그대로 쓰고 1분 뒤 다시
+    W.landAt = at;
+    const pc = def.coastOverride && PORT_COAST[def.coastOverride]; let portFrom;
+    if (pc) { const m = mergePortLand(L.ok ? L.rings : [], pc), nP = decodePortCoast(pc).length; portFrom = m.length - nP; L = { rings: m, ok: true }; } /* 히든 시나리오: 항구 구역은 정밀 해안선(뒤쪽 portFrom번째부터) */
+    if (!first && W.land.ok && landSig(L.rings) === landSig(W.land.rings)) return; // 새로 들어온 섬이 없으면 장면을 다시 만들지 않음
+    W.land = { rings: L.rings, ok: L.ok, tried: true, heightM: 100, portFrom }; if (L.ok) alerts.resolve('coastfail'); coastKey = '';
+    scene = buildScene({ own: ownScene(), targets: W.targets, land: W.land, weather: W.weather, aids: W.aids, band: S.ctrl.band, pulse: S.ctrl.pulse, seed: scene.seed, fine: def.landFine || null });
+    if (!L.ok) alerts.raise('coastfail', 'C', lang() === 'en' ? 'Coastline data unavailable' : '해안선 데이터 없음');
+  });
+}
+function landCheck() { if (W.landBusy || !W.landAt || realNow() < (W.landRetry || 0)) return; const o = W.own; if (Math.hypot(P.x(o.lon) - P.x(W.landAt.lon), P.y(o.lat) - P.y(W.landAt.lat)) > LAND_MOVE_NM) loadLandAround(false); }
 const ownScene = () => ({ lat: W.own.lat, lon: W.own.lon, hdg: W.own.hdg, antH: W.own.antH });
 const ownXY = () => ({ x: P.x(W.own.lon), y: P.y(W.own.lat) });
 function setSpeed(n) { if (SPEEDS.includes(n)) speed = n; }
@@ -199,8 +215,13 @@ function setRadar(s) { if (s !== 'tx' && pmSave) pmOff(); radar.state = s; radar
 function toggleTx() { setRadar(radar.state === 'stby' ? 'warm' : 'stby'); }
 
 /* ---------- 프레임 ---------- */
-function frame(now) { requestAnimationFrame(frame); try { frameAt(now); } catch (e) { if (!frame.err) { frame.err = true; console.error('[radar] frame error', e); const en = lang() === 'en', saved = !!(W && W.def.save), n = document.createElement('div'); n.className = 'err-note'; n.setAttribute('role', 'alert'); n.innerHTML = `<span>${en ? 'A display error occurred. Please reload the page' + (saved ? ' (your voyage is saved).' : '.') : '화면 오류가 났어요. 새로고침해 주세요' + (saved ? '(항해는 저장돼 있어요).' : '.')}</span><button type="button" class="btn" aria-label="${en ? 'Close' : '닫기'}">×</button>`; n.querySelector('button').onclick = () => n.remove(); document.getElementById('app').append(n); } } } // 한 번 오류가 나도 화면이 멈추지 않게 다음 프레임을 먼저 예약
+/* 주사율이 높은 화면(120·144 Hz)에서도 초당 60번까지만 계산·그리기 */
+let frameDue = 0;
+function frame(now) { requestAnimationFrame(frame); if (now < frameDue - 2) return; frameDue = Math.max(frameDue + 1000 / 60, now); try { frameAt(now); } catch (e) { if (!frame.err) { frame.err = true; console.error('[radar] frame error', e); const en = lang() === 'en', saved = !!(W && W.def.save), n = document.createElement('div'); n.className = 'err-note'; n.setAttribute('role', 'alert'); n.innerHTML = `<span>${en ? 'A display error occurred. Please reload the page' + (saved ? ' (your voyage is saved).' : '.') : '화면 오류가 났어요. 새로고침해 주세요' + (saved ? '(항해는 저장돼 있어요).' : '.')}</span><button type="button" class="btn" aria-label="${en ? 'Close' : '닫기'}">×</button>`; n.querySelector('button').onclick = () => n.remove(); document.getElementById('app').append(n); } } } // 한 번 오류가 나도 화면이 멈추지 않게 다음 프레임을 먼저 예약
 function frameAt(now) { const dt = Math.min(0.25, Math.max(0, (now - last) / 1000)); last = now; tick(dt); }
+const NO_ECHO = new Uint8Array(512);
+let uiAcc = 0, beepAt = 0, wasDead = false, idleAcc = 0, lastInput = 0; // drawNow: 화면 크기가 바뀌어 캔버스가 비었을 때 바로 다시 그림
+for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'click', 'wheel', 'keydown', 'keyup']) addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
 function tick(dt) {
   frames++;
   if (!W) return;
@@ -209,7 +230,7 @@ function tick(dt) {
   // 물리: 0.2 s 이하로 나눠 적분
   const n = Math.ceil(run / 0.2), env = shipEnv(), sub = !!(sgSt && W.def.sgId); /* 싱가포르: 교통·기록·판정을 소단계(≤0.2 s)마다(×32에서도 1초 표본, 0.03 NM 충돌을 건너뛰지 않게) */
   for (let i = 0; i < n; i++) { const h = run / n; W.t += h; stepShip(W.own, h, env); for (const g of W.targets) stepTarget(g, h, W.t, tgtEnv(g)); if (sub) { trafficTick(h); if (onScenarioTick) onScenarioTick(W, h); if (logFn) logFn(W); if (paused) break; } }
-  if (run > 0) { weatherTick(run); if (!sub) trafficTick(run); }
+  if (run > 0) { landCheck(); weatherTick(run); if (!sub) trafficTick(run); }
   if (run > 0 && onScenarioTick && !sub) onScenarioTick(W, run);
   if (run > 0 && logFn && !sub) logFn(W);
   V.hdg = W.own.hdg; V.rangeNM = S.disp.rangeNM; V.orient = S.disp.orient; V.motion = S.disp.motion; V.palette = S.disp.palette; V.videoColor = S.disp.videoColor; V.colorSet = S.disp.colorSet; V.rings = S.disp.rings;
@@ -234,7 +255,9 @@ function tick(dt) {
   // 항적 격자: 메뉴에서 모드를 바꾸면 새로 맞추고, TRUE는 자선이 범위의 40% 넘게 멀어지면 격자를 자선 쪽으로 옮김(지난 항적 유지)
   if (trails.mode !== S.disp.trails.mode) trails.reset(V.rangeNM, S.disp.trails.mode, S.disp.trails.mode === 'TRUE' ? oxy : undefined);
   if (trails.mode === 'TRUE') { const to = trails.origin(); if (Math.hypot(oxy.x - to.x, oxy.y - to.y) > V.rangeNM * 0.4) trails.recenter(oxy.x, oxy.y); }
+  const dead = !S.ctrl.tx || S.ctrl.gain <= 0; if (dead && !wasDead) { prevRaw = null; prevScan = new Array(N_BRG); } wasDead = dead; // 대기 중이거나 GAIN 0이면 영상이 비므로 줄 계산을 건너뜀
   for (let k = 0; k < nl; k++) {
+    if (dead) { const b0 = (ant + k) & (N_BRG - 1); ppi.writeLine(b0, NO_ECHO); if (b0 === N_BRG - 1 && run > 0) onScan(); continue; }
     const bi = (ant + k) & (N_BRG - 1), raw = rawLine(scene, bi, 512, bufR);
     const lv = processLine(raw, S.ctrl, { brgIdx: bi, prevRaw, prevScan: prevScan[bi], maxRng: bufR, nBins: 512 });
     prevRaw = raw; prevScan[bi] = lv.pre || lv; ppi.writeLine(bi, lv);
@@ -245,9 +268,11 @@ function tick(dt) {
   ant = (ant + nl) & (N_BRG - 1);
   ppi.setPersistence(S.disp.persistence);
   ppi.render(V, bufR);
-  drawOverlay(ui.overCanvas, ppi, V, overlayModel());
-  if (frames % 6 === 0) refreshUI();
-  if (frames % 30 === 0) beep();
+  // 위층: 송신 중·조작 직후·빠른 배속은 매번, 대기 중에는 0.1초마다(배가 거의 안 움직임)
+  idleAcc += dt;
+  if (drawNow || radar.state === 'tx' || (run > 0 && speed > 1) || performance.now() - lastInput < 500 || idleAcc >= 0.1) { idleAcc = 0; drawNow = false; drawOverlay(ui.overCanvas, ppi, V, overlayModel()); }
+  uiAcc += dt; if (uiAcc >= 0.099) { uiAcc = 0; refreshUI(); } // 화면 주사율과 상관없이 0.1초마다
+  const nowT = performance.now(); if (nowT >= beepAt) { beepAt = Math.max(beepAt + 500, nowT); beep(); } // 경보음은 0.5초마다
 }
 
 /* 한 바퀴마다: 탐지 → TT, AIS, 경보 */
@@ -284,16 +309,21 @@ function onScan() {
 
 /* ---------- 위층 모델 ---------- */
 function relOf(x, y) { const o = ownXY(); return brgRng(o.x, o.y, x, y); }
+/* AIS 기호의 선택 표시: 합쳐진 TT를 골랐을 때도 글자·테두리가 보이게 */
+function aisSel(a, g) { const id = selected.includes('A:' + a.id) ? 'A:' + a.id : g && selected.includes(g.id) ? g.id : null; return { selected: !!id, letter: id ? letter(id) : '' }; }
 function overlayModel() {
   const o = W.own, oxy = ownXY(), ov = velXY(o.cog, o.sog), vecRel = S.tt.vector === 'REL';
   const relV = (c, s) => { const v = velXY(c, s), rx = v.vx - ov.vx, ry = v.vy - ov.vy; return { course: wrap360(Math.atan2(rx, ry) / D), speed: Math.hypot(rx, ry) }; };
-  let trialMap = null;
-  if (S.tt.trialMode !== 'OFF') { trialMap = new Map(trial({ ...oxy, ...ov }, tracker.targets(), { course: trialSet.course, speed: trialSet.speed, delayMin: S.tt.trialDelay }).map((r) => [r.id, r])); }
-  const tts = tracker.targets().filter((g) => !g.assoc || g.state !== 'track').map((g) => { const r = relOf(g.x, g.y);
+  /* Trial 침로·속력은 물 기준(HDG·STW)이므로 지금 밀리는 흐름(대지 속도 − 대수 속도)을 더해 TT의 대지 속도와 같은 기준으로 */
+  const wv = velXY(o.hdg, o.stw), flow = { vx: ov.vx - wv.vx, vy: ov.vy - wv.vy }; let trialMap = null, trialG = null;
+  if (S.tt.trialMode !== 'OFF') { const tv = velXY(trialSet.course, trialSet.speed), gx = tv.vx + flow.vx, gy = tv.vy + flow.vy; trialG = { course: wrap360(Math.atan2(gx, gy) / D), speed: Math.hypot(gx, gy) }; trialMap = new Map(trial({ ...oxy, ...ov }, tracker.targets(), { course: trialSet.course, speed: trialSet.speed, delayMin: S.tt.trialDelay, flow }).map((r) => [r.id, r])); }
+  /* AIS와 연관된 추적 물표는 기호를 하나로 합치되, 그 AIS가 벡터까지 그려질 때(활성·위험)만. 휴면이거나 표시가 꺼져 있으면 TT를 그대로 보여 줌 */
+  const ttShown = (a) => a.status !== 'active' && a.status !== 'danger', tds = (id) => { const r = trialMap && trialMap.get(id); return !!r && r.cpa < S.tt.cpa && r.tcpa >= 0; }, ttOf = new Map(tracker.targets().filter((g) => g.assoc && g.state === 'track').map((g) => [g.assoc, g]));
+  const aisL = S.ais.disp ? ais.list({ maxRngOn: S.ais.maxRngOn, maxRng: S.ais.maxRng, minSpdOn: S.ais.minSpdOn, minSpd: S.ais.minSpd, exceptB: S.ais.exceptB }).filter((a) => a.x !== undefined).map((a) => ({ ...a, relVec: relV(a.cog, a.sog), ...aisSel(a, ttShown(a) ? null : ttOf.get(a.id)), ttDanger: !ttShown(a) && ttOf.has(a.id) && (ttOf.get(a.id).danger || tds(a.assoc)) })) : [];
+  const merged = new Set(aisL.filter((a) => a.status === 'active' || a.status === 'danger').map((a) => a.id));
+  const tts = tracker.targets().filter((g) => !(g.state === 'track' && merged.has(g.assoc))).map((g) => { const r = relOf(g.x, g.y);
     const pastS = g.past.slice(-S.tt.pastPts).map((q) => { const rr = relOf(q.x, q.y); return ppi.toScreen(rr.brg, rr.rng); });
-    const tr = trialMap && trialMap.get(g.id);
-    return { ...g, brg: r.brg, rng: r.rng, relVec: relV(g.course, g.speed), pastS, selected: selected.includes(g.id), letter: selected.includes(g.id) ? letter(g.id) : '', trialDanger: tr && tr.cpa < S.tt.cpa && tr.tcpa >= 0 }; });
-  const aisL = S.ais.disp ? ais.list({ maxRngOn: S.ais.maxRngOn, maxRng: S.ais.maxRng, minSpdOn: S.ais.minSpdOn, minSpd: S.ais.minSpd, exceptB: S.ais.exceptB }).filter((a) => a.x !== undefined).map((a) => ({ ...a, relVec: relV(a.cog, a.sog), selected: selected.includes('A:' + a.id), letter: selected.includes('A:' + a.id) ? letter('A:' + a.id) : '' })) : [];
+    return { ...g, brg: r.brg, rng: r.rng, relVec: relV(g.course, g.speed), pastS, selected: selected.includes(g.id), letter: selected.includes(g.id) ? letter(g.id) : '', trialDanger: tds(g.id) }; });
   const toBR = (lat, lon) => relOf(P.x(lon), P.y(lat));
   // 해안선(레이더 맵): 범위가 바뀌거나 자선이 움직이면 다시 투영
   let coast = null;
@@ -318,7 +348,7 @@ function overlayModel() {
     ebl: tools.ebl.map((e) => ({ on: e.on, brgTrue: tools.eblTrue(tools.ebl.indexOf(e), o.hdg), origin: e.origin ? toBR(e.origin.lat, e.origin.lon) : null })),
     vrm: tools.vrm.map((v) => ({ on: v.on, rng: v.rng, origin: v.origin ? toBR(v.origin.lat, v.origin.lon) : null })),
     drops: tools.drops.map((d) => toBR(d.lat, d.lon)), userMarks: W.userMarks.map((k) => ({ ...k, ...toBR(k.lat, k.lon), b: k.lat2 != null ? toBR(k.lat2, k.lon2) : null })), markPrev: uiMode === 'mark2' && markA && markPrev ? { shape: MARKS[markShape], ...toBR(markA.lat, markA.lon), b: toBR(markPrev.lat, markPrev.lon) } : null, iala: S.disp.iala, tts, ais: aisL, vecRel, vecMin: S.tt.vecMin, symColor: S.tt.symColor,
-    trial: S.tt.trialMode !== 'OFF' ? trialSet : null, cursor, ruler, grid,
+    trial: trialG, cursor, ruler, grid,
   };
 }
 /* 싱가포르 맵 선: 위경도 → 세계 좌표(NM)는 세계마다 한 번, 화면용 방위·거리는 매 프레임 */

@@ -1,6 +1,6 @@
 /* PPI 위층 그리기: 방위 눈금·거리환·선수선·자선·EBL/VRM·PI·구역·항적·맵·항로·TT·AIS·Trial·커서
    좌표는 CSS px (ppi.toScreen), 캔버스는 기기 배율로 스케일. 심볼은 IEC 62288 관례(포착 중 점선 원, 추적 실선 원+벡터, 위험 빨강, 분실 ◇)를 따르되 모양은 자체 */
-import { wrap360, D2R } from './geo.js';
+import { D2R } from './geo.js';
 import { RING_INT } from './echo.js';
 import { piLines } from './tools.js';
 import { drawMark } from './marks.js';
@@ -65,7 +65,7 @@ export function drawOverlay(cv, ppi, V, M) {
   for (const d of M.drops || []) { const s = sc(d.brg, d.rng); g.strokeStyle = C.tool; g.beginPath(); g.moveTo(s.x - 6, s.y); g.lineTo(s.x + 6, s.y); g.moveTo(s.x, s.y - 6); g.lineTo(s.x, s.y + 6); g.stroke(); }
   // AIS
   const symC = SYM[M.symColor] || C.tt;
-  for (const a of M.ais || []) drawAis(g, sc(a.brg, a.rng), a, V, k, up, a.status === 'danger' ? C.bad : C.ais, M);
+  for (const a of M.ais || []) drawAis(g, sc(a.brg, a.rng), a, V, k, up, a.status === 'danger' || a.ttDanger ? C.bad : C.ais, M);
   // TT
   for (const t of M.tts || []) drawTT(g, sc(t.brg, t.rng), t, V, k, up, t.danger || t.trialDanger ? C.bad : symC, M);
   // 줄자
