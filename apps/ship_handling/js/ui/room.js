@@ -42,8 +42,9 @@ function loadThree() {
 export const warm = () => { loadThree(); };
 /* 단원을 그리기 전에 필요한 것을 모두 받는다. 화면은 건드리지 않는다 */
 export async function loadRoom(id) {
-  const [mod] = await Promise.all([import(`../data/units/${id}.js`), loadThree()]);
+  const three = loadThree(), mod = await import(`../data/units/${id}.js`);
   const content = mod.default, scene = content.scene ? (await import(`../scenes/${content.scene}.js`)).default : null;
+  if (scene) await three;   /* 글만 있는 단원은 3D 부품을 기다리지 않는다 */
   return { content, scene };
 }
 
@@ -347,8 +348,8 @@ export function openRoom(app, id, { content, scene }, { progress, onSeen }) {
   camHome(true);
 
   /* 화면 밖이면 쉰다: 3D가 안 보이면 그리지 않고, 재생바와 값 칸까지 모두 안 보이면 재생도 멈춰 둔다 */
-  let stageSeen = true, gridSeen = true;
-  const grid = app.querySelector('.room-grid'), io = new IntersectionObserver(es => { for (const e of es) { if (e.target === stEl) { stageSeen = e.isIntersecting; if (stageSeen) stage.invalidate(); } else gridSeen = e.isIntersecting; } });
+  let stageSeen = true, gridSeen = true, hidT = null;   /* hidT: 3D가 가려진 때의 재생 시각 */
+  const grid = app.querySelector('.room-grid'), io = new IntersectionObserver(es => { for (const e of es) { if (e.target === stEl) { stageSeen = e.isIntersecting; if (!stageSeen) hidT = player.t; else { stage.invalidate(); if (hidT != null && hidT !== player.t) seeked(); hidT = null; } } else gridSeen = e.isIntersecting; } });
   io.observe(stEl); io.observe(grid);
   /* 멈춰 있을 때는 값과 그래프를 다시 그리지 않으므로, 그래프 크기가 바뀌면 한 번 그린다 */
   let chartW = $('#chart').clientWidth; const ro = new ResizeObserver(() => { const w = $('#chart').clientWidth; if (w === chartW || disposed) return; chartW = w; if (!player.playing) update(true); }); ro.observe($('#chart'));
