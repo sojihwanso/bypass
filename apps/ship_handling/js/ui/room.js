@@ -194,7 +194,8 @@ export function openRoom(app, id, { content, scene }, { progress, onSeen }) {
     const c = scene.cam || {}; const tg = c.target ? c.target(ctx) : (() => { ship.root.updateMatrixWorld(); return V3().setFromMatrixPosition(ship.root.matrixWorld); })();
     /* 넓은 장면에서 배가 화면 밖이면(좁은 화면 등) 배가 들어올 때까지 뒤로 물러난다 */
     ship.yaw.updateMatrixWorld(); const pts = c.r >= 1000 && !c.follow && ship.model.visible ? [-0.5, 0, 0.5].map(k => V3(k * SH.L, 0, 0).applyMatrix4(ship.yaw.matrixWorld)) : [];
-    stage.camTo({ r: stage.fitR({ r: c.r, th: c.th, ph: c.ph, target: tg }, pts), th: c.th, ph: c.ph, target: tg }, instant ? 0 : 0.8);
+    const r = stage.fitR({ r: c.r, th: c.th, ph: c.ph, target: tg }, pts); stage.setRange(r);
+    stage.camTo({ r, th: c.th, ph: c.ph, target: tg }, instant ? 0 : 0.8);
     stage.follow.heading = false; setFollow(!!c.follow);
   }
   function setFollow(on) {
@@ -316,10 +317,10 @@ export function openRoom(app, id, { content, scene }, { progress, onSeen }) {
     joy.addEventListener('pointermove', e => { if (e.pointerId === jid) joyMove(e); });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) joy.addEventListener(ev, e => { if (e.pointerId === jid) joyEnd(); });
     /* 확대 막대: 위로 올릴수록 가깝게(로그 눈금) */
-    const zr = $('#padZoom'), RMIN = 12, RMAX = 9000, L = Math.log(RMIN / RMAX); let zDrag = false;
+    const zr = $('#padZoom'), span = () => Math.log(stage.rMin / stage.rMax); let zDrag = false;
     zr.addEventListener('pointerdown', () => { zDrag = true; }); for (const ev of ['pointerup', 'pointercancel', 'change']) zr.addEventListener(ev, () => { zDrag = false; });
-    zr.addEventListener('input', () => stage.setZoom(RMAX * Math.exp(L * zr.value / 1000)));
-    padZoomSync = () => { if (!zDrag && !pad.hidden) { const v = Math.round(1000 * Math.log(stage.orb.r / RMAX) / L); if (+zr.value !== v) zr.value = v; } };
+    zr.addEventListener('input', () => stage.setZoom(stage.rMax * Math.exp(span() * zr.value / 1000)));
+    padZoomSync = () => { if (!zDrag && !pad.hidden) { const v = Math.round(1000 * Math.log(stage.orb.r / stage.rMax) / span()); if (+zr.value !== v) zr.value = v; } };
     /* 키보드: 누르고 있는 동안 */
     const KEYS = { KeyW: ['fwd', 1], KeyS: ['fwd', -1], KeyA: ['side', -1], KeyD: ['side', 1], KeyQ: ['yaw', -1], KeyE: ['yaw', 1], KeyR: ['lift', 1], KeyF: ['lift', -1], KeyZ: ['pitch', 1], KeyX: ['pitch', -1], Equal: ['zoom', -1], NumpadAdd: ['zoom', -1], Minus: ['zoom', 1], NumpadSubtract: ['zoom', 1] };
     const kd = e => {
@@ -362,7 +363,7 @@ export function openRoom(app, id, { content, scene }, { progress, onSeen }) {
     if (now - last < 12) return;   /* 120Hz 화면에서도 초당 60장쯤만 그린다 */
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!gridSeen) return;
-    player.tick(dt); const playing = player.playing;
+    wasPlaying = wasPlaying || player.playing; player.tick(dt); const playing = player.playing;   /* 이 한 번에 끝나도 아래에서 멈춘 순간을 맞춘다 */
     if (playing) {
       scene.apply(player.t);
       if (stageSeen) {

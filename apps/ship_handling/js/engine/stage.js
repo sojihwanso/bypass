@@ -29,6 +29,9 @@ export function createStage(el, { onPart } = {}) {
   scene.background = new THREE.Color(P.sky);
   scene.fog = new THREE.Fog(new THREE.Color(P.sky), 4500, 13000);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 30000);
+  /* 물러날 수 있는 거리. 처음 시점이 먼 단원은 그보다 더 물러날 수 있게 늘리고, 안개와 보이는 끝도 같은 비율로 민다 */
+  const R_MIN = 12; let rMax = 9000;
+  function setRange(r) { rMax = Math.max(9000, r * 1.4); const k = rMax / 9000; scene.fog.near = 4500 * k; scene.fog.far = 13000 * k; camera.far = 30000 * k; camera.updateProjectionMatrix(); }
   const hemi = new THREE.HemisphereLight(0xffffff, 0x4d6a72, 0.8); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff3e2, 0.85); sun.position.set(-0.45, 1, 0.3); scene.add(sun);
   const fill = new THREE.DirectionalLight(0xdbe8ff, 0.3); fill.position.set(0.6, 0.25, -0.7); scene.add(fill);
@@ -108,7 +111,7 @@ export function createStage(el, { onPart } = {}) {
     const v = Math.max(orb.r, 40) * 0.9 * dt, fx = -Math.cos(orb.th), fz = -Math.sin(orb.th);
     orb.target.x += (fx * nav.fwd - fz * nav.side) * v; orb.target.z += (fz * nav.fwd + fx * nav.side) * v;
     orb.target.y = clamp(orb.target.y + nav.lift * v * 0.6, -120, 1500);
-    orb.r = clamp(orb.r * Math.exp(nav.zoom * 1.3 * dt), 12, 9000); return true;
+    orb.r = clamp(orb.r * Math.exp(nav.zoom * 1.3 * dt), R_MIN, rMax); return true;
   }
   const ptrs = new Map(); let gest = null;
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -122,14 +125,14 @@ export function createStage(el, { onPart } = {}) {
   canvas.addEventListener('pointermove', e => {
     const p = ptrs.get(e.pointerId); if (!p) { hover(e); return; }
     p.x = e.clientX; p.y = e.clientY; if (!gest) return;
-    if (gest.mode === 'pinch' && ptrs.size === 2) { const q = [...ptrs.values()], d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), mx = (q[0].x + q[1].x) / 2, my = (q[0].y + q[1].y) / 2; if (d > 0 && gest.d > 0) orb.r = clamp(orb.r * gest.d / d, 12, 9000); panBy(mx - gest.mx, my - gest.my); Object.assign(gest, { d, mx, my }); return; }
+    if (gest.mode === 'pinch' && ptrs.size === 2) { const q = [...ptrs.values()], d = Math.hypot(q[0].x - q[1].x, q[0].y - q[1].y), mx = (q[0].x + q[1].x) / 2, my = (q[0].y + q[1].y) / 2; if (d > 0 && gest.d > 0) orb.r = clamp(orb.r * gest.d / d, R_MIN, rMax); panBy(mx - gest.mx, my - gest.my); Object.assign(gest, { d, mx, my }); return; }
     const dx = e.clientX - gest.x, dy = e.clientY - gest.y; gest.x = e.clientX; gest.y = e.clientY;
     if (gest.mode === 'rot') { orb.th += dx * 0.0062; orb.ph = clamp(orb.ph - dy * 0.0062, 0.03, Math.PI - 0.03); } else panBy(dx, dy);
   });
   function up(e) { const g = gest; ptrs.delete(e.pointerId); if (g && g.mode !== 'pinch' && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 5 && performance.now() - g.t < 450) click(e); if (!ptrs.size) { gest = null; el.classList.remove('grab'); } else if (ptrs.size === 1) { const p = [...ptrs.values()][0]; gest = { mode: 'rot', x: p.x, y: p.y, sx: 1e9, sy: 1e9, t: 0 }; } }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   for (const ev of ['pointerdown', 'pointermove', 'wheel']) canvas.addEventListener(ev, touch, { passive: true });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); orb.anim = null; orb.r = clamp(orb.r * Math.exp(e.deltaY * 0.0011), 12, 9000); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); orb.anim = null; orb.r = clamp(orb.r * Math.exp(e.deltaY * 0.0011), R_MIN, rMax); }, { passive: false });
 
   /* 이름표 */
   const labels = [];
@@ -228,11 +231,11 @@ export function createStage(el, { onPart } = {}) {
   return {
     ok: true, THREE, scene, camera, renderer, ocean, oceanMat, seabed, el, canvas, orb, follow,
     get palette() { return P; }, applyTheme,
-    nav, setZoom(r) { orb.anim = null; orb.r = clamp(r, 12, 9000); dirty = true; },
+    nav, setZoom(r) { orb.anim = null; orb.r = clamp(r, R_MIN, rMax); dirty = true; },
     camTo, addLabel, clearLabels, setLabelsOn(b) { labelsOn = b; }, setObstacles(fn) { obstacles = fn; }, setMarkers(fn) { markers = fn; }, registerPart, unregister, setAllowedParts(list) { allowed = new Set(list); },
     setWater({ alpha = 0.6, amp = 0.3, visible = true } = {}) { oceanMat.uniforms.uAlpha.value = alpha; oceanMat.uniforms.uAmp.value = amp; ocean.visible = visible; },
     setSeabed(depth) { if (depth == null) { seabed.visible = false; return; } seabed.visible = true; seabed.position.y = -depth; },
-    invalidate() { dirty = true; obs = null; }, remeasure() { for (const L of labels) L.w = 0; obs = null; dirty = true; }, fitR,
+    invalidate() { dirty = true; obs = null; }, setRange, get rMin() { return R_MIN; }, get rMax() { return rMax; }, remeasure() { for (const L of labels) L.w = 0; obs = null; dirty = true; }, fitR,
     frame(dt, playing) {
       if (!playing && !dirty && !orb.anim && !navOn() && !(follow.on && follow.obj && (!follow.last.equals(follow.obj.position) || follow.lastYaw !== follow.obj.rotation.y))) return;
       dirty = false;
