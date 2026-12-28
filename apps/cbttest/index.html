@@ -1544,8 +1544,8 @@ function paintExpl(){
     const q = byKey[el.dataset.xk] && byKey[el.dataset.xk][0]; if (!q) return;
     el.outerHTML = el.dataset.xj ? jexpHTML(q) : explHTML(q);
   });
-  document.querySelectorAll('[data-xr]').forEach(b => b.onclick = loadExp);
 }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-xr]')) loadExp(); });
 const expWait = () => expState === 'fail' ? '해설을 불러오지 못했습니다. <button type="button" class="btn btn-ghost btn-sm" data-xr>다시 받기</button>' : '해설을 불러오는 중…';
 function jexpHTML(q){
   if (q.e) return `<div class="jexp"><b>AI 요약 해설</b>${esc(q.e)}</div>`;
@@ -2168,7 +2168,7 @@ async function stepRound(){
   app.innerHTML = viewHead('회차를 고르세요', st.year + '년 ' + st.grade + '급 ' + JOB(), stepYear) + '<p class="loading">문제를 불러오는 중…</p>';
   bindBack(stepYear);
   const seq = screenSeq;
-  try { await loadYear(st.year); } catch(e) { app.querySelector('.loading').textContent = '문제 파일을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'; return; }
+  try { await loadYear(st.year); } catch(e) { if (seq !== screenSeq) return; app.querySelector('.loading').textContent = '문제 파일을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'; return; }
   if (seq !== screenSeq) return;
   const tiles = [1,2,3,4].map(r => {
     const e = idx[st.year][r + '-' + st.grade];
@@ -2306,7 +2306,7 @@ async function startRandom(g, el){
   st.grade = g; st.year = st.round = st.subject = null;
   app.innerHTML = '<p class="loading">전 회차 문제를 불러오는 중…</p>';
   const seq = ++screenSeq;
-  try { await Promise.all(yearsNow().map(loadYear)); } catch(e) { app.innerHTML = '<p class="loading">문제 파일을 불러오지 못했습니다.</p>'; return; }
+  try { await Promise.all(yearsNow().map(loadYear)); } catch(e) { if (seq !== screenSeq) return; app.innerHTML = '<p class="loading">문제 파일을 불러오지 못했습니다.</p>'; return; }
   if (seq !== screenSeq) return;
   const { pool, dupN } = buildRandomPool(g, el);
   discardResume();
@@ -2357,19 +2357,19 @@ function saveResume(){
     title: S.title, meta: S.meta, limit: S.limit || 0, left, cur: S.cur, ans: S.ans, tri: S.tri, sections: S.sections, items: S.items.map(itRef) }, ...L.filter(x => x.sid !== S.sid)]);
 }
 function clearResume(sid){ writeResume(resumeList().filter(x => x.sid !== sid)); }
-function getResume(){ return resumeList()[0] || null; }
-function discardResume(){
-  const R = getResume(); if (!R) return;
+function getResume(sid){ return resumeList().find(x => !sid || x.sid === sid) || null; }
+function discardResume(sid){
+  const R = getResume(sid); if (!R) return;
   clearResume(R.sid);
   const items = R.items.map(resolveNote);
   if (items.some(x => !x)) return;
   savePartial({ mode: R.mode, wnRetry: R.wnRetry, title: R.title, meta: R.meta, items, ans: R.ans, from: R.from, limit: R.limit, startAt: Date.now() - (R.limit - R.left) * 1000 });
 }
-async function resumeSession(){
-  const R = getResume(); if (!R) { home(); return; }
+async function resumeSession(sid){
+  const R = getResume(sid); if (!R) { home(); return; }
   closeLayer(); app.innerHTML = '<p class="loading">멈춘 풀이를 불러오는 중…</p>';
   const seq = ++screenSeq;
-  try { await loadAll(); } catch(e) { app.innerHTML = '<p class="loading">문제 파일을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</p>'; return; }
+  try { await loadAll(); } catch(e) { if (seq !== screenSeq) return; app.innerHTML = '<p class="loading">문제 파일을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</p>'; return; }
   if (seq !== screenSeq) return;
   const items = R.items.map(resolveNote);
   if (items.some(x => !x)){ clearResume(R.sid); toast('문제 자료가 바뀌어 이어 풀 수 없습니다'); home(); return; }
@@ -2407,10 +2407,11 @@ function resumeHTML(){
 }
 function bindResume(){
   const g = document.getElementById('rsGo'); if (!g) return;
-  g.onclick = resumeSession;
+  const sid = (getResume() || {}).sid;   // 카드에 보인 그 풀이만 다룬다(그사이 다른 탭이 새로 저장해도)
+  g.onclick = () => resumeSession(sid);
   document.getElementById('rsDrop').onclick = () => {
     modal(`<h3>멈춘 풀이를 버릴까요?</h3><p class="sub">지금까지 푼 문항은 응시 기록에 '중단'으로 남고, 이 풀이는 더 이어서 풀 수 없습니다.</p><div class="acts"><button class="btn btn-ghost" data-close>취소</button><button class="btn btn-pri" id="rsDel">버리기</button></div>`);
-    document.getElementById('rsDel').onclick = async () => { closeLayer(); try { await loadAll(); } catch(e) {} discardResume(); home(); };
+    document.getElementById('rsDel').onclick = async () => { closeLayer(); try { await loadAll(); } catch(e) { toast('문제 파일을 불러오지 못해 버리지 않았습니다. 잠시 후 다시 눌러 주세요'); return; } discardResume(sid); home(); };
   };
 }
 /* 화면을 떠날 때(탭 닫기·앱 전환) 남은 시간까지 저장 */
@@ -2463,7 +2464,7 @@ const noteOf = k => NOWDIFF[k] ? ['현행 기준과 다름', NOWDIFF[k]] : KEYDO
 const nowDiffHTML = q => { const n = noteOf(q.k); return n ? `<div class="nowdiff${KEYDOUBT[q.k] && !NOWDIFF[q.k] ? ' kd' : ''}"><span class="lb">${n[0]}</span><p>정답은 출제 당시 공식 정답표 기준입니다. ${esc(n[1])}</p></div>` : ''; };
 function explHTML(q){
   if (q.e) return `<div class="expl"><span class="lb">AI 요약 해설</span><p>${esc(q.e)}</p><small>정답은 공식 정답표 기준이며, 해설은 학습 참고용입니다.</small></div>` + nowDiffHTML(q);
-  if (expState !== 'ok'){ setTimeout(paintExpl); return `<div class="expl none" data-xk="${q.k}"><span class="lb">해설</span><p>${expWait()}</p></div>`; }
+  if (expState !== 'ok'){ return `<div class="expl none" data-xk="${q.k}"><span class="lb">해설</span><p>${expWait()}</p></div>`; }
   return `<div class="expl none"><span class="lb">해설</span><p>${q.img ? '이미지 문항은 해설 준비 중입니다.' : '이 문항은 해설 준비 중입니다.'}</p></div>`;
 }
 function isRight(it, a){ return a != null && it.q.a && it.q.a.includes(a); }
@@ -3033,7 +3034,7 @@ async function wrongNote(){
   document.getElementById('wnBtn').classList.add('on');
   app.innerHTML = viewHead('오답노트', '이 브라우저에 저장된 내 풀이 기록입니다.') + '<p class="loading">기록을 불러오는 중…</p>';
   const seq = screenSeq;
-  try { await loadAll(); } catch(e) { app.querySelector('.loading').textContent = '문제 파일을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'; return; }
+  try { await loadAll(); } catch(e) { if (seq !== screenSeq) return; app.querySelector('.loading').textContent = '문제 파일을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'; return; }
   if (seq !== screenSeq) return;
   drawWn();
 }
