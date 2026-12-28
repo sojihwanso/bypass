@@ -5,7 +5,7 @@
   const doneList = () => { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "[]"); } catch (e) { return []; } };
   const markDone = (c) => { const d = doneList(); if (!d.includes(c)) d.push(c); try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {} };
   const ck = (k) => (doneList().includes(k) ? `<span class="tu-ck" aria-label="완료">✓</span>` : "");
-  const MOOD = { explain: "설명", happy: "기쁨", oops: "당황", caution: "주의", think: "생각" };
+
   const COURSES = {
     D: { name: "과정 1 · 화면 둘러보기", sub: "처음이라면 여기부터" },
     A: { name: "과정 2 · 항로 계획", sub: "Passage Plan 전 과정 + User chart · ECA" },
@@ -100,7 +100,7 @@
     snd.onclick = () => { sndOver = !(sndOver ?? soundStep()); applySnd(); };
     document.body.appendChild(root);
     spot = $(".tu-spot", root); pop = $(".tu-pop", root); chip = $(".tu-chip", root); cursor = $(".tu-cursor", root);
-    chip.onclick = () => { if (typeof closeTopDlg === "function") while (dlgStack.length) closeTopDlg(); };
+    chip.onclick = () => { if (typeof closeTopDlg === "function") dlgStack.slice().reverse().forEach((d) => d._close()); }; /* 결과 창(modal)은 닫히지 않으므로 한 번씩만 시도 */
     pop.addEventListener("click", onClick); pop.addEventListener("pointerdown", onDown);
     addEventListener("resize", place);
     // 비춘 버튼이나 화면을 직접 누르면 그 단계에서는 어두운 막을 걷어 결과가 보이게
@@ -235,7 +235,8 @@
 
   function start(course, step) { if (!STEPS[course] || !STEPS[course].length) return; mount(); active = true; sndOver = null; cur = { course, step: step || 0 }; show(cur.step); }
   function stop() {
-    clearInterval(timer); timer = null; cur = null; active = false; applySnd(); document.querySelectorAll(".tu-glow").forEach((g) => g.classList.remove("tu-glow"));
+    clearInterval(timer); timer = null; cur = null; active = false; applySnd();
+    try { S.alerts = S.alerts.filter((a) => a.id !== "edu"); uiAlertChanged = true; } catch (e) {} /* 연습 알람 지움 */ document.querySelectorAll(".tu-glow").forEach((g) => g.classList.remove("tu-glow"));
     if (!root) return;
     root.classList.remove("on"); cursor.classList.remove("show"); chip.classList.remove("show"); spot.classList.remove("show");
     if (pop) { pop.remove(); pop = null; }
@@ -279,7 +280,7 @@ ${narrow() ? `<div class="tu-rot"><b>📱 가로 화면을 권장해요</b>휴�
 /* ===== 과정 1. 화면 둘러보기 (D) ===== */
 (() => {
   const q = (s) => document.querySelector(s);
-  const btnText = (txt) => () => [...document.querySelectorAll("button")].find((b) => b.textContent.replace(/\s+/g, "") === txt && b.getBoundingClientRect().width);
+
   const navi = () => { try { if (S.mode !== "NAVI") setMode("NAVI"); } catch (e) {} };
   // 경보 단계용 연습 경보(경고 등급). 켜면 목록에 뜨고, 끄면 해소 처리돼 기록에 남는다
   const eduAlert = (on, pri) => { try { if (on) S.alerts = S.alerts.filter((x) => x.id !== "edu"); setAlert("edu", on, pri || "W", "alEdu"); uiAlertChanged = true; } catch (e) {} };
