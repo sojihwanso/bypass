@@ -705,7 +705,9 @@ function cleanState(o){
 const S0 = lsGet(LS_STATE, null);
 let S = cleanState(S0 && typeof S0 === 'object' ? { ...S0, rows: Array.isArray(S0.rows) ? S0.rows.filter(r => r && typeof r === 'object') : [] } : { rows: [] });
 let rid = 1 + Math.max(0, ...S.rows.map(r => r.id || 0));
-function save(){ S.t = Date.now(); const ok = lsSet(LS_STATE, S); syncSoon(); return ok; }
+// 고친 시각은 늘 앞으로만 간다(기기 시계가 느려도 새로 고친 기록이 옛것으로 보이지 않게)
+const nextT = () => Math.max(Date.now(), (S.t || 0) + 1, (syncCfg().base || 0) + 1);
+function save(){ S.t = nextT(); const ok = lsSet(LS_STATE, S); syncSoon(); return ok; }
 
 /* ---------- 계산 ---------- */
 function prep(){
@@ -802,7 +804,8 @@ function project(P, base, today){
   const comp = sea.filter(r => r.off < today || (r.off === today && !(aboard && r === last)));   // 마친 승선만
   if (comp.length){
     const avgV = Math.max(1, Math.round(comp.reduce((a, r) => a + r.days, 0) / comp.length));
-    const gaps = []; for (let k = 1; k < sea.length; k++) gaps.push(sea[k].on - sea[k - 1].off - 1);
+    const gaps = []; for (let k = 1; k < sea.length && sea[k].on <= today; k++)   // 예정 승선 앞의 공백은 뺀다
+      gaps.push(sea[k].on - sea[k - 1].off - 1);
     const avgG = gaps.length ? Math.max(0, Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)) : null;
     let rows = aboard ? withLast(Math.max(today, last.on + avgV - 1)) : v.slice();
     let added = 0, sim = null;
@@ -1160,7 +1163,7 @@ function drawResults(){
    - 오프라인이면 검색 대신 시간대를 직접 고릅니다(UTC±시각 또는 IANA 시간대 목록). 오프라인용 내장 자료는 아직 넣지 않았습니다. */
 const LS_ETA = 'sd-eta-v1';
 let ET = lsGet(LS_ETA, null) || { mode: 'dep', depAt: '', dep: null, dest: null, spd: '', dist: '', shipAt: '', shipOff: 540 };
-const saveEta = () => { lsSet(LS_ETA, ET); S.t = Date.now(); lsSet(LS_STATE, S); syncSoon(); };   // ETA 입력값도 기록 백업에 함께 올림
+const saveEta = () => { lsSet(LS_ETA, ET); S.t = nextT(); lsSet(LS_STATE, S); syncSoon(); };   // ETA 입력값도 기록 백업에 함께 올림
 const offFmt = new Map();
 function zoneOff(z, ms){   // 그 순간 UTC보다 몇 분 빠른지
   if (!z) return 0;
@@ -1260,7 +1263,7 @@ function bindZonePick(box, onPick, opt = {}){
     });
   };
   q.addEventListener('focus', draw); q.addEventListener('input', draw);
-  const shut = () => setTimeout(() => { if (!list.contains(document.activeElement)) list.hidden = true; }, 150);   // 목록 안으로 옮겨 간 초점은 닫지 않는다
+  const shut = () => setTimeout(() => { if (document.activeElement !== q && !list.contains(document.activeElement)) list.hidden = true; }, 150);   // 목록 안으로 옮겨 간 초점은 닫지 않는다
   q.addEventListener('blur', shut); list.addEventListener('focusout', shut);
   list.addEventListener('keydown', e => {
     const b = document.activeElement; if (!b || !b.classList.contains('zi')) return;
@@ -1501,24 +1504,37 @@ const syncPayload = () => Object.assign({}, S, { eta: ET });
 function applyBackup(o){
   const { eta, app, ...rest } = o;
   const next = cleanState(rest); if (!next) return false;   // 확인이 끝난 뒤에만 바꾼다
-  S = next; rid = 1 + Math.max(0, ...S.rows.map(r => r.id)); const ok = lsSet(LS_STATE, S);
-  if (eta && typeof eta === 'object'){ ET = Object.assign({ mode: 'dep', shipOff: 540 }, eta); lsSet(LS_ETA, ET); }
-  const r = route(); if (r === 'calc') drawCalc($('#view')); else if (r === 'eta') drawEta($('#view'));
-  return ok;
+  const nextEta = eta && typeof eta === 'object' ? Object.assign({ mode: 'dep', shipOff: 540 }, eta) : ET;
+  // 저장이 모두 된 뒤에만 화면의 기록을 바꾼다. 못 하면 원래 기록 그대로 둔다
+  if (!lsSet(LS_ETA, nextEta) || !lsSet(LS_STATE, next)){ lsSet(LS_ETA, ET); toast('이 브라우저에 저장하지 못해 기록을 바꾸지 않았습니다'); return false; }
+  useState(next, nextEta);
+  return true;
 }
+function useState(st, eta){
+  S = st; ET = eta; rid = 1 + Math.max(0, ...S.rows.map(r => r.id));
+  const r = route(); if (r === 'calc') drawCalc($('#view')); else if (r === 'eta') drawEta($('#view'));
+}
+// 같은 브라우저의 다른 탭에서 더 새로 고친 기록이 있으면 먼저 받아들인다
+function pullLocal(){ const o = cleanState(lsGet(LS_STATE, null)); if (o && o.t > (S.t || 0)) useState(o, lsGet(LS_ETA, null) || ET); }
+window.addEventListener('storage', e => { if (e.key === LS_STATE) pullLocal(); });
 /* 두 기록이 서로 다를 때 어느 쪽을 쓸지 고른다. code: 이 선택으로 새로 연결할 복구 코드(이미 연결돼 있으면 없음) */
 const hasRecord = o => !!(o && (o.rows.length || o.enlist || o.birth || o.trS || o.trE || o.extra));
+const hasEta = e => !!(e && (e.spd || e.dist || e.speed || e.left || e.dep || e.dest || e.depAt));
+const hasLocal = () => hasRecord(S) || hasEta(ET);
 let askedConflict = false;
 function askRecord(remote, code){
+  const t0 = S.t, code0 = syncCfg().code;
   const when = n => { if (!n) return '알 수 없음'; const d = new Date(n); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()} ${z2(d.getHours())}:${z2(d.getMinutes())}`; };
-  const card = (nm, o, other) => `<div class="note infon" style="margin-top:10px"><b>${nm}</b>${(o.t || 0) > (other.t || 0) ? ' <span class="chip ok">더 최근</span>' : ''}<br>고친 때 ${when(o.t)}<br>편입일 ${o.enlist ? esc(o.enlist) : '없음'} · 승선 기록 ${o.rows.length}건</div>`;
+  const card = (nm, o, other) => `<div class="note infon" style="margin-top:10px"><b>${nm}</b>${(o.t || 0) > (other.t || 0) ? ' <span class="chip ok">더 최근</span>' : ''}<br>고친 때 ${when(o.t)}<br>편입일 ${o.enlist ? esc(o.enlist) : '없음'} · 승선 기록 ${o.rows.length}건${(o === S ? hasEta(ET) : hasEta(o.eta)) ? ' · ETA 입력 있음' : ''}</div>`;
   modal(`<h3>어느 기록을 쓸까요?</h3><p class="sub">이 기기의 기록과 서버의 기록이 서로 다릅니다. 고르지 않은 쪽은 고른 기록으로 바뀌어 되돌릴 수 없습니다. 이 기기 기록을 남겨 두려면 먼저 파일로 내보내세요.</p>
     ${card('이 기기', S, remote)}${card('서버', remote, S)}
     <div class="acts"><button class="btn btn-ghost" id="arExp">이 기기 기록 내보내기</button><button class="btn btn-ghost" id="arDev">이 기기 기록 쓰기</button><button class="btn btn-ghost" id="arSrv">서버 기록 쓰기</button></div>`, m => {
     const link = () => { if (code) syncCfgSet({ code, at: 0 }); syncCfgSet({ base: remote.t || 0, err: null }); };
+    // 창을 띄워 둔 사이 다른 탭에서 기록이나 연결이 바뀌었으면 고른 것을 적용하지 않는다
+    const stale = () => { pullLocal(); if (S.t === t0 && syncCfg().code === code0) return false; closeLayer(); drawSyncBox(); toast('그사이 기록이 바뀌었습니다. 다시 확인해 주세요'); return true; };
     m.querySelector('#arExp').onclick = exportFile;
-    m.querySelector('#arDev').onclick = async () => { closeLayer(); link(); S.t = Math.max(Date.now(), (remote.t || 0) + 1); lsSet(LS_STATE, S); drawSyncBox(); const ok = await syncNow({ ask: true }); if (ok) toast('이 기기 기록을 서버에 저장했습니다'); };
-    m.querySelector('#arSrv').onclick = () => { closeLayer(); link(); const ok = applyBackup(remote); syncCfgSet({ at: Date.now() }); drawSyncBox(); if (ok) toast('서버 기록을 불러왔습니다'); };
+    m.querySelector('#arDev').onclick = async () => { if (stale()) return; closeLayer(); link(); S.t = nextT(); lsSet(LS_STATE, S); drawSyncBox(); const ok = await syncNow({ ask: true }); if (ok) toast('이 기기 기록을 서버에 저장했습니다'); };
+    m.querySelector('#arSrv').onclick = () => { if (stale()) return; closeLayer(); const ok = applyBackup(remote); if (ok){ link(); syncCfgSet({ at: Date.now() }); toast('서버 기록을 불러왔습니다'); } drawSyncBox(); };
   });
 }
 /* base: 이 기기와 서버가 마지막으로 같았던 기록의 시각. 이 기기가 그 뒤로 바뀌었는지, 서버가 그 뒤로 바뀌었는지를 여기에 견준다 */
@@ -1531,14 +1547,18 @@ async function syncNow(opts = {}){
   try {
     const got = await rpc('seaduty_sync_get', { p_code: cfg.code });
     if (syncCfg().code !== cfg.code) return false;   // 기다리는 사이 연결을 바꿈
-    const remote = cleanState(got && got.data), rt = remote ? remote.t : 0, base = cfg.base != null ? cfg.base : (cfg.at || 0);
-    if (remote && rt > base && S.t > base && rt !== S.t && hasRecord(S)){   // 양쪽 모두 바뀜
+    pullLocal();
+    const remote = cleanState(got && got.data), rt = remote ? remote.t : 0, base = cfg.base;
+    // 예전 버전의 연결 정보에는 base가 없다. 서버가 바뀌었는지 알 수 없으므로 바뀐 것으로 보고 묻는다
+    const devNew = base != null ? S.t > base : S.t > (cfg.at || 0) || rt < S.t, srvNew = base != null ? rt !== base : true;
+    if (remote && rt !== S.t && devNew && srvNew && hasLocal()){   // 양쪽 모두 바뀜
       syncCfgSet({ err: 'conflict' }); drawSyncBox();
       if (opts.ask || (!askedConflict && !document.querySelector('.modal'))){ askedConflict = true; askRecord(remote); }
       return false;
     }
-    if (remote && rt > S.t || (remote && rt > base && !hasRecord(S))) applyBackup(remote);
-    else if (!remote || rt < S.t){
+    if (remote && rt !== S.t && (srvNew || !devNew)){
+      if (!applyBackup(remote)){ syncCfgSet({ err: 'save' }); drawSyncBox(); return false; }
+    } else if (!remote || rt !== S.t){
       const sent = syncPayload(), st = S.t;
       await rpc('seaduty_sync_put', { p_code: cfg.code, p_data: sent });
       if (syncCfg().code !== cfg.code) return false;
@@ -1569,7 +1589,7 @@ function importFile(){
     try {
       const o = JSON.parse(await f.text());
       if (!o || o.app !== 'bypass-seaduty' || !cleanState(o)) throw 0;
-      applyBackup(o); if (save()) toast('기록 파일을 불러왔습니다');
+      if (applyBackup(o) && save()) toast('기록 파일을 불러왔습니다');
     } catch(e) { toast('이 계산기에서 내보낸 기록 파일이 아닙니다'); }
   };
   inp.click();
@@ -1591,6 +1611,7 @@ function drawSyncBox(){
     const st = c.err === 'offline' ? '<span class="sy-st bad">오프라인 · 연결되면 자동 저장</span>'
       : c.err === 'net' ? '<span class="sy-st bad">연결 실패 · 잠시 후 다시 시도</span>'
       : c.err === 'conflict' ? '<span class="sy-st bad">다른 기기의 기록과 다름 · 지금 동기화를 눌러 고르기</span>'
+      : c.err === 'save' ? '<span class="sy-st bad">이 브라우저에 저장하지 못함</span>'
       : c.err === 'nofn' ? '<span class="sy-st bad">서버 준비 중</span>'
       : `<span class="sy-st on">서버 백업 켜짐${c.at ? ' · ' + ((t) => `${t.getMonth() + 1}. ${t.getDate()} ${z2(t.getHours())}:${z2(t.getMinutes())}`)(new Date(c.at)) : ''}</span>`;
     html = `<div class="sy-h"><b>기록 백업</b>${st}</div>
@@ -1604,7 +1625,7 @@ function drawSyncBox(){
 async function syncAct(a, btn){
   if (a === 'exp') return exportFile();
   if (a === 'imp') return importFile();
-  if (a === 'now'){ btn.disabled = true; const ok = await syncNow({ ask: true }); if (ok) toast('동기화했습니다'); else if (syncCfg().err !== 'conflict') toast('서버에 연결하지 못했습니다'); btn.disabled = false; return; }
+  if (a === 'now'){ btn.disabled = true; const ok = await syncNow({ ask: true }); if (ok) toast('동기화했습니다'); else if (!['conflict', 'save'].includes(syncCfg().err)) toast('서버에 연결하지 못했습니다'); btn.disabled = false; return; }
   if (a === 'copy'){ try { await navigator.clipboard.writeText(syncCfg().code); toast('복구 코드를 복사했습니다'); } catch(e) { toast('복사하지 못했습니다. 코드를 직접 적어 두세요'); } return; }
   if (a === 'on'){
     if (!net){ toast('오프라인입니다. 인터넷에 연결한 뒤 다시 눌러 주세요'); return; }
@@ -1632,8 +1653,9 @@ async function syncAct(a, btn){
           const got = await rpc('seaduty_sync_get', { p_code: code }), remote = cleanState(got && got.data);
           if (!m.isConnected) return;   // 기다리는 사이 창을 닫음
           if (!remote){ msg.textContent = '이 코드로 저장된 기록이 없습니다. 코드를 다시 확인해 주세요.'; go.disabled = false; return; }
-          if (hasRecord(S) && S.t !== remote.t){ askRecord(remote, code); return; }
-          closeLayer(); const ok = applyBackup(remote); syncCfgSet({ code, base: remote.t, at: Date.now(), err: null }); drawSyncBox(); if (ok) toast('기록을 불러왔습니다');
+          pullLocal();
+          if (hasLocal() && S.t !== remote.t){ askRecord(remote, code); return; }
+          closeLayer(); if (applyBackup(remote)){ syncCfgSet({ code, base: remote.t, at: Date.now(), err: null }); toast('기록을 불러왔습니다'); } drawSyncBox();
         } catch(e) { go.disabled = false; msg.textContent = '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
       };
     });
