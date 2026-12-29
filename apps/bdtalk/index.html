@@ -1983,6 +1983,7 @@ function parseStore(text) {
   return out;
 }
 function hasPack(code) { return Object.prototype.hasOwnProperty.call(LANGUAGE_PACKS, code); }
+const SETTING_KEYS = ['lang', 'courseMode', 'showKoPron'], seenSettings = {};
 function loadStore() {
   try { localStorage.setItem(STORE_KEY + '.probe', '1'); localStorage.removeItem(STORE_KEY + '.probe'); storageOk = true; } catch (e) { storageOk = false; }
   // 저장 공간이 가득 차 쓰기가 안 돼도 이미 있는 기록은 읽는다
@@ -2001,10 +2002,12 @@ function loadStore() {
   // 완료 기록이 하나라도 있으면 이미 코스를 고른 사용자로 본다(v2.0.0 이전 기록 호환).
   if (store.courseChosen !== true) store.courseChosen = Object.values(store.langs || {}).some(d => d && d.completed && Object.keys(d.completed).length > 0);
   state.lang = store.lang; state.courseMode = store.courseMode; state.showKoPron = store.showKoPron !== false;
+  SETTING_KEYS.forEach(k => { seenSettings[k] = state[k]; });
   state.charTab = defaultCharTab(state.lang);
 }
 function saveStore() {
-  store.lang = state.lang; store.courseMode = state.courseMode; store.showKoPron = state.showKoPron;
+  // 설정은 이 탭에서 바꾼 것만 쓴다(다른 탭에서 바꾼 것을 되돌리지 않게)
+  SETTING_KEYS.forEach(k => { if (state[k] !== seenSettings[k]) store[k] = seenSettings[k] = state[k]; });
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); storageOk = true; } catch (e) { storageOk = false; }
 }
 // 2 다른 탭에서 저장하면 받아 둔다. 그러지 않으면 이 탭의 다음 저장이 그 기록을 덮어쓴다
@@ -2385,6 +2388,7 @@ function selectLanguage(code) {
 function switchView(viewName) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + viewName).classList.add('active');
+  if (viewName === 'home') refreshIfNewDay();
   document.querySelectorAll('.nav-tab, .tab-btn').forEach(t => {
     const on = t.dataset.view === viewName;
     t.classList.toggle('active', on);
@@ -2413,16 +2417,17 @@ function renderTimer() {
 // byUser: 사용자가 직접 누른 경우. 직접 멈추면 다음에 학습을 열어도 저절로 다시 돌지 않는다
 function toggleTimer(byUser) {
   if (byUser) state.timerUserPaused = state.timerRunning;
-  if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; }
+  if (state.timerRunning) pauseRoutineTimer();
   else {
     state.timerRunning = true;
     const from = state.timerSec, since = Date.now(); // 화면이 뒤로 가 콜백이 늦어도 실제 흐른 시간으로 센다
+    const settle = () => { const passed = Math.round((Date.now() - since) / 1000); state.timerSec = state.timerMode === 'countdown' ? Math.max(0, from - passed) : from + passed; };
+    state.timerSettle = settle;
     state.timerHandle = setInterval(() => {
-      const passed = Math.round((Date.now() - since) / 1000);
+      settle();
       if (state.timerMode === 'countdown') {
-        state.timerSec = Math.max(0, from - passed);
         if (!state.timerSec) { clearInterval(state.timerHandle); state.timerRunning = false; playTone('complete'); showToast('20분 학습 시간을 다 썼어요.'); }
-      } else state.timerSec = from + passed;
+      }
       renderTimer();
     }, 1000);
   }
@@ -3129,10 +3134,10 @@ function openPhraseQuiz({ mode, lessonKey, title, phrases, includePreview }) {
 function partialToday(key) { const p = langData().partial; return p && p.key === key && p.date === todayStr() && !isLessonDone(key) ? p.chunks : 0; }
 function resumeOf(key) { const r = langData().resume; return r && r.key === key ? r : null; }
 function resumeLabel(r) { const n = Math.max(1, Math.ceil((r.previewTotal || 0) / CHUNK_SIZE)), c = (r.chunk ?? Math.floor((r.previewIdx || 0) / CHUNK_SIZE)) + 1; const start = (c - 1) * CHUNK_SIZE, size = Math.min(CHUNK_SIZE, (r.previewTotal || 0) - start); return r.stage === 'preview' ? (n > 1 ? `${c}/${n}묶음, 카드 ${r.previewIdx - start + 1}/${size}` : `카드 ${r.previewIdx + 1}/${r.previewTotal}`) : (n > 1 ? `${c}/${n}묶음 퀴즈` : '퀴즈'); }
-function clearLessonResume() { const d = langData(); if (d.resume) { delete d.resume; saveStore(); } }
+function clearLessonResume(key) { const d = langData(); if (d.resume && (!key || d.resume.key === key)) { delete d.resume; saveStore(); } }
 function saveLessonResume() {
   if (!quiz || quiz.mode !== 'lesson' || !quiz.lessonKey) return;
-  if (quiz.stage === 'done') { clearLessonResume(); return; }
+  if (quiz.stage === 'done') { clearLessonResume(quiz.lessonKey); return; }
   if (!quizHasProgress()) return;
   // 답을 확인한 뒤 [계속]을 누르기 전이면, 누른 것으로 보고 저장한다 (점수가 두 번 세지지 않게)
   let queue = quiz.queue.slice(), answeredCount = quiz.answeredCount || 0;
@@ -3169,10 +3174,16 @@ function resumeLesson(lesson) {
   const chunk = legacy ? (r.stage === 'preview' ? Math.floor(previewIdx / CHUNK_SIZE) : nChunks - 1) : Math.min(r.chunk, nChunks - 1);
   let rQueue = queue, rTotal = r.initialTotal;
   if (legacy && r.stage === 'preview') { rQueue = buildPhraseQueue(lesson.phrases.slice(chunk * CHUNK_SIZE, chunk * CHUNK_SIZE + CHUNK_SIZE)); rTotal = lesson.phrases.length; }
+  let stage = r.stage === 'preview' ? 'preview' : 'quiz', at = chunk, card = previewIdx;
+  // 묶음의 마지막 답에서 끊긴 예전 기록(남은 문제 없음)은 다음 묶음부터 잇는다
+  if (stage === 'quiz' && !rQueue.length && at < nChunks - 1) {
+    at++; card = at * CHUNK_SIZE; stage = 'preview';
+    rQueue = buildPhraseQueue(lesson.phrases.slice(card, card + CHUNK_SIZE));
+  }
   quiz = {
     mode: 'lesson', lessonKey: lesson.key, title: `DAY ${lesson.day} ${lesson.title}`,
-    stage: r.stage === 'preview' ? 'preview' : 'quiz', previewPhrases: lesson.phrases,
-    previewIdx, chunk, queue: rQueue,
+    stage, previewPhrases: lesson.phrases,
+    previewIdx: card, chunk: at, queue: rQueue,
     initialTotal: rTotal, completedCount: r.completedCount || 0, wrongCount: r.wrongCount || 0,
     firstTryCorrect: r.firstTryCorrect || 0, addedUsable: r.addedUsable || 0, lostUsable: r.lostUsable || 0,
     answeredCount: r.answeredCount || 0,
@@ -3248,7 +3259,7 @@ function focusQuizDefault() {
   const btn = document.querySelector('#quiz-footer .btn-primary:not(:disabled)');
   (btn || screen).focus({ preventScroll: true });
 }
-function pauseRoutineTimer() { if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; } }
+function pauseRoutineTimer() { if (state.timerRunning) { state.timerSettle(); clearInterval(state.timerHandle); state.timerRunning = false; renderTimer(); } }
 function closeQuizScreen() {
   if (quiz && quiz.stage === 'quiz' && quiz.answered) nextQuizQuestion();
   if (quiz && quiz.mode === 'lesson') { if (quiz.stage === 'done') resetTimer(); else pauseRoutineTimer(); }
