@@ -57,8 +57,10 @@
   const topic = { budget: '예산', uses: '용도', giveup: '포기 여부', devices: '쓰는 기기', os: '윈도우·맥', skill: '직접 다루기', carry: '들고 다니기', battery: '배터리', screen: '화면', multi: '켜 두는 정도', load: '화질·작업', quiet: '조용함', age: '출시 시기', years: '쓸 기간', top: '최우선' };
 
   // 결과 화면에서만 보이는 답 목록. 누르면 그 질문만 다시 묻는다
-  function card(qs) {
-    return h('aside', { class: 'card', 'aria-label': '답 하나만 바꾸기' }, h('h2', {}, '답 하나만 바꾸기'),
+  // 넓은 화면에서는 답 바꾸기 창을 접어 둔다. 한 번 펴면 이 탭에서는 계속 펴져 있다. 맞는 제품이 없으면 답을 바꿔야 하니 펴서 보여 준다
+  function card(qs, open) {
+    const t = h('button', { class: 'fold', 'aria-expanded': String(open), onclick: () => { open = !open; try { sessionStorage.setItem('gf-card', open ? '1' : ''); } catch (e) {} t.setAttribute('aria-expanded', String(open)); t.closest('.result').classList.toggle('folded', !open); t.replaceChildren(open ? '접기' : '펼치기'); } }, open ? '접기' : '펼치기');
+    return h('aside', { class: 'card', 'aria-label': '답 하나만 바꾸기' }, h('div', { class: 'cardtop' }, h('h2', {}, '답 하나만 바꾸기'), t),
       h('ol', {}, qs.map(q => h('li', {}, h('button', { onclick: () => { single = q.no; before = JSON.stringify(A); go('#q' + q.no); } },
         h('span', { class: 'n' }, String(q.no)), h('span', { class: 'q' }, q.short || topic[q.id], h('b', {}, summary(q) || '답 안 함')), h('span', { class: 'go' }, '바꾸기'))))));
   }
@@ -223,8 +225,9 @@
       const p = r.pick, l = p.laptop;
       if (saved) out.push(h('div', { class: 'note', style: 'margin:0 0 20px' }, md(saved.date) + '에 받은 추천이에요.' + (saved.pickId !== l.id ? ' 그때 추천: ' + ((K.items().find(x => x.id === saved.pickId) || {}).name || '지금은 없는 제품') + '. 아래는 지금 기준이에요.' : ' 지금 기준으로도 같아요.')));
       out.push(h('p', { class: 'lead' }, '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, h('a', { class: 'btn main', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 보기')),
-        h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', {}, mark(), h('span', {}, '아쉬운 점: ' + p.downside))));
-      top = h('section', { class: 'pick' }, h('div', { class: 'done', 'aria-hidden': 'true' }, GF.picture(kind)), h('div', {}, out.splice(0)));
+        h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', { class: 'bad' }, '아쉬운 점'), GF.cons(kind, p, A, +TODAY.slice(0, 4)).map(t => h('li', {}, mark(), t))));
+      const look = GF.lookOf(kind, l);
+      top = h('section', { class: 'pick' }, h('div', { class: 'look' }, h('div', { class: 'done', 'aria-hidden': 'true' }, look.art), h('p', { class: 'tag' }, look.tag)), h('div', {}, out.splice(0)));
       if (l.note) out.push(h('p', { class: 'note' }, l.note));
       if (phone) out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 알아 둘 것'), h('ul', { class: 'lines' }, [...p.missing.map(m => GF.josa(m.name, '은', '는') + ' 이 폰에 연결할 수 없어요.'), ...GF.phoneNotes(l, A), '자급제 기기 값이에요. 통신사 지원금을 받으면 더 쌀 수도 있으니 요금제까지 더해 비교해 보세요.'].map(t => h('li', {}, t)))));
       else if (tablet) {
@@ -254,7 +257,8 @@
       const copy = async () => { try { await navigator.clipboard.writeText(link); msg.replaceChildren(words('링크를 복사했어요.' + (kind !== 'laptop' ? '' : ' 직접 적은 프로그램 이름은 넣지 않았어요.'))); } catch { msg.replaceChildren(words('복사가 막혀 있어요. 아래 주소를 길게 눌러 복사해 주세요.'), h('br'), link); } };
       out.push(h('div', { class: 'row', style: 'margin-top:40px' }, h('button', { class: 'btn main', onclick: copy }, '결과 링크 복사'), h('button', { class: 'btn', onclick: () => { A = {}; saved = null; save(); put('gf-at-' + kind, 1); go('#'); } }, '처음부터 다시')), msg);
     }
-    return h('main', { class: 'result' }, top, h('div', { class: 'sheet' }, out), card(qs));
+    let open = !r.pick; try { open = open || !!sessionStorage.getItem('gf-card'); } catch (e) {}
+    return h('main', { class: 'result' + (open ? '' : ' folded') }, top, h('div', { class: 'sheet' }, out), card(qs, open));
   }
 
   // 같은 화면을 다시 그릴 때는 누르던 자리와 스크롤을 지킨다

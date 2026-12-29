@@ -1,6 +1,7 @@
 // 버전 표시, 이스터에그, 패치노트. 새 버전은 NOTES 맨 앞에 넣는다
 (function () {
   const NOTES = [
+    { v: '0.1.1', d: '2026-12-30', items: ['결과 그림이 제조사와 용도에 맞게 바뀌어요', '맥북, 게이밍, 울트라북, 사무용 노트북 그림', '아이폰, 갤럭시, 안드로이드폰, 태블릿 그림', '아쉬운 점을 두세 개로 늘림', 'PC에서 답 바꾸기 창 접고 펴기'] },
     { v: '0.1.0', d: '2026-12-30', items: ['첫 공개', '15개 질문으로 노트북, 태블릿, 스마트폰 추천', '비교표, 전문 사양, 답 하나만 바꾸기', '리퍼와 미개봉 제품 안내'] }
   ];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
