@@ -321,7 +321,7 @@ input[type=range]{width:100%;accent-color:var(--navy);touch-action:pan-y}
 .sea{margin-top:14px;position:relative;height:46px;border-radius:6px;overflow:hidden;border:1px solid var(--rule);background:linear-gradient(90deg,var(--soft),var(--surface))}
 .sea .land{position:absolute;left:0;top:0;bottom:0;width:8%;background:color-mix(in srgb,var(--muted) 35%,transparent);font-size:10.5px;color:var(--ink);min-width:28px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .sea .mk{border:0;border-left:1px dashed var(--muted);border-radius:0;padding:3px 0 0 4px;font-weight:500;background:none}
-.sea.nodist .mk{opacity:.3}.sea.nodist .ship{display:none}.dimd input[type=range]{opacity:.35;cursor:not-allowed}.dimd .dist>span{opacity:.35}.sea-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--muted)}.sea-cap{margin-top:6px;font-size:12px;color:var(--muted)}
+.sea.nodist .mk{opacity:.3}.sea.nodist .ship{display:none}.dimd input[type=range]{opacity:.35;cursor:not-allowed}.dimd .dist>span{opacity:.35}.sea-cap{margin-top:6px;font-size:12px;color:var(--muted)}
 .sea .mk{position:absolute;top:0;bottom:0;border-left:1px dashed var(--muted);font-size:11px;color:var(--muted);padding-left:4px}
 .sea .ship{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--navy);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--navy);transition:left .2s}
 @media (prefers-color-scheme: dark){.sea .ship{background:var(--kr);box-shadow:0 0 0 1px var(--kr)}}
@@ -370,7 +370,6 @@ header.top .ver{margin-left:auto;flex:none}
 .vmini[hidden]{display:none}.vmini b{flex:none;font-size:15px}.vmini span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.vmini em{flex:none;font-style:normal;font-size:12.5px;color:var(--muted)}
 .vmini.ok b{color:var(--ok)}.vmini.no b{color:var(--bad)}.vmini.cd b{color:var(--warn)}
 .rvf{margin-top:22px}.wsc{margin-top:16px}.rvt{display:flex;gap:6px;margin-bottom:6px}.review[data-f="w"] .rv:not(.w),.review[data-f="u"] .rv:not(.u),.review[data-f="r"] .rv:not(.r){display:none}
-.chips .chip-sep{flex-basis:100%;height:0}
 .pn{margin-top:14px;text-align:left;max-height:min(46vh,calc(100dvh - 500px));min-height:120px;overflow:auto;border-top:1px solid #D3DBE0;padding-top:10px}
 .pn h5{font-family:var(--f-mono);font-size:13px;margin:10px 0 2px;color:#12202A}
 .pn h5 small{font-weight:400;color:#6B7A86;margin-left:6px}
@@ -587,7 +586,7 @@ header.top .ver{margin-left:auto;flex:none}
       <a href="#exam" data-r="exam" class="star">★ 시험 모드</a>
       <a href="#wrong" data-r="wrong">오답 노트</a>
     </nav>
-    <button class="ver" type="button" aria-label="버전 2.11.2">v2.11.2</button>
+    <button class="ver" type="button" aria-label="버전 2.11.3">v2.11.3</button>
     <a class="tb-home" href="https://teambypass.vercel.app/" aria-label="Team Bypass 메인 페이지로 이동" title="Team Bypass"><svg viewBox="0 0 132 132" width="30" height="30" aria-hidden="true"><path d="M66 4L128 66L66 128L4 66Z" fill="#1C211E" stroke="#1C211E" stroke-width="5" stroke-linejoin="round"/><path d="M66 12L120 66L66 120L12 66Z" fill="#EE6A1F"/><path d="M66 18L114 66L66 114L18 66Z" fill="#1C211E"/><path d="M66 25L107 66L66 107L25 66Z" fill="#EE6A1F"/><g transform="translate(36 34) scale(0.6)" fill="#1C211E"><ellipse cx="44" cy="60" rx="27" ry="23"/><path d="M51 45C55 37 58 31 61 25L72 30C68 36 66 44 64 53Z"/><circle cx="66" cy="26" r="10"/><path d="M72 20C83 19 93 24 95 32C96 38 91 41 88 37C86 34 82 33 74 33Z"/><path d="M19 52C10 47 7 40 11 34C14 43 20 46 23 46Z"/><path d="M37 80L35 92L27 95L41 95L42 81Z"/><path d="M51 80L51 92L44 95L58 95L56 81Z"/><circle cx="68" cy="23.5" r="2" fill="#EE6A1F"/><path d="M32 55C40 50 51 54 54 64" fill="none" stroke="#EE6A1F" stroke-width="2.6" stroke-linecap="round"/></g></svg></a>
   </div>
 </header>
@@ -599,7 +598,7 @@ header.top .ver{margin-left:auto;flex:none}
   <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v17H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span>시험</span></a>
   <a href="#wrong" data-r="wrong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>오답</span></a>
 </nav>
-<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.2">v2.11.2</button></div></div></footer>
+<footer><div class="wrap"><span class="f-short">강의 내용 기준 학습용 요약입니다. 파란 상자는 실제 협약과 다른 점입니다.</span><span class="f-long">해양환경협약 강의 내용을 바탕으로 정리한 학습용 요약입니다. 본문은 강의 내용을 따르고, 실제 협약과 다른 점은 본문 아래 파란 상자(실제 규정과 다른 점 · KR-CON 원문과 다른 점)에 따로 적었습니다. <span class="net">인터넷 보완</span> 표시는 IMO 공개자료 등으로 보충한 내용입니다. 시험·실무 전에는 협약 원문으로 확인하세요.</span><p class="disclaimer" role="note"><b>⚠ 안내</b> 본 위키는 단순한 참고용이며 조약의 최신화를 항상 담보하지 않습니다. 정확한 조약의 내용이나 갱신 사항은 '<a href="https://krcon.krs.co.kr/" target="_blank" rel="noopener">KR-CON</a>'이나 조약 원문을 참고해 주세요.</p><div class="ver-row"><button class="ver" type="button" aria-label="버전 2.11.3">v2.11.3</button></div></div></footer>
 
 <script>
 /* ================= DATA ================= */
@@ -1344,7 +1343,7 @@ q:[
 {q:"식용유는 가장 가까운 육지로부터 12해리 밖이면 배출할 수 있다.",c:["O","X"],a:1,e:"제3규칙에 따라 식용유의 해양 처분은 금지된다(제7규칙 예외 제외)."}
 ]},
 {id:"a5-outside",annex:"V",reg:"Reg.4",title:"특별해역 밖의 배출",en:"Discharge of garbage outside special areas",
-sum:"항행 중에만, 분쇄 음식찌꺼기 3해리 밖, 일반 음식찌꺼기와 무해 화물잔류물 12해리 밖. 동물사체는 가능한 한 멀리.",
+sum:"항행 중에만, 분쇄 음식찌꺼기 3해리 이상, 일반 음식찌꺼기와 무해 화물잔류물 12해리 이상. 동물사체는 가능한 한 멀리.",
 body:`
 <p>제5·6·7규칙을 조건으로, 다음 폐기물은 <b>선박의 항해 중에만</b>, 가능한 한 육지에서 멀리, 그리고 아래 거리 이상에서만 배출할 수 있다.</p>
 ${tw(`<tr><th>폐기물</th><th>최소 거리 (가장 가까운 육지)</th></tr>
@@ -1362,18 +1361,18 @@ ${vizBox("garbage","폐기물 배출 규정표","제3~6규칙")}
 <li><b>극지 해빙</b>: 첨부 규정표 각주 3의 '해빙농도 1/10 초과 구역에서 가능한 한 멀리'는 Polar Code 요건이다.</li>
 <li><b>첨부 규정표 표기</b>: 각주 2의 '구명 뚫린 망'은 '구멍 뚫린 망'의 오기다. 각주 4의 '12해리에 위치한'은 원문 기준 '12해리를 넘는 곳에 위치한'이다.</li></ul></div>
 <h3>특별해역 밖 배출 기준 한눈에</h3>
-${tw(`<tr><th>~3해리</th><th>3~12해리</th><th>12해리 초과</th><th>항상 금지</th></tr>
+${tw(`<tr><th>3해리 미만</th><th>3해리 이상 12해리 미만</th><th>12해리 이상</th><th>항상 금지</th></tr>
 <tr><td>모든 폐기물 배출금지</td><td>분쇄된 음식찌꺼기</td><td>음식찌꺼기, 무해 화물잔류물</td><td>플라스틱, 플라스틱 소각재, 합성로프·어망, 식용유, 종이·유리·금속·병·도자기 등 생활쓰레기</td></tr>`)}`,
 pts:["모두 '항해 중'일 것","분쇄 음식(25mm) 3해리 / 음식 12해리 / 무해 화물잔류물 12해리","동물사체: 가능한 한 멀리","혼합 시 엄격한 쪽 적용"],
 q:[
 {q:"특별해역 밖에서 분쇄된 음식찌꺼기를 배출할 수 있는 최소 거리는?",c:["1해리","3해리","12해리","25해리"],a:1,e:"분쇄·연마된 음식쓰레기는 3해리, 처리하지 않은 것은 12해리."},
 {q:"분쇄된 음식찌꺼기가 통과해야 하는 스크린의 구멍 크기는?",c:["10mm 이하","15mm 이하","25mm 이하","50mm 이하"],a:2,e:"25mm 이하의 구멍 뚫린 망을 통과할 수 있어야 한다."},
-{q:"특별해역 밖에서 무해한 화물잔류물을 배출할 수 있는 최소 거리는?",c:["3해리","6해리","12해리","50해리"],a:2,e:"일반적 하역방법으로 회수할 수 없고 유해물질이 없는 화물잔류물은 12해리 밖."},
+{q:"특별해역 밖에서 무해한 화물잔류물을 배출할 수 있는 최소 거리는?",c:["3해리","6해리","12해리","50해리"],a:2,e:"일반적 하역방법으로 회수할 수 없고 유해물질이 없는 화물잔류물은 12해리 이상 떨어진 곳에서 배출할 수 있다."},
 {q:"특별해역 밖에서 유리병은 12해리 밖이면 배출할 수 있다.",c:["O","X"],a:1,e:"개정 부속서 Ⅴ에서 유리·금속·종이 등 생활쓰레기는 배출 금지다."},
 {q:"배출요건이 다른 폐기물이 혼합되었을 때 적용하는 기준은?",c:["완화된 쪽","엄격한 쪽","양이 많은 쪽","선장 재량"],a:1,e:"보다 엄격한 쪽의 요건을 적용한다."}
 ]},
 {id:"a5-inside",annex:"V",reg:"Reg.6",title:"특별해역 내의 배출",en:"Discharge of garbage within special areas",
-sum:"특별해역에서는 분쇄된 음식찌꺼기만 12해리 밖에서 배출 가능. 화물잔류물은 엄격한 4가지 조건을 모두 갖춰야 한다.",
+sum:"특별해역에서는 분쇄된 음식찌꺼기만 12해리 이상에서 배출 가능. 화물잔류물은 엄격한 4가지 조건을 모두 갖춰야 한다.",
 body:`
 <p>특별해역에서는 다음 폐기물만, 그리고 <b>선박이 항해 중(도중에)</b>일 때만 해상 배출이 허용된다.</p>
 <h3>1. 음식찌꺼기</h3>
@@ -1396,11 +1395,11 @@ body:`
 <p>혼합·오염된 경우 더 엄격한 요건을 적용한다.</p>
 ${vizBox("garbage","폐기물 배출 규정표","제3~6규칙")}
 <p class="muted" style="font-size:13.5px">첨부 규정표와 KR-CON 원문의 차이는 <a href="#d-a5-outside">특별해역 밖의 배출</a> 문서 아래 상자에 정리했다.</p>
-${tw(`<tr><th>~12해리</th><th>12해리 초과</th><th>항상 금지</th></tr>
+${tw(`<tr><th>12해리 미만</th><th>12해리 이상</th><th>항상 금지</th></tr>
 <tr><td>모든 폐기물 배출금지</td><td>분쇄된 음식찌꺼기 (화물잔류물은 조건부)</td><td>미분쇄 음식찌꺼기, 동물사체, 플라스틱, 소각재, 합성로프·어망, 식용유, 종이·유리·금속 등</td></tr>`)}`,
 pts:["특별해역 음식찌꺼기: 반드시 분쇄 + 12해리","미분쇄 음식찌꺼기는 금지","화물잔류물: 출입항 모두 특별해역 + 수용시설 없음 + 유해물질 없음 + 12해리","남극: 살균 안 된 가금류 제품 금지"],
 q:[
-{q:"특별해역 내에서 음식찌꺼기를 배출할 수 있는 조건은?",c:["3해리 밖, 분쇄 불필요","12해리 밖, 분쇄·연마(25mm 이하)","12해리 밖, 분쇄 불필요","배출 전면 금지"],a:1,e:"특별해역에서는 분쇄된 음식찌꺼기만 12해리 이상에서 배출할 수 있다."},
+{q:"특별해역 내에서 음식찌꺼기를 배출할 수 있는 조건은?",c:["3해리 이상, 분쇄 불필요","12해리 이상, 분쇄·연마(25mm 이하)","12해리 이상, 분쇄 불필요","배출 전면 금지"],a:1,e:"특별해역에서는 분쇄된 음식찌꺼기만 12해리 이상에서 배출할 수 있다."},
 {q:"특별해역 내 화물잔류물 배출 조건이 아닌 것은?",c:["출항·입항 항구가 모두 특별해역 내","항구에 수용시설이 없을 것","해양환경 유해물질 미포함","주관청의 사전 허가"],a:3,e:"조건은 유해물질 없음, 출입항 모두 특별해역(밖을 지나지 않음), 수용시설 없음, 12해리 이상."},
 {q:"남극해역에서 살균처리하지 않은 가금류 제품의 배출은?",c:["12해리 밖 허용","25해리 밖 허용","금지","분쇄 시 허용"],a:2,e:"외래조류 제품은 살균처리하지 않았다면 남극해역 배출이 금지된다."},
 {q:"특별해역 내 화물창 세정수 배출 시 거리 기준은 가장 가까운 육지 또는 무엇으로부터 12해리인가?",c:["항만 경계","빙산","EEZ 경계","해양보호구역"],a:1,e:"가장 가까운 육지 또는 빙산으로부터 12해리 이상. 실제 규정 원문은 nearest ice shelf(빙붕)이다."}
@@ -3171,11 +3170,13 @@ const store = {
   get(k,d){try{const v=localStorage.getItem("marpol."+k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem("marpol."+k,JSON.stringify(v));return true}catch(e){return false}}
 };
-let wrongSet = new Set(store.get("wrong",[]));
-let readSet = new Set(store.get("read",[]));
-let wrongAns = store.get("wrongAns",{});
-const saveWrong=()=>{for(const k in wrongAns) if(!wrongSet.has(k)) delete wrongAns[k]; store.set("wrong",[...wrongSet]); store.set("wrongAns",wrongAns)};
-const saveRead=()=>store.set("read",[...readSet]);
+const isObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v), strs=v=>Array.isArray(v)?v.filter(x=>typeof x==="string"):[];
+let wrongSet, readSet, wrongAns, noteOk=true;
+/* 다른 탭에서 바뀐 오답·읽음 기록을 받아 온다. 저장이 막힌 브라우저에서는 메모리 값을 그대로 쓴다 */
+const syncNotes=()=>{if(!noteOk)return; wrongSet=new Set(strs(store.get("wrong",[]))); readSet=new Set(strs(store.get("read",[]))); const a=store.get("wrongAns",{}); wrongAns=isObj(a)?a:{}};
+syncNotes();
+const saveWrong=()=>{for(const k in wrongAns) if(!wrongSet.has(k)) delete wrongAns[k]; const a=store.set("wrong",[...wrongSet]), b=store.set("wrongAns",wrongAns); noteOk=a&&b};
+const saveRead=()=>{noteOk=store.set("read",[...readSet])&&noteOk};
 
 DOCS.forEach(d=>{if(!d.ex) d.ex=(d.annex==="OV"||d.annex==="I")?"mid":"fin"});
 const Q = [];
@@ -3452,13 +3453,37 @@ const FESSAY = [
  model:"<b>IAPP</b>(국제대기오염방지증서)는 400G/T 이상, 유효기간 <b>5년</b>. <b>IEE</b>(국제에너지효율증서)는 400G/T 이상, <b>선박 일생</b> 동안 유효하며 최초 운항 전 EEDI 적합 건조와 SEEMP 수립을 검증한다. <b>EEDI</b>는 400G/T 이상 <b>신조선</b>의 <b>설계</b> 효율지수로, 실측 EEDI가 허용값((1−X/100)×기준선값) 이하여야 한다. <b>EEXI</b>는 400G/T 이상 <b>현존선</b>의 1회성 설계지표(EEDI의 현존선 버전)로 최초 정기·중간·갱신검사 때 검증한다. <b>CII</b>는 5,000G/T 이상 선박의 <b>운항실적</b> 지표로 매년 A~E 등급을 매기며, D등급 3년 연속 또는 E등급 1회면 시정조치계획(SEEMP Part Ⅲ)을 세운다. EEXI·CII는 2023.1.1부터 시행되었다. (실제 규정: EEXI는 2023.1.1 이후 첫 연차·중간·갱신검사 중 먼저 오는 검사에서 검증한다.)"}
 ];
 const normA = t=>String(t).toLowerCase().replace(/[\s·.,()\[\]「」'"]/g,"");
+/* 핵심어 찾기. 띄어쓰기·구두점은 무시하되, 더 긴 숫자나 단어의 일부("13년" 속 3년, "1400" 속 400, "EEDI" 속 D)는 맞은 것으로 보지 않는다 */
+function hasKw(ans,kw,nums=[]){
+  const raw=String(ans), k=normA(kw); if(!k) return false;
+  let a=""; const at=[];
+  for(let i=0;i<raw.length;i++){const c=normA(raw[i]);for(const x of c){a+=x;at.push(i)}}
+  const D=/\d/, L=/[a-z]/i;
+  for(let p=a.indexOf(k);p>=0;p=a.indexOf(k,p+1)){
+    const s=at[p], e=at[p+k.length-1], pre=raw.slice(Math.max(0,s-20),s), post=raw.slice(e+1,e+6);
+    if(D.test(k[0])||D.test(k[k.length-1])){
+      if(D.test(k[0])&&D.test(pre.slice(-1))||D.test(k[k.length-1])&&D.test(post[0]||"")) continue;
+      /* 25,000처럼 천 단위로 쓴 수는 통째로 본다. 단 150,400처럼 모두 핵심어인 수는 나열로 본다 */
+      let bad=false; for(const m of raw.matchAll(/\d[\d,]*\d/g)){const x=m.index, y=x+m[0].length-1;
+        if(y<s||x>e||!/^\d{1,3}(,\d{3})+$/.test(m[0])) continue;
+        if((x<s||y>e)&&!m[0].split(",").every(n=>nums.includes(n))) bad=true}
+      if(bad) continue;
+      if(/[%억]/.test(k)&&/\d\.$/.test(pre)) continue;
+    }
+    if(/\dm$/.test(k)&&/^m/i.test(post)) continue;
+    if(k.length===1&&L.test(k)&&(L.test(pre.slice(-1))||L.test(post[0]||""))) continue;
+    return true;
+  }
+  return false;
+}
 function gradeItem(ans,[label,pts,groups]){
-  const a=normA(ans); const hit=groups.map(g=>g.some(k=>a.includes(normA(k))));
+  const nums=groups.flat().map(normA).filter(k=>/^\d+$/.test(k)), hit=groups.map(g=>g.some(k=>hasKw(ans,k,nums)));
   const m=hit.filter(Boolean).length, need=Math.max(1,Math.ceil(groups.length*0.6));
   const sc = m>=need?pts:Math.round(pts*m/need*2)/2;
   return {label,pts,sc,hit,groups,need,state:m>=need?"full":m?"part":"none"};
 }
 const ALLQ = () => Q.concat(MQ);
+const nWrong = () => ALLQ().filter(q=>wrongSet.has(q.id)).length;
 
 
 /* ================= DIAGRAMS (인라인 SVG 도해) ================= */
@@ -3544,7 +3569,7 @@ function vHome(){
       <a class="tool" href="#check"><b>배출 판정기</b><span>물질·해역·거리·속력을 고르면 배출 가능 여부와 근거 규칙을 보여 줍니다.</span></a>
       <a class="tool" href="#quiz"><b>무작위 퀴즈</b><span>한 문제씩 풀고 바로 해설을 확인합니다. 기본은 기말 범위이고, 부속서·협약별로 골라 풀 수 있습니다.</span></a>
       <a class="tool" href="#exam"><b>★ 시험 모드</b><span>기말 범위 객관식 10·20·30문항, 또는 기말 서술형 연습 문제를 풀고 한 번에 채점합니다.</span></a>
-      <a class="tool" href="#wrong"><b>오답 노트</b><span>틀린 문제 ${wrongSet.size}개. 다시 맞히면 목록에서 빠집니다.</span></a>
+      <a class="tool" href="#wrong"><b>오답 노트</b><span>틀린 문제 ${hws.length}개. 다시 맞히면 목록에서 빠집니다.</span></a>
     </div>
   </section>
   <details class="midsec" data-f="midhome"${store.get("fold.midhome",false)?" open":""}>
@@ -3573,17 +3598,17 @@ function drawChart(area){
     ["I","기관구역 유성혼합물","Ⅰ Reg.15 · 400GT↑","all","항행 중 · 15ppm 이하면 거리 무관"],
     ["IV","마쇄·소독한 오수","Ⅳ Reg.11",3,"3해리 초과"],
     ["IV","마쇄·소독 안 한 오수","Ⅳ Reg.11",12,"12해리 초과 · 4노트↑"],
-    ["V","분쇄 음식찌꺼기 (25mm↓)","Ⅴ Reg.4",3,"3해리 초과 · 항해 중"],
-    ["V","미분쇄 음식찌꺼기","Ⅴ Reg.4",12,"12해리 초과"],
-    ["V","무해 화물잔류물","Ⅴ Reg.4",12,"12해리 초과"],
+    ["V","분쇄 음식찌꺼기 (25mm↓)","Ⅴ Reg.4",3,"3해리 이상 · 항해 중"],
+    ["V","미분쇄 음식찌꺼기","Ⅴ Reg.4",12,"12해리 이상"],
+    ["V","무해 화물잔류물","Ⅴ Reg.4",12,"12해리 이상"],
     ["V","플라스틱 · 식용유 · 생활쓰레기","Ⅴ Reg.3",null,"항상 금지"]
   ] : [
     ["I","기관구역 유성혼합물","Ⅰ Reg.15 · 남극 제외","all","항행 중 · 15ppm (남극해 전면 금지)"],
     ["IV","여객선 오수 (발트해)","Ⅳ Reg.11","stp","9.2.1 승인 처리장치만"],
     ["IV","여객선 외 선박 오수","Ⅳ Reg.11",3,"일반 해역과 같음 (마쇄·소독 3해리)"],
-    ["V","분쇄 음식찌꺼기 (25mm↓)","Ⅴ Reg.6",12,"12해리 초과"],
+    ["V","분쇄 음식찌꺼기 (25mm↓)","Ⅴ Reg.6",12,"12해리 이상"],
     ["V","미분쇄 음식찌꺼기","Ⅴ Reg.6",null,"금지"],
-    ["V","무해 화물잔류물","Ⅴ Reg.6",-12,"조건부 · 12해리 초과"],
+    ["V","무해 화물잔류물","Ⅴ Reg.6",-12,"조건부 · 12해리 이상"],
     ["V","플라스틱 · 식용유 · 생활쓰레기","Ⅴ Reg.3",null,"항상 금지"]
   ];
   const tr = r=>{
@@ -3604,6 +3629,11 @@ function drawChart(area){
 function listItem(d){
   return `<a class="litem c${d.annex}${readSet.has(d.id)?" read":""}" href="#d-${d.id}"><span class="r">${d.reg}</span><span class="t">${d.title}<small>${d.sum}</small></span><span class="s">문제 ${d.q.length}</span></a>`;
 }
+/* 검색용 글: 태그를 뺀 본문과 띄어쓰기까지 뺀 본문을 처음 검색할 때 한 번만 만든다 */
+let SIDX=null;
+const plain=h=>h.replace(/<\/?(?:b|i|em|small|strong|sub|sup|span|a|u|mark|code)\b[^>]*>/gi,"").replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").toLowerCase();
+const searchHit=(d,t)=>{if(!SIDX)SIDX=new Map(DOCS.map(d=>{const x=plain([d.title,d.en,d.sum,d.reg,d.body,...d.pts].join(" "));return [d.id,[x,x.replace(/ /g,"")]]}));
+  const [x,y]=SIDX.get(d.id);return x.includes(t)||y.includes(t.replace(/\s+/g,""))};
 function vList(){
   app.innerHTML = `<div class="sh"><div><h1 class="disp" style="font-size:32px">문서 목록</h1><p>기말 ${ORDER.filter(d=>d.ex==="fin").length}편 · 중간 ${ORDER.filter(d=>d.ex==="mid").length}편 · 읽은 문서 ${[...readSet].filter(id=>docById(id)).length}편</p></div><a class="btn ghost" href="#check">배출 판정기 →</a></div>
   <input class="search" id="q" type="search" placeholder="검색: 15ppm, NLS, Tier, D-2, AFS, 12해리…" aria-label="문서 검색">
@@ -3612,7 +3642,7 @@ function vList(){
   let midOpen=store.get("fold.midlist",false);
   const render = term=>{
     const t=term.trim().toLowerCase();
-    const match = d=>!t||(d.title+d.en+d.sum+d.reg+d.body+d.pts.join(" ")).toLowerCase().includes(t);
+    const match = d=>!t||searchHit(d,t);
     const grp=(a,ex)=>{const ds=docsOf(a,ex).filter(match); if(!ds.length) return "";
       return `<div class="lgroup c${a}" id="lg-${ex}-${a}"><h2>${tagHtml(a)} ${ex==="mid"&&a==="I"?"기름 (정의·검사·기관구역)":ex==="fin"&&a==="I"?"기름 (유탱커 화물구역)":isAnnex(a)?(ANNEX[a].name.split(" · ")[1]||ANNEX[a].name):a==="OV"?"총론":""}</h2>${ds.map(listItem).join("")}</div>`};
     const fin=FIN_KEYS.map(a=>grp(a,"fin")).join(""), mid=MID_KEYS.map(a=>grp(a,"mid")).join("");
@@ -3623,7 +3653,8 @@ function vList(){
   };
   const inp=document.getElementById("q"); inp.oninput=()=>render(inp.value); render("");
   app.querySelectorAll(".ljump .chip").forEach(c=>c.onclick=e=>{e.preventDefault();const a=c.dataset.a;let el;
-    if(a==="mid"){el=document.getElementById("midList");if(el&&!el.open)el.open=true}else{if(inp.value){inp.value="";render("")}el=document.getElementById("lg-fin-"+a)}
+    if(inp.value){inp.value="";render("")}
+    if(a==="mid"){el=document.getElementById("midList");if(el&&!el.open)el.open=true}else{el=document.getElementById("lg-fin-"+a)}
     app.querySelectorAll(".ljump .chip").forEach(x=>{x.classList.toggle("on",x===c);x.setAttribute("aria-current",x===c?"true":"false")});
     c.scrollIntoView({block:"nearest",inline:"center"});
     if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
@@ -3631,7 +3662,7 @@ function vList(){
 
 function vDoc(id){
   const d=docById(id); if(!d) return vList();
-  readSet.add(id); saveRead();
+  syncNotes(); if(!readSet.has(id)){readSet.add(id); saveRead()}
   const idx=ORDER.indexOf(d), prev=ORDER[idx-1], next=ORDER[idx+1];
   const sg=(a,ex)=>{const ds=docsOf(a,ex); return ds.length?`<div class="c${a}"><h4>${aLabel(a)}</h4>${ds.map(x=>`<a href="#d-${x.id}" class="${x.id===id?"on":""}${readSet.has(x.id)?" read":""}"><span class="r">${x.reg}</span><span>${x.title}</span></a>`).join("")}</div>`:""};
   const side = FIN_KEYS.map(a=>sg(a,"fin")).join("") + `<details class="midsec"${d.ex==="mid"?" open":""}><summary><span>중간 시험 범위</span><span class="fold-ic" aria-hidden="true"></span></summary><div class="mid-body">${MID_KEYS.map(a=>sg(a,"mid")).join("")}</div></details>`;
@@ -3653,7 +3684,8 @@ function vDoc(id){
 
 /* ---------- practice quiz ---------- */
 let P=null;
-function vQuiz(){
+const RUNS={}, histRun=()=>RUNS[(history.state||{}).q]; /* 방문 기록마다 풀던 퀴즈. 문서를 보고 뒤로 오면 이어서 푼다 */
+function vQuiz(run){
   const ch=(k,l,n,on,cls="")=>`<button class="chip${on?" on":""}${cls}" data-k="${k}">${l} <span class="mono cn">${n}</span></button>`;
   app.innerHTML = `<div class="qwrap"><h1 class="disp" style="font-size:32px">무작위 퀴즈</h1>
   <p class="muted">한 문제씩 풀고 바로 해설을 확인합니다. 틀린 문제는 오답 노트에 저장됩니다.</p>
@@ -3663,15 +3695,19 @@ function vQuiz(){
   <div id="midNote" class="mid-note" hidden>중간 시험 예상문제 6개(1강~5강)와 관련된 4지선다 문제만 나옵니다. 서술형 연습은 <a href="#exam">시험 모드</a>에서 할 수 있습니다.</div>
   <div id="qarea"></div></div>`;
   const pool=k=>k==="fin"?QF:k==="mall"?QM:k==="mOV"?QM.filter(q=>q.annex==="OV"):k==="mI"?QM.filter(q=>q.annex==="I"):k==="mid"?MQ:QF.filter(q=>q.annex===k);
-  const go=k=>{document.getElementById("midNote").hidden=k!=="mid";startPractice(pool(k), null, true)};
-  document.getElementById("scope").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.querySelectorAll("#scope .chip").forEach(c=>c.classList.toggle("on",c===b));
-    document.getElementById("scopeLbl").textContent=b.childNodes[0].textContent.trim();document.getElementById("scopeN").textContent=b.querySelector(".mono").textContent;document.getElementById("scopeBox").open=false;go(b.dataset.k)};
-  go("fin");
+  const go=k=>{document.getElementById("midNote").hidden=k!=="mid";startPractice(pool(k), null, true, false, k)};
+  const mark=b=>{document.querySelectorAll("#scope .chip").forEach(c=>c.classList.toggle("on",c===b));
+    document.getElementById("scopeLbl").textContent=b.childNodes[0].textContent.trim();document.getElementById("scopeN").textContent=b.querySelector(".mono").textContent;document.getElementById("scopeBox").open=false};
+  document.getElementById("scope").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;mark(b);go(b.dataset.k)};
+  if(run){P=run;mark(document.querySelector(`#scope .chip[data-k="${run.scope}"]`));document.getElementById("midNote").hidden=run.scope!=="mid";renderQ()}
+  else go("fin");
 }
-function startPractice(pool,label,inPlace,fromWrong){
+const quizShell=label=>{app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:28px">${esc(label||"무작위 퀴즈")}</h1><div id="qarea"></div></div>`};
+function startPractice(pool,label,inPlace,fromWrong,scope){
   if(!inPlace){location.hash="quiz-run";}
-  P={list:shuffle(pool),i:0,right:0,done:0,label,fromWrong};
-  if(!inPlace){app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:28px">${esc(label||"무작위 퀴즈")}</h1><div id="qarea"></div></div>`;}
+  P={list:shuffle(pool),i:0,right:0,at:-1,label,fromWrong,scope};
+  P.id=newId();RUNS[P.id]=P;try{history.replaceState({q:P.id},"")}catch(e){}
+  if(!inPlace) quizShell(label);
   renderQ();
 }
 function renderQ(){
@@ -3679,40 +3715,81 @@ function renderQ(){
   if(P.i>=P.list.length){
     area.innerHTML=`<div class="qbox"><div class="score"><span class="big">${P.right}/${P.list.length}</span><span class="muted">정답률 ${Math.round(P.right/P.list.length*100)}%</span></div>
     <div class="qnav"><button class="btn pri" id="again">다시 섞어서 풀기</button><a class="btn" href="#wrong">오답 노트 보기</a></div></div>`;
-    document.getElementById("again").onclick=()=>{P.list=shuffle(P.list);P.i=0;P.right=0;P.done=0;renderQ()};return;
+    document.getElementById("again").onclick=()=>{P.list=shuffle(P.list);P.i=0;P.right=0;P.at=-1;renderQ()};return;
   }
-  const q=P.list[P.i], order=q.c.length===2&&q.c[0]==="O"?[0,1]:shuffle(q.c.map((_,i)=>i)), d=docById(q.doc);
+  const q=P.list[P.i], d=docById(q.doc);
+  if(P.at!==P.i){P.at=P.i;P.sel=null;P.order=q.c.length===2&&q.c[0]==="O"?[0,1]:shuffle(q.c.map((_,i)=>i))}
+  const order=P.order;
   area.innerHTML=`<div class="qbox c${q.annex}"><div class="qmeta"><span>${q.mid?`<span class="tag tmid">중간 예상 ${q.n}번</span> `:q.ex==="mid"?`<span class="tag tmid">중간 범위</span> `:""}${tagHtml(q.annex)} <span style="margin-left:6px">${d.title}</span></span><span>${P.i+1}번째 문제 · 맞힘 <b id="pRight">${P.right}</b>/<span id="pDone">${P.i}</span>${P.list.length<=50?` · 전체 ${P.list.length}`:""}</span></div>
     <div class="qtext" tabindex="-1">${q.q}</div><div class="opts">${order.map((oi,k)=>`<button class="opt" data-o="${oi}"><i${q.c.length===2&&q.c[0]==="O"?' class="ox"':""}>${q.c.length===2&&q.c[0]==="O"?q.c[oi]:k+1}</i><span>${q.c.length===2&&q.c[0]==="O"?(oi===0?"맞다":"틀리다"):q.c[oi]}</span></button>`).join("")}</div>
     <div id="exp" aria-live="polite"></div><div class="qnav"><span class="kbd-hint">키보드: ${q.c.length===2&&q.c[0]==="O"?"O · X":"1~"+q.c.length} 선택 · Enter 다음</span><button class="btn pri" id="nextQ" hidden>다음 문제 →</button></div></div>`;
-  area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-    const o=+b.dataset.o, ok=o===q.a;
+  const show=(b,user)=>{
+    const o=+b.dataset.o, ok=o===q.a; P.sel=o;
     {const pd=document.getElementById("pDone");if(pd)pd.textContent=P.i+1}
     area.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add("right")});
     if(!ok)b.classList.add("wrong");
-    if(ok){P.right++; const pr=document.getElementById("pRight"); if(pr) pr.textContent=P.right; if(wrongSet.has(q.id)){wrongSet.delete(q.id);saveWrong()}} else {wrongSet.delete(q.id);wrongSet.add(q.id);wrongAns[q.id]=o;saveWrong()}
+    if(user){syncNotes(); if(ok){P.right++; const pr=document.getElementById("pRight"); if(pr) pr.textContent=P.right; if(wrongSet.has(q.id)){wrongSet.delete(q.id);saveWrong()}} else {wrongSet.delete(q.id);wrongSet.add(q.id);wrongAns[q.id]=o;saveWrong()}}
     document.getElementById("exp").innerHTML=`<div class="explain ${ok?"ok":"no"}"><b>${ok?"정답입니다.":"오답입니다. 정답: "+esc(cTxt(q,q.a))}</b>${q.e}${ok&&P.fromWrong?" <span class='muted'>(오답 노트에서 제외됨)</span>":""}<div style="margin-top:6px"><a href="#d-${q.doc}">관련 문서: ${d.title} →</a></div></div>`;
-    const n=document.getElementById("nextQ"); n.hidden=false; n.textContent=P.i+1>=P.list.length?"결과 보기":"다음 문제 →"; n.focus({preventScroll:true});
-    {const tb=document.getElementById("tabbar"), cover=(tb&&getComputedStyle(tb).display!=="none"?tb.offsetHeight:0)+56, r=n.getBoundingClientRect(), lim=innerHeight-cover;
+    const n=document.getElementById("nextQ"); n.hidden=false; n.textContent=P.i+1>=P.list.length?"결과 보기":"다음 문제 →"; if(user) n.focus({preventScroll:true});
+    if(user){const tb=document.getElementById("tabbar"), cover=(tb&&getComputedStyle(tb).display!=="none"?tb.offsetHeight:0)+56, r=n.getBoundingClientRect(), lim=innerHeight-cover;
      if(r.bottom>lim) window.scrollBy({top:r.bottom-lim+8,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
     n.onclick=()=>{P.i++;renderQ();app.querySelector(".qtext")?.focus({preventScroll:true})};
-  });
+  };
+  area.querySelectorAll(".opt").forEach(b=>b.onclick=()=>show(b,true));
+  if(P.sel!=null) show(area.querySelector(`.opt[data-o="${P.sel}"]`),false);
 }
 
 /* ---------- exam ---------- */
-let E=store.get("exam",null), exPane="mcq";
-if(!E||E.submitted||!E.list||!E.list.length) E=null;
-const saveE=()=>store.set("exam",E&&!E.submitted?E:null);
+let E=null, ES=null, exPane="mcq", runNote="";
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8), num=(v,d)=>Number.isFinite(v)&&v>=0?v:d;
+const runBase=v=>({id:typeof v.id==="string"?v.id:"old",rev:Number.isInteger(v.rev)&&v.rev>=0&&v.rev<1e9?v.rev:0,el:v.el==null?undefined:num(v.el,0),last:num(v.last,Date.now()),sv:1,confirm:false,qconfirm:false});
+/* 저장된 시험의 형식이 깨져 있으면 버리고, 답만 이상하면 그 답만 비운다 */
+const normE=v=>{if(!isObj(v)||v.submitted||!Array.isArray(v.list)||!v.list.length)return null;
+  const good=q=>isObj(q)&&typeof q.id==="string"&&typeof q.q==="string"&&typeof q.e==="string"&&strs(q.c).length>1&&q.c.every(x=>typeof x==="string")&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.c.length&&docById(q.doc)&&Object.hasOwn(ANNEX,q.annex)&&Array.isArray(q.order)&&q.order.length===q.c.length&&q.c.every((_,i)=>q.order.includes(i));
+  if(!v.list.every(good))return null; const an=Array.isArray(v.ans)?v.ans:[];
+  return {...runBase(v),list:v.list,ans:v.list.map((q,i)=>Number.isInteger(an[i])&&an[i]>=0&&an[i]<q.c.length?an[i]:null),i:Number.isInteger(v.i)&&v.i>=0&&v.i<v.list.length?v.i:0,submitted:false}};
+const normES=v=>{if(!isObj(v)||v.done||!Array.isArray(v.qs)||!v.qs.length)return null;
+  const good=q=>isObj(q)&&typeof q.q==="string"&&typeof q.model==="string"&&Array.isArray(q.items)&&q.items.length&&q.items.every(it=>Array.isArray(it)&&typeof it[0]==="string"&&Number.isFinite(it[1])&&Array.isArray(it[2])&&it[2].length&&it[2].every(g=>Array.isArray(g)&&g.length&&g.every(k=>typeof k==="string")));
+  if(!v.qs.every(good))return null; const an=Array.isArray(v.ans)?v.ans:[];
+  return {...runBase(v),kind:v.kind,title:typeof v.title==="string"?v.title:"서술형",qs:v.qs,ans:v.qs.map((_,i)=>typeof an[i]==="string"?an[i]:""),limit:num(v.limit,0)||50,done:false,ovr:{}}};
+/* 진행 중인 시험은 탭끼리 id(어느 시험)와 rev(몇 번째 변경)로 맞춘다. 더 오래된 탭은 저장하지 않고 새 내용을 받는다 */
+const RUN={exam:{get:()=>E,set:v=>{E=v},norm:normE,over:o=>o.submitted,ok:true},essay:{get:()=>ES,set:v=>{ES=v},norm:normES,over:o=>o.done,ok:true}};
+const saveRun=k=>{const r=RUN[k],o=r.get(),live=o&&!r.over(o);if(live)o.sv=1;r.own=true;return r.ok=store.set(k,live?o:null)};
+const saveTime=k=>RUN[k].own||document.hasFocus()?saveRun(k):RUN[k].ok; /* 매초 시간 저장: 마지막으로 만진 탭이나 지금 보는 탭만 */
+const pullRun=k=>{const r=RUN[k],o=r.get();if(!o||r.over(o)||!o.sv||!r.ok)return false;
+  let t;try{t=localStorage.getItem("marpol."+k)}catch(e){return false} if(t==null)return false;
+  const v=r.norm(store.get(k,null));
+  if(!v){if(t!=="null")return false;r.own=false;r.set(null);runNote="이 시험은 다른 탭에서 채점했거나 그만두었습니다.";return true}
+  if(v.id!==o.id||v.rev>o.rev){r.own=false;r.set(v);return true}
+  if(num(v.el,0)>num(o.el,0)){o.el=v.el;o.last=Math.max(num(o.last,0),v.last)}return false};
+const loadRuns=()=>{for(const k in RUN)if(!pullRun(k)&&!RUN[k].get())RUN[k].set(RUN[k].norm(store.get(k,null)))};
+loadRuns();
+const saveE=()=>saveRun("exam"), saveES=()=>saveRun("essay");
+/* 답·위치를 바꾸기 전에 다른 탭의 변경을 먼저 확인한다 */
+const actE=f=>{clearTimeout(window._adv);if(!E||pullRun("exam")){vExam();return false}f();E.rev++;saveE();renderExam();return true};
+const actES=f=>{if(!ES||pullRun("essay")){vExam();return false}f();ES.rev++;saveES();renderEssay();return true};
+/* 다른 탭에서 쓴 서술형 답을 받는다. 같은 시험이면 입력 중인 칸은 두고 나머지 칸만 바꿔 커서와 한글 조합이 끊기지 않게 한다 */
+const mergeEss=me=>{const ts=ES&&ES.id===window._esId&&!app.querySelector(".confirm")?[...app.querySelectorAll(".ess-ta")]:[];
+  if(!ts.length||ts.length!==ES.qs.length){vExam();return false}
+  const cur=me||(document.hasFocus()?document.activeElement:null);
+  ts.forEach((t,i)=>{if(t!==cur&&t.value!==ES.ans[i])t.value=ES.ans[i]});
+  const c=document.getElementById("ecnt");if(c)c.textContent=`답안 ${ES.ans.filter(a=>a.trim()).length}/${ES.qs.length}`;return true};
+const saveLbl=ok=>ok?"자동 저장":"저장 안 됨: 이 브라우저가 저장을 막고 있습니다";
 function vExam(){
+  clearInterval(window._tm); clearTimeout(window._adv);
   if(ES&&!ES.done){return renderEssay()}
   if(E&&!E.submitted&&E.list.length){return renderExam()}
+  if(E){return renderExamResult()}
+  if(ES){return renderEssayResult()}
+  document.body.classList.remove("exam-run"); const note=runNote; runNote="";
   const ch=(k,l,on)=>`<button class="chip${on?" on":""}" data-k="${k}">${l}</button>`;
   app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:32px">★ 시험 모드</h1>
-  <p class="muted">모든 문제를 푼 뒤 한 번에 채점합니다. 풀이 중에는 정답이 보이지 않습니다.</p>
+  <p class="muted">모든 문제를 푼 뒤 한 번에 채점합니다. 풀이 중에는 정답이 보이지 않습니다.</p>${note?`<p class="partial" role="status">${note}</p>`:""}
   <div class="exseg" role="tablist" aria-label="시험 종류"><button type="button" role="tab" data-p="mcq" aria-selected="${exPane==="mcq"}">객관식</button><button type="button" role="tab" data-p="ess" aria-selected="${exPane==="ess"}">서술형</button></div>
   <div class="qbox setup" data-pane="mcq"${exPane==="mcq"?"":" hidden"}>
     <details class="scopebox" id="exScopeBox"><summary><span>범위</span> <b id="exScopeLbl">기말 전체</b> <span class="mono" id="exScopeN">${QF.length}문제</span><span class="fold-ic" aria-hidden="true"></span></summary><div class="chips" id="exScope">${ch("fin","기말 전체",true)}${FIN_KEYS.map(a=>ch(a,aLabel(a),false)).join("")}</div></details>
     <div><span class="h" id="exNL">문항 수</span><div class="chips" id="exN" role="group" aria-labelledby="exNL">${[10,20,30].map((n,i)=>`<button class="chip${i===1?" on":""}" data-n="${n}">${n}문항</button>`).join("")}</div></div>
+    <p class="muted" id="exShort" role="status" style="font-size:13px;margin:0" hidden></p>
     <div><button class="btn pri" id="exGo">시험 시작</button></div>
   </div>
   <div class="qbox mid-card" data-pane="ess"${exPane==="ess"?"":" hidden"}>
@@ -3741,26 +3818,29 @@ function vExam(){
   sg.onclick=e=>{const b=e.target.closest("button");if(b)setPane(b)};
   sg.onkeydown=e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const bs=[...sg.querySelectorAll("button")],o=bs[(bs.findIndex(x=>x.dataset.p===exPane)+1)%2];setPane(o);o.focus()};
   setPane(sg.querySelector(`[data-p="${exPane}"]`));
+  /* 시작 직전에 다른 탭에서 시작한 시험이 있으면 덮어쓰지 않고 그 시험을 연다 */
+  const busy=()=>{loadRuns();if(E||ES){vExam();return true}return false};
   let scope="fin",n=20;
+  const poolOf=k=>k==="fin"?QF:k==="mall"?QM:k==="mOV"?QM.filter(q=>q.annex==="OV"):k==="mI"?QM.filter(q=>q.annex==="I"):QF.filter(q=>q.annex===k);
+  const short=()=>{const c=poolOf(scope).length,el=document.getElementById("exShort");el.hidden=c>=n;el.textContent=c>=n?"":`이 범위에는 문제가 ${c}개뿐이라 ${c}문항이 나옵니다.`};
   const pick=(id,fn)=>document.getElementById(id).onclick=e=>{const b=e.target.closest(".chip");if(!b)return;document.querySelectorAll("#"+id+" .chip").forEach(c=>c.classList.toggle("on",c===b));fn(b)};
   const scopeSel=b=>{scope=b.dataset.k;document.querySelectorAll("#exScope .chip,#exScopeM .chip").forEach(c=>c.classList.toggle("on",c===b));
-    const k=b.dataset.k, cnt=k==="fin"?QF.length:k==="mall"?QM.length:k==="mOV"?QM.filter(q=>q.annex==="OV").length:k==="mI"?QM.filter(q=>q.annex==="I").length:QF.filter(q=>q.annex===k).length;
-    document.getElementById("exScopeLbl").textContent=b.textContent;document.getElementById("exScopeN").textContent=cnt+"문제";document.getElementById("exScopeBox").open=false};
-  pick("exScope",scopeSel); pick("exScopeM",scopeSel); pick("exN",b=>n=+b.dataset.n);
+    const cnt=poolOf(scope).length;
+    document.getElementById("exScopeLbl").textContent=b.textContent;document.getElementById("exScopeN").textContent=cnt+"문제";document.getElementById("exScopeBox").open=false;short()};
+  pick("exScope",scopeSel); pick("exScopeM",scopeSel); pick("exN",b=>{n=+b.dataset.n;short()});
   let mn=5; pick("midN",b=>mn=+b.dataset.n);
   let fs="r"; pick("finSet",b=>fs=b.dataset.s);
-  document.getElementById("midGo").onclick=()=>{const qs=mn===6?ESSAY.slice():shuffle(ESSAY).slice(0,5).sort((a,b)=>a.n-b.n);ES={kind:"mid",title:MID_INFO.title,qs,ans:qs.map(()=>""),t0:Date.now(),limit:mn===6?60:50,done:false,ovr:{},confirm:false};renderEssay()};
-  document.getElementById("finGo").onclick=()=>{const qs=fs==="all"?FESSAY.slice():fs==="r"?shuffle(FESSAY).slice(0,4).sort((a,b)=>a.n-b.n):FESSAY.filter(q=>q.set===+fs);ES={kind:"fin",title:"기말 서술형 연습",qs,ans:qs.map(()=>""),t0:Date.now(),limit:Math.max(20,qs.length*8),done:false,ovr:{},confirm:false};renderEssay()};
-  document.getElementById("exGo").onclick=()=>{
-    const pool=scope==="fin"?QF:scope==="mall"?QM:scope==="mOV"?QM.filter(q=>q.annex==="OV"):scope==="mI"?QM.filter(q=>q.annex==="I"):QF.filter(q=>q.annex===scope);
-    const list=shuffle(pool).slice(0,n).map(q=>({...q,order:q.c.length===2&&q.c[0]==="O"?[0,1]:shuffle(q.c.map((_,i)=>i))}));
-    E={list,ans:Array(list.length).fill(null),i:0,submitted:false,t0:Date.now(),confirm:false};renderExam();
+  document.getElementById("midGo").onclick=()=>{if(busy())return;const qs=mn===6?ESSAY.slice():shuffle(ESSAY).slice(0,5).sort((a,b)=>a.n-b.n);E=null;ES={id:newId(),rev:0,kind:"mid",title:MID_INFO.title,qs,ans:qs.map(()=>""),limit:mn===6?60:50,done:false,ovr:{},confirm:false};saveES();renderEssay()};
+  document.getElementById("finGo").onclick=()=>{if(busy())return;const qs=fs==="all"?FESSAY.slice():fs==="r"?shuffle(FESSAY).slice(0,4).sort((a,b)=>a.n-b.n):FESSAY.filter(q=>q.set===+fs);E=null;ES={id:newId(),rev:0,kind:"fin",title:"기말 서술형 연습",qs,ans:qs.map(()=>""),limit:Math.max(20,qs.length*8),done:false,ovr:{},confirm:false};saveES();renderEssay()};
+  document.getElementById("exGo").onclick=()=>{if(busy())return;
+    const seen=new Set(), list=shuffle(poolOf(scope)).filter(q=>!seen.has(q.q)&&seen.add(q.q)).slice(0,n).map(q=>({...q,order:q.c.length===2&&q.c[0]==="O"?[0,1]:shuffle(q.c.map((_,i)=>i))}));
+    ES=null;E={id:newId(),rev:0,list,ans:Array(list.length).fill(null),i:0,submitted:false,confirm:false};saveE();renderExam();
   };
 }
 function renderExam(){
-  saveE(); document.body.classList.add("exam-run");
+  document.body.classList.add("exam-run");
   const q=E.list[E.i], answered=E.ans.filter(a=>a!==null).length;
-  app.innerHTML=`<div class="qwrap"><div class="exhead"><h1 class="disp">★ 시험 모드</h1><span class="exprog"><b>${E.i+1}</b> / ${E.list.length}번 · 답함 ${answered} · <span id="tm"></span> · <span class="muted">자동 저장</span></span></div>
+  app.innerHTML=`<div class="qwrap"><div class="exhead"><h1 class="disp">★ 시험 모드</h1><span class="exprog"><b>${E.i+1}</b> / ${E.list.length}번 · 답함 ${answered} · <span id="tm"></span> · <span class="muted" id="exsv">${saveLbl(RUN.exam.ok)}</span></span></div>
   <details class="exnums" id="exNums"${window._numsOpen??!matchMedia("(max-width:640px)").matches?" open":""}><summary>번호판 보기</summary>
   <div class="grid-nums" id="nums">${E.list.map((_,k)=>`<button class="${E.ans[k]!==null?"done":""}${k===E.i?" cur":""}" data-k="${k}" aria-label="${k+1}번${E.ans[k]!==null?" (답함)":""}"${k===E.i?' aria-current="step"':""}>${k+1}</button>`).join("")}</div></details>
   <div class="qbox c${q.annex}"><div class="qmeta"><span>${tagHtml(q.annex)}</span></div>
@@ -3769,28 +3849,36 @@ function renderExam(){
   ${E.i<E.list.length-1?`<button class="btn pri" id="nx">다음 →</button>`:""}</div></div>
   <div class="qnav" style="margin-top:20px">${E.qconfirm?`<span class="confirm" role="alertdialog" aria-label="확인">푼 답 ${quitMsg(answered)}</span>`:`<button class="btn ghost" id="quit">시험 그만두기</button>`}
   <span id="subArea">${E.qconfirm?"":E.confirm?`<span class="confirm" role="alertdialog" aria-label="확인">${answered<E.list.length?`안 푼 문제 ${E.list.length-answered}개는 0점 처리됩니다(오답 노트에는 넣지 않음).`:"제출할까요?"} <button class="btn pri" id="subYes">채점하기</button><button class="btn" id="subNo">취소</button></span>`:`<button class="btn pri" id="sub">채점하기</button>`}</span></div></div>`;
-  const tick=()=>{const el=document.getElementById("tm");if(!el)return;const s=clk(E);saveE();el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};tick();
+  const paint=first=>{const el=document.getElementById("tm");if(!el)return;const s=clk(E),t=saveLbl(first?RUN.exam.ok:saveTime("exam")),sv=document.getElementById("exsv");el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;if(sv&&sv.textContent!==t)sv.textContent=t};paint(true);
+  const tick=()=>{if(!document.getElementById("tm"))return;if(pullRun("exam"))return vExam();paint()};
   clearInterval(window._tm);window._tm=setInterval(tick,1000);
-  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{E.ans[E.i]=+b.dataset.o; const at=E.i, o=b.dataset.o; renderExam(); app.querySelector(`.opt[data-o="${o}"]`)?.focus({preventScroll:true}); clearTimeout(window._adv);
-    if(at<E.list.length-1) window._adv=setTimeout(()=>{if(E&&!E.submitted&&!E.confirm&&!E.qconfirm&&E.i===at&&document.getElementById("nums")){E.i++;renderExam();exQ();exSay(`${E.i+1}번 문제`)}},380)});
-  document.getElementById("nums").onclick=e=>{const b=e.target.closest("button");if(!b)return;clearTimeout(window._adv);E.i=+b.dataset.k;if(matchMedia("(max-width:640px)").matches)window._numsOpen=false;renderExam();exQ();exSay(`${E.i+1}번 문제`)};
-  document.getElementById("pv").onclick=()=>{clearTimeout(window._adv);E.i--;renderExam();exQ();exSay(`${E.i+1}번 문제`)};
-  const nx=document.getElementById("nx"); if(nx) nx.onclick=()=>{clearTimeout(window._adv);E.i++;renderExam();exQ();exSay(`${E.i+1}번 문제`)};
-  const quitNow=()=>{E=null;saveE();clearInterval(window._tm);vExam()};
-  const qb=document.getElementById("quit"); if(qb) qb.onclick=()=>{if(!answered)return quitNow();E.qconfirm=true;E.confirm=false;renderExam();document.getElementById("qNo").focus({preventScroll:true});cfView()};
+  const goTo=k=>{if(actE(()=>{E.i=k;E.confirm=E.qconfirm=false})){exQ();exSay(`${E.i+1}번 문제`)}};
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const at=E.i, o=b.dataset.o, id=E.id; if(!actE(()=>{E.ans[at]=+o;E.confirm=E.qconfirm=false})) return; app.querySelector(`.opt[data-o="${o}"]`)?.focus({preventScroll:true});
+    if(at<E.list.length-1) window._adv=setTimeout(()=>{if(E&&E.id===id&&!E.submitted&&!E.confirm&&!E.qconfirm&&E.i===at&&document.getElementById("nums"))goTo(at+1)},380)});
+  document.getElementById("nums").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(matchMedia("(max-width:640px)").matches)window._numsOpen=false;goTo(+b.dataset.k)};
+  document.getElementById("pv").onclick=()=>goTo(E.i-1);
+  const nx=document.getElementById("nx"); if(nx) nx.onclick=()=>goTo(E.i+1);
+  const quitNow=()=>{if(!pullRun("exam")){E=null;saveE()}vExam()};
+  const qb=document.getElementById("quit"); if(qb) qb.onclick=()=>{if(!answered)return quitNow();if(actE(()=>{E.qconfirm=true;E.confirm=false})){document.getElementById("qNo").focus({preventScroll:true});cfView()}};
   {const xn=document.getElementById("exNums"); if(xn) xn.addEventListener("toggle",()=>{if(matchMedia("(max-width:640px)").matches)window._numsOpen=xn.open});}
   const qy=document.getElementById("qYes"); if(qy) qy.onclick=quitNow;
-  const qn=document.getElementById("qNo"); if(qn) qn.onclick=()=>{E.qconfirm=false;renderExam();document.getElementById("quit")?.focus({preventScroll:true})};
-  const sub=document.getElementById("sub"); if(sub) sub.onclick=()=>{E.confirm=true;renderExam();document.getElementById("subNo")?.focus({preventScroll:true});cfView()};
+  const qn=document.getElementById("qNo"); if(qn) qn.onclick=()=>{if(actE(()=>{E.qconfirm=false}))document.getElementById("quit")?.focus({preventScroll:true})};
+  const sub=document.getElementById("sub"); if(sub) sub.onclick=()=>{if(actE(()=>{E.confirm=true})){document.getElementById("subNo")?.focus({preventScroll:true});cfView()}};
   const sy=document.getElementById("subYes"); if(sy) sy.onclick=gradeExam;
-  const sn=document.getElementById("subNo"); if(sn) sn.onclick=()=>{E.confirm=false;renderExam();document.getElementById("sub")?.focus({preventScroll:true})};
+  const sn=document.getElementById("subNo"); if(sn) sn.onclick=()=>{if(actE(()=>{E.confirm=false}))document.getElementById("sub")?.focus({preventScroll:true})};
 }
 const exQ=()=>app.querySelector(".qtext")?.focus({preventScroll:true});
 function gradeExam(){
-  document.body.classList.remove("exam-run"); clearInterval(window._tm); clk(E); E.submitted=true; E.qconfirm=false; saveE();
-  let right=0; E.list.forEach((q,k)=>{if(E.ans[k]===q.a){right++; if(wrongSet.has(q.id))wrongSet.delete(q.id)} else if(E.ans[k]!==null){wrongSet.delete(q.id);wrongSet.add(q.id);wrongAns[q.id]=E.ans[k]}}); saveWrong();
+  if(pullRun("exam")) return vExam();
+  clearTimeout(window._adv); clk(E); E.submitted=true; E.qconfirm=false; syncNotes();
+  E.list.forEach((q,k)=>{if(E.ans[k]===q.a){if(wrongSet.has(q.id))wrongSet.delete(q.id)} else if(E.ans[k]!==null){wrongSet.delete(q.id);wrongSet.add(q.id);wrongAns[q.id]=E.ans[k]}}); saveWrong(); saveE();
+  renderExamResult();
+}
+function renderExamResult(){
+  document.body.classList.remove("exam-run"); clearInterval(window._tm);
+  const right=E.list.filter((q,k)=>E.ans[k]===q.a).length;
   const s=Math.floor(E.el||0), pct=Math.round(right/E.list.length*100);
-  const nW=E.list.filter((q,k)=>E.ans[k]!==null&&E.ans[k]!==q.a).length, nU=E.ans.filter(a=>a===null).length, f0=nW?"w":nU?"u":"all";
+  const nW=E.list.filter((q,k)=>E.ans[k]!==null&&E.ans[k]!==q.a).length, nU=E.ans.filter(a=>a===null).length, f0=E.f||(nW?"w":nU?"u":"all");
   const byA={}; E.list.forEach((q,k)=>{const b=byA[q.annex]=byA[q.annex]||[0,0,0,0];b[3]++;if(E.ans[k]===null)b[2]++;else if(E.ans[k]===q.a)b[0]++;else b[1]++});
   app.innerHTML=`<div class="qwrap"><h1 class="disp" style="font-size:28px">채점 결과</h1>
   <div class="qbox"><div class="score">${nU?`<span class="sc2"><span class="big">${right}/${E.list.length}</span><small>전체 기준 · ${pct}점</small></span><span class="sc2"><span class="big">${right}/${E.list.length-nU}</span><small>푼 문제 기준${E.list.length-nU?` · ${Math.round(right/(E.list.length-nU)*100)}%`:""}</small></span>`:`<span class="big">${right}/${E.list.length}</span><span style="font-size:18px;font-weight:600">${pct}점</span>`}<span class="muted mono">소요 ${Math.floor(s/60)}분 ${s%60}초</span></div>
@@ -3800,13 +3888,13 @@ function gradeExam(){
     const row=([a,[r,w,u,t]])=>`<div class="ab${w?" low":r?" good":" none"}"><span class="al">${aLabel(a)}</span><span class="at" aria-hidden="true"><i class="r" style="width:${r/t*100}%"></i><i class="w" style="width:${w/t*100}%"></i></span><span class="an">${w?`틀림 ${w}`:r?`맞음 ${r}`:""}${u?`<small class="un">${r+w?" · ":""}안 풂 ${u}</small>`:""}<small> / ${t}문제</small></span></div>`;
     return done.map(row).join("")+(skip.length?`<details class="abskip"><summary>안 푼 영역 ${skip.length}개 · ${skip.reduce((n,[,b])=>n+b[3],0)}문제</summary>${skip.map(row).join("")}</details>`:"")})()}</div>
   <details class="numfold"><summary>문제 번호로 보기</summary><div class="grid-nums">${E.list.map((q,k)=>`<button class="${E.ans[k]===q.a?"r":E.ans[k]===null?"u":"w"}" aria-label="${k+1}번 ${E.ans[k]===q.a?"정답":E.ans[k]===null?"안 풂":"오답"}" onclick="rvGo(${k})">${k+1}</button>`).join("")}</div></details>
-  <div class="qnav"><button class="btn pri" id="reEx">새 시험</button><a class="btn" href="#wrong">오답 노트 전체 ${wrongSet.size}</a></div></div>
+  <div class="qnav"><button class="btn pri" id="reEx">새 시험</button><a class="btn" href="#wrong">오답 노트 전체 ${nWrong()}</a></div></div>
   <div class="chips rvf" role="group" aria-label="해설 보기">${[["w","틀림",nW],["u","안 풂",nU],["r","맞음",right],["all","전체",E.list.length]].map(([f,l,n])=>`<button class="chip${f===f0?" on":""}" data-f="${f}" aria-pressed="${f===f0}">${l} ${n}</button>`).join("")}</div>
   <div class="review" id="rvList" data-f="${f0}">${E.list.map((q,k)=>{const ok=E.ans[k]===q.a;return `<div class="rv ${ok?"r":E.ans[k]===null?"u":"w"}" id="rv${k}"><div class="q">${k+1}. ${q.q}</div>
    <div class="a">${ok?`<span class="c">✓ ${esc(cTxt(q,q.a))}</span>`:`${E.ans[k]===null?'<span class="muted">안 풂</span>':`<span class="y">✗ 내 답: ${esc(cTxt(q,E.ans[k]))}</span>`} · <span class="c">정답: ${esc(cTxt(q,q.a))}</span>`}</div>
    <div class="muted" style="margin-top:4px">${q.e} <a href="#d-${q.doc}">문서 →</a></div></div>`}).join("")}</div></div>`;
-  document.getElementById("reEx").onclick=()=>{E=null;saveE();vExam()};
-  const rl=document.getElementById("rvList"), setF=f=>{rl.dataset.f=f;app.querySelectorAll(".rvf .chip").forEach(c=>{const on=c.dataset.f===f;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})};
+  document.getElementById("reEx").onclick=()=>{E=null;loadRuns();vExam()};
+  const rl=document.getElementById("rvList"), setF=f=>{E.f=rl.dataset.f=f;app.querySelectorAll(".rvf .chip").forEach(c=>{const on=c.dataset.f===f;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})};
   app.querySelectorAll(".rvf .chip").forEach(c=>c.onclick=()=>setF(c.dataset.f));
   window.rvGo=k=>{const el=document.getElementById("rv"+k);if(rl.dataset.f!=="all"&&!el.classList.contains(rl.dataset.f))setF("all");el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})};
   window.scrollTo(0,0);
@@ -3814,9 +3902,6 @@ function gradeExam(){
 
 
 /* ---------- midterm essay exam ---------- */
-let ES=store.get("essay",null);
-if(!ES||ES.done||!ES.qs) ES=null;
-const saveES=()=>store.set("essay",ES&&!ES.done?ES:null);
 const clk=o=>{const now=Date.now();if(o.el==null){o.el=0;o.last=now}const d=(now-o.last)/1000;if(d>0&&d<=120)o.el+=d;o.last=now;return Math.floor(o.el)};
 const exSay=t=>{let l=document.getElementById("exLive");if(!l){l=document.createElement("div");l.id="exLive";l.className="sr-only";l.setAttribute("aria-live","polite");document.body.appendChild(l)}l.textContent="";setTimeout(()=>l.textContent=t,30)};
 const cfView=()=>{const c=app.querySelector(".confirm");if(!c)return;const tb=document.getElementById("tabbar"),cover=(tb&&getComputedStyle(tb).display!=="none"?tb.offsetHeight:0)+12,r=c.getBoundingClientRect(),lim=innerHeight-cover;
@@ -3836,7 +3921,7 @@ const kwShow=w=>{let m;
 const qPts=q=>q.items.reduce((s,it)=>s+it[1],0);
 const essTag=q=>q.set?`<span class="tag tmid">예시 ${q.set}세트</span>`:`<span class="tag tmid">예상 ${q.n}번</span>`;
 function renderEssay(){
-  clearInterval(window._tm); saveES(); document.body.classList.add("exam-run");
+  clearInterval(window._tm); window._esId=ES.id; document.body.classList.add("exam-run");
   app.innerHTML=`<div class="qwrap"><div class="eyebrow" style="color:var(--warn)">★ ${ES.title} · 서술형 ${ES.qs.length}문항</div>
   <div class="ess-top"><h1 class="disp" style="font-size:26px">서술형 시험</h1></div>
   <div class="ess-bar" id="ebar"><span class="ess-timer" id="etm"></span><span class="ess-cnt" id="ecnt"></span><span class="ess-save" id="esave" aria-live="polite"></span></div>
@@ -3845,23 +3930,24 @@ function renderEssay(){
    <div class="qtext" id="eqt${i}">${i+1}. ${q.q}</div><textarea class="ess-ta" id="ea${i}" rows="7" aria-labelledby="eqt${i}" placeholder="답안을 입력하세요">${esc(ES.ans[i])}</textarea></div>`).join("")}
   <div class="qnav" style="margin-top:18px">${ES.qconfirm?`<span class="confirm" role="alertdialog" aria-label="확인">작성한 답안 ${quitMsg(ES.ans.filter(a=>a.trim()).length)}</span>`:`<button class="btn ghost" id="eQuit">시험 그만두기</button>`}
   <span>${ES.qconfirm?"":ES.confirm?`<span class="confirm" role="alertdialog" aria-label="확인">${ES.ans.filter(a=>!a.trim()).length?`빈 답안 ${ES.ans.filter(a=>!a.trim()).length}개가 있습니다. 제출할까요?`:"제출할까요?"} <button class="btn pri" id="eYes">채점하기</button><button class="btn" id="eNo">취소</button></span>`:`<button class="btn pri" id="eSub">채점하기</button>`}</span></div></div>`;
-  ES.qs.forEach((_,i)=>{const t=document.getElementById("ea"+i);t.oninput=()=>{ES.ans[i]=t.value;eCnt();const sv=document.getElementById("esave");if(sv){sv.textContent="저장 중…";sv.className="ess-save"}clearTimeout(window._esv);window._esv=setTimeout(()=>{const ok=saveES(),el=document.getElementById("esave");if(!el)return;const d=new Date();el.textContent=ok?`저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"저장 안 됨: 이 브라우저가 저장을 막고 있습니다";el.className="ess-save "+(ok?"ok":"bad")},300)}});
+  ES.qs.forEach((_,i)=>{const t=document.getElementById("ea"+i);t.oninput=()=>{const got=ES&&pullRun("essay");if(!ES||ES.id!==window._esId)return vExam();if(got)mergeEss(t);ES.ans[i]=t.value;ES.rev++;const ok=saveES();eCnt();const sv=document.getElementById("esave");if(sv){sv.textContent="저장 중…";sv.className="ess-save"}clearTimeout(window._esv);window._esv=setTimeout(()=>{const el=document.getElementById("esave");if(!el)return;const d=new Date();el.textContent=ok?`저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`:"저장 안 됨: 이 브라우저가 저장을 막고 있습니다";el.className="ess-save "+(ok?"ok":"bad")},300)}});
   const eCnt=()=>{const c=document.getElementById("ecnt");if(c)c.textContent=`답안 ${ES.ans.filter(a=>a.trim()).length}/${ES.qs.length}`};eCnt();
   const eb=document.getElementById("ebar"),hd=document.querySelector("header.top");if(eb&&hd)eb.style.top=hd.getBoundingClientRect().height+"px";
-  const tick=()=>{const el=document.getElementById("etm");if(!el)return;const left=ES.limit*60-clk(ES);saveES();
+  const paint=first=>{const el=document.getElementById("etm");if(!el)return;const left=ES.limit*60-clk(ES);if(!first)saveTime("essay");
     if(left<=0){el.textContent="시간 종료";el.classList.add("over");return}
     el.textContent=`남은 시간 ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;el.classList.toggle("warn",left<300)};
-  tick(); window._tm=setInterval(tick,1000);
-  const eQuitNow=()=>{ES=null;saveES();clearInterval(window._tm);vExam()};
-  const eq=document.getElementById("eQuit"); if(eq) eq.onclick=()=>{const n=ES.ans.filter(a=>a.trim()).length;if(!n)return eQuitNow();ES.qconfirm=true;ES.confirm=false;renderEssay();document.getElementById("qNo").focus({preventScroll:true});cfView()};
+  const tick=()=>{if(!document.getElementById("etm"))return;if(pullRun("essay")&&!mergeEss())return;paint()};
+  paint(true); window._tm=setInterval(tick,1000);
+  const eQuitNow=()=>{if(!pullRun("essay")){ES=null;saveES()}vExam()};
+  const eq=document.getElementById("eQuit"); if(eq) eq.onclick=()=>{const n=ES.ans.filter(a=>a.trim()).length;if(!n)return eQuitNow();if(actES(()=>{ES.qconfirm=true;ES.confirm=false})){document.getElementById("qNo").focus({preventScroll:true});cfView()}};
   const qy=document.getElementById("qYes"); if(qy) qy.onclick=eQuitNow;
-  const qn=document.getElementById("qNo"); if(qn) qn.onclick=()=>{ES.qconfirm=false;renderEssay()};
-  const sb=document.getElementById("eSub"); if(sb) sb.onclick=()=>{ES.confirm=true;renderEssay();cfView()};
-  const y=document.getElementById("eYes"); if(y) y.onclick=()=>{ES.done=true;ES.used=clk(ES);saveES();clearInterval(window._tm);renderEssayResult()};
-  const n=document.getElementById("eNo"); if(n) n.onclick=()=>{ES.confirm=false;renderEssay()};
+  const qn=document.getElementById("qNo"); if(qn) qn.onclick=()=>actES(()=>{ES.qconfirm=false});
+  const sb=document.getElementById("eSub"); if(sb) sb.onclick=()=>{if(actES(()=>{ES.confirm=true}))cfView()};
+  const y=document.getElementById("eYes"); if(y) y.onclick=()=>{if(pullRun("essay"))return vExam();ES.used=clk(ES);ES.done=true;saveES();renderEssayResult()};
+  const n=document.getElementById("eNo"); if(n) n.onclick=()=>actES(()=>{ES.confirm=false});
 }
 function renderEssayResult(){
-  document.body.classList.remove("exam-run");
+  document.body.classList.remove("exam-run"); clearInterval(window._tm);
   const res=ES.qs.map((q,i)=>q.items.map((it,j)=>{const g=gradeItem(ES.ans[i],it);if(ES.ovr[i+"-"+j]){g.sc=g.pts;g.state="full";g.ovr=true}return g}));
   const qs=res.map((r,i)=>Math.min(qPts(ES.qs[i]),r.reduce((s,g)=>s+g.sc,0)));
   const total=qs.reduce((a,b)=>a+b,0), max=ES.qs.reduce((s,q)=>s+qPts(q),0);
@@ -3879,7 +3965,7 @@ function renderEssayResult(){
    ${docById(q.doc)?`<a class="eqdoc" href="#d-${q.doc}">관련 문서: ${docById(q.doc).title} →</a>`:""}
    <details class="model"><summary>모범 답안 보기</summary><p>${q.model}</p></details></div>`).join("")}</div>`;
   app.querySelectorAll(".rbtn").forEach(b=>b.onclick=()=>{const y=window.scrollY;if(b.dataset.undo)delete ES.ovr[b.dataset.k];else ES.ovr[b.dataset.k]=1;window._keepY=1;renderEssayResult();window._keepY=0;window.scrollTo(0,y)});
-  document.getElementById("eAgain").onclick=()=>{ES=null;saveES();vExam()};
+  document.getElementById("eAgain").onclick=()=>{ES=null;loadRuns();vExam()};
   app.querySelectorAll(".eqgo").forEach(b=>b.onclick=()=>document.getElementById("eq"+b.dataset.i).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
   if(!window._keepY){window.scrollTo(0,0);const h=app.querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 }
@@ -3902,8 +3988,8 @@ function vWrong(confirmClear){
   const r=document.getElementById("redo"); if(r) r.onclick=()=>startPractice(ws,"오답 다시 풀기",false,true);
   app.querySelectorAll(".wsc .chip").forEach(b=>b.onclick=()=>{wScope=b.dataset.s;vWrong()});
   const c=document.getElementById("clr"); if(c) c.onclick=()=>{vWrong(true);cfView()};
-  const cy=document.getElementById("clrYes"); if(cy) cy.onclick=()=>{wrongSet.clear();saveWrong();wScope="all";vWrong()};
-  const cs=document.getElementById("clrScope"); if(cs) cs.onclick=()=>{ws.forEach(q=>wrongSet.delete(q.id));saveWrong();wScope="all";vWrong()};
+  const cy=document.getElementById("clrYes"); if(cy) cy.onclick=()=>{syncNotes();wrongSet.clear();saveWrong();wScope="all";vWrong()};
+  const cs=document.getElementById("clrScope"); if(cs) cs.onclick=()=>{syncNotes();ws.forEach(q=>wrongSet.delete(q.id));saveWrong();wScope="all";vWrong()};
   const cn=document.getElementById("clrNo"); if(cn) cn.onclick=()=>vWrong();
 }
 
@@ -3993,7 +4079,7 @@ function vCheck(){
     if(C.item==="bilge") ex=`<label class="cb"><input type="checkbox" id="xPpm" ${C.ppm?"checked":""}> 기름필터장치를 거쳐 15ppm 이하로 처리함</label>`;
     if(it.a==="IV"&&C.area==="sa") ex=`<label class="cb"><input type="checkbox" id="xPax" ${C.pax?"checked":""}> 여객선임 (발트해 특별해역 규정 적용)</label>`;
     if(C.item==="cargo"&&C.area!=="gen") ex=`<label class="cb"><input type="checkbox" id="xPorts" ${C.saPorts?"checked":""}> 출항·입항 항구가 모두 특별해역 안, 그 사이 특별해역 밖을 지나지 않음, 항구에 수용시설 없음</label>`;
-    const box=document.getElementById("cExtra"); box.innerHTML=ex;
+    const box=document.getElementById("cExtra"), bk=ex&&C.item+"|"+C.area; if(box.dataset.k===bk){/* 같은 칸이면 다시 그리지 않아 키보드 위치가 남는다 */}else{box.dataset.k=bk;box.innerHTML=ex}
     const b1=document.getElementById("xPpm"); if(b1) b1.onchange=()=>{C.ppm=b1.checked;upd()};
     const b2=document.getElementById("xPax"); if(b2) b2.onchange=()=>{C.pax=b2.checked;upd()};
     const b3=document.getElementById("xPorts"); if(b3) b3.onchange=()=>{C.saPorts=b3.checked;upd()};
@@ -4026,10 +4112,11 @@ function vCheck(){
 
 /* ================= KEYBOARD ================= */
 document.addEventListener("keydown",e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing) return;
   const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
   if(document.querySelector(".egg")) return;
   if(e.key==="Escape"&&E&&!E.submitted&&(E.confirm||E.qconfirm)&&document.getElementById("nums")){e.preventDefault();document.getElementById(E.confirm?"subNo":"qNo")?.click();return}
+  if(E&&!E.submitted&&(E.confirm||E.qconfirm)&&document.getElementById("nums")) return;
   const opts=[...app.querySelectorAll(".opts .opt")]; if(!opts.length) return;
   const k=e.key.toLowerCase(); let idx=-1;
   if(/^[1-9]$/.test(k)) idx=+k-1;
@@ -4043,8 +4130,9 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ================= EASTER EGG ================= */
-const VERSION="2.11.2";
+const VERSION="2.11.3";
 const PATCH=[
+ ["2.11.3","2026-12-29",["두 탭으로 열어도 시험 답·오답 노트가 서로 덮어써지지 않게 함. 한쪽에서 채점하거나 그만두면 다른 탭에도 반영","채점 결과나 퀴즈에서 문서를 열어 보고 뒤로 오면 결과와 풀던 문제가 그대로 남음","서술형 채점에서 '13년'이 '3년'으로, '1400'이 '400'으로 맞게 처리되던 문제 수정","부속서 Ⅴ 음식찌꺼기·화물잔류물 거리 표기를 '초과'에서 '이상'으로 바로잡음(협약 원문 not less than). 오수와 플랫폼은 원문대로 '초과' 유지","저장된 기록이 깨져 있어도 화면이 열리게 하고, 서술형 답안은 창을 닫기 직전에도 저장. 저장이 막힌 브라우저에서는 객관식 시험에도 알림 표시","채점 확인 창이 떠 있을 때 숫자키로 답이 바뀌거나 문제가 저절로 넘어가던 문제 수정, 한 시험에 같은 질문이 두 번 나오지 않게 함, 문제 수가 모자란 범위는 미리 안내","문서 검색이 띄어쓰기를 구분하지 않고(15 ppm = 15ppm) 화면에 보이는 글만 찾음","판정기 체크박스를 키보드로 눌러도 위치가 유지되고, 이스터에그 그림은 열 때만 받아 첫 화면이 가벼워짐"]],
  ["2.11.2","2026-12-15",["방문 수 집계 추가: 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 한 줄 남김(이름·아이디 같은 개인 정보는 남기지 않음)"]],
  ["2.11.1","2026-12-11",["퀴즈 범위에서 고른 칩(예: 기말 전체 319)의 숫자가 어두운 배경에 묻혀 잘 안 보이던 문제 수정","중간 범위 칩도 화면 읽기 프로그램이 선택 여부를 읽어 줌","문서 목록에서 Shift+Tab으로 거꾸로 이동할 때 위쪽 바로가기 막대가 포커스를 가리던 문제 수정","글자 간격을 넓히는 설정에서 시험 결과의 영역 이름(선박평형수관리협약 등)이 잘리지 않고 줄바꿈됨"]],
  ["2.11.0","2026-12-11",["키보드로 시험·퀴즈를 풀 때 Enter가 무엇을 누르든 '다음 문제'로 넘어가던 문제 수정: 보기·버튼·링크 위에서는 그 항목이 눌림","답을 고르거나 문제가 바뀌면 포커스가 그 자리에 남고, 화면을 옮기면 탭 제목이 바뀜. '본문으로 건너뛰기' 버튼, 채점 확인 창은 Esc로 닫힘","화면 읽기 프로그램용: 범위·문항 수·해역 칩의 선택 상태, 판정기 거리·선속 단위와 판정 결과 알림, 서술형 답안 칸과 문제 연결","흐리게 보이던 글자(문서 옆 규칙 번호, 퀴즈 범위 숫자, 폐기물 표 보조 글자, 특별해역 지도의 해당 없는 해역)를 또렷하게, 다크 모드 판정기 배 위치 점을 밝게","글꼴 굵기를 줄이고 글꼴을 받는 동안에도 화면이 먼저 보이게, 느린 회선에서 하단 안내문이 튀던 문제 수정","판정기 슬라이더 위를 세로로 밀어 스크롤해도 값이 바뀌지 않게, 키보드 이동 때 위아래 고정 막대가 포커스를 가리지 않게"]],
@@ -4067,7 +4155,7 @@ const PATCH=[
  ["1.3.1","2026-11",["메인 증서 타임라인 제목 변경"]],
  ["1.3.0","2026-11",["MARPOL 학습 위키 공개: 부속서 Ⅰ·Ⅳ·Ⅴ 문서, 배출 판정기, 퀴즈, 시험 모드, 중간 시험 대비"]]
 ];
-const EGG_IMG="data:image/webp;base64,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";
+const EGG_IMG="/wiki/marpol/egg.webp"; /* 창을 열 때만 받음 */
 let eggN=0, eggT=null;
 document.querySelectorAll(".ver").forEach(b=>b.addEventListener("click",()=>{
   eggN++; clearTimeout(eggT); eggT=setTimeout(()=>eggN=0,1500);
@@ -4076,7 +4164,7 @@ document.querySelectorAll(".ver").forEach(b=>b.addEventListener("click",()=>{
 function showEgg(){
   if(document.querySelector(".egg")) return;
   const o=document.createElement("div"); o.className="egg"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Made by Bypass");
-  o.innerHTML=`<div class="egg-card"><img src="${EGG_IMG}" alt="노트북을 쓰는 주황색 새 캐릭터"><div class="ev">Ver.${VERSION}</div><div class="eb">Made by Bypass</div><button type="button" class="pn-btn">패치노트</button><div class="pn" hidden>${PATCH.map(([v,d,l])=>`<h5>v${v}<small>${d}</small></h5><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")}</div><button type="button" class="eg-x">닫기</button><small>바깥을 누르거나 Esc를 누르면 닫힙니다</small></div>`;
+  o.innerHTML=`<div class="egg-card"><img src="${EGG_IMG}" width="520" height="475" style="height:auto" alt="노트북을 쓰는 주황색 새 캐릭터"><div class="ev">Ver.${VERSION}</div><div class="eb">Made by Bypass</div><button type="button" class="pn-btn">패치노트</button><div class="pn" hidden>${PATCH.map(([v,d,l])=>`<h5>v${v}<small>${d}</small></h5><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")}</div><button type="button" class="eg-x">닫기</button><small>바깥을 누르거나 Esc를 누르면 닫힙니다</small></div>`;
   o.querySelector(".pn-btn").addEventListener("click",e=>{e.stopPropagation();const p=o.querySelector(".pn");p.hidden=!p.hidden});
   o.querySelector(".egg-card").addEventListener("click",e=>e.stopPropagation());
   const back=document.activeElement;
@@ -4092,26 +4180,40 @@ function showEgg(){
 /* ================= ROUTER ================= */
 function route(){
   document.body.classList.remove("exam-run");
-  const h=(location.hash||"#home").slice(1);
+  const h=(location.hash||"#home").slice(1), link=window._link; window._link=0; clearTimeout(window._adv);
+  loadRuns(); syncNotes();
   clearInterval(window._tm);
   const base=h.startsWith("d-")?"list":h==="quiz-run"?"quiz":h;
   document.querySelectorAll("#nav a,#tabbar a").forEach(a=>{const on=a.dataset.r===base;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(h.startsWith("d-")){vDoc(h.slice(2));return setTitle()}
-  if(h==="quiz-run"){ if(P&&document.getElementById("qarea")) return; return vQuiz(); }
-  ({home:vHome,list:vList,quiz:vQuiz,exam:vExam,wrong:()=>vWrong(),check:vCheck}[h]||vHome)();
-  window.scrollTo(0,0); setTitle();
+  if(h==="quiz-run"){const r=histRun();
+    if(!(r&&P===r&&document.getElementById("qarea"))){if(!r||r.scope)vQuiz(r);else{P=r;quizShell(r.label);renderQ()} window.scrollTo(0,0)}
+    return setTitle(false)}
+  /* 메뉴·링크로 들어오면 새로 시작하고, 뒤로 가기로 돌아오면 채점 결과와 풀던 퀴즈를 그대로 보여 준다 */
+  if(h==="exam"&&link){if(E&&E.submitted)E=null;if(ES&&ES.done)ES=null;loadRuns()}
+  const V={home:vHome,list:vList,quiz:()=>vQuiz(link?null:histRun()),exam:vExam,wrong:()=>vWrong(),check:vCheck};
+  (Object.hasOwn(V,h)?V[h]:vHome)();
+  window.scrollTo(0,h==="exam"&&!link&&(E&&E.submitted||ES&&ES.done)?window._ry||0:0); setTitle();
 }
 function setTitle(focus=window._routed){const h1=app.querySelector("h1"); const t=h1?h1.textContent.replace(/^★\s*/,"").trim():"";
   document.title=t&&t!=="MARPOL 학습 위키"?`${t} · MARPOL 학습 위키`:"MARPOL 학습 위키";
   if(focus&&h1){h1.tabIndex=-1;h1.focus({preventScroll:true})} window._routed=true}
 window.addEventListener("hashchange",route);
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.getAttribute("href")===location.hash)return;window._link=1;if(location.hash==="#exam")window._ry=window.scrollY});
+/* 다른 탭에서 기록이 바뀌면 바로 반영 */
+window.addEventListener("storage",e=>{const k=(e.key||"").replace("marpol.","");
+  if(k==="wrong"||k==="wrongAns"||k==="read") return syncNotes();
+  if(!Object.hasOwn(RUN,k)) return;
+  const onExam=location.hash==="#exam";
+  if(pullRun(k)){if(onExam){if(k==="essay")mergeEss();else vExam()}}
+  else if(!E&&!ES){loadRuns();if(onExam&&(E||ES))vExam()}});
 /* 선택 칩의 상태를 화면 읽기 프로그램에 전달 */
 const syncPressed=()=>{document.querySelectorAll(".chips,.sam-f,.seg,#areaChips").forEach(g=>{if(g.closest(".ljump"))return;const bs=[...g.querySelectorAll(":scope>button.chip:not([role]),:scope>button:not([role]):not(.chip)")];if(!g.matches("#scope .chips,#exScope,#exScopeM")&&!bs.some(b=>b.classList.contains("on")))return;bs.forEach(b=>b.setAttribute("aria-pressed",b.classList.contains("on")))})};
 new MutationObserver(()=>{if(!window._sp){window._sp=1;queueMicrotask(()=>{window._sp=0;syncPressed()})}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 document.addEventListener("click",e=>{const a=e.target.closest("#nav a,#tabbar a");if(!a||a.getAttribute("href")!==location.hash)return;e.preventDefault();
   if(a.dataset.r==="exam"){if(E&&E.submitted)E=null;if(ES&&ES.done)ES=null}
-  if(a.dataset.r==="quiz")P=null;
-  route();});
+  
+  window._link=1;route();});
 route();
 </script>
 
@@ -4122,7 +4224,7 @@ route();
 .bp-home{left:auto!important;right:12px;padding:0 9px!important}
 .bp-home span{display:none!important}
 @media (min-width:641px){main{padding-bottom:88px}}
-@media (max-width:640px){.bp-home{bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;height:36px!important;opacity:.9}body.exam-run .bp-home,.bp-home{display:none!important}}
+@media (max-width:640px){.bp-home{bottom:calc(68px + env(safe-area-inset-bottom,0px))!important;height:36px!important;opacity:.9}.bp-home{display:none!important}}
 .egg~.bp-home,body:has(.egg) .bp-home{display:none!important}
 </style>
 </body>
