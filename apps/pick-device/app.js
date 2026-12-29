@@ -86,17 +86,27 @@
   // 전문 사양. 양이 많아서 펼칠 때 data/specs.js를 불러온다. 추천한 제품과 비교 제품을 나란히 놓는다
   let specsLoad = null;
   const loadSpecs = () => specsLoad = specsLoad || new Promise((ok, no) => { const s = h('script', { src: 'data/specs.js' }); s.onload = ok; s.onerror = () => { specsLoad = null; s.remove(); no(); }; document.head.append(s); });
+  // 쉬운 설명: 비교표와 전문 사양이 함께 켜지고 꺼진다. 한 번 켜면 이 탭에서는 계속 켜져 있다
+  const isEasy = () => get('gf-easy') === '1';
+  const easyText = (on) => '쉬운 설명 ' + (on ? '끄기' : '켜기');
+  const easyBtn = () => h('button', { class: 'ezb', 'aria-pressed': String(isEasy()), onclick: (e) => {
+    const on = !isEasy(), y = e.currentTarget.getBoundingClientRect().top, me = e.currentTarget; put('gf-easy', on ? '1' : '');
+    me.closest('.result').classList.toggle('easy', on);
+    for (const b of document.querySelectorAll('.ezb')) { b.setAttribute('aria-pressed', String(on)); b.replaceChildren(easyText(on)); }
+    scrollBy({ top: me.getBoundingClientRect().top - y, behavior: 'instant' }); // 위쪽 표가 길어져도 누른 버튼은 제자리에 둔다
+  } }, easyText(isEasy()));
+  const easyRow = (table, label, n) => { const t = GF.easyFor(table, label, kind); return t ? h('tr', { class: 'ez' }, h('td', { colspan: n + 1 }, h('span', {}, t))) : null; };
   function specTable(list) {
     const S = list.map(x => GF.specs[kind + ':' + x.laptop.id] || {}), rows = [];
     for (const [title, labels] of GF.specRows[kind]) {
       const have = labels.filter(l => S.some(s => s[l]));
-      if (have.length) rows.push(h('tr', { class: 'band' }, h('th', { colspan: list.length + 1, scope: 'colgroup' }, h('span', {}, title))), ...have.map(l => h('tr', {}, h('th', { scope: 'row' }, l, GF.specHint[l] ? h('small', {}, GF.specHint[l]) : null), S.map(s => h('td', s[l] ? {} : { class: 'none' }, s[l] || (/^그래픽 (메모리|최대|클럭|AI)|^게임/.test(l) && s['그래픽 종류'] === '내장' ? '해당 없음' : '정보 없음'))))));
+      if (have.length) rows.push(h('tr', { class: 'band' }, h('th', { colspan: list.length + 1, scope: 'colgroup' }, h('span', {}, title))), ...have.flatMap(l => [h('tr', {}, h('th', { scope: 'row' }, l), S.map(s => h('td', s[l] ? {} : { class: 'none' }, s[l] || (/^그래픽 (메모리|최대|클럭|AI)|^게임/.test(l) && s['그래픽 종류'] === '내장' ? '해당 없음' : '정보 없음')))), easyRow('pro', l, list.length)].filter(Boolean)));
     }
     return h('div', { class: 'scroll', tabindex: 0, role: 'region', 'aria-label': '전문 사양 비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), list.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows)));
   }
   function pro(list) {
     const box = h('div', { class: 'probody' }), label = h('span', {}, '전문 사양 더보기');
-    const fill = () => { box.replaceChildren(h('p', { class: 'help', role: 'status' }, '사양을 불러오고 있어요.')); loadSpecs().then(() => box.replaceChildren(specTable(list), h('p', { class: 'help' }, GF.specNote)), () => box.replaceChildren(h('p', { class: 'help', role: 'alert' }, '사양을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'), h('button', { class: 'btn', onclick: fill }, '다시 불러오기'))); };
+    const fill = () => { box.replaceChildren(h('p', { class: 'help', role: 'status' }, '사양을 불러오고 있어요.')); loadSpecs().then(() => box.replaceChildren(easyBtn(), specTable(list), h('p', { class: 'help' }, GF.specNote)), () => box.replaceChildren(h('p', { class: 'help', role: 'alert' }, '사양을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'), h('button', { class: 'btn', onclick: fill }, '다시 불러오기'))); };
     const d = h('details', { class: 'pro', 'data-toc': '사양' }, h('summary', {}, label, h('small', {}, { laptop: 'CPU, 전력, 메모리, 화면, 충전, 단자', phone: '칩, 화면, 카메라, 충전, 크기', tablet: '칩, 화면, 충전, 단자, 크기' }[kind])), box);
     d.addEventListener('toggle', () => { label.textContent = d.open ? '전문 사양 접기' : '전문 사양 더보기'; if (d.open && !box.children.length) fill(); });
     return d;
@@ -276,7 +286,7 @@
       const all = [p, ...r.alts], rows = phone ? phoneRows : tablet ? tabletRows : [['가격', x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, GF.won(x.price)), x.body ? h('small', { style: 'display:block' }, '윈도우 값 포함') : null]], ['모델', x => x.model], ['램·저장', x => x.ram + 'GB · ' + x.ssd], ['무게', x => x.kg + 'kg'], ['화면', x => x.inch + '인치'], ['배터리', x => x.hours + '시간쯤'], ['무거운 작업', x => heavy(x)], ['소리', x => (x.quiet >= 4 ? '조용한 편' : x.quiet === 3 ? '보통' : '힘든 작업에서 큼')], ['운영체제', x => (x.os === 'mac' ? '맥' : x.arch === 'arm' ? '윈도우 (ARM)' : x.nowin ? '없음 (직접 설치)' : '윈도우')]];
       const cant = (x) => [...x.missing, ...x.short].map(m => m.name).join(', ');
       if (all.some(cant)) rows.splice(1, 0, ['못 쓰는 것', (l, x) => cant(x) || '없음']);
-      if (r.alts.length) out.push(h('section', { class: 'sec', 'data-toc': '비교' }, h('h2', {}, '다른 ' + GF.josa(K.name, '과', '와') + ' 비교'), h('p', { class: 'help swipe' }, '표를 옆으로 밀면 다른 제품도 볼 수 있어요.'), h('div', { class: 'scroll cmp', tabindex: 0, role: 'region', 'aria-label': '비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), all.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows.map(([n, f]) => h('tr', {}, h('th', { scope: 'row' }, n), all.map(x => h('td', {}, f(x.laptop, x)))))))), phone ? h('p', { class: 'help' }, '카메라 점수는 전문 시험 사이트 DXOMARK의 종합 점수예요. 높을수록 좋아요. ', h('a', { class: 'tap', href: 'https://www.dxomark.com/smartphones/', target: '_blank', rel: 'noopener' }, 'DXOMARK에서 보기')) : null));
+      if (r.alts.length) out.push(h('section', { class: 'sec', 'data-toc': '비교' }, h('h2', {}, '다른 ' + GF.josa(K.name, '과', '와') + ' 비교'), h('p', { class: 'help swipe' }, '표를 옆으로 밀면 다른 제품도 볼 수 있어요.'), easyBtn(), h('div', { class: 'scroll cmp', tabindex: 0, role: 'region', 'aria-label': '비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), all.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows.flatMap(([n, f]) => [h('tr', {}, h('th', { scope: 'row' }, n), all.map(x => h('td', {}, f(x.laptop, x)))), easyRow('cmp', n, all.length)].filter(Boolean))))), phone ? h('p', { class: 'help' }, '카메라 점수는 전문 시험 사이트 DXOMARK의 종합 점수예요. 높을수록 좋아요. ', h('a', { class: 'tap', href: 'https://www.dxomark.com/smartphones/', target: '_blank', rel: 'noopener' }, 'DXOMARK에서 보기')) : null));
       out.push(pro(all));
       out.push(near());
       if (A.age === 'sealed') out.push(sealed());
@@ -290,7 +300,7 @@
     let open = !r.pick; try { open = open || !!sessionStorage.getItem('gf-card'); } catch (e) {}
     const sheet = h('div', { class: 'sheet' }, out), side = card(qs, open);
     if (!top) return h('main', { class: 'result' }, sheet, side);
-    return h('main', { class: 'result has-toc' + (open ? '' : ' folded') }, top, toc([top, ...sheet.querySelectorAll('[data-toc]'), side]), sheet, side);
+    return h('main', { class: 'result has-toc' + (open ? '' : ' folded') + (isEasy() ? ' easy' : '') }, top, toc([top, ...sheet.querySelectorAll('[data-toc]'), side]), sheet, side);
   }
 
   // 같은 화면을 다시 그릴 때는 누르던 자리와 스크롤을 지킨다
