@@ -29,7 +29,7 @@
       on: `<path fill="#ff947c" ${bare} d="M10 110Q70 60 130 104T256 84V136Q256 142 250 142H16Q10 142 10 136Z"/><path fill="#ffc5b3" ${bare} d="M10 128Q80 92 150 126T256 116V136Q256 142 250 142H16Q10 142 10 136Z"/><path fill="${navy}" ${bare} d="M108 8h50v9q0 6-6 6h-38q-6 0-6-6Z"/>` },
     game: { side: '#0f1c33', body: '#2f3b5c', bezel: '#2f3b5c', screen: '#a88bff', key: x => ['#ff7057', '#ff947c', '#ffe843', '#69ebc5', '#66caff'][Math.floor(x / 2.7)], thin: 16, trackpad: [97, 82, 74, 31], prop: 'pad', glow: true,
       on: `<path fill="none" stroke="#fff" stroke-width="5" d="M206 24h36v16M24 112v16h36"/><path stroke="#ffe843" stroke-width="8" d="M150 126h88"/><path stroke="#ff7057" stroke-width="8" d="M150 126h52"/>` },
-    ultra: { side: '#b7a6e6', body: '#f1ecff', bezel: '#f1ecff', screen: '#69ebc5', key: () => '#6a5a9c', thin: 5, trackpad: [90, 82, 88, 33], prop: 'feather', slim: 5 },
+    ultra: { side: '#5fbfa3', body: '#ecfff8', bezel: '#ecfff8', screen: '#69ebc5', key: () => '#2c7a66', thin: 5, trackpad: [90, 82, 88, 33], prop: 'feather', slim: 5 },
     office: { side: '#8daec9', body: '#fff', bezel: '#fff', screen: '#66caff', key: (x) => (x > 12 ? '#8daec9' : navy), cols: 16, thin: 12, trackpad: [75, 82, 74, 31], prop: 'paper',
       on: `<path fill="${navy}" ${bare} d="M10 128H256V136Q256 142 250 142H16Q10 142 10 136Z"/><path stroke="#fff" stroke-width="7" d="M112 135h.1M128 135h.1M144 135h.1"/>` },
     flip: { side: '#d9745a', body: '#ffe1d7', bezel: navy, screen: '#ff947c', key: () => navy, thin: 7, trackpad: [97, 82, 74, 31], prop: 'pen',
@@ -55,11 +55,11 @@
     one: lens(27, 28, 13) + lamp(52, 28),
     three: lens(24, 25) + lens(24, 55) + lens(24, 85) + lamp(48, 25),
     ultra: lens(24, 25, 13) + lens(24, 57, 13) + lens(24, 88, 13) + lens(52, 40, 7) + lens(52, 68, 7),
-    pair: rect(10, 10, 28, 62, 14, '#d9d2ff') + lens(24, 27, 10) + lens(24, 54, 10),
-    island: rect(9, 9, 30, 92, 15, '#d9d2ff') + lens(24, 25, 9) + lens(24, 55, 9) + lens(24, 85, 9),
+    pair: rect(10, 10, 28, 62, 14, '#dff2ff') + lens(24, 27, 10) + lens(24, 54, 10),
+    island: rect(9, 9, 30, 92, 15, '#dff2ff') + lens(24, 25, 9) + lens(24, 55, 9) + lens(24, 85, 9),
     block: rect(9, 9, 62, 62, 16, '#d5fbee') + lens(26, 26, 10) + lens(54, 26, 10) + lens(26, 54, 10) + lamp(54, 54)
   };
-  const makers = { apple: { back: '#ff947c', edge: '#d9745a', screen: '#ff947c' }, samsung: { back: '#a99bff', edge: '#6a5a9c', screen: '#a99bff' }, etc: { back: '#69ebc5', edge: '#1f9c7b', screen: '#69ebc5' } };
+  const makers = { apple: { back: '#ff947c', edge: '#d9745a', screen: '#ff947c' }, samsung: { back: '#66caff', edge: '#2b7fb5', screen: '#66caff' }, etc: { back: '#69ebc5', edge: '#1f9c7b', screen: '#69ebc5' } };
   const FRONT = 'matrix(.95 -.22 .2 .97 14 58)', BACK = 'matrix(.95 .2 -.2 .97 192 18)';
   const hole = (maker, w) => (maker === 'apple' ? rect(w / 2 - 16, 15, 32, 9, 4.5, navy) : dot(w / 2, 19, 4));
   const phone = (maker, cam, form) => {
@@ -79,14 +79,14 @@
   const SLATE = 'matrix(1 -.22 -.2113 1.0801 114.9 71.8)', COVER = 'matrix(1 -.22 -.45 .42 80 253)';
   const pencil = (c, tip) => `<path fill="${c}" d="M36-15h152v13H36Z"/><path fill="${tip}" d="M36-15l-19 6.500 19 6.500Z"/><path d="M160-15v13"/>`;
   const tablets = {
-    apple: { frame: navy, rim: '#c9d5e0', screen: '#66caff', r: 20, side: '#9fb0c1', cover: '#f3f6f9', pen: pencil('#fff', '#c9d5e0'),
+    apple: { frame: navy, rim: '#c9d5e0', screen: '#ff947c', r: 20, side: '#9fb0c1', cover: '#f3f6f9', pen: pencil('#fff', '#c9d5e0'),
       deck: `<g stroke-width="2">${Array.from({ length: 4 }, (_, y) => Array.from({ length: 11 }, (_, x) => rect(13 + x * 17.8, 14 + y * 21, 14, 16, 3, navy)).join('')).join('')}</g>` + rect(72, 106, 76, 44, 6, '#d7ecff'),
-      on: `<path fill="#ff947c" ${bare} d="M10 112Q70 70 120 108T210 92V141Q210 155 196 155H24Q10 155 10 141Z"/>` },
-    samsung: { frame: '#3b3566', rim: navy, screen: '#a99bff', r: 11, side: '#3b3566', cover: '#6f62b5', pen: pencil('#e4dfff', navy) + '<path stroke-width="4" d="M136-8.500h10"/>',
+      on: `<path fill="#ffc5b3" ${bare} d="M10 112Q70 70 120 108T210 92V141Q210 155 196 155H24Q10 155 10 141Z"/>` },
+    samsung: { frame: '#24507a', rim: navy, screen: '#66caff', r: 11, side: '#24507a', cover: '#2b7fb5', pen: pencil('#dff2ff', navy) + '<path stroke-width="4" d="M136-8.500h10"/>',
       deck: '<path fill="none" stroke="#fff" stroke-width="5" d="M34 92q20-40 36-4t34-8 30 4 26-8"/>', on: '' },
     etc: { frame: '#fff', rim: '#1f9c7b', screen: '#69ebc5', r: 15, side: '#1f9c7b', cover: '#d5fbee', pen: '',
       deck: '<path fill="none" stroke-width="3" d="M0 55H220M0 110H220"/>', on: `<path fill="#fff" d="M150 104l28 16-28 16Z"/>` },
-    game: { frame: '#2f3b5c', rim: '#0f1c33', screen: '#ff947c', r: 13, side: '#0f1c33', cover: '#2f3b5c', pen: '',
+    game: { frame: '#2f3b5c', rim: '#0f1c33', screen: '#a88bff', r: 13, side: '#0f1c33', cover: '#2f3b5c', pen: '',
       deck: '', on: `<path fill="none" stroke="#fff" stroke-width="5" d="M164 24h32v16M24 124v16h32"/>` }
   };
   const tablet = (k, notch, pen) => {

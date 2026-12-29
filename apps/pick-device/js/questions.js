@@ -22,6 +22,12 @@
     return out;
   };
 
+  // 3번에서 꼭 돼야 한다고 한 프로그램과 부딪치는 쪽을 고르기 전에 알린다
+  const osWarn = (a) => {
+    const must = GF.picked(a).filter(p => (a.giveup || {})[p.id] === 'must'), win = must.filter(p => p.mac === 'no'), mac = must.filter(p => p.win === 'no'), n = (l) => GF.josa(l.map(p => p.name).join(', '), '은', '는');
+    return win.length && mac.length ? '' : win.length ? n(win) + ' 맥에서 안 돼요. “꼭 맥”을 고르면 맞는 노트북이 없어요.' : mac.length ? n(mac) + ' 윈도우에서 안 돼요. “꼭 윈도우”를 고르면 맞는 노트북이 없어요.' : '';
+  };
+
   GF.questions = (a = {}) => {
     const single = (id, title, options, help) => ({ id, type: 'single', title, help, options: [...options, NOT_SURE] });
     const o = (v, label) => ({ v, label });
@@ -36,7 +42,7 @@
       { id: 'devices', type: 'pair', title: '노트북을 산 뒤에도 계속 쓸 기기는?', help: '여러 개 골라도 돼요. 이번에 바꿀 기기는 빼 주세요.', sets: [{ id: 'devices', name: '폰·태블릿·컴퓨터',
         options: [o('iphone', '아이폰'), o('galaxy', '갤럭시폰'), o('android', '다른 안드로이드폰'), o('ipad', '아이패드'), o('galtab', '갤럭시탭'), o('mac', '맥'), o('winpc', '윈도우 PC')] }, { id: 'wear', name: '워치·이어폰',
         options: [o('awatch', '애플워치'), o('gwatch', '갤럭시워치'), o('owatch', '다른 워치·밴드'), o('airpods', '에어팟'), o('buds', '갤럭시 버즈'), o('oear', '다른 이어폰')] }] },
-      { id: 'os', type: 'single', title: '윈도우와 맥 중 어느 쪽이 좋으세요?', help: '“꼭”을 고르면 다른 쪽은 추천하지 않아요.',
+      { id: 'os', type: 'single', title: '윈도우와 맥 중 어느 쪽이 좋으세요?', help: '“꼭”을 고르면 다른 쪽은 추천하지 않아요.', warn: osWarn(a),
         options: [o('win!', '꼭 윈도우'), o('win', '되도록 윈도우'), o('any', '상관없어요'), o('mac', '되도록 맥'), o('mac!', '꼭 맥')] },
       { id: 'skill', type: 'skill', title: '컴퓨터를 얼마나 직접 다룰 수 있나요?', help: '윈도우가 없는 노트북이나 서비스센터가 적은 브랜드까지 보여 드릴지 정해요.',
         options: [o('center', '고장 나면 서비스센터에 맡겨요'), o('install', '윈도우 설치는 혼자 할 수 있어요'), o('fix', '윈도우 설치도, 램·SSD 교체 같은 간단한 수리도 해요'), NOT_SURE] },
