@@ -1954,23 +1954,49 @@ function langData(code = state.lang) {
   if (!d.notebook.chars || typeof d.notebook.chars !== 'object') d.notebook.chars = {};
   return d;
 }
+/* 저장값은 모양을 확인하고 쓴다. 깨진 칸만 버리고 나머지 기록은 살린다 */
+function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+const RESUME_NUMS = ['previewIdx', 'previewTotal', 'chunk', 'initialTotal', 'completedCount', 'wrongCount', 'firstTryCorrect', 'addedUsable', 'lostUsable', 'answeredCount'];
+function parseStore(text) {
+  let raw;
+  // 저장된 글자는 화면에 그대로 넣으므로 꺾쇠와 따옴표를 바꿔 둔다(문장 데이터에는 없는 글자다)
+  try { raw = JSON.parse(text || 'null', (k, v) => typeof v === 'string' ? v.replace(/</g, '＜').replace(/"/g, '”') : v); } catch (e) { return null; }
+  if (!isObj(raw) || raw.version !== 1) return null;
+  const out = Object.assign(emptyStore(), raw);
+  out.langs = {};
+  Object.entries(isObj(raw.langs) ? raw.langs : {}).forEach(([code, d]) => {
+    if (!isObj(d)) return;
+    const q = d.resume;
+    if (q !== undefined) {
+      const ok = isObj(q) && Array.isArray(q.queue) && q.queue.every(x => isObj(x) && (typeof x.id === 'string' || typeof x.id === 'number'));
+      if (!ok) delete d.resume;
+      else { RESUME_NUMS.forEach(n => { if (n in q && !Number.isFinite(q[n])) delete q[n]; }); if (!Array.isArray(q.wrong)) q.wrong = []; }
+    }
+    if (d.partial !== undefined && !(isObj(d.partial) && Number.isFinite(d.partial.chunks))) delete d.partial;
+    if (isObj(d.notebook)) ['phrases', 'chars'].forEach(kind => {
+      const list = isObj(d.notebook[kind]) ? d.notebook[kind] : {};
+      Object.keys(list).forEach(id => { if (!isObj(list[id])) delete list[id]; else if (!Number.isFinite(list[id].wrongTimes)) list[id].wrongTimes = 1; });
+      d.notebook[kind] = list;
+    });
+    out.langs[code] = d;
+  });
+  return out;
+}
+function hasPack(code) { return Object.prototype.hasOwnProperty.call(LANGUAGE_PACKS, code); }
 function loadStore() {
-  store = emptyStore();
   try { localStorage.setItem(STORE_KEY + '.probe', '1'); localStorage.removeItem(STORE_KEY + '.probe'); storageOk = true; } catch (e) { storageOk = false; }
-  if (storageOk) {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (raw && typeof raw === 'object' && raw.version === 1 && raw.langs && typeof raw.langs === 'object') store = Object.assign(emptyStore(), raw);
-    } catch (e) { /* 깨진 저장값은 버리고 빈 기록으로 시작 */ }
-  }
+  // 저장 공간이 가득 차 쓰기가 안 돼도 이미 있는 기록은 읽는다
+  let saved = null;
+  try { saved = parseStore(localStorage.getItem(STORE_KEY)); } catch (e) {}
+  store = saved || emptyStore();
   // 미리보기: ?lang=th 처럼 주소로 숨김 팩도 열 수 있다.
   const qLang = new URLSearchParams(location.search).get('lang');
-  if (qLang && LANGUAGE_PACKS[qLang] && LANGUAGE_PACKS[qLang].status !== 'soon') {
+  if (qLang && hasPack(qLang) && LANGUAGE_PACKS[qLang].status !== 'soon') {
     store.lang = qLang;
     // 한 번 열고 나면 주소에서 지워, 다른 언어로 바꾼 뒤 새로고침해도 고른 언어가 남게 한다.
     try { const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
   }
-  else if (!LANGUAGE_PACKS[store.lang] || LANGUAGE_PACKS[store.lang].status !== 'active') store.lang = 'ja';
+  else if (!hasPack(store.lang) || LANGUAGE_PACKS[store.lang].status !== 'active') store.lang = 'ja';
   if (store.courseMode !== 7 && store.courseMode !== 14) store.courseMode = 7;
   // 완료 기록이 하나라도 있으면 이미 코스를 고른 사용자로 본다(v2.0.0 이전 기록 호환).
   if (store.courseChosen !== true) store.courseChosen = Object.values(store.langs || {}).some(d => d && d.completed && Object.keys(d.completed).length > 0);
@@ -1978,10 +2004,17 @@ function loadStore() {
   state.charTab = defaultCharTab(state.lang);
 }
 function saveStore() {
-  if (!storageOk) return;
   store.lang = state.lang; store.courseMode = state.courseMode; store.showKoPron = state.showKoPron;
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); storageOk = true; } catch (e) { storageOk = false; }
 }
+// 2 다른 탭에서 저장하면 받아 둔다. 그러지 않으면 이 탭의 다음 저장이 그 기록을 덮어쓴다
+addEventListener('storage', e => {
+  if (e.key !== STORE_KEY) return;
+  const next = parseStore(e.newValue);
+  if (!next) return;
+  store = next;
+  if (!quiz) { renderHome(); updateStatsUI(); renderPhraseList(); renderWrongNotebook(); }
+});
 function isLessonDone(key, code = state.lang) { return Object.prototype.hasOwnProperty.call(langData(code).completed, key); }
 function markLessonDone(key) { const c = langData().completed; if (!c[key]) { c[key] = todayStr(); state.stampJustEarned = key; } store.courseChosen = true; saveStore(); }
 
@@ -2197,9 +2230,11 @@ function speakText(text, rate = 1.0) {
     speakText.warned[state.lang] = true;
     showToast(`이 기기에 ${pack.name} 음성이 없어 발음이 어색할 수 있어요. 기기 설정에서 ${pack.name} 음성을 추가해 주세요.`);
   }
+  const lang = state.lang;
   utter.onerror = ev => {
     if (ev.error === 'interrupted' || ev.error === 'canceled') return;
-    const first = !speakText.failed; speakText.failed = true;
+    const first = !speakText.failed[lang]; speakText.failed[lang] = true;
+    if (state.lang !== lang) return;
     if (first) showToast('발음을 재생하지 못했어요. 기기 소리와 이 언어 음성을 확인해 주세요. 그동안 듣기 문제는 글자로 내요.');
     if (quiz && !quiz.answered && quiz.queue.length && quiz.queue[0].qType === 'listen_mean') listenAsText();
   };
@@ -2207,6 +2242,7 @@ function speakText(text, rate = 1.0) {
 }
 
 speakText.warned = {};
+speakText.failed = {};
 
 let audioCtx = null;
 function playTone(type) {
@@ -2380,11 +2416,13 @@ function toggleTimer(byUser) {
   if (state.timerRunning) { clearInterval(state.timerHandle); state.timerRunning = false; }
   else {
     state.timerRunning = true;
+    const from = state.timerSec, since = Date.now(); // 화면이 뒤로 가 콜백이 늦어도 실제 흐른 시간으로 센다
     state.timerHandle = setInterval(() => {
+      const passed = Math.round((Date.now() - since) / 1000);
       if (state.timerMode === 'countdown') {
-        if (state.timerSec > 0) state.timerSec--;
-        else { clearInterval(state.timerHandle); state.timerRunning = false; playTone('complete'); showToast('20분 학습 시간을 다 썼어요.'); }
-      } else state.timerSec++;
+        state.timerSec = Math.max(0, from - passed);
+        if (!state.timerSec) { clearInterval(state.timerHandle); state.timerRunning = false; playTone('complete'); showToast('20분 학습 시간을 다 썼어요.'); }
+      } else state.timerSec = from + passed;
       renderTimer();
     }, 1000);
   }
@@ -2421,7 +2459,7 @@ function tickFacts() {
   const t = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: f.tz }).format(new Date());
   document.querySelectorAll('[data-clock]').forEach(e => { e.textContent = t; });
 }
-setInterval(() => { const home = document.getElementById('view-home'); if (!document.hidden && home && home.classList.contains('active')) tickFacts(); }, 30000);
+setInterval(() => { const home = document.getElementById('view-home'); if (!document.hidden && home && home.classList.contains('active')) { tickFacts(); refreshIfNewDay(); } }, 30000);
 // 홈에서 현지 정보의 한 줄로 바로 가서 펼친다
 function openSpec(key) {
   if (key === 'emergency') return openEmergencyInfo();
@@ -2993,7 +3031,13 @@ function fitShowBox(el) {
 addEventListener('resize', () => { if (document.getElementById('showcard-overlay').classList.contains('open')) fitShowBox(document.getElementById('sc-jp')); });
 let showCardOpener = null, screenAwakeLock = null;
 async function requestScreenAwake() {
-  try { if ('wakeLock' in navigator) screenAwakeLock = await navigator.wakeLock.request('screen'); } catch (e) { screenAwakeLock = null; }
+  try {
+    if (!('wakeLock' in navigator)) return;
+    const lock = await navigator.wakeLock.request('screen');
+    // 받는 사이 카드를 닫았으면 바로 놓는다
+    if (!document.getElementById('showcard-overlay').classList.contains('open')) { lock.release(); return; }
+    releaseScreenAwake(); screenAwakeLock = lock;
+  } catch (e) {}
 }
 function releaseScreenAwake() {
   try { if (screenAwakeLock) screenAwakeLock.release(); } catch (e) {}
@@ -3103,6 +3147,13 @@ function saveLessonResume() {
     firstTryCorrect: quiz.firstTryCorrect, addedUsable: quiz.addedUsable, lostUsable: quiz.lostUsable, answeredCount,
     wrong: quiz.wrongItems.filter(w => w.kind === 'phrase').map(w => w.phrase.id), savedAt: todayStr()
   };
+  // 묶음의 마지막 답을 확인한 채 닫으면, 다음 묶음 처음부터로 저장한다(남은 문제가 없다고 하루를 끝내지 않는다)
+  if (!queue.length && quiz.stage === 'quiz' && isChunked(quiz) && (quiz.chunk || 0) < chunkCount(quiz) - 1) {
+    const next = (quiz.chunk || 0) + 1;
+    Object.assign(langData().resume, { stage: 'preview', chunk: next, previewIdx: chunkRange(quiz, next).start,
+      queue: buildPhraseQueue(chunkPhrases(quiz, next)).map(x => ({ id: x.phrase.id, t: x.qType, r: false })) });
+    langData().partial = { date: todayStr(), key: quiz.lessonKey, chunks: next };
+  }
   saveStore();
 }
 function resumeLesson(lesson) {
@@ -3399,7 +3450,7 @@ function phraseDistractors(p, n) {
 }
 // 이 기기에서 그 언어 소리를 낼 수 있는지 (음성 목록을 아직 못 받았으면 낼 수 있다고 본다)
 function canSpeakLang() {
-  if (!('speechSynthesis' in window) || speakText.failed) return false;
+  if (!('speechSynthesis' in window) || speakText.failed[state.lang]) return false;
   return !ttsVoices.length || !!pickVoice(currentLangTag(), voicePrefs[state.lang]);
 }
 function listenAsText() {
@@ -3407,11 +3458,16 @@ function listenAsText() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   quiz.queue[0].qType = 'read_mean'; renderQuizScreen();
 }
+let listenTimer = null;
 function preparePhraseQuestion(q) {
   if (q.qType === 'listen_mean' && !canSpeakLang()) q.qType = 'read_mean';
   if (!quiz.currentOptions.length) {
     quiz.currentOptions = shuffle([q.phrase, ...phraseDistractors(q.phrase, 3)]);
-    if (q.qType === 'listen_mean' && !quiz.answered) setTimeout(() => speakText(q.phrase.jp, 0.95), 180);
+    if (q.qType === 'listen_mean' && !quiz.answered) {
+      clearTimeout(listenTimer);
+      // 그사이 닫았거나 다른 문제로 넘어갔으면 읽지 않는다
+      listenTimer = setTimeout(() => { if (quiz && !quiz.answered && quiz.queue[0] === q && q.qType === 'listen_mean') speakText(q.phrase.jp, 0.95); }, 180);
+    }
   }
 }
 function renderPhraseQuestion(q) {
@@ -3780,8 +3836,14 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '4.5.1';
+const VERSION = '4.5.2';
 const PATCH_NOTES = [
+  { v: '4.5.2', d: '2026-12-29', i: [
+    '첫 묶음만 풀고 새로고침해도 하루 학습이 끝난 것으로 처리되지 않아요.',
+    '탭을 두 개 열어도 한쪽 기록이 다른 쪽을 덮어쓰지 않아요.',
+    '저장된 기록이 깨졌거나 저장 공간이 가득 차도 앱이 열리고, 남아 있는 기록을 읽어요.',
+    '듣기 문제와 보여주기 카드를 바로 닫았을 때의 소리·화면 켜짐, 학습 타이머, 자정이 지난 뒤의 D-day를 바로잡았어요.'
+  ] },
   { v: '4.5.1', d: '2026-12-15', i: [
     '방문 수 집계를 추가했어요. 페이지를 열면 페이지 주소만 BYPASS 방문 통계에 남고, 이름·아이디 같은 개인 정보는 남지 않아요.'
   ]},
