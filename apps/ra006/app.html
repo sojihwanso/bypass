@@ -335,7 +335,7 @@ async function sbFetch(path,opt={}){
   const txt=await r.text();return txt?JSON.parse(txt):null;
 }
 async function sbLoad(){
-  try{SB.rows=await sbFetch("ra006_ranks?select=player_id,nick,mode,correct,total,ms&order=correct.desc,ms.asc&limit=2000");RK.ready=true;refreshRank()}catch(e){}
+  const n=SB.seq=(SB.seq||0)+1;try{const rows=await sbFetch("ra006_ranks?select=player_id,nick,mode,correct,total,ms&order=correct.desc,ms.asc&limit=2000");if(n!==SB.seq)return;SB.rows=rows;RK.ready=true;refreshRank()}catch(e){}
 }
 function sbStart(){
   if(!SUPABASE_URL||!SUPABASE_ANON_KEY||RK.db)return;
@@ -529,7 +529,7 @@ document.addEventListener("keydown",e=>{
   if(document.querySelector(".boom")){if(e.key==="Enter"||e.key===" "||e.key==="Escape")closeBoom();return}
   if(e.target.tagName==="INPUT"||!app.querySelector(".opt"))return;
   if(S.ans[S.i]===null&&["1","2","3","4"].includes(e.key)){const b=app.querySelectorAll(".opt")[+e.key-1];if(b)b.click()}
-  else if(S.ans[S.i]!==null&&e.key==="Enter"&&document.activeElement?.id!=="next"){next()}
+  else if(S.ans[S.i]!==null&&e.key==="Enter"&&!e.target.closest?.("button,a,summary")){next()}   // 단추에 초점이 있으면 그 단추가 처리한다
 });
 
 /* ---------- explosion ---------- */
@@ -725,7 +725,7 @@ function rankCard(){
   <div class="rk-tabs" id="rkTabs">${RANGES[cfg.r].counts.flatMap(n=>["free","ten"].map(t=>`<button type="button" class="chip" data-k="${modeKey(cfg.r,n,t)}">${n} · ${t==="ten"?"10초":"무제한"}</button>`)).join("")}</div>
   <div id="rkBody"></div></section>`;
 }
-function bindRank(){const t=document.getElementById("rkTabs");if(!t)return;if(SB.on)sbLoad();   // 랭킹 화면에 들어오면 새로 받는다
+function bindRank(){const t=document.getElementById("rkTabs");if(!t)return;if(SB.on&&RK.ready)sbLoad();   // 랭킹 화면에 들어오면 새로 받는다
   t.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;RK.tab=b.dataset.k;refreshRank()};refreshRank()}
 function refreshRank(){
   const body=document.getElementById("rkBody");if(!body)return;
