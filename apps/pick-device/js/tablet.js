@@ -7,7 +7,7 @@
 
   // 해외 직구 순서. 질문과 결과에서 함께 쓴다
   GF.importSteps = [
-    '관세청 유니패스에서 개인통관고유부호를 무료로 받아요. 주소는 unipass.customs.go.kr 이에요. 이미 있으면 유효 기간을 확인해요.',
+    '관세청 유니패스에서 개인통관고유부호를 무료로 받아요 (unipass.customs.go.kr). 이미 있으면 유효 기간을 확인해요.',
     '알리익스프레스 앱에 가입하고 배송지를 적어요. 이름, 전화번호, 우편번호는 통관부호를 받을 때 적은 것과 같아야 해요.',
     '제품을 찾아 판매자 평점과 한국 구매자 후기를 봐요. 글로벌 버전인지, 저장 용량이 맞는지, 값에 세금이 들어 있는지 확인해요.',
     '주문할 때 통관부호를 넣고 결제해요. 문자나 이메일로 온 인증번호를 함께 넣어야 할 수도 있어요.',
@@ -23,7 +23,7 @@
         options: [o(200000, '20만 원'), o(300000, '30만 원'), o(500000, '50만 원'), o(700000, '70만 원'), o(1000000, '100만 원'), o(1500000, '150만 원'), o(2000000, '200만 원'), o(2800000, '280만 원'), o(null, '아직 모르겠어요')] },
       { id: 'doing', short: '많이 할 일', type: 'many', max: 2, skip: '고르지 않고 다음', title: '태블릿으로 가장 많이 할 일은?', help: '2개까지 고를 수 있어요.',
         options: [o('note', '강의 필기'), o('watch', '영상·인강 보기'), o('draw', '그림'), o('doc', '문서 작성'), o('read', '전자책·PDF 읽기'), o('edit', '영상 편집'), o('game', '게임')] },
-      { id: 'must', short: '꼭 필요한 것', type: 'many', title: '꼭 되어야 하는 게 있나요?', help: '고른 것이 안 되거나, 되는지 확인하지 못한 태블릿은 빼고 추천해요. 없어도 괜찮으면 고르지 마세요.',
+      { id: 'must', short: '꼭 필요한 것', type: 'many', title: '꼭 돼야 하는 게 있나요?', help: '고른 것이 안 되거나, 되는지 확인하지 못한 태블릿은 빼고 추천해요. 없어도 괜찮으면 고르지 마세요.',
         options: [o('good', '굿노트'), o('procreate', '프로크리에이트'), o('snote', '삼성 노트'), o('cell', '와이파이 없는 곳에서 태블릿만으로 인터넷'), o('as', '여러 지역의 서비스센터')] },
       { id: 'devices', short: '쓰는 기기', type: 'many', title: '새 태블릿과 함께 쓸 기기가 있나요?', help: '여러 개 골라도 돼요. 곧 바꿀 기기는 빼 주세요.', options: [o('iphone', '아이폰'), o('galaxy', '갤럭시폰'), o('mac', '맥'), o('winpc', '윈도우 PC'), o('airpods', '에어팟'), o('buds', '갤럭시 버즈')] },
       { id: 'abroad', short: '해외 직구', type: 'single', title: '해외 직구를 해 본 적 있으세요?', help: '중국 태블릿은 직구하면 싸지만 고장 나면 국내 센터에서 고치기 어려워요.', guide: true,
@@ -77,8 +77,8 @@
     if (sum > cap) out.push({ key: 'budget', text: '예산을 ' + won(sum - cap) + ' 넘어요' });
     for (const k in MUST) if (has(a.must, k) && !MUST[k].ok(l)) out.push({ key: k, hard: true, text: MUST[k].no(l) });
     if (l.abroad && a.abroad !== 'done' && a.abroad !== 'try') out.push({ key: 'abroad', hard: true, text: '해외 직구로 사야 해요' });
-    if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '꼭 아이패드를 골랐어요' });
-    if (a.os === 'android!' && l.os !== 'android') out.push({ key: 'os', hard: true, text: '꼭 안드로이드를 골랐어요' });
+    if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '‘꼭 아이패드’를 골랐어요' });
+    if (a.os === 'android!' && l.os !== 'android') out.push({ key: 'os', hard: true, text: '‘꼭 안드로이드’를 골랐어요' });
     if (wantsPen(a) && !l.pen) out.push({ key: 'pen', hard: true, text: '필기용 펜을 쓸 수 없어요' });
     return out;
   }
@@ -142,8 +142,8 @@
     const l = x.laptop, p = x.parts, good = [];
     let bad = [];
     const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75)]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
-    const free = l.pen && !l.penPrice ? ' 펜도 들어 있어요' : '';
-    if (a.pen !== 'none') add('pen', needPen(a) >= 4 ? '그림을 그리기에 펜이 좋아요.' + free : '필기하기에 펜이 충분해요.' + free, needPen(a) >= 4 ? '그림용으로는 펜이 더 좋은 제품이 있어요' : '펜으로 쓰는 느낌은 더 비싼 제품보다 아쉬워요');
+    const free = l.pen && !l.penPrice;
+    if (a.pen !== 'none') add('pen', needPen(a) >= 4 ? (free ? '그림을 그리기 좋은 펜이 들어 있어요' : '그림을 그리기에 펜이 좋아요') : (free ? '필기하기 좋은 펜이 들어 있어요' : '필기하기에 펜이 충분해요'), needPen(a) >= 4 ? '그림용으로는 펜이 더 좋은 제품이 있어요' : '펜으로 쓰는 느낌은 더 비싼 제품보다 아쉬워요');
     add('screen', l.inch + '인치 ' + l.screen + ' 화면이라 보기 좋아요', { s: 8.8, m: 11, l: 13 }[a.size] && Math.abs({ s: 8.8, m: 11, l: 13 }[a.size] - l.inch) > 1.6 ? '화면이 ' + l.inch + '인치라 고른 크기와 달라요' : '화면은 더 비싼 제품보다 아쉬워요');
     add('carry', l.g + 'g이라 들고 다니기 가벼워요', l.g + 'g이라 오래 들고 있으면 무거워요');
     add('perf', p.perf >= 1 ? '고른 일을 하기에 성능이 충분해요' : '고른 일 대부분을 할 수 있는 성능이에요', '앱을 여러 개 켜거나 무거운 일을 하면 느릴 수 있어요');

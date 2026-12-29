@@ -55,7 +55,7 @@
       if (l.gb <= 128 && !l.sd) add(5.5, '저장 공간이 ' + l.ssd + '이고 카드로 늘릴 수 없어요', 'keep');
       if (/ 60Hz/.test(l.screen)) add(4, '화면이 60Hz라 넘길 때 덜 부드러워요', 'hz');
       if (l.g >= 580) add(5, l.g + 'g이라 오래 들고 있으면 무거워요', 'weight');
-      if (l.inch < 9.5) add(4, '화면이 ' + l.inch + '인치라 필기나 두 화면 쓰기엔 좁아요', 'size');
+      if (l.inch < 9.5) add(4, '화면이 ' + l.inch + '인치라 필기하거나 두 화면으로 쓰기엔 좁아요', 'size');
       if (/LCD/.test(l.screen)) add(2.5, 'LCD 화면이라 OLED보다 검은색이 덜 짙어요', 'screen');
       if (!l.sim && l.cell !== 'own') add(2.2, '와이파이 모델이라 밖에서는 핫스팟 같은 연결이 필요해요', 'sim');
       if (l.price >= 900000) add(l.price >= 1300000 ? 4 : 3, '값이 ' + GF.won(l.price) + '으로 비싼 편이에요', 'cost');

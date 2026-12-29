@@ -35,7 +35,7 @@
     const list = [
       { id: 'budget', type: 'budget', title: '최대 얼마까지 쓸 수 있으세요?', help: '카드 할인이나 보상판매를 빼고 누구나 살 수 있는 값으로 비교해요.',
         options: [o(700000, '70만 원'), o(1000000, '100만 원'), o(1300000, '130만 원'), o(1600000, '160만 원'), o(2000000, '200만 원'), o(3000000, '300만 원'), o(null, '아직 모르겠어요')] },
-      { id: 'uses', type: 'programs', title: '무엇에 쓸 건가요?', help: '지금 쓰는 것과 앞으로 할 계획인 것을 모두 골라 주세요. 한 번 누르면 지금 써요, 한 번 더 누르면 할 계획이에요.' },
+      { id: 'uses', type: 'programs', title: '무엇에 쓸 건가요?', help: '지금 쓰는 것과 앞으로 할 계획인 것을 모두 골라 주세요. 한 번 누르면 ‘지금 써요’, 한 번 더 누르면 ‘할\u00a0계획’으로 바뀌어요.' },
       { id: 'giveup', type: 'giveup', title: '노트북에서 안 되면 포기할 수 있나요?', help: '고른 것 가운데 일부 노트북에서 안 되는 것만 물어봐요.',
         items: GF.picked(a).map(p => ({ id: p.id, name: p.name, when: p.when, blocked: GF.blockedOn(p) })).filter(p => p.blocked.length),
         options: [o('must', '꼭 돼야 해요'), o('swap', '비슷한 걸로 바꿔도 돼요'), o('drop', '포기할 수 있어요'), NOT_SURE] },

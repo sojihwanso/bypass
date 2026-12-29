@@ -52,8 +52,8 @@
       if (p[place(l)] === 'no') out.push({ key: 'prog:' + p.id, hard: true, text: p.name + ' 때문에 빠졌어요' });
       else if (weak(l, p)) out.push({ key: 'power:' + p.id, hard: true, text: josa(p.name, '을', '를') + ' 돌리기에 성능이 모자라요' });
     }
-    if (a.os === 'win!' && l.os !== 'win') out.push({ key: 'os', hard: true, text: '꼭 윈도우를 골랐어요' });
-    if (a.os === 'mac!' && l.os !== 'mac') out.push({ key: 'os', hard: true, text: '꼭 맥을 골랐어요' });
+    if (a.os === 'win!' && l.os !== 'win') out.push({ key: 'os', hard: true, text: '‘꼭 윈도우’를 골랐어요' });
+    if (a.os === 'mac!' && l.os !== 'mac') out.push({ key: 'os', hard: true, text: '‘꼭 맥’을 골랐어요' });
     if (a.skill === 'center' && !l.as) out.push({ key: 'service', hard: true, text: '여러 지역에 서비스센터가 있는지 확인하지 못했어요' });
     return out;
   }

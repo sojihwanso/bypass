@@ -9,7 +9,7 @@
     const o = (v, label) => ({ v, label }), NOT_SURE = o('unsure', '잘 모르겠어요');
     const single = (id, short, title, options, help) => ({ id, short, type: 'single', title, help, options: [...options, NOT_SURE] });
     return [
-      { id: 'budget', short: '예산', type: 'budget', title: '최대 얼마까지 쓸 수 있으세요?', help: '통신사 할부나 지원금을 빼고 자급제 기기 값으로 비교해요.',
+      { id: 'budget', short: '예산', type: 'budget', title: '최대 얼마까지 쓸 수 있으세요?', help: '통신사 할부나 지원금은 넣지 않고 자급제 기기 값으로 비교해요.',
         options: [o(400000, '40만 원'), o(600000, '60만 원'), o(900000, '90만 원'), o(1200000, '120만 원'), o(1500000, '150만 원'), o(2000000, '200만 원'), o(2500000, '250만 원'), o(3500000, '350만 원'), o(null, '아직 모르겠어요')] },
       { id: 'doing', short: '많이 할 일', type: 'many', max: 2, skip: '고르지 않고 다음', title: '폰으로 가장 많이 할 일은?', help: '2개까지 고를 수 있어요.',
         options: [o('talk', '연락·SNS'), o('photo', '사진·영상 찍기'), o('watch', '영상 보기'), o('game', '게임'), o('study', '공부·업무')] },
@@ -44,8 +44,8 @@
     const out = [];
     if (l.price > cap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - cap) + ' 넘어요' });
     for (const k in MUST) if (has(a.must, k) && !MUST[k].ok(l, a)) out.push({ key: k, hard: true, text: MUST[k].no(l, a) });
-    if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '꼭 아이폰을 골랐어요' });
-    if (a.os === 'android!' && l.os !== 'android') out.push({ key: 'os', hard: true, text: '꼭 안드로이드를 골랐어요' });
+    if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '‘꼭 아이폰’을 골랐어요' });
+    if (a.os === 'android!' && l.os !== 'android') out.push({ key: 'os', hard: true, text: '‘꼭 안드로이드’를 골랐어요' });
     return out;
   }
 
@@ -125,7 +125,7 @@
     const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75)]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
     add('cam', a.photo === 'far' ? '멀리 있는 것도 당겨 찍기 좋아요' : a.photo === 'none' ? '가끔 찍기에 카메라가 충분해요' : '고른 사진과 영상을 찍기에 카메라가 좋아요', a.photo === 'far' ? '멀리 있는 것을 당겨 찍으면 흐려요' : '카메라는 더 비싼 폰보다 아쉬워요');
     add('battery', '계속 켜고 써도 배터리가 ' + Math.round(l.hours) + '시간쯤 가요', '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 충전기를 챙겨야 해요');
-    add('perf', a.game === 'heavy' || a.game === 'versus' ? (p.perf >= 1 ? '고른 게임을 하기에 성능이 충분해요' : '고른 게임을 화질을 낮추면 할 수 있어요') : p.perf >= 1 ? '고른 일을 하기에 성능이 충분해요' : '고른 일 대부분을 할 수 있는 성능이에요', '무거운 게임은 화질을 낮춰야 할 수 있어요');
+    add('perf', a.game === 'heavy' || a.game === 'versus' ? (p.perf >= 1 ? '고른 게임을 하기에 성능이 충분해요' : '화질을 낮추면 고른 게임을 할 수 있어요') : p.perf >= 1 ? '고른 일을 하기에 성능이 충분해요' : '고른 일 대부분을 할 수 있는 성능이에요', '무거운 게임은 화질을 낮춰야 할 수 있어요');
     add('size', l.fold === 'flip' ? '반으로 접혀서 주머니에 쏙 들어가요' : l.fold ? '펼치면 태블릿처럼 넓게 볼 수 있어요' : l.inch + '인치, ' + l.g + 'g이라 고른 크기에 맞아요', (a.size === 'fold' || a.size === 'flip') && !l.fold ? '접히는 폰이 아니에요' : l.inch + '인치, ' + l.g + 'g이라 고른 크기와 조금 달라요');
     add('life', support(l), p.life < 1 && lf >= (a.years || 4) ? '올해 나온 제품은 아니에요' : '보안 업데이트가 ' + l.until + '년쯤 끝나요');
     add('price', ctx.max == null ? '필요한 일을 하는 폰 중 값이 낮은 편이에요' : '예산에서 ' + won(Math.max(0, ctx.max - l.price)) + ' 남아요', '값이 높은 편이에요');
@@ -185,7 +185,7 @@
       : l.rec === 'setup' ? '통화를 안내음 없이 녹음하려면 폰을 처음 켤 때 지역을 홍콩으로 골라야 해요. 나중에 바꾸면 안 될 수 있어요. 샤오미의 다른 폰에서 확인된 방법이라, 사기 전에 이 폰도 되는지 알아보세요.'
       : l.rec === 'beep' ? '통화를 녹음하면 상대에게 짧은 신호음이 들려요.' : '',
     l.os === 'ios' ? '애플페이는 쓸 수 있는 카드가 적고, 교통카드는 미리 충전해서 써요. 내 카드가 되는지 먼저 확인해 보세요.' : l.transit === 'check' ? '교통카드와 폰 결제가 되는지는 확인하지 못했어요. 판매처에 물어보세요.' : l.pay === 'check' ? '교통카드는 모바일티머니 앱으로 써요. 가게에서 폰으로 결제할 수 있는지는 확인하지 못했어요.' : '',
-    l.os === 'ios' ? '애플은 업데이트 기한을 약속하지 않아요. 2019년에 나온 아이폰 11이 2026년 iOS 27까지 지원받은 것을 보고 9~10년으로 예상했어요.' : '',
+    l.os === 'ios' ? '애플은 업데이트 기한을 약속하지 않아요. 2019년에 나온 아이폰 11이 2026년 iOS 27까지 지원받은 것을 보고, 새 아이폰은 9~10년쯤 받을 것으로 어림했어요. 더 짧을 수도 있어요.' : '',
     !l.as ? l.brand + ' 서비스센터가 여러 지역에 있는지는 확인하지 못했어요. 가까운 곳이나 택배 수리가 되는지 먼저 알아보세요.' : '',
     l.fold ? '접는 화면은 일반 폰보다 수리비가 비싼 편이에요. 파손 보험을 함께 알아보세요.' : '',
     !l.dxo || l.hoursEst ? [!l.dxo && '카메라', l.hoursEst && '배터리'].filter(Boolean).join('와 ') + '는 시험 결과가 없어서 비슷한 폰을 보고 어림했어요.' : ''
