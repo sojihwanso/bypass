@@ -1,0 +1,59 @@
+// 시작 화면: 기기가 돌며 배경색이 번지고, 고르면 그 기기 화면 속으로 들어간다
+(function () {
+  const GF = window.GF = window.GF || {}, ORDER = ['laptop', 'tablet', 'phone'];
+  const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const node = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
+  GF.picture = (kind) => GF.artSync(GF.artFix(node(GF.art[kind]))); // 우리가 만든 고정 그림만 넣는다
+  const HAND = '<svg class="hand" viewBox="-4 -92 76 92" aria-hidden="true"><path d="M5-10Q60-10 55-83M32-59L55-86 76-61"/></svg>';
+  const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ii" d="M8 5v14M16 5v14"/><path class="go" d="M8 5l11 7-11 7Z"/></svg>';
+  let timer = 0;
+  GF.heroStop = () => { clearInterval(timer); timer = 0; };
+
+  GF.hero = ({ h, first, name, label, begin }) => {
+    GF.heroStop();
+    let k = Math.max(0, ORDER.indexOf(first)), busy = false, touched = 0, paused = false;
+    const flood = document.getElementById('flood'), body = document.body;
+    const devs = ORDER.map(x => h('div', { class: 'dev', 'aria-hidden': 'true' }, GF.picture(x)));
+    const tabs = ORDER.map((x, i) => h('button', { class: 'kind',
+      onpointerenter: e => { if (e.pointerType === 'mouse') { touched = Date.now(); turn(i); } },
+      onfocus: e => { if (e.currentTarget.matches(':focus-visible')) { touched = Date.now(); turn(i); } },
+      onclick: () => dive(i) }, h('b', {}, name(x)), ' ', h('small', {}, label(x)), node(HAND)));
+    const place = () => { devs.forEach((d, i) => { d.dataset.p = (i - k + 3) % 3; GF.artSync(d.firstChild); }); tabs.forEach((t, i) => t.classList.toggle('a', i === k)); };
+    function turn(n) {
+      if (n === k || busy) return;
+      k = n; place();
+      if (still()) { body.dataset.kind = ORDER[n]; return; }
+      const b = tabs[n].getBoundingClientRect(), at = (b.left + b.width / 2) + 'px ' + (b.top + b.height / 2) + 'px';
+      flood.getAnimations().forEach(a => a.cancel());
+      flood.dataset.kind = ORDER[n];
+      flood.animate([{ clipPath: 'circle(0 at ' + at + ')' }, { clipPath: 'circle(150vmax at ' + at + ')' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { if (body.dataset.view === 'start') body.dataset.kind = ORDER[n]; };
+      devs[n].firstChild.animate([{ scale: '1' }, { scale: '.94 1.07', offset: .45 }, { scale: '1.06 .95', offset: .75 }, { scale: '1' }], { duration: 850, easing: 'ease-out' });
+    }
+    function dive(i) {
+      if (busy) return;
+      if (still()) return begin(ORDER[i]);
+      const wait = i === k ? 0 : 430;
+      turn(i); busy = true;
+      setTimeout(() => {
+        if (!main.isConnected) return;
+        const r = devs[i].getBoundingClientRect(), e = devs[i].querySelector('.eye').getBoundingClientRect(), eye = [(e.left + e.width / 2 - r.left) / r.width * 100, (e.top + e.height / 2 - r.top) / r.height * 100]; // 기기 얼굴 쪽으로 들어간다
+        const c = h('div', { class: 'diver', 'aria-hidden': 'true' }, GF.picture(ORDER[i]));
+        c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform-origin:${eye[0]}% ${eye[1]}%`;
+        const lens = h('div', { class: 'lens' }, c); body.append(lens); devs[i].style.visibility = 'hidden'; main.classList.add('leave');
+        c.animate([{ transform: 'none' }, { transform: 'scale(.93)', offset: .22, easing: 'cubic-bezier(.7,0,.9,.5)' }, { transform: 'scale(11)' }], { duration: 640, fill: 'forwards' }).onfinish = () => {
+          if (main.isConnected) begin(ORDER[i]);
+          c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).onfinish = () => lens.remove();
+        };
+      }, wait);
+    }
+    const pause = h('button', { class: 'pause', 'aria-label': '그림 멈추기', title: '그림 멈추기', onclick: () => { paused = !paused; pause.classList.toggle('off', paused); pause.setAttribute('aria-label', pause.title = paused ? '그림 다시 움직이기' : '그림 멈추기'); main.classList.toggle('paused', paused); } }, node(ICON));
+    const main = h('main', { class: 'start' },
+      h('div', { class: 'intro' }, h('h1', { tabindex: -1 }, h('span', {}, '어떤 기기를'), ' ', h('span', {}, '찾고'), ' ', h('span', {}, '있나요?')), h('p', {}, '15개 질문에 답하면 내게 맞는 기기를 추천해 드려요.'), pause),
+      devs, h('div', { class: 'kinds' }, tabs));
+    // 마우스를 올려 두거나 키보드로 고르는 중에는 돌리지 않는다
+    const held = () => { const on = (matchMedia('(hover:hover)').matches && main.querySelector('.kinds:hover')) || main.querySelector('.kind:focus-visible'); if (on) touched = Date.now(); return on; };
+    place(); body.dataset.kind = ORDER[k];
+    if (!still()) timer = setInterval(() => { if (!document.hidden && !busy && !paused && !held() && Date.now() - touched > 6000) turn((k + 1) % 3); }, 3200);
+    return main;
+  };
+})();

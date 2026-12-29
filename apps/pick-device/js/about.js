@@ -1,0 +1,28 @@
+// 버전 표시, 이스터에그, 패치노트. 새 버전은 NOTES 맨 앞에 넣는다
+(function () {
+  const NOTES = [
+    { v: '0.1.0', d: '2026-12-30', items: ['첫 공개', '15개 질문으로 노트북, 태블릿, 스마트폰 추천', '비교표, 전문 사양, 답 하나만 바꾸기', '리퍼와 미개봉 제품 안내'] }
+  ];
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  function open(back) {
+    if (document.querySelector('.egg')) return;
+    const box = el('dialog', 'egg'), inner = el('div', 'egg-in'), img = el('img'), close = el('button', 'btn', '닫기'), more = el('button', 'btn main', '패치노트'), row = el('div', 'row');
+    box.setAttribute('aria-label', 'Made by "Bypass"');
+    img.src = 'img/og.jpg'; img.alt = '기기를 고르는 도도새'; img.width = 1200; img.height = 675;
+    more.onclick = () => {
+      const list = el('div', 'egg-notes'); list.tabIndex = 0;
+      for (const n of NOTES) { const ul = el('ul'); n.items.forEach(t => ul.append(el('li', '', t))); list.append(el('h3', '', 'v' + n.v + ' · ' + n.d), ul); }
+      const foot = el('div', 'row'); foot.append(close); inner.replaceChildren(el('h2', '', '패치노트'), list, foot); close.focus();
+    };
+    close.onclick = () => box.close();
+    row.append(more, close); inner.append(img, el('p', 'egg-by', 'Made by "Bypass"'), el('p', '', 'v' + NOTES[0].v), row); box.append(inner);
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+    box.addEventListener('close', () => { box.remove(); back.focus(); });
+    document.body.append(box); box.showModal(); more.focus();
+  }
+  let n = 0, timer = 0;
+  document.querySelectorAll('.ver').forEach((b, i) => {
+    b.textContent = 'v' + NOTES[0].v + (i ? ' · TEAM BYPASS' : ''); b.setAttribute('aria-label', '버전 ' + NOTES[0].v);
+    b.addEventListener('click', () => { clearTimeout(timer); timer = setTimeout(() => { n = 0; }, 1500); if (++n >= 5) { n = 0; open(b); } });
+  });
+})();
