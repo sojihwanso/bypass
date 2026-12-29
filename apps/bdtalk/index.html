@@ -1944,14 +1944,14 @@ function todayStr() {
 }
 function emptyStore() { return { version: 1, lang: 'ja', courseMode: 7, courseChosen: false, showKoPron: true, phraseDensity: null, langs: {} }; }
 function langData(code = state.lang) {
-  if (!store.langs[code] || typeof store.langs[code] !== 'object') store.langs[code] = {};
+  if (!isObj(store.langs[code])) store.langs[code] = {};
   const d = store.langs[code];
-  if (!d.completed || typeof d.completed !== 'object') d.completed = {};
+  if (!isObj(d.completed)) d.completed = {};
   if (!Array.isArray(d.usable)) d.usable = [];
   if (!Array.isArray(d.favorites)) d.favorites = [];
-  if (!d.notebook || typeof d.notebook !== 'object') d.notebook = {};
-  if (!d.notebook.phrases || typeof d.notebook.phrases !== 'object') d.notebook.phrases = {};
-  if (!d.notebook.chars || typeof d.notebook.chars !== 'object') d.notebook.chars = {};
+  if (!isObj(d.notebook)) d.notebook = {};
+  if (!isObj(d.notebook.phrases)) d.notebook.phrases = {};
+  if (!isObj(d.notebook.chars)) d.notebook.chars = {};
   return d;
 }
 /* 저장값은 모양을 확인하고 쓴다. 깨진 칸만 버리고 나머지 기록은 살린다 */
@@ -1970,7 +1970,7 @@ function parseStore(text) {
     if (q !== undefined) {
       const ok = isObj(q) && Array.isArray(q.queue) && q.queue.every(x => isObj(x) && (typeof x.id === 'string' || typeof x.id === 'number'));
       if (!ok) delete d.resume;
-      else { RESUME_NUMS.forEach(n => { if (n in q && !Number.isFinite(q[n])) delete q[n]; }); if (!Array.isArray(q.wrong)) q.wrong = []; }
+      else { RESUME_NUMS.forEach(n => { if (n in q && !(Number.isInteger(q[n]) && q[n] >= 0)) delete q[n]; }); if (!Array.isArray(q.wrong)) q.wrong = []; }
     }
     if (d.partial !== undefined && !(isObj(d.partial) && Number.isFinite(d.partial.chunks))) delete d.partial;
     if (isObj(d.notebook)) ['phrases', 'chars'].forEach(kind => {
@@ -2013,10 +2013,13 @@ function saveStore() {
 // 2 다른 탭에서 저장하면 받아 둔다. 그러지 않으면 이 탭의 다음 저장이 그 기록을 덮어쓴다
 addEventListener('storage', e => {
   if (e.key !== STORE_KEY) return;
-  const next = parseStore(e.newValue);
+  // 늦게 도착한 알림의 값이 아니라 지금 저장된 값을 읽는다
+  let next = null;
+  try { next = parseStore(localStorage.getItem(STORE_KEY)); } catch (err) {}
   if (!next) return;
   store = next;
-  if (!quiz) { renderHome(); updateStatsUI(); renderPhraseList(); renderWrongNotebook(); }
+  syncPoliteUI(); renderHome(); updateStatsUI(); renderPhraseList(); renderWrongNotebook();
+  if (document.getElementById('showcard-overlay').classList.contains('open')) syncShowCardFav();
 });
 function isLessonDone(key, code = state.lang) { return Object.prototype.hasOwnProperty.call(langData(code).completed, key); }
 function markLessonDone(key) { const c = langData().completed; if (!c[key]) { c[key] = todayStr(); state.stampJustEarned = key; } store.courseChosen = true; saveStore(); }
@@ -2378,7 +2381,7 @@ function selectLanguage(code) {
   const pack = LANGUAGE_PACKS[code];
   document.getElementById('lang-dropdown').classList.remove('open'); document.getElementById('lang-btn').setAttribute('aria-expanded', 'false');
   if (!pack || (pack.status !== 'active' && pack.status !== 'hidden')) { showToast(`${pack ? pack.name : '해당'} 팩은 준비 중이에요.`); return; }
-  state.lang = code; saveStore();
+  state.lang = code; seenSettings.lang = null; saveStore();
   if (!charTabsOf(code).some(t => t.key === state.charTab)) state.charTab = defaultCharTab(code);
   document.getElementById('current-lang-flag').textContent = pack.flag;
   document.getElementById('current-lang-name').textContent = pack.name;
@@ -2420,20 +2423,22 @@ function toggleTimer(byUser) {
   if (state.timerRunning) pauseRoutineTimer();
   else {
     state.timerRunning = true;
-    const from = state.timerSec, since = Date.now(); // 화면이 뒤로 가 콜백이 늦어도 실제 흐른 시간으로 센다
-    const settle = () => { const passed = Math.round((Date.now() - since) / 1000); state.timerSec = state.timerMode === 'countdown' ? Math.max(0, from - passed) : from + passed; };
+    const from = state.timerSec, since = Date.now() - (state.timerCarry || 0); // 화면이 뒤로 가 콜백이 늦어도 실제 흐른 시간으로 센다
+    const settle = () => {
+      const ms = Date.now() - since, passed = Math.floor((ms + 50) / 1000); // 콜백이 살짝 이른 것은 1초로 친다
+      state.timerCarry = ms - passed * 1000;
+      state.timerSec = state.timerMode === 'countdown' ? Math.max(0, from - passed) : from + passed;
+    };
     state.timerSettle = settle;
     state.timerHandle = setInterval(() => {
       settle();
-      if (state.timerMode === 'countdown') {
-        if (!state.timerSec) { clearInterval(state.timerHandle); state.timerRunning = false; playTone('complete'); showToast('20분 학습 시간을 다 썼어요.'); }
-      }
+      if (!expireTimer()) return;
       renderTimer();
     }, 1000);
   }
   renderTimer();
 }
-function resetTimer() { clearInterval(state.timerHandle); state.timerRunning = false; state.timerUserPaused = false; state.timerSec = state.timerMode === 'countdown' ? state.timerTotal : 0; renderTimer(); }
+function resetTimer() { clearInterval(state.timerHandle); state.timerCarry = 0; state.timerRunning = false; state.timerUserPaused = false; state.timerSec = state.timerMode === 'countdown' ? state.timerTotal : 0; renderTimer(); }
 function renderDailyTip() {
   const specs = LANGUAGE_PACKS[state.lang].specs;
   const spec = specs[state.dailyTipIdx];
@@ -2516,7 +2521,7 @@ async function setCourseMode(mode) {
     const doneN = getLessons().filter(l => isLessonDone(l.key)).length;
     if (doneN && !(await askConfirm({ title: `${mode}일 코스로 바꿀까요?`, tone: 'primary', body: `${mode}일 코스는 기록을 따로 해요. 지금 ${state.courseMode}일 코스에서 받은 도장 ${doneN}개는 ${state.courseMode}일 코스로 돌아오면 그대로 있어요.`, okLabel: `${mode}일 코스로 바꾸기`, cancelLabel: '그대로 두기' }))) return;
   }
-  state.courseMode = mode; store.courseChosen = true; saveStore(); document.getElementById('mode-7').classList.toggle('active', mode === 7); document.getElementById('mode-14').classList.toggle('active', mode === 14); renderHome(); updateStatsUI(); }
+  state.courseMode = mode; seenSettings.courseMode = null; store.courseChosen = true; saveStore(); document.getElementById('mode-7').classList.toggle('active', mode === 7); document.getElementById('mode-14').classList.toggle('active', mode === 14); renderHome(); updateStatsUI(); }
 function chooseCourse(mode) { setCourseMode(mode); showToast(`${mode}일 코스로 시작해요. 나중에 '전체 노선' 옆에서 바꿀 수 있어요.`); }
 function openDepartDialog() {
   const inp = document.getElementById('depart-input'), cur = langData().departDate;
@@ -2826,7 +2831,7 @@ function renderCharContent() {
 }
 function handleKanaClick(ch) { const item = LANGUAGE_PACKS[state.lang][state.charTab].find(x => x.char === ch); if (item) selectCharItem(item, true); }
 function handleKanjiClick(idx) { const item = LANGUAGE_PACKS[state.lang].kanji[idx]; if (item) selectCharItem(item, true); }
-function toggleKoPron() { state.showKoPron = !state.showKoPron; saveStore(); const t = document.getElementById('toggle-ko-pron'); t.classList.toggle('on', state.showKoPron); t.setAttribute('aria-checked', String(state.showKoPron)); renderPhraseList(); }
+function toggleKoPron() { state.showKoPron = !state.showKoPron; seenSettings.showKoPron = null; saveStore(); const t = document.getElementById('toggle-ko-pron'); t.classList.toggle('on', state.showKoPron); t.setAttribute('aria-checked', String(state.showKoPron)); renderPhraseList(); }
 function phraseQuery() { return (document.getElementById('phrase-search').value || '').trim().toLowerCase(); }
 function foldMarks(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[đĐ]/g, 'd').toLowerCase(); }
 function matchesQuery(p, q) { if (!q) return true; const fq = foldMarks(q); return [p.jp, p.kana, p.ko, p.mean, p.tip].some(t => { t = String(t).replace(/\u00a0/g, ' '); return t.toLowerCase().includes(q) || foldMarks(t).includes(fq); }); }
@@ -3179,6 +3184,7 @@ function resumeLesson(lesson) {
   if (stage === 'quiz' && !rQueue.length && at < nChunks - 1) {
     at++; card = at * CHUNK_SIZE; stage = 'preview';
     rQueue = buildPhraseQueue(lesson.phrases.slice(card, card + CHUNK_SIZE));
+    if (r.savedAt === todayStr()) { langData().partial = { date: r.savedAt, key: lesson.key, chunks: at }; saveStore(); }
   }
   quiz = {
     mode: 'lesson', lessonKey: lesson.key, title: `DAY ${lesson.day} ${lesson.title}`,
@@ -3191,7 +3197,7 @@ function resumeLesson(lesson) {
     answered: false, selectedVal: null, currentOptions: []
   };
   if (quiz.stage === 'quiz' && !rQueue.length) { quiz.stage = 'done'; markLessonDone(lesson.key); updateStatsUI(); renderHome(); }
-  else showToast(`저장된 곳부터 이어서 해요 (${resumeLabel(r)})`);
+  else showToast(`저장된 곳부터 이어서 해요 (${resumeLabel({ ...r, stage: quiz.stage, chunk: at, previewIdx: card })})`);
   openQuizScreen();
   return true;
 }
@@ -3259,7 +3265,13 @@ function focusQuizDefault() {
   const btn = document.querySelector('#quiz-footer .btn-primary:not(:disabled)');
   (btn || screen).focus({ preventScroll: true });
 }
-function pauseRoutineTimer() { if (state.timerRunning) { state.timerSettle(); clearInterval(state.timerHandle); state.timerRunning = false; renderTimer(); } }
+function pauseRoutineTimer() { if (state.timerRunning) { state.timerSettle(); if (!expireTimer()) return; clearInterval(state.timerHandle); state.timerRunning = false; renderTimer(); } }
+// 20분을 다 썼으면 멈추고 알린다. 아직 남았으면 true
+function expireTimer() {
+  if (state.timerMode !== 'countdown' || state.timerSec > 0) return true;
+  clearInterval(state.timerHandle); state.timerRunning = false; state.timerCarry = 0; playTone('complete'); showToast('20분 학습 시간을 다 썼어요.'); renderTimer();
+  return false;
+}
 function closeQuizScreen() {
   if (quiz && quiz.stage === 'quiz' && quiz.answered) nextQuizQuestion();
   if (quiz && quiz.mode === 'lesson') { if (quiz.stage === 'done') resetTimer(); else pauseRoutineTimer(); }
@@ -3847,8 +3859,13 @@ renderAll();
 tagTargetLang();
 
 /* ===== 버전 · 패치노트 · 이스터에그 (버전 표시를 5번 누르면 열림) ===== */
-const VERSION = '4.5.2';
+const VERSION = '4.5.3';
 const PATCH_NOTES = [
+  { v: '4.5.3', d: '2026-12-29', i: [
+    '탭을 두 개 쓸 때 고정한 문장·설정·말끝이 화면과 어긋나던 문제를 고쳤어요.',
+    '저장된 기록이 깨진 경우의 도장 저장과 이어하기를 바로잡았어요.',
+    '타이머를 여러 번 멈췄다 켜도 시간이 어긋나지 않아요.'
+  ] },
   { v: '4.5.2', d: '2026-12-29', i: [
     '첫 묶음만 풀고 새로고침해도 하루 학습이 끝난 것으로 처리되지 않아요.',
     '탭을 두 개 열어도 한쪽 기록이 다른 쪽을 덮어쓰지 않아요.',
