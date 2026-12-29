@@ -20,7 +20,7 @@
   // 줄바꿈 규칙: 문장은 통째로 다음 줄로 보내고, ' · '로 이은 글은 거기서만 끊고, 숫자와 단위는 붙여 둔다
   const words = (t) => {
     t = t.replace(/(\d만?) (원|GB|TB|시간|인치)/g, '$1\u00a0$2').replace(/(\d월) (\d)/g, '$1\u00a0$2').replace(/\((지금 써요|할 계획|윈도우 없음|램이 적음|직접 설치|윈도우 있음)\)/g, m => m.replace(' ', '\u00a0'))
-      .replace(/([가-힣]) 수 (?=[있없])/g, '$1\u00a0수\u00a0').replace(/([가-힣])\(/g, '$1\u200b(').replace(/×(?=\S)/g, '×\u200b').replace(/(\d)([-~])(?=\d+W)/g, '$1\u2060$2\u2060').replace(/%(?=[가-힣])/g, '%\u2060');
+      .replace(/([가-힣]) 수 (?=[있없])/g, '$1\u00a0수 ').replace(/([가-힣])\(/g, '$1\u200b(').replace(/×(?=\S)/g, '×\u200b').replace(/(\d)([-~])(?=\d+W)/g, '$1\u2060$2\u2060').replace(/%(?=[가-힣])/g, '%\u2060');
     let parts = t.split(/(?<=[.?!]) +(?=\S)/), mid = '';
     if (parts.length < 2 && t.includes(' · ')) { parts = t.split(' · '); mid = ' ·'; }
     if (parts.length < 2) return t;
