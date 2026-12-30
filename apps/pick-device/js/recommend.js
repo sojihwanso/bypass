@@ -117,7 +117,7 @@
       const state = p[at], give = giveOf(a, p);
       if (state === 'no') missing.push({ id: p.id, name: p.name, swap: p.swap, give });
       if (state === 'no' && give !== 'drop') lost += (give === 'swap' ? 6 : 15) * (p.when === 'now' ? 1 : 0.6); // 포기한다고 하지 않은 것이 안 되면 뒤로
-      if (state !== 'no' && weak(l, p)) { short.push({ id: p.id, name: p.name }); if (give !== 'drop') lost += (give === 'swap' ? 8 : 20) * (p.when === 'now' ? 1 : 0.6); }
+      if (state !== 'no' && weak(l, p)) { short.push({ id: p.id, name: p.name, give }); if (give !== 'drop') lost += (give === 'swap' ? 8 : 20) * (p.when === 'now' ? 1 : 0.6); }
       if (state === 'check') { unsure.push({ id: p.id, name: p.name }); if (give === 'must') checkMust = true; }
       if (state === 'no' && give === 'drop') continue;
       (byGroup[p.group] = byGroup[p.group] || []).push([{ yes: 1, part: 0.5, check: 0.5, no: 0 }[state], p.when === 'now' ? 1 : 0.6]);
@@ -183,7 +183,7 @@
     while (rest.length) {
       const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => key(n) - key(m) || rank.get(n) - rank.get(m));
       // 맨 앞이 뒤로 미룰 제품이고, 점수가 GF.HOME점 안으로 비슷한 다른 제품이 있으면 그쪽을 먼저
-      const top = near[0], one = home(top.laptop) ? top : near.find(x => home(x.laptop) && rank.get(top) - rank.get(x) <= GF.HOME) || top;
+      const top = near[0], one = home(top.laptop) ? top : near.find(x => home(x.laptop) && keeps(x) && rank.get(top) - rank.get(x) <= GF.HOME) || top;
       out.push(one); rest.splice(rest.indexOf(one), 1);
     }
     return out;
@@ -191,6 +191,9 @@
   GF.HOME = 1; // 안드로이드·150만 원에서 샤오미가 20~25%가 되게 맞춘 값(사용자 결정, 0.3.6). 가격 자료를 바꾸면 tests/best.test.js로 다시 본다
   GF.WANT = { title: '예산 안에서 어느 쪽을 먼저 볼까요?', help: '고르지 않으면 조건에 비슷하게 맞는 것 중 더 싼 제품을 먼저 보여 드려요.', options: [{ v: 'best', label: '성능과 기능이 더 좋은 제품' }, { v: 'save', label: '할 일에 맞으면 더 싼 제품' }] };
   const lift = (l) => 2.5 * (l.tier - 1) + 8 * (0.35 * (l.c - 1) / 3 + 0.25 * (l.display - 1) / 4 + 0.2 * clamp(l.ram / 32) + 0.2 * clamp(l.hours / 15));
+
+  // 점수가 GF.HOME점 안으로 비슷하면 국내에서 많이 찾는 삼성·LG를 먼저. 맥은 뒤로 미루지 않는다(사용자 결정, 0.3.8)
+  const home = (l) => (['삼성', 'LG', '애플'].includes(l.brand) ? 1 : 0);
 
   // 윈도우가 없는 노트북은 직접 설치할 수 있는 사람에게만 보여 주고, 정품이 없으면 윈도우 값을 더해 비교한다
   GF.withWindows = (a, laptops, win) => laptops.filter(l => !l.nowin || a.skill === 'install' || a.skill === 'fix')
@@ -208,7 +211,7 @@
     const all = fresh.map(l => ({ l, out: exclusions(a, l, chosen, cap) }));
     const ev = (l) => explain(evaluate(a, l, chosen, ctx), a, ctx);
     const ok = all.filter(x => !x.out.length).map(x => ev(x.l));
-    const ranked = [...(b.want === 'best' ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx) : order(ok.filter(x => !x.over), a, ctx)), ...order(ok.filter(x => x.over), a, ctx)];
+    const ranked = [...(b.want === 'best' ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, a.top === 'price' ? undefined : home) : order(ok.filter(x => !x.over), a, ctx)), ...order(ok.filter(x => x.over), a, ctx)];
 
     const must = chosen.filter(p => giveOf(a, p) === 'must');
     const winOnly = must.filter(p => p.mac === 'no'), macOnly = must.filter(p => p.win === 'no');
@@ -261,7 +264,7 @@
         upgrade = { laptop: up.laptop, diff: up.laptop.price - pick.laptop.price, tier: TIER[up.laptop.tier], gains: gains.slice(0, 2), enough, missing: up.missing };
       }
     }
-    return { status: !ranked.length ? 'none' : ranked.length < 3 ? 'few' : 'ok', pick, alts, near, ranked, upgrade, enough, blockers, conflict, priceAge: Math.max(...fresh.map(l => days(l.checked, today))) };
+    return { status: !ranked.length ? 'none' : ranked.length < 3 ? 'few' : 'ok', pick, alts, near, ranked, all, w: ctx.w, upgrade, enough, blockers, conflict, priceAge: Math.max(...fresh.map(l => days(l.checked, today))) };
   };
 
   // 리퍼: 예산과 꼭 조건을 지키는 것만, 할 일에 성능이 맞는 것부터 싼 순서로 최대 3개

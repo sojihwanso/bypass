@@ -195,7 +195,7 @@
     }
     const room = 2 - alts.length;
     if (room > 0) for (const x of all.filter(x => x.out.length && !x.out.some(o => o.hard)).sort((m, n) => total(a, m.l) - total(a, n.l)).slice(0, room)) near.push({ ...ev(x.l), broken: x.out.map(o => o.text) });
-    return { status: !ranked.length ? 'none' : ranked.length < 3 ? 'few' : 'ok', pick, alts, near, ranked, upgrade, enough, blockers, conflict: [], priceAge: Math.max(...fresh.map(l => days(l.checked, today))) };
+    return { status: !ranked.length ? 'none' : ranked.length < 3 ? 'few' : 'ok', pick, alts, near, ranked, all, w: ctx.w, upgrade, enough, blockers, conflict: [], priceAge: Math.max(...fresh.map(l => days(l.checked, today))) };
   };
 
   GF.tabletNotes = (l, a = {}) => {

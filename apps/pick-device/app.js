@@ -7,15 +7,25 @@
     phone: { name: '스마트폰', items: () => GF.phones, questions: a => GF.phoneQuestions(a), recommend: a => GF.recommendPhone(a, { phones: GF.phones, today: TODAY }) },
     tablet: { name: '태블릿', items: () => GF.tablets, questions: a => GF.tabletQuestions(a), recommend: a => GF.recommendTablet(a, { tablets: GF.tablets, today: TODAY }) }
   };
-  const read = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  // 탭마다 따로 답할 수 있게 탭 저장소를 먼저 보고, 없으면 지난번에 이 브라우저에 남긴 답을 쓴다
+  const from = (s, k) => { try { return window[s].getItem(k); } catch { return null; } };
+  const read = (k) => from('sessionStorage', k) ?? from('localStorage', k);
   let kind = KINDS[read('gf-kind')] ? read('gf-kind') : 'laptop';
   const mem = {}; // 저장소가 막힌 브라우저에서는 여기에만 둔다
-  const get = (k) => read(k) ?? mem[k] ?? null, put = (k, v) => { mem[k] = v; try { sessionStorage.setItem(k, v); } catch { /* 저장이 막혀도 진행 */ } };
+  const get = (k) => read(k) ?? mem[k] ?? null, put = (k, v) => { mem[k] = v; for (const s of guest === kind ? ['sessionStorage'] : ['sessionStorage', 'localStorage']) try { window[s].setItem(k, v); } catch { /* 저장이 막혀도 진행 */ } };
+  const drop = (keys, stores) => { for (const k of keys) { delete mem[k]; for (const s of stores) try { window[s].removeItem(k); } catch { /* 막혀 있으면 남은 것도 없다 */ } } };
+  // guest: 받은 링크를 보는 중인 종류. 내가 남긴 답이 있으면 받은 답은 이 탭에만 두고, 시작 화면으로 가면 내 답으로 돌아온다
+  let guest = from('sessionStorage', 'gf-guest') || '';
+  const leave = () => { if (!guest) return; drop(['gf-' + guest, 'gf-at-' + guest, 'gf-guest'], ['sessionStorage']); guest = ''; saved = null; A = load(kind); };
+  const wipe = () => { drop(['gf-kind', 'gf-guest', ...Object.keys(KINDS).flatMap(k => ['gf-' + k, 'gf-at-' + k])], ['sessionStorage', 'localStorage']); guest = ''; A = {}; saved = null; };
   const load = (k) => { try { return JSON.parse(get('gf-' + k)) || {}; } catch { return {}; } };
   // single: 결과에서 하나만 바꾸는 중인 문항 번호, before: 바꾸기 전 답, moving: 답을 누른 뒤 넘어가는 타이머
   let A = {}, single = 0, before = '', moving = 0, openGroup = null, query = '', saved = null, again = 0;
   A = load(kind);
   const save = () => { put('gf-kind', kind); put('gf-' + kind, JSON.stringify(A)); };
+
+  // 다른 탭에서 답을 지우면 이 탭에 남은 답도 지운다
+  addEventListener('storage', e => { if (e.key === 'gf-kind' && e.newValue == null) { wipe(); if (location.hash.length > 1) go('#'); else view(); } });
 
   // 줄바꿈 규칙: 문장은 통째로 다음 줄로 보내고, ' · '로 이은 글은 거기서만 끊고, 숫자와 단위는 붙여 둔다
   const words = (t) => {
@@ -79,14 +89,17 @@
   const soon = (no) => { clearTimeout(moving); moving = setTimeout(() => next(no), 140); };
 
   function start() {
-    const begin = (k) => { if (k !== kind) saved = null; kind = k; A = load(k); save(); go('#q' + (A.budget && +get('gf-at-' + k) || 1)); };
-    return GF.hero({ h, first: kind, name: k => KINDS[k].name, label: k => (load(k).budget ? '이어서 답하기' : '추천 시작하기'), begin });
+    leave();
+    const done = (k) => +get('gf-at-' + k) === 15 && load(k).top != null;
+    const begin = (k) => { if (k !== kind) saved = null; kind = k; A = load(k); save(); go(done(k) ? '#result' : '#q' + (A.budget && +get('gf-at-' + k) || 1)); };
+    return GF.hero({ h, first: kind, name: k => KINDS[k].name, label: k => (done(k) ? '지난 추천 보기' : load(k).budget ? '이어서 답하기' : '추천 시작하기'), begin,
+      wipe: Object.keys(KINDS).some(k => load(k).budget) ? () => { wipe(); view(); live.textContent = '이 브라우저에 남은 답을 지웠어요.'; } : null });
   }
 
   // 전문 사양. 양이 많아서 펼칠 때 data/specs.js를 불러온다. 추천한 제품과 비교 제품을 나란히 놓는다
   let specsLoad = null;
   const loadSpecs = () => specsLoad = specsLoad || new Promise((ok, no) => { const s = h('script', { src: 'data/specs.js' }); s.onload = ok; s.onerror = () => { specsLoad = null; s.remove(); no(); }; document.head.append(s); });
-  // 쉬운 설명: 비교표와 전문 사양이 함께 켜지고 꺼진다. 한 번 켜면 이 탭에서는 계속 켜져 있다
+  // 쉬운 설명: 비교표와 전문 사양이 함께 켜지고 꺼진다. 한 번 켜면 계속 켜져 있다
   const isEasy = () => get('gf-easy') === '1';
   const easyText = (on) => '쉬운 설명 ' + (on ? '끄기' : '켜기');
   const easyBtn = () => h('button', { class: 'ezb', 'aria-pressed': String(isEasy()), onclick: (e) => {
@@ -244,6 +257,15 @@
     e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     const t = e.querySelector('h1,h2,summary'); if (t) { if (t.tagName !== 'SUMMARY') t.tabIndex = -1; t.focus({ preventScroll: true }); }
   } }, e.dataset.toc)));
+  // 마음에 둔 제품이 추천에 없을 때 까닭을 찾아 준다
+  function why(r) {
+    const say = h('div', { class: 'whybox', role: 'status' }), list = KINDS[kind].items().filter(l => !r.pick || l.id !== r.pick.laptop.id), brands = [...new Set(list.map(l => l.brand))].sort((m, n) => m.localeCompare(n, 'ko'));
+    const sel = h('select', { class: 'field', id: 'whysel', onchange: () => {
+      const l = list.find(x => x.id === sel.value); if (!l) return say.replaceChildren();
+      const w = GF.why(kind, r, A, l); say.replaceChildren(h('strong', {}, w.title), h('ul', { class: 'lines' }, w.lines.map(t => h('li', {}, t))));
+    } }, h('option', { value: '' }, '제품 고르기'), brands.map(b => h('optgroup', { label: b }, list.filter(l => l.brand === b).sort((m, n) => m.price - n.price).map(l => h('option', { value: l.id }, l.name)))));
+    return h('section', { class: 'sec' }, h('h2', {}, '이 제품은 왜 안 나왔나요?'), h('p', {}, h('label', { for: 'whysel' }, '궁금한 제품을 고르면 까닭을 알려 드려요.')), sel, say, h('p', { class: 'help' }, '지금 비교하는 ' + GF.josa(KINDS[kind].name, '은', '는') + ' ' + (list.length + (r.pick ? 1 : 0)) + '개예요. 목록에 없는 제품은 아직 비교하지 못했어요.'));
+  }
   function result() {
     const K = KINDS[kind], phone = kind === 'phone', tablet = kind === 'tablet', r = K.recommend(A), qs = K.questions(A), out = [];
     let top = null;
@@ -275,7 +297,9 @@
       const naver = () => h('a', { class: 'btn main', href: GF.naverUrl(kind, l), target: '_blank', rel: 'noopener' }, '네이버에서 찾아보기');
       const source = () => h('p', { class: 'help' }, (l.body ? '노트북만의 가격은 ' : '표시한 가격은 ') + l.shop + (l.shop === '에누리' ? ' 최저가예요.' : ' 가격이에요.') + ' 네이버 가격은 다를 수 있어요.', h('br'), h('a', { class: 'tap', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 확인'));
       if (saved) out.push(h('div', { class: 'note', style: 'margin:0 0 20px' }, md(saved.date) + '에 받은 추천이에요.' + (saved.pickId !== l.id ? ' 그때 추천: ' + ((K.items().find(x => x.id === saved.pickId && !GF.china(A, x)) || {}).name || '지금은 추천하지 않는 제품') + '. 아래는 지금 기준이에요.' : ' 지금 기준으로도 같아요.')));
-      out.push(h('p', { class: 'lead' }, '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, naver()), source(),
+      const lack = GF.lack(K.recommend, A, r);
+      if (lack) out.push(h('section', { class: 'up lack' }, h('strong', {}, (lack.budget ? '이 예산으로는 ' : '') + GF.josa(lack.names.join(', '), '을', '를') + (kind === 'laptop' ? ' 돌리기 어려워요' : ' 하기 어려워요')), h('p', {}, (lack.budget ? '예산이 ' + GF.won(lack.budget) + '은 돼야 ' + lack.name + '처럼 할 수 있는 제품이 나와요. ' : '') + '아래는 지금 답에 가장 가까운 제품이에요.'), lack.budget ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { A.budget.max = lack.budget; saved = null; save(); go('#result'); } }, '예산을 ' + GF.won(lack.budget) + '으로 바꿔 보기')) : null));
+      out.push(h('p', { class: 'lead' }, lack ? '지금 답에 가장 가까운 ' + K.name : '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, naver()), source(),
         h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', { class: 'bad' }, '아쉬운 점'), bads.map(t => h('li', {}, mark(), t))));
       const look = GF.lookOf(kind, l);
       top = h('section', { class: 'pick', 'data-toc': '추천' }, h('div', { class: 'look' }, h('div', { class: 'done', 'aria-hidden': 'true' }, look.art), h('p', { class: 'tag' }, look.tag), h('p', { class: 'hue' }, '그림 색은 실제 제품 색과 달라요.')), h('div', {}, out.splice(0)));
@@ -303,8 +327,7 @@
       const penRow = (x) => (!x.pen ? '못 써요' : !x.penPrice ? '들어 있음' : '따로 사요 (' + GF.won(x.penPrice) + (x.penEst ? '쯤)' : ')'));
       const tabletRows = !tablet ? [] : [['가격', x => h('a', { href: x.url, target: '_blank', rel: 'noopener' }, GF.won(x.price))], ['펜', penRow], ...(p.extras.length || r.alts.some(x => x.extras.length) ? [['합친 값', (l, x) => GF.won(x.extras.reduce((t, e) => t + e.price, l.price))]] : []), ['사는 곳', x => (x.abroad ? '해외 직구' : '국내')], ['화면', x => x.inch + '인치 ' + x.screen], ['무게', x => x.g + 'g'], ['램·저장', x => x.ram + 'GB · ' + x.ssd + (x.sd ? ' (카드로 늘릴 수 있음)' : '')], ['성능', x => ['', '영상·필기까지', '여러 앱 함께', '그림·가벼운 편집까지', '게임·영상 편집까지', '무거운 작업까지'][x.perf]], ['배터리', x => Math.round(x.hours) + '시간쯤'], ['유심', x => (x.sim ? '넣을 수 있음' : x.cell ? '다른 모델에 있음' : '없음')], ['업데이트 기한', x => GF.tabletSupport(x)]];
       const all = [p, ...r.alts], rows = phone ? phoneRows : tablet ? tabletRows : [['가격', x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, GF.won(x.price)), x.body ? h('small', { style: 'display:block' }, '윈도우 값 포함') : null]], ['모델', x => x.model], ['램·저장', x => x.ram + 'GB · ' + x.ssd], ['무게', x => x.kg + 'kg'], ['화면', x => x.inch + '인치'], ['배터리', x => x.hours + '시간쯤'], ['무거운 작업', x => heavy(x)], ['소리', x => (x.quiet >= 4 ? '조용한 편' : x.quiet === 3 ? '보통' : '힘든 작업에서 큼')], ['운영체제', x => (x.os === 'mac' ? '맥' : x.arch === 'arm' ? 'ARM 윈도우' : x.nowin ? '없음 (직접 설치)' : '윈도우')]];
-      const cant = (x) => [...x.missing, ...x.short].map(m => m.name).join(', ');
-      if (all.some(cant)) rows.splice(1, 0, ['못 쓰는 것', (l, x) => cant(x) || '없음']);
+      rows.splice(1, 0, ...[['안 되는 것', 'missing'], ['느릴 수 있는 것', 'short']].filter(([, k]) => all.some(x => x[k].length)).map(([n, k]) => [n, (l, x) => x[k].map(m => m.name).join(', ') || '없음']));
       if (r.alts.length) out.push(h('section', { class: 'sec', 'data-toc': '비교' }, h('h2', {}, '다른 ' + GF.josa(K.name, '과', '와') + ' 비교'), ...slide(h('div', { class: 'scroll cmp', tabindex: 0, role: 'region', 'aria-label': '비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), all.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows.flatMap(([n, f]) => [h('tr', {}, h('th', { scope: 'row' }, n), all.map(x => h('td', {}, f(x.laptop, x)))), easyRow('cmp', n, all.length)].filter(Boolean)))))), phone ? h('p', { class: 'help' }, '카메라 점수는 전문 시험 사이트 DXOMARK의 종합 점수예요. 높을수록 좋아요. ', h('a', { class: 'tap', href: 'https://www.dxomark.com/smartphones/', target: '_blank', rel: 'noopener' }, 'DXOMARK에서 보기')) : null));
       out.push(pro(all));
       out.push(near());
@@ -314,8 +337,9 @@
       const msg = h('p', { class: 'help', role: 'status' });
       const copy = () => copyText(link, msg, '링크를 복사했어요.' + (kind !== 'laptop' ? '' : ' 직접 적은 프로그램 이름은 넣지 않았어요.'));
       const text = () => copyText(GF.shareText(K.name, l, GF.won(l.price) + (tablet && p.extras.length ? '\n' + p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join('\n') + '\n모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) : l.body ? ' (정품 윈도우 값 포함)' : ''), p.reasons, bads, link), msg, '추천 결과를 글로 복사했어요. 메신저에 붙여 넣으세요.');
-      out.push(h('div', { class: 'row', style: 'margin-top:40px' }, h('button', { class: 'btn main', onclick: text }, '결과를 글로 복사'), h('button', { class: 'btn', onclick: copy }, '결과 링크 복사'), h('button', { class: 'btn', onclick: () => { A = {}; saved = null; save(); put('gf-at-' + kind, 1); go('#'); } }, '처음부터 다시')), msg);
+      out.push(h('div', { class: 'row', style: 'margin-top:40px' }, h('button', { class: 'btn main', onclick: text }, '결과를 글로 복사'), h('button', { class: 'btn', onclick: copy }, '결과 링크 복사'), h('button', { class: 'btn', onclick: () => { if (guest) return go('#'); A = {}; saved = null; save(); put('gf-at-' + kind, 1); go('#'); } }, '처음부터 다시')), msg);
     }
+    out.push(why(r), h('section', { class: 'sec' }, h('p', { class: 'help' }, '고른 답은 이 브라우저에만 남아서 다음에 다시 볼 수 있어요. 여럿이 쓰는 PC라면 지워 주세요.'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { wipe(); go('#'); live.textContent = '이 브라우저에 남은 답을 지웠어요.'; } }, '내 답 지우기'))));
     let open = !r.pick; try { open = open || !!sessionStorage.getItem('gf-card'); } catch (e) {}
     const sheet = h('div', { class: 'sheet' }, out), side = card(qs, open);
     if (!top) return h('main', { class: 'result' }, sheet, side);
@@ -346,7 +370,7 @@
   }
   function render() {
     const k = location.hash;
-    if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { single = 0; kind = d.kind; A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
+    if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { single = 0; leave(); kind = d.kind; const own = (s) => { try { return !!JSON.parse(from(s, 'gf-' + kind)).budget; } catch { return false; } }; if (own('sessionStorage') || own('localStorage')) { guest = kind; try { sessionStorage.setItem('gf-guest', kind); } catch { /* 저장이 막혀도 진행 */ } } A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); put('gf-at-' + kind, 15); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
     clearTimeout(moving); if (k !== '#q' + again) again = 0;
     if (single && k !== '#q' + single) { single = 0; A = JSON.parse(before); save(); } // 끝까지 바꾸지 않고 나오면(뒤로 가기 포함) 원래 답으로
     document.body.classList.remove('redraw');
