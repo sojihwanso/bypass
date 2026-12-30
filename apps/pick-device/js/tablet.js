@@ -39,7 +39,7 @@
       single('keep', '저장 공간', '자료를 내려받아 두나요?', [o('much', '영상까지 많이'), o('mid', '강의 자료 정도'), o('little', '거의 안 해요')]),
       single('age', '출시 시기', '새로 나온 제품이어야 하나요?', [o('new', '최신 제품이 좋아요'), o('ok', '나온 지 1~2년 된 것도 괜찮아요'), o('sealed', '단종된 미개봉 제품도 괜찮아요')]),
       single('years', '쓸 기간', '사서 몇 년 쓸 생각이세요?', [o(2, '2년'), o(4, '3~4년'), o(5, '5년 이상')]),
-      single('top', '최우선', '끝까지 포기할 수 없는 하나는?', [o('pen', '필기·그림'), o('screen', '화면'), o('carry', '휴대성'), o('perf', '성능'), o('battery', '배터리'), o('price', '가격')])
+      single('top', '최우선', '끝까지 포기할 수 없는 하나는?', [o('pen', '필기·그림'), o('screen', '화면'), o('carry', '휴대성'), o('perf', '성능'), o('battery', '배터리'), o('price', '가격'), o('safe', '보안 (중국 회사 제품 제외)')], '‘보안’을 고르면 중국 본토 회사나 그 회사가 소유한 브랜드(레노버·샤오미·올도큐브)를 빼고 추천해요. 제품마다 보안 수준을 평가한 것은 아니에요.')
     ].map((q, i) => ({ no: i + 1, ...q }));
   };
 
@@ -71,9 +71,10 @@
     cell: { ok: l => l.sim, name: '태블릿만으로 인터넷', no: () => '유심을 쓰는 모델이 없거나 가격을 찾지 못했어요' },
     as: { ok: l => l.as, name: '여러 지역의 서비스센터', no: l => (l.abroad ? '직구 제품은 국내 센터에서 고치기 어려워요' : '여러 지역에 서비스센터가 있는지 확인하지 못했어요') }
   };
-  const NAME = { abroad: '국내 판매 제품만', pen: '펜 쓰기' };
+  const NAME = { china: '보안 (중국 회사 제품 제외)', abroad: '국내 판매 제품만', pen: '펜 쓰기' };
   function exclusions(a, l, cap) {
     const out = [], sum = total(a, l);
+    if (GF.china(a, l)) out.push(GF.china(a, l));
     if (sum > cap) out.push({ key: 'budget', text: '예산을 ' + won(sum - cap) + ' 넘어요' });
     for (const k in MUST) if (has(a.must, k) && !MUST[k].ok(l)) out.push({ key: k, hard: true, text: MUST[k].no(l) });
     if (l.abroad && a.abroad !== 'done' && a.abroad !== 'try') out.push({ key: 'abroad', hard: true, text: '해외 직구로 사야 해요' });

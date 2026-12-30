@@ -29,7 +29,7 @@
       single('keep', '저장 공간', '사진과 영상을 폰에 쌓아 두나요?', [o('much', '많이 쌓아 둬요'), o('mid', '보통이에요'), o('little', '자주 지워요')]),
       single('age', '출시 시기', '새로 나온 제품이어야 하나요?', [o('new', '최신 제품이 좋아요'), o('ok', '나온 지 1~2년 된 것도 괜찮아요'), o('sealed', '단종된 미개봉 제품도 괜찮아요')]),
       single('years', '쓸 기간', '사서 몇 년 쓸 생각이세요?', [o(2, '2년'), o(4, '3~4년'), o(5, '5년 이상')]),
-      single('top', '최우선', '끝까지 포기할 수 없는 하나는?', [o('cam', '카메라'), o('battery', '배터리'), o('perf', '성능'), o('size', '크기·무게'), o('price', '가격')], '“가격”을 고르지 않으면 예산 안에서 성능과 기능이 좋은 플래그십을 먼저 추천해요.')
+      single('top', '최우선', '끝까지 포기할 수 없는 하나는?', [o('cam', '카메라'), o('battery', '배터리'), o('perf', '성능'), o('size', '크기·무게'), o('price', '가격'), o('safe', '보안 (중국 회사 제품 제외)')], '‘가격’을 고르지 않으면 예산 안에서 성능과 기능이 좋은 플래그십을 먼저 추천해요. ‘보안’을 고르면 중국 본토 회사나 그 회사가 소유한 브랜드(샤오미·포코·모토로라)를 빼고 추천해요. 제품마다 보안 수준을 평가한 것은 아니에요.')
     ].map((q, i) => ({ no: i + 1, ...q }));
   };
 
@@ -42,6 +42,7 @@
   };
   function exclusions(a, l, cap) {
     const out = [];
+    if (GF.china(a, l)) out.push(GF.china(a, l));
     if (l.price > cap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - cap) + ' 넘어요' });
     for (const k in MUST) if (has(a.must, k) && !MUST[k].ok(l, a)) out.push({ key: k, hard: true, text: MUST[k].no(l, a) });
     if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '‘꼭 아이폰’을 골랐어요' });
@@ -159,7 +160,7 @@
     const ranked = [...(wantsFlag(a, ctx) ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, home) : GF.order(ok.filter(x => !x.over), a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)];
     const count = {};
     for (const x of all) for (const o of x.out) { const c = count[o.key] = count[o.key] || { key: o.key, frees: 0, hits: 0 }; c.hits++; if (x.out.length === 1) c.frees++; }
-    const blockers = Object.values(count).map(c => ({ ...c, text: c.key === 'budget' ? '예산 ' + won(max) : c.key === 'os' ? (a.os === 'ios!' ? '꼭 아이폰' : '꼭 안드로이드') : MUST[c.key].name })).sort((m, n) => n.frees - m.frees || n.hits - m.hits);
+    const blockers = Object.values(count).map(c => ({ ...c, text: c.key === 'budget' ? '예산 ' + won(max) : c.key === 'os' ? (a.os === 'ios!' ? '꼭 아이폰' : '꼭 안드로이드') : c.key === 'china' ? '보안 (중국 회사 제품 제외)' : MUST[c.key].name })).sort((m, n) => n.frees - m.frees || n.hits - m.hits);
 
     const pick = ranked[0] || null, alts = [], near = [];
     let upgrade = null, enough = false;

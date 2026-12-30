@@ -274,7 +274,7 @@
       // 사는 곳은 네이버 검색으로 보내고, 적어 둔 가격의 출처는 작은 링크로 남긴다
       const naver = () => h('a', { class: 'btn main', href: GF.naverUrl(kind, l), target: '_blank', rel: 'noopener' }, '네이버에서 찾아보기');
       const source = () => h('p', { class: 'help' }, (l.body ? '노트북만의 가격은 ' : '표시한 가격은 ') + l.shop + (l.shop === '에누리' ? ' 최저가예요.' : ' 가격이에요.') + ' 네이버 가격은 다를 수 있어요.', h('br'), h('a', { class: 'tap', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 확인'));
-      if (saved) out.push(h('div', { class: 'note', style: 'margin:0 0 20px' }, md(saved.date) + '에 받은 추천이에요.' + (saved.pickId !== l.id ? ' 그때 추천: ' + ((K.items().find(x => x.id === saved.pickId) || {}).name || '지금은 없는 제품') + '. 아래는 지금 기준이에요.' : ' 지금 기준으로도 같아요.')));
+      if (saved) out.push(h('div', { class: 'note', style: 'margin:0 0 20px' }, md(saved.date) + '에 받은 추천이에요.' + (saved.pickId !== l.id ? ' 그때 추천: ' + ((K.items().find(x => x.id === saved.pickId && !GF.china(A, x)) || {}).name || '지금은 추천하지 않는 제품') + '. 아래는 지금 기준이에요.' : ' 지금 기준으로도 같아요.')));
       out.push(h('p', { class: 'lead' }, '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, naver()), source(),
         h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', { class: 'bad' }, '아쉬운 점'), bads.map(t => h('li', {}, mark(), t))));
       const look = GF.lookOf(kind, l);
@@ -346,7 +346,7 @@
   }
   function render() {
     const k = location.hash;
-    if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { kind = d.kind; A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
+    if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { single = 0; kind = d.kind; A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
     clearTimeout(moving); if (k !== '#q' + again) again = 0;
     if (single && k !== '#q' + single) { single = 0; A = JSON.parse(before); save(); } // 끝까지 바꾸지 않고 나오면(뒤로 가기 포함) 원래 답으로
     document.body.classList.remove('redraw');

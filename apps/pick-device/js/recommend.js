@@ -43,8 +43,12 @@
   // 고른 것이 모두 권장 사양까지 되는지. 최소 사양만 넘으면 충분하다고 적지 않는다
   const ample = (a, l) => GF.picked(a).every(p => p[place(l)] === 'no' || (a.load === 'run' && GF.groups.find(x => x.id === p.group).game ? !weak(l, p) : l.c >= p.rec[0] && l.g >= p.rec[1]));
 
+  // 마지막 질문에서 ‘보안’을 고르면 뺄 브랜드: 본사가 중국 본토에 있거나 그런 회사가 소유한 곳(모토로라는 레노버 소유). 대만·미국·일본 회사는 아니다. 새 브랜드를 넣을 때 확인한다
+  GF.CHINA = ['레노버', '샤오미', '올도큐브', '모토로라'];
+  GF.china = (a, l) => (a.top === 'safe' && GF.CHINA.includes(l.brand) ? { key: 'china', hard: true, text: '중국 회사 제품을 빼기로 했어요' } : null);
   function exclusions(a, l, progs, budgetCap) {
     const out = [];
+    if (GF.china(a, l)) out.push(GF.china(a, l));
     if (l.price > budgetCap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - budgetCap) + ' 넘어요' });
     for (const p of progs) {
       const give = giveOf(a, p); // null이면 어디서나 되는 프로그램이라 3번에서 묻지 않았다
@@ -172,16 +176,19 @@
   // 예산 안에서 더 좋은 제품을 먼저 보고 싶을 때. 점수에 제품의 급(lift)을 더해 견주고, 3점 안이면 포기 못 하는 항목 → 더 좋은 쪽
   // 노트북·태블릿은 첫 질문에서 물어보고(budget.want), 스마트폰은 묻지 않고 js/phone.js의 규칙을 쓴다(사용자 결정, 0.3.4)
   // 포기 못 하는 항목이 원래 1위보다 나빠지는 제품은 급이 높아도 앞세우지 않는다
-  GF.bestOrder = (list, a, lift, ctx, home = () => 0) => { // home: 점수가 비슷할 때 먼저 볼 제품
+  GF.bestOrder = (list, a, lift, ctx, home = () => 1) => { // home: 점수가 비슷할 때 먼저 볼 제품
     const first = order(list, a, ctx)[0], keeps = (x) => (x.parts[a.top] == null || x.parts[a.top] >= first.parts[a.top] - 0.1) && (a.top !== 'battery' || x.laptop.hours >= first.laptop.hours - 1);
     const rank = new Map(list.map(x => [x, x.score + (keeps(x) ? lift(x.laptop) : 0)])), rest = [...list].sort((m, n) => rank.get(n) - rank.get(m)), out = [];
     const key = (x) => (x.parts[a.top] != null ? Math.round(x.parts[a.top] * 10) : 0);
     while (rest.length) {
-      const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => home(n.laptop) - home(m.laptop) || key(n) - key(m) || rank.get(n) - rank.get(m));
-      out.push(near[0]); rest.splice(rest.indexOf(near[0]), 1);
+      const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => key(n) - key(m) || rank.get(n) - rank.get(m));
+      // 맨 앞이 뒤로 미룰 제품이고, 점수가 GF.HOME점 안으로 비슷한 다른 제품이 있으면 그쪽을 먼저
+      const top = near[0], one = home(top.laptop) ? top : near.find(x => home(x.laptop) && rank.get(top) - rank.get(x) <= GF.HOME) || top;
+      out.push(one); rest.splice(rest.indexOf(one), 1);
     }
     return out;
   };
+  GF.HOME = 1; // 안드로이드·150만 원에서 샤오미가 20~25%가 되게 맞춘 값(사용자 결정, 0.3.6). 가격 자료를 바꾸면 tests/best.test.js로 다시 본다
   GF.WANT = { title: '예산 안에서 어느 쪽을 먼저 볼까요?', help: '고르지 않으면 조건에 비슷하게 맞는 것 중 더 싼 제품을 먼저 보여 드려요.', options: [{ v: 'best', label: '성능과 기능이 더 좋은 제품' }, { v: 'save', label: '할 일에 맞으면 더 싼 제품' }] };
   const lift = (l) => 2.5 * (l.tier - 1) + 8 * (0.35 * (l.c - 1) / 3 + 0.25 * (l.display - 1) / 4 + 0.2 * clamp(l.ram / 32) + 0.2 * clamp(l.hours / 15));
 
@@ -216,7 +223,7 @@
     const blockers = Object.values(count).map(c => {
       const [kind, id] = c.key.split(':');
       c.text = kind === 'budget' ? '예산 ' + won(max) : kind === 'prog' ? nameOf(id) + ' 꼭 돼야 함' : kind === 'power' ? josa(nameOf(id), '을', '를') + ' 돌릴 성능'
-        : kind === 'os' ? (a.os === 'win!' ? '꼭 윈도우' : '꼭 맥') : '여러 지역의 서비스센터';
+        : kind === 'china' ? '보안 (중국 회사 제품 제외)' : kind === 'os' ? (a.os === 'win!' ? '꼭 윈도우' : '꼭 맥') : '여러 지역의 서비스센터';
       return c;
     }).sort((m, n) => n.frees - m.frees || n.hits - m.hits);
 
