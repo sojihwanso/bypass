@@ -143,7 +143,7 @@
   function explain(x, a, ctx) {
     const l = x.laptop, p = x.parts, good = [];
     let bad = [];
-    const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75), k]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
+    const add = (k, yes, no) => { const g = [p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75), k]; good.push(g); bad.push([(1 - p[k]) * ctx.w[k], no, yes, g]); };
     const free = l.pen && !l.penPrice;
     if (a.pen !== 'none') add('pen', needPen(a) >= 4 ? (free ? '그림을 그리기 좋은 펜이 들어 있어요' : '그림을 그리기에 펜이 좋아요') : (free ? '필기하기 좋은 펜이 들어 있어요' : '필기하기에 펜이 충분해요'), needPen(a) >= 4 ? '그림용으로는 펜이 더 좋은 제품이 있어요' : '펜으로 쓰는 느낌은 더 비싼 제품보다 아쉬워요');
     if (a.pen !== 'none' && needPen(a) >= 4 && p.pen < 1) good.pop(); // 필기용 펜을 그림의 좋은 점으로 적지 않는다
@@ -158,7 +158,7 @@
     if (x.tie) good.push([14, x.tie === 2 ? '지금 쓰는 기기와 잘 이어져요' : '지금 쓰는 기기 가운데 일부와 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
     x.reasons = GF.noUses(a, 'tablet') ? GF.plain(good) : good.slice(0, 3).map(g => g[1]);
-    x.unmet = good.filter(g => !g[2] && g[3] === a.top && g[3] !== 'price').map(g => g[1]);
+    x.miss = bad.filter(b => b[3] && b[3][3] === a.top && a.top !== 'price' && (!b[3][2] || !good.includes(b[3]))).map(b => [b[2], b[1]]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]);
     x.downside = x.short.length ? GF.josa(x.short[0].name, '을', '를') + ' 하기에는 성능이 모자라요' : l.abroad ? '해외 직구라서 고장 나면 국내 센터에서 고치기 어려워요' : bad[0][0] > 0.5 ? bad[0][1] : '뚜렷하게 아쉬운 점은 없어요. 매장에서 크기와 무게를 직접 확인해 보세요';
     return x;

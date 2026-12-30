@@ -156,14 +156,17 @@
   function explain(x, a, ctx) {
     const l = x.laptop, p = x.parts, good = [], full = p.perf >= 1 && ample(a, l);
     let bad = [];
-    const add = (k, okText, badText) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), okText, k === 'perf' ? full : p[k] >= 0.75, k]); bad.push([(1 - p[k]) * ctx.w[k], badText, okText]); };
+    const add = (k, okText, badText) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), okText, k === 'perf' ? full : p[k] >= 0.75, k]); bad.push([(1 - p[k]) * ctx.w[k], badText, okText]); if ((a.top === k || asked[k]) && k !== 'price' && !(k === 'perf' ? full || p.perf >= 1 : k === 'screen' && asked.screen ? sizeOk : p[k] >= 0.75)) x.miss.push([okText, badText]); };
+    const asked = { carry: a.carry === 'daily', battery: a.battery === 'all', quiet: a.quiet === 'often', screen: ['s', 'm', 'l'].includes(a.screen) };
+    x.miss = [];
+    const sizeOk = !['s', 'm', 'l'].includes(a.screen) || (l.inch < 14.5 ? 's' : l.inch < 16 ? 'm' : 'l') === a.screen;
     const names = GF.picked(a).filter(g => g[place(l)] === 'yes' && !weak(l, g)).map(g => g.name).slice(0, 3).join(', ');
     add('perf', full ? (x.missing.length ? '되는 프로그램을 쓰기에는 성능이 충분해요' : '고른 일을 하기에 성능이 충분해요') : p.perf >= 1 ? '고른 일을 할 수 있는 성능이에요' : '고른 일 대부분을 할 수 있는 성능이에요', '고른 일 중 무거운 것은 느릴 수 있어요');
     const stay = a.carry === 'home';
     add('carry', l.kg + (stay ? 'kg이라 두고 쓰기에 괜찮아요' : 'kg이라 들고 다니기 좋아요'), l.kg + (stay ? 'kg이라 옮길 때 무거워요' : 'kg이라 들고 다니기엔 무거워요'));
     if (a.carry === 'daily' && l.kg > 1.5) good.pop(); // 매일 들고 다니기에 무거운 것을 좋은 점으로 적지 않는다
     add('battery', '배터리가 ' + l.hours + '시간쯤 가요', '배터리가 ' + l.hours + '시간쯤이라 충전기를 챙겨야 해요');
-    add('screen', l.inch + '인치 화면이 고른 답에 맞아요', '화면이 고른 답과 조금 달라요');
+    add('screen', l.inch + '인치 화면이 고른 답에 맞아요', sizeOk ? '화면 색이나 밝기는 더 나은 제품이 있어요' : l.inch + '인치라 고른 화면 크기와 달라요');
     add('quiet', '조용한 곳에서 쓰기 좋아요', '힘든 작업을 하면 소리가 커질 수 있어요');
     add('life', l.support + '년쯤은 무리 없이 쓸 만해요', l.support + '년쯤 지나면 느려질 수 있어요');
     add('price', ctx.max == null ? '필요한 일을 하는 제품 중 값이 낮은 편이에요' : '예산에서 ' + won(Math.max(0, ctx.max - l.price)) + ' 남아요', '값이 높은 편이에요');
@@ -172,8 +175,6 @@
     if (x.tie) good.push([12, x.tie === 2 ? '지금 쓰는 기기와 잘 맞아요' : '지금 쓰는 기기 가운데 일부와 잘 맞아요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
     x.reasons = good.slice(0, 3).map(g => g[1]);
-    const asked = { carry: a.carry === 'daily', battery: a.battery === 'all', quiet: a.quiet === 'often', screen: ['s', 'm', 'l'].includes(a.screen) };
-    x.unmet = good.filter(g => !g[2] && g[3] && g[3] !== 'price' && (a.top === g[3] || asked[g[3]])).map(g => g[1]);
     if (GF.noUses(a, 'laptop')) x.reasons = GF.plain(good);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
     x.downside = x.missing.length ? josa(x.missing.map(m => m.name).join(', '), '은', '는') + ' 이 노트북에서 안 돼요'

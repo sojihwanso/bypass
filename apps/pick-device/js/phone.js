@@ -136,7 +136,7 @@
   function explain(x, a, ctx) {
     const l = x.laptop, p = x.parts, good = [], lf = left(l, ctx.year);
     let bad = [];
-    const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75), k]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
+    const add = (k, yes, no) => { const g = [p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75), k]; good.push(g); bad.push([(1 - p[k]) * ctx.w[k], no, yes, g]); };
     add('cam', a.photo === 'far' ? '멀리 있는 것도 당겨 찍기 좋아요' : a.photo === 'none' ? '가끔 찍기에 카메라가 충분해요' : '고른 사진과 영상을 찍기에 카메라가 좋아요', a.photo === 'far' ? '멀리 있는 것을 당겨 찍으면 흐려요' : '카메라는 더 비싼 폰보다 아쉬워요');
     if (a.photo === 'far' && !l.zoom) good.pop(); // 망원이 없으면 당겨 찍기를 좋은 점으로 적지 않는다
     add('battery', '계속 켜고 써도 배터리가 ' + Math.round(l.hours) + '시간쯤 가요', '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 충전기를 챙겨야 해요');
@@ -151,7 +151,7 @@
     if (x.tie) good.push([14, x.tie === 2 ? '지금 쓰는 기기와 잘 이어져요' : '지금 쓰는 기기 가운데 일부와 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0])); 
     x.reasons = GF.noUses(a, 'phone') ? GF.plain(good) : good.slice(0, 3).map(g => g[1]);
-    x.unmet = good.filter(g => !g[2] && g[3] === a.top && g[3] !== 'price').map(g => g[1]);
+    x.miss = bad.filter(b => b[3] && b[3][3] === a.top && a.top !== 'price' && (!b[3][2] || !good.includes(b[3]))).map(b => [b[2], b[1]]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
     x.downside = x.missing.length ? GF.josa(x.missing.map(m => m.name).join(', '), '은', '는') + ' 이 폰에 연결할 수 없어요'
       : x.short.length ? GF.josa(x.short[0].name, '을', '를') + ' 하기에는 성능이 모자라요' : x.weak.length ? x.weak[0] : bad[0][0] > 0.5 ? bad[0][1] : '뚜렷하게 아쉬운 점은 없어요. 매장에서 크기와 무게를 직접 확인해 보세요';
@@ -202,7 +202,7 @@
     l.rec === 'part' ? '아이폰 기본 통화 녹음은 상대에게 안내음이 나가요. ' + ({
       skt: 'SK텔레콤에서는 에이닷올 앱으로 걸고 받으면 안내음 없이 녹음돼요.', lgu: 'LG유플러스에서는 익시오 앱으로 걸고 받으면 안내음 없이 녹음돼요.',
       kt: 'KT에는 안내음 없이 녹음하는 앱이 아직 없어요.', mvno: '알뜰폰은 대부분 안내음 없이 녹음하는 앱을 쓸 수 없어요.' }[has(a.must, 'rec') ? a.carrier : ''] || 'SK텔레콤은 에이닷올, LG유플러스는 익시오 앱으로 안내음 없이 녹음할 수 있고, KT와 대부분의 알뜰폰은 안 돼요.')
-      : l.rec === 'setup' ? '통화를 안내음 없이 녹음하려면 폰을 처음 켤 때 지역을 홍콩으로 골라야 해요. 나중에 바꾸면 안 될 수 있어요. 샤오미의 다른 폰에서 확인된 방법이라, 사기 전에 이 폰도 되는지 알아보세요.'
+      : l.rec === 'setup' && has(a.must, 'rec') ? '통화를 안내음 없이 녹음하려면 폰을 처음 켤 때 지역을 홍콩으로 골라야 해요. 나중에 바꾸면 안 될 수 있어요. 샤오미의 다른 폰에서 확인된 방법이라, 사기 전에 이 폰도 되는지 알아보세요.'
       : l.rec === 'beep' ? '통화를 녹음하면 상대에게 짧은 신호음이 들려요.' : '',
     l.os === 'ios' ? '애플페이는 쓸 수 있는 카드가 적고, 교통카드는 미리 충전해서 써요. 내 카드가 되는지 먼저 확인해 보세요.' : l.transit === 'check' ? '교통카드와 폰 결제가 되는지는 확인하지 못했어요. 판매처에 물어보세요.' : l.pay === 'check' ? '교통카드는 모바일티머니 앱으로 써요. 가게에서 폰으로 결제할 수 있는지는 확인하지 못했어요.' : '',
     l.os === 'ios' ? '애플은 업데이트 기한을 약속하지 않아요. 2019년에 나온 아이폰 11은 2026년에 나온 iOS 27까지 받았어요. 새 아이폰은 이보다 조금 긴 9~10년쯤 받을 것으로 어림했어요. 더 짧을 수도 있어요.' : '',
