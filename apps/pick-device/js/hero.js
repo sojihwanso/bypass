@@ -1,4 +1,4 @@
-// 시작 화면: 기기가 돌며 배경색이 번지고, 고르면 그 기기 화면 속으로 들어간다
+// 시작 화면: 기기가 돌며 배경색이 번지고, 고르면 그 기기가 질문 화면의 제자리로 옮겨 간다
 (function () {
   const GF = window.GF = window.GF || {}, ORDER = ['laptop', 'tablet', 'phone'];
   const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -10,19 +10,36 @@
   let timer = 0;
   GF.heroStop = () => { clearInterval(timer); timer = 0; };
 
+  // 그림의 얼굴 위치와 크기. 두 화면의 그림을 같은 자리에 겹칠 때 쓴다
+  const spot = (box) => { const s = box.querySelector('svg.art'), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, e = s.querySelector('.eye').getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2, k: Math.min(r.width / v.width, r.height / v.height), o: getComputedStyle(s).getPropertyValue('--o') }; };
+  // 고른 기기가 질문 화면의 제자리로 옮겨 가며 접힌다
+  let move = null, tidy = 0;
+  const halt = () => { if (move) move.cancel(); move = null; clearTimeout(tidy); document.getElementById('fig').style.transition = ''; };
+  addEventListener('resize', halt); // 옮겨 가는 중에 화면 크기가 바뀌면 바로 제자리로
+  function land(from) {
+    halt();
+    const fig = document.getElementById('fig'); if (document.body.dataset.view !== 'quiz' || !fig.firstChild) return;
+    const o = fig.style.getPropertyValue('--o');
+    fig.style.transition = 'none'; fig.style.setProperty('--o', from.o); // 덜 펴진 채로 눌렀으면 그 모습에서 이어 간다
+    const to = spot(fig), r = fig.getBoundingClientRect(), t = { duration: 450, easing: 'cubic-bezier(.3,.7,.2,1)' };
+    fig.style.transition = '--o .45s cubic-bezier(.3,.7,.2,1)'; fig.style.setProperty('--o', o);
+    move = fig.animate([{ transformOrigin: `${to.x - r.left}px ${to.y - r.top}px`, transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${from.k / to.k})` }, { transformOrigin: `${to.x - r.left}px ${to.y - r.top}px`, transform: 'none' }], t);
+    tidy = setTimeout(halt, 500);
+  }
+
   GF.hero = ({ h, first, name, label, begin }) => {
     GF.heroStop();
-    let k = Math.max(0, ORDER.indexOf(first)), busy = false, touched = 0, paused = false;
+    let k = Math.max(0, ORDER.indexOf(first)), busy = false, touched = 0, turned = -1e4, paused = false;
     const flood = document.getElementById('flood'), body = document.body;
     const devs = ORDER.map(x => h('div', { class: 'dev', 'aria-hidden': 'true' }, GF.picture(x)));
     const tabs = ORDER.map((x, i) => h('button', { class: 'kind',
       onpointerenter: e => { if (e.pointerType === 'mouse') { touched = Date.now(); turn(i); } },
       onfocus: e => { if (e.currentTarget.matches(':focus-visible')) { touched = Date.now(); turn(i); } },
-      onclick: () => dive(i) }, h('b', {}, name(x)), ' ', h('small', {}, label(x)), node(HAND)));
+      onclick: () => pick(i) }, h('b', {}, name(x)), ' ', h('small', {}, label(x)), node(HAND)));
     const place = () => { devs.forEach((d, i) => { d.dataset.p = (i - k + 3) % 3; GF.artSync(d.firstChild); }); tabs.forEach((t, i) => t.classList.toggle('a', i === k)); };
     function turn(n) {
       if (n === k || busy) return;
-      k = n; place();
+      k = n; turned = performance.now(); place();
       if (still()) { body.dataset.kind = ORDER[n]; return; }
       const b = tabs[n].getBoundingClientRect(), at = (b.left + b.width / 2) + 'px ' + (b.top + b.height / 2) + 'px';
       flood.getAnimations().forEach(a => a.cancel());
@@ -30,21 +47,20 @@
       flood.animate([{ clipPath: 'circle(0 at ' + at + ')' }, { clipPath: 'circle(150vmax at ' + at + ')' }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { if (body.dataset.view === 'start') body.dataset.kind = ORDER[n]; };
       devs[n].firstChild.animate([{ scale: '1' }, { scale: '.94 1.07', offset: .45 }, { scale: '1.06 .95', offset: .75 }, { scale: '1' }], { duration: 850, easing: 'ease-out' });
     }
-    function dive(i) {
+    function pick(i) {
       if (busy) return;
       if (still()) return begin(ORDER[i]);
-      const wait = i === k ? 0 : 430;
       turn(i); busy = true;
+      const wait = Math.max(0, 430 - (performance.now() - turned)); // 가운데로 오는 중이면 거의 다 올 때까지 기다린다
       setTimeout(() => {
         if (!main.isConnected) return;
-        const r = devs[i].getBoundingClientRect(), e = devs[i].querySelector('.eye').getBoundingClientRect(), eye = [(e.left + e.width / 2 - r.left) / r.width * 100, (e.top + e.height / 2 - r.top) / r.height * 100]; // 기기 얼굴 쪽으로 들어간다
-        const c = h('div', { class: 'diver', 'aria-hidden': 'true' }, GF.picture(ORDER[i]));
-        c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform-origin:${eye[0]}% ${eye[1]}%`;
-        const lens = h('div', { class: 'lens' }, c); body.append(lens); devs[i].style.visibility = 'hidden'; main.classList.add('leave');
-        c.animate([{ transform: 'none' }, { transform: 'scale(.93)', offset: .22, easing: 'cubic-bezier(.7,0,.9,.5)' }, { transform: 'scale(11)' }], { duration: 640, fill: 'forwards' }).onfinish = () => {
-          if (main.isConnected) begin(ORDER[i]);
-          c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).onfinish = () => lens.remove();
-        };
+        main.classList.add('leave');
+        setTimeout(() => {
+          if (!main.isConnected) return;
+          const from = spot(devs[i]);
+          addEventListener('hashchange', () => land(from), { once: true }); // 질문 화면을 그린 다음에 불린다
+          begin(ORDER[i]);
+        }, 130);
       }, wait);
     }
     const pause = h('button', { class: 'pause', 'aria-label': '그림 멈추기', title: '그림 멈추기', onclick: () => { paused = !paused; pause.classList.toggle('off', paused); pause.setAttribute('aria-label', pause.title = paused ? '그림 다시 움직이기' : '그림 멈추기'); main.classList.toggle('paused', paused); } }, node(ICON));
