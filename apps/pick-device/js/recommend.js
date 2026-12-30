@@ -40,6 +40,24 @@
   }
 
   const weak = (l, p) => l.c < p.min[0] || l.g < p.min[1];
+  // 용도를 하나도 안 골랐으면 ‘고른 일’을 말하지 않는다
+  GF.noUses = (a, kind) => {
+    const u = a.uses || {};
+    if (kind === 'laptop') return !GF.picked(a).length && !(u.groups || []).length && !(u.custom || []).length;
+    if ((a.doing || []).length) return false;
+    return kind === 'phone' ? !['heavy', 'versus'].includes(a.game) : a.pen !== 'draw' && !['often', 'some'].includes(a.split);
+  };
+  // 성능 문장을 빼고 다른 근거로 채운다. ‘이어져요’는 원래 세 줄에 들 때만 적는다
+  GF.plain = (good) => {
+    const top = good.slice(0, 3);
+    return good.filter(g => !/고른 일|성능/.test(g[1]) && (top.includes(g) || !/지금 쓰는 기기/.test(g[1]))).slice(0, 3).map(g => g[1]);
+  };
+  // 맞는 제품이 하나도 없을 때 보여 줄 가장 가까운 것. 중국 회사 제외를 고른 사람에게는 그 제품을 넣지 않는다
+  GF.closest = (all, price, room, have) => {
+    const hard = (x) => x.out.filter(o => o.hard).length;
+    return all.filter(x => x.out.length && !x.out.some(o => o.key === 'china') && !have.some(n => n.laptop.id === x.l.id))
+      .sort((m, n) => hard(m) - hard(n) || m.out.length - n.out.length || price(m.l) - price(n.l)).slice(0, room);
+  };
   // 고른 것이 모두 권장 사양까지 되는지. 최소 사양만 넘으면 충분하다고 적지 않는다
   const ample = (a, l) => GF.picked(a).every(p => p[place(l)] === 'no' || (a.load === 'run' && GF.groups.find(x => x.id === p.group).game ? !weak(l, p) : l.c >= p.rec[0] && l.g >= p.rec[1]));
 
@@ -154,6 +172,7 @@
     if (x.tie) good.push([12, x.tie === 2 ? '지금 쓰는 기기와 잘 맞아요' : '지금 쓰는 기기 가운데 일부와 잘 맞아요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
     x.reasons = good.slice(0, 3).map(g => g[1]);
+    if (GF.noUses(a, 'laptop')) x.reasons = GF.plain(good);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
     x.downside = x.missing.length ? josa(x.missing.map(m => m.name).join(', '), '은', '는') + ' 이 노트북에서 안 돼요'
       : x.short.length ? josa(x.short.map(m => m.name).join(', '), '을', '를') + ' 돌리기에는 성능이 모자라요'
@@ -161,13 +180,16 @@
     return x;
   }
 
+  // 용도를 안 고르면 모든 제품의 성능 점수가 만점이 된다. ‘성능’이 최우선이면 그 안에서 실제 사양으로 다시 견준다
+  GF.power = (l) => (l.perf != null ? l.perf : l.c + l.g);
+  const topKey = (x, a) => (x.parts[a.top] == null ? 0 : Math.round(x.parts[a.top] * 10) * 100 + (a.top === 'perf' ? GF.power(x.laptop) : 0));
   // 3점 안이면 한 묶음: 포기 못 하는 항목 → 싼 쪽. 예산을 모르면 싼 쪽만 본다
   function order(list, a, ctx) {
     const cost = (x) => x.sum || x.laptop.price; // 태블릿은 펜·키보드까지 더한 값
     const rest = [...list].sort((m, n) => n.score - m.score || cost(m) - cost(n)), out = [];
     while (rest.length) {
       const near = rest.filter(x => rest[0].score - x.score <= 3);
-      const key = (x) => (ctx.max != null && x.parts[a.top] != null ? Math.round(x.parts[a.top] * 10) : 0);
+      const key = (x) => (ctx.max != null ? topKey(x, a) : 0);
       near.sort((m, n) => key(n) - key(m) || cost(m) - cost(n) || n.score - m.score);
       out.push(near[0]); rest.splice(rest.indexOf(near[0]), 1);
     }
@@ -186,7 +208,7 @@
   GF.bestOrder = (list, a, lift, ctx, home = () => 1) => { // home: 점수가 비슷할 때 먼저 볼 제품
     const first = order(list, a, ctx)[0], keeps = (x) => (x.parts[a.top] == null || x.parts[a.top] >= first.parts[a.top] - 0.1) && (a.top !== 'battery' || x.laptop.hours >= first.laptop.hours - 1);
     const rank = new Map(list.map(x => [x, x.score + (keeps(x) ? lift(x.laptop) : 0)])), rest = [...list].sort((m, n) => rank.get(n) - rank.get(m)), out = [];
-    const key = (x) => (x.parts[a.top] != null ? Math.round(x.parts[a.top] * 10) : 0);
+    const key = (x) => topKey(x, a);
     while (rest.length) {
       const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => key(n) - key(m) || rank.get(n) - rank.get(m));
       // 맨 앞이 뒤로 미룰 제품이고, 점수가 GF.HOME점 안으로 비슷한 다른 제품이 있으면 그쪽을 먼저
@@ -252,6 +274,7 @@
       const pool = all.filter(x => x.out.length && !x.out.some(o => o.hard)).sort((m, n) => m.l.price - n.l.price);
       for (const x of pool.slice(0, room)) near.push({ ...ev(x.l), broken: x.out.map(o => o.text) });
     }
+    if (!pick) for (const x of GF.closest(all, l => l.price, 2 - near.length, near)) near.push({ ...ev(x.l), broken: x.out.map(o => o.text), hard: true });
 
     let upgrade = null, enough = false;
     if (pick) {

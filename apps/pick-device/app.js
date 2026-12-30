@@ -12,7 +12,8 @@
   const read = (k) => from('sessionStorage', k) ?? from('localStorage', k);
   let kind = KINDS[read('gf-kind')] ? read('gf-kind') : 'laptop';
   const mem = {}; // 저장소가 막힌 브라우저에서는 여기에만 둔다
-  const get = (k) => read(k) ?? mem[k] ?? null, put = (k, v) => { mem[k] = v; for (const s of guest === kind ? ['sessionStorage'] : ['sessionStorage', 'localStorage']) try { window[s].setItem(k, v); } catch { /* 저장이 막혀도 진행 */ } };
+  let undoBar = null; // 지운 답을 되돌리는 안내. 새 답을 저장하면 사라진다
+  const get = (k) => read(k) ?? mem[k] ?? null, put = (k, v) => { if (undoBar) { undoBar.remove(); undoBar = null; } mem[k] = v; for (const s of guest === kind ? ['sessionStorage'] : ['sessionStorage', 'localStorage']) try { window[s].setItem(k, v); } catch { /* 저장이 막혀도 진행 */ } };
   const drop = (keys, stores) => { for (const k of keys) { delete mem[k]; for (const s of stores) try { window[s].removeItem(k); } catch { /* 막혀 있으면 남은 것도 없다 */ } } };
   // guest: 받은 링크를 보는 중인 종류. 내가 남긴 답이 있으면 받은 답은 이 탭에만 두고, 시작 화면으로 가면 내 답으로 돌아온다
   let guest = from('sessionStorage', 'gf-guest') || '';
@@ -23,10 +24,29 @@
     A = load(kind);
   };
   const wipe = () => { drop(['gf-kind', 'gf-guest', 'gf-mine', ...Object.keys(KINDS).flatMap(k => ['gf-' + k, 'gf-at-' + k])], ['sessionStorage', 'localStorage']); guest = ''; A = {}; saved = null; single = 0; before = query = ''; openGroup = null; clearTimeout(moving); };
+  // 지우기 직전의 답을 들고 있다가 ‘되돌리기’를 누르면 그대로 돌려놓는다
+  const erase = (run, message) => {
+    const keys = ['gf-kind', 'gf-guest', 'gf-mine', ...Object.keys(KINDS).flatMap(k => ['gf-' + k, 'gf-at-' + k])];
+    const stores = ['sessionStorage', 'localStorage'].map(s => [s, keys.map(k => [k, from(s, k)])]);
+    const was = { mem: { ...mem }, A: JSON.stringify(A), kind, saved, guest, hash: location.hash };
+    run();
+    for (const [s, list] of stores) for (const x of list) x.push(from(s, x[0])); // 지운 직후의 값
+    if (undoBar) undoBar.remove();
+    const back = () => {
+      // 다른 탭에서 그 사이에 저장한 답은 덮지 않는다
+      for (const [s, list] of stores) for (const [k, v, after] of list) if (v !== after && from(s, k) === after) try { v == null ? window[s].removeItem(k) : window[s].setItem(k, v); } catch { /* 저장이 막혀도 진행 */ }
+      Object.assign(mem, was.mem); A = parse(was.A); kind = was.kind; saved = was.saved; guest = was.guest;
+      undoBar.remove(); undoBar = null; go(was.hash || '#'); live.textContent = '지운 답을 되돌렸어요.';
+    };
+    undoBar = h('div', { class: 'undo', role: 'status' }, h('span', {}, message), h('button', { onclick: back }, '되돌리기'), h('button', { onclick: () => { undoBar.remove(); undoBar = null; } }, '닫기'));
+    document.body.append(undoBar);
+  };
   const parse = (t) => { try { const a = JSON.parse(t); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; } catch { return {}; } };
   const load = (k) => parse(get('gf-' + k)), at = (k) => { const n = +get('gf-at-' + k); return Number.isInteger(n) && n >= 1 && n <= 15 ? n : 0; };
   // single: 결과에서 하나만 바꾸는 중인 문항 번호, before: 바꾸기 전 답, moving: 답을 누른 뒤 넘어가는 타이머
   let A = {}, single = 0, before = '', moving = 0, openGroup = null, query = '', saved = null, again = 0;
+  // ret: 경고에서 앞 질문으로 갔다가 돌아올 자리, changed: 방금 답을 바꿔서 결과에 알릴 것
+  let ret = null, changed = null, began = 0;
   A = load(kind);
   // 하나만 바꾸는 중에는 끝낼 때 저장한다. 도중에 새로 고치면 원래 답이 남는다
   const save = () => { if (single) return; put('gf-kind', kind); put('gf-' + kind, JSON.stringify(A)); };
@@ -87,9 +107,10 @@
   function next(no) {
     save();
     const q = single || no >= 15 ? KINDS[kind].questions(A).find(gone) : null;
-    if (q) { if (single) single = q.no; again = q.no; return go('#q' + q.no); }
-    if (single && JSON.stringify(A) !== before) saved = null; // 바꾸기가 끝나면 받은 추천과 비교하는 안내를 지운다
-    if (single || no >= 15) { single = 0; save(); return go('#result'); }
+    if (q) { if (single) { began = began || single; single = q.no; } again = q.no; return go('#q' + q.no); }
+    if (ret && ret.at === no && !single) { const b = ret.back; ret = ret.prev; return go('#q' + b); }
+    if (single && JSON.stringify(A) !== before) { saved = null; changed = { no: began || single, before, kind }; } // 바꾸기가 끝나면 받은 추천과 비교하는 안내를 지운다
+    if (single || no >= 15) { single = began = 0; save(); return go('#result'); }
     go('#q' + (no + 1));
   }
 
@@ -100,7 +121,7 @@
     const done = (k) => at(k) === 15 && load(k).top != null;
     const begin = (k) => { if (k !== kind) saved = null; kind = k; A = load(k); save(); go(done(k) ? '#result' : '#q' + (A.budget && at(k) || 1)); };
     return GF.hero({ h, first: kind, name: k => KINDS[k].name, label: k => (done(k) ? '지난 추천 보기' : load(k).budget ? '이어서 답하기' : '추천 시작하기'), begin,
-      wipe: Object.keys(KINDS).some(k => load(k).budget) ? () => { wipe(); view(); live.textContent = '이 브라우저에 남은 답을 지웠어요.'; } : null });
+      wipe: Object.keys(KINDS).some(k => load(k).budget) ? () => erase(() => { wipe(); view(); }, '세 기기의 답을 모두 지웠어요.') : null });
   }
 
   // 전문 사양. 양이 많아서 펼칠 때 data/specs.js를 불러온다. 추천한 제품과 비교 제품을 나란히 놓는다
@@ -218,8 +239,17 @@
     }
   };
 
+  // 부딪친 조건을 정한 질문 번호
+  const askOf = (key, qs) => {
+    const [k, id] = key.split(':');
+    const want = k === 'budget' ? ['budget'] : k === 'prog' || k === 'power' ? (qs.some(q => q.id === 'giveup' && q.items.some(i => i.id === id)) ? ['giveup'] : ['uses']) : k === 'service' ? ['skill'] : k === 'china' ? ['top'] : k === 'os' ? ['os'] : k === 'abroad' ? ['abroad'] : k === 'pen' ? ['pen', 'must'] : ['must'];
+    for (const w of want) { const q = qs.find(x => x.id === w || (x.sets || []).some(s => s.id === w) || (x.extra || {}).id === w); if (q) return q.no; }
+    return 0;
+  };
+  const edit = (no) => { single = no; before = JSON.stringify(A); go('#q' + no); };
   // 지금까지 고른 답으로 벌써 맞는 제품이 없으면 끝까지 가기 전에 알린다
   function warnNow(q) {
+    const jump = (no) => h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { ret = { at: no, back: q.no, prev: ret }; go('#q' + no); } }, no + '번 답 바꾸기'));
     if (q.no === 1 || q.warn) return null;
     const K = KINDS[kind], say = (...t) => h('p', { class: 'note', role: 'status', id: 'stuck' }, ...t);
     if (kind === 'laptop' && q.id === 'uses') {
@@ -229,8 +259,9 @@
     if (q.id === 'giveup' && GF.split(GF.picked(A).filter(p => (A.giveup || {})[p.id] === 'must'))) return null; // 이 질문 안에서 이미 알린다
     const s = GF.stuck(K.recommend, A);
     if (!s) return null;
-    return s.budget ? say('고른 예산으로는 지금까지의 답에 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 적어도 ' + GF.won(s.budget) + '이 필요해요.')
-      : say('지금까지 고른 답에 모두 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 부딪친 조건: ' + s.blockers.slice(0, 3).map(b => b.text).join(', ') + '.' + (single ? '' : ' 이전으로 돌아가 바꿀 수 있어요.'));
+    if (s.budget) return say('고른 예산으로는 지금까지의 답에 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 적어도 ' + GF.won(s.budget) + '이 필요해요.', h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { A.budget.max = s.budget; save(); live.textContent = '예산을 ' + GF.won(s.budget) + '으로 바꿨어요.'; draw(); } }, '예산을 ' + GF.won(s.budget) + '으로 바꾸기')));
+    const qs = K.questions(A), at = single ? 0 : s.blockers.map(b => askOf(b.key, qs)).find(n => n && n < q.no);
+    return say('지금까지 고른 답에 모두 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 부딪친 조건: ' + s.blockers.slice(0, 3).map(b => b.text).join(', ') + '.', at ? jump(at) : null);
   }
 
   const old = () => K45(KINDS[kind].items());
@@ -238,7 +269,7 @@
   function question(no) {
     const qs = KINDS[kind].questions(A), q = qs[no - 1];
     if (gone(q)) delete A[q.id]; // 게임을 고르거나 지우면 11번이 바뀐다
-    const auto = q.type === 'single' ? h('p', { class: no === 15 || single || q === qs.find(x => x.type === 'single') ? 'help' : 'sr', id: 'auto' }, '하나를 고르면 바로 ' + (single || no === 15 ? '결과가 나와요.' : '다음 질문으로 넘어가요.')) : null;
+    const auto = q.type === 'single' ? h('p', { class: no === 15 || single || q === qs.find(x => x.type === 'single') ? 'help' : 'sr', id: 'auto' }, '하나를 고르면 바로 ' + (single || no === 15 ? '결과가 나와요.' : ret && ret.at === no ? ret.back + '번 질문으로 돌아가요.' : '다음 질문으로 넘어가요.')) : null;
     const parts = body[q.type](q);
     const ready = q.type === 'budget' ? 'max' in (A.budget || {}) : q.type === 'single' || q.type === 'skill' ? A[q.id] != null : true;
     const empty = q.type === 'many' ? !(A[q.id] || []).length : q.type === 'pair' && !q.sets.some(s => (A[s.id] || []).length);
@@ -247,8 +278,8 @@
       h('h1', { tabindex: -1, 'aria-describedby': auto ? 'step auto' : 'step' }, q.title), q.help ? h('p', { class: 'help' }, q.help) : null, auto,
       again === no ? h('p', { class: 'note' }, '앞의 답을 바꿔서 이 질문도 바뀌었어요. 다시 골라 주세요.') : null,
       no === 1 && old() ? h('p', { class: 'note' }, '가격 확인이 늦어 지금은 추천을 쉬고 있어요. 며칠 뒤에 다시 와 주세요.') : null, warnNow(q), parts, q.guide ? guide() : null,
-      h('div', { class: 'nav' }, h('button', { class: 'btn', onclick: () => (single ? go('#result') : no === 1 ? go('#') : go('#q' + (no - 1))) }, single ? '바꾸지 않기' : '이전'),
-        h('button', { class: 'btn main', hidden: !ready, onclick: () => next(no) }, single ? '결과 다시 보기' : no === 15 ? '결과 보기' : empty ? q.skip || '없어요, 다음' : '다음')));
+      h('div', { class: 'nav' }, h('button', { class: 'btn', onclick: () => (single ? go('#result') : ret && ret.at === no ? go('#q' + ret.back) : no === 1 ? go('#') : go('#q' + (no - 1))) }, single ? '바꾸지 않기' : '이전'),
+        h('button', { class: 'btn main', hidden: !ready, onclick: () => next(no) }, single ? '결과 다시 보기' : no === 15 ? '결과 보기' : ret && ret.at === no ? ret.back + '번으로 돌아가기' : empty ? q.skip || '없어요, 다음' : '다음')));
   }
 
   const md = (d) => +d.slice(5, 7) + '월 ' + +d.slice(8) + '일';
@@ -276,11 +307,11 @@
   function result() {
     const K = KINDS[kind], phone = kind === 'phone', tablet = kind === 'tablet', r = K.recommend(A), qs = K.questions(A), out = [];
     let top = null;
-    const near = () => r.near.length ? h('section', { class: 'sec' }, h('h2', {}, '조건에 조금 어긋나는 비슷한 제품'), h('ul', { class: 'lines' }, r.near.map(n => h('li', {}, h('strong', {}, nm(n.laptop) + ' ' + GF.won(n.laptop.price)), h('br'), spec(n.laptop), h('br'), n.broken.join(', '), h('br'), h('a', { class: 'tap', href: n.laptop.url, target: '_blank', rel: 'noopener' }, n.laptop.shop + '에서 가격 보기'))))) : null;
+    const near = () => r.near.length ? h('section', { class: 'sec' }, h('h2', {}, r.near.some(n => n.hard) ? '조건을 바꾸면 살 수 있는 제품' : '조건에 조금 어긋나는 비슷한 제품'), h('ul', { class: 'lines' }, r.near.map(n => h('li', {}, h('strong', {}, nm(n.laptop) + ' ' + GF.won(n.laptop.price)), h('br'), spec(n.laptop), h('br'), n.broken.join(', '), h('br'), h('a', { class: 'tap', href: n.laptop.url, target: '_blank', rel: 'noopener' }, n.laptop.shop + '에서 가격 보기'))))) : null;
     const refurb = () => {
       const list = GF.refurb(A, { refurbs: GF.refurbs, programs: GF.programs, today: TODAY });
       return h('section', { class: 'sec', 'data-toc': '리퍼' }, h('h2', {}, '리퍼 제품'), list.length ? [h('p', {}, '돌려받거나 고친 제품을 다시 파는 거예요. 배터리 상태와 보증 기간을 판매처에 꼭 확인해 주세요.'),
-        h('ul', { class: 'lines' }, list.map(x => { const l = x.laptop; return h('li', {}, h('strong', {}, l.name + ' ' + GF.won(l.price)), h('br'), [l.chip, l.gpu, '램 ' + l.ram + 'GB', '저장 ' + l.ssd].filter(Boolean).join(' · ') + '. ' + (x.enough ? '고른 일을 하기에 성능이 맞아요.' : '고른 일 중 무거운 것은 느릴 수 있어요.'), h('br'), h('a', { class: 'tap', href: l.url, target: '_blank', rel: 'noopener' }, '에누리에서 찾아보기')); })),
+        h('ul', { class: 'lines' }, list.map(x => { const l = x.laptop; return h('li', {}, h('strong', {}, l.name + ' ' + GF.won(l.price)), h('br'), [l.chip, l.gpu, '램 ' + l.ram + 'GB', '저장 ' + l.ssd].filter(Boolean).join(' · ') + '. ' + (GF.noUses(A, kind) ? '' : x.enough ? '고른 일을 하기에 성능이 맞아요.' : '고른 일 중 무거운 것은 느릴 수 있어요.'), h('br'), h('a', { class: 'tap', href: l.url, target: '_blank', rel: 'noopener' }, '에누리에서 찾아보기')); })),
         h('p', { class: 'help' }, md(list[0].laptop.checked) + '에 확인한 가격이에요. 리퍼는 수량이 적어 금방 없어질 수 있어요.')] : h('p', {}, '고른 답에 맞는 리퍼 제품이 지금은 없어요.'));
     };
     const sealed = () => {
@@ -291,31 +322,37 @@
         h('p', { class: 'help' }, md(s.list[0].checked) + '에 최근 두 달 글을 보고 적었어요. 수량이 적어 금방 없어질 수 있어요.')] : h('p', {}, '고른 답에 맞는 미개봉 제품이 지금은 없어요.'));
     };
     if (r.status === 'stale') return h('main', { class: 'result' }, h('div', { class: 'sheet' }, h('h1', { tabindex: -1 }, '가격 확인이 늦어 추천을 잠시 쉬고 있어요'), h('p', { class: 'help' }, '오래된 가격으로 추천하지 않으려고 멈췄어요. 며칠 뒤에 다시 와 주세요.'), h('div', { class: 'row' }, h('button', { class: 'btn main', onclick: () => go('#') }, '처음으로'))));
+    // 방금 바꾼 답 때문에 추천이 달라졌는지 알려 준다
+    const news = () => {
+      if (!changed || changed.kind !== kind) return null;
+      const c = changed, was = K.recommend(parse(c.before)).pick, now = r.pick;
+      const text = (was && was.laptop.id) === (now && now.laptop.id) ? '추천은 그대로예요.' : '추천이 바뀌었어요: ' + (was ? was.laptop.name : '맞는 제품 없음') + ' → ' + (now ? now.laptop.name : '맞는 제품 없음');
+      return h('div', { class: 'note', role: 'status', style: 'margin:0 0 20px' }, h('p', {}, c.no + '번 답을 바꿨어요. ' + text), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { A = parse(c.before); changed = null; saved = null; save(); go('#result'); } }, '바꾸기 전으로 되돌리기')));
+    };
+    const lift = (max) => () => { changed = { no: 1, before: JSON.stringify(A), kind }; A.budget.max = max; saved = null; save(); go('#result'); };
     if (!r.pick) {
-      out.push(h('h1', { tabindex: -1 }, '모든 답에 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요'));
+      out.push(h('h1', { tabindex: -1 }, '모든 답에 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요'), news());
       if (r.conflict.length) out.push(h('p', { class: 'note' }, r.conflict.map(c => c.name).join(', ') + '을 모두 쓸 수 있는 노트북이 없어요. 3번 답을 바꿔 보세요.'));
       const s = GF.stuck(K.recommend, A);
-      if (s && s.budget) out.push(h('section', { class: 'up' }, h('strong', {}, '적어도 ' + GF.won(s.budget) + '이 필요해요'), h('p', {}, '다른 답을 그대로 두면 ' + s.name + ' ' + GF.won(s.cost) + (s.extra ? '(함께 살 것 포함)' : '') + '부터 있어요. 예산을 ' + GF.won(s.more) + ' 올리면 돼요.' + (A.budget.over10 ? ' 10%까지 넘어도 되는 것으로 계산했어요.' : '')), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { A.budget.max = s.budget; saved = null; save(); go('#result'); } }, '예산을 ' + GF.won(s.budget) + '으로 바꿔 보기'))));
+      if (s && s.budget) out.push(h('section', { class: 'up' }, h('strong', {}, '적어도 ' + GF.won(s.budget) + '이 필요해요'), h('p', {}, '다른 답을 그대로 두면 ' + s.name + ' ' + GF.won(s.cost) + (s.extra ? '(함께 살 것 포함)' : '') + '부터 있어요. 예산을 ' + GF.won(s.more) + ' 올리면 돼요.' + (A.budget.over10 ? ' 10%까지 넘어도 되는 것으로 계산했어요.' : '')), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: lift(s.budget) }, '예산을 ' + GF.won(s.budget) + '으로 바꿔 보기'))));
       else if (s) out.push(h('p', { class: 'note' }, '예산을 올려도 맞는 제품이 없어요. 아래 조건 가운데 하나를 바꿔 주세요.'));
-      out.push(h('section', { class: 'sec' }, h('h2', {}, '부딪친 조건'), h('ul', { class: 'lines' }, r.blockers.slice(0, 4).map(b => h('li', {}, b.text + (b.frees ? ': 이것만 바꾸면 ' + b.frees + '개가 나와요' : ''))))), near(), A.age === 'used' ? refurb() : A.age === 'sealed' ? sealed() : null, h('p', { class: 'help', style: 'margin-top:20px' }, '‘답 하나만 바꾸기’에서 바꿀 답을 눌러 주세요.'));
+      out.push(h('section', { class: 'sec' }, h('h2', {}, '부딪친 조건'), h('ul', { class: 'lines' }, r.blockers.slice(0, 4).map(b => { const no = askOf(b.key, qs); return h('li', {}, b.text + (b.frees ? ': 이것만 바꾸면 ' + b.frees + '개가 나와요' : ''), no ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => edit(no) }, no + '번 바꾸기')) : null); }))), near(), A.age === 'used' ? refurb() : A.age === 'sealed' ? sealed() : null, h('p', { class: 'help', style: 'margin-top:20px' }, '‘답 하나만 바꾸기’에서 바꿀 답을 눌러 주세요.'));
     } else {
       const p = r.pick, l = p.laptop, bads = GF.cons(kind, p, A, +TODAY.slice(0, 4));
       // 사는 곳은 네이버 검색으로 보내고, 적어 둔 가격의 출처는 작은 링크로 남긴다
       const naver = () => h('a', { class: 'btn main', href: GF.naverUrl(kind, l), target: '_blank', rel: 'noopener' }, '네이버에서 찾아보기');
       const source = () => h('p', { class: 'help' }, (l.body ? '노트북만의 가격은 ' : '표시한 가격은 ') + l.shop + (l.shop === '에누리' ? ' 최저가예요.' : ' 가격이에요.') + ' 네이버 가격은 다를 수 있어요.', h('br'), h('a', { class: 'tap', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 확인'));
       if (saved) out.push(h('div', { class: 'note', style: 'margin:0 0 20px' }, md(saved.date) + '에 받은 추천이에요.' + (saved.pickId !== l.id ? ' 그때 추천: ' + ((K.items().find(x => x.id === saved.pickId && !GF.china(A, x)) || {}).name || '지금은 추천하지 않는 제품') + '. 아래는 지금 기준이에요.' : ' 지금 기준으로도 같아요.')));
+      out.push(news());
       const lack = GF.lack(K.recommend, A, r);
-      if (lack) out.push(h('section', { class: 'up lack' }, h('strong', {}, (lack.budget ? '이 예산으로는 ' : '') + GF.josa(lack.names.join(', '), '을', '를') + (kind === 'laptop' ? ' 돌리기 어려워요' : ' 하기 어려워요')), h('p', {}, (lack.budget ? '예산이 ' + GF.won(lack.budget) + '은 돼야 ' + lack.name + (lack.low ? '처럼 화질을 낮춰서 할 수 있는 제품이 나와요. ' : '처럼 할 수 있는 제품이 나와요. ') : '') + '아래는 지금 답에 가장 가까운 제품이에요.'), lack.budget ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { A.budget.max = lack.budget; saved = null; save(); go('#result'); } }, '예산을 ' + GF.won(lack.budget) + '으로 바꿔 보기')) : null));
+      if (lack) out.push(h('section', { class: 'up lack' }, h('strong', {}, (lack.budget ? '이 예산으로는 ' : '') + GF.josa(lack.names.join(', '), '을', '를') + (kind === 'laptop' ? ' 돌리기 어려워요' : ' 하기 어려워요')), h('p', {}, (lack.budget ? '예산이 ' + GF.won(lack.budget) + '은 돼야 ' + lack.name + (lack.low ? '처럼 화질을 낮춰서 할 수 있는 제품이 나와요. ' : '처럼 할 수 있는 제품이 나와요. ') : '') + '아래는 지금 답에 가장 가까운 제품이에요.'), lack.budget ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: lift(lack.budget) }, '예산을 ' + GF.won(lack.budget) + '으로 바꿔 보기')) : null));
       out.push(h('p', { class: 'lead' }, lack ? '지금 답에 가장 가까운 ' + K.name : '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, naver()), source(),
         h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', { class: 'bad' }, '아쉬운 점'), bads.map(t => h('li', {}, mark(), t))));
+      // 성능을 가장 중요하게 골랐는데 더 싸고 사양이 높은 제품이 아래에 있으면, 왜 이것이 앞인지 적는다
+      const over = A.top === 'perf' && r.alts.find(x => GF.power(x.laptop) > GF.power(l) && x.laptop.price < l.price);
+      if (over) out.push(h('p', { class: 'note' }, over.laptop.name + '의 사양이 더 높고 값도 낮아요. ' + (GF.why(kind, r, A, over.laptop).lines.find(t => t.startsWith('고른 답과 견주면')) || '전체로는 추천 제품이 고른 답에 더 잘 맞아요.')));
       const look = GF.lookOf(kind, l);
       top = h('section', { class: 'pick', 'data-toc': '추천' }, h('div', { class: 'look' }, h('div', { class: 'done', 'aria-hidden': 'true' }, look.art), h('p', { class: 'tag' }, look.tag), h('p', { class: 'hue' }, '그림 색은 실제 제품 색과 달라요.')), h('div', {}, out.splice(0)));
-      const said = h('p', { class: 'help', role: 'status' });
-      out.push(h('section', { class: 'sec buy', 'data-toc': '확인표' }, h('h2', {}, '사기 전 확인표'), h('p', {}, '이름이 같아도 구성이 다른 제품이 많아요. 판매 글과 하나씩 맞춰 보세요.'),
-        h('ul', { class: 'checks' }, GF.buyList(kind, l).map(([n, t]) => h('li', {}, h('label', {}, h('input', { type: 'checkbox' }), h('b', {}, n), h('span', {}, t))))),
-        h('div', { class: 'row' }, naver(),
-          h('button', { class: 'btn', onclick: () => copyText(GF.koName(kind, l), said, '제품 이름을 복사했어요. 쇼핑몰 검색창에 붙여 넣으세요.') }, '제품 이름 복사'),
-          GF.enName(kind, l) ? h('button', { class: 'btn', onclick: () => copyText(GF.enName(kind, l), said, '영어 이름을 복사했어요. 해외 사이트 검색창에 붙여 넣으세요.') }, '영어 이름 복사') : null), said, source()));
       if (l.note) out.push(h('p', { class: 'note' }, l.note));
       if (phone) out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 알아 둘 것'), h('ul', { class: 'lines' }, [...p.missing.map(m => GF.josa(m.name, '은', '는') + ' 이 폰에 연결할 수 없어요.'), ...GF.phoneNotes(l, A), '자급제 기기 값이에요. 통신사 지원금을 받으면 더 쌀 수도 있으니 요금제까지 더해 비교해 보세요.'].map(t => h('li', {}, t)))));
       else if (tablet) {
@@ -327,8 +364,9 @@
       else if (!l.as) out.push(h('p', { class: 'note' }, l.brand + ' 서비스센터가 여러 지역에 있는지는 확인하지 못했어요. 가까운 곳에 센터가 있는지, 택배로 수리를 맡길 수 있는지 먼저 알아보세요.'));
       const extra = kind !== 'laptop' ? [] : [...((A.uses || {}).custom || []).map(c => c.name + ': 목록에 없어 되는지 확인이 필요해요.'), ...((A.uses || {}).groups || []).map(g => GF.groups.find(x => x.id === g)).filter(Boolean).map(g => g.name + ': 어떤 프로그램을 쓰는지 학과에 확인해 보세요.')];
       if (kind === 'laptop' && (p.missing.length || p.unsure.length || extra.length)) out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 확인할 프로그램'), h('ul', { class: 'lines' }, p.missing.map(m => h('li', {}, m.name + ': 안 돼요.' + (m.swap && m.give !== 'drop' ? ' 대신 쓸 것: ' + m.swap : ''))), p.unsure.map(m => h('li', {}, m.name + ': 되는지 확인이 필요해요.')), extra.map(s => h('li', {}, s)))));
-      if (r.upgrade) { const u = r.upgrade; out.push(h('section', { class: 'up' }, h('strong', {}, GF.won(u.diff) + ' 더 쓰면 ' + u.tier + '으로 올라가요'), h('p', {}, nm(u.laptop) + ' ' + GF.won(u.laptop.price) + '. ' + (u.gains.length ? u.gains.join('. ') + '.' : '')), u.note ? h('p', {}, u.note) : null, u.enough ? h('p', {}, '지금 고른 일에는 추천 제품으로도 충분해요.') : null, u.missing.length ? h('p', {}, '다만 ' + GF.josa(u.missing.map(m => m.name).join(', '), '은', '는') + ' 안 돼요.') : null)); }
-      else if (!lack) out.push(h('section', { class: 'sec' }, r.enough ? [h('h2', {}, '더 쓰지 않아도 충분해요'), h('p', {}, '고른 일에는 이보다 비싼 제품을 사도 크게 낫지 않아요.')] : [h('h2', {}, '더 권할 만한 상위 제품이 없어요'), h('p', {}, '값을 더 들일 만큼 나은 제품을 비교한 제품 가운데서 찾지 못했어요. 아쉬운 점이 걸리면 예산을 올려서 다시 비교해 보세요.')]));
+      if (r.upgrade) { const u = r.upgrade; out.push(h('section', { class: 'up' }, h('strong', {}, GF.won(u.diff) + ' 더 쓰면 ' + u.tier + '으로 올라가요'), h('p', {}, nm(u.laptop) + ' ' + GF.won(u.laptop.price) + '. ' + (u.gains.length ? u.gains.join('. ') + '.' : '')), u.note ? h('p', {}, u.note) : null, u.enough && !GF.noUses(A, kind) ? h('p', {}, '지금 고른 일에는 추천 제품으로도 충분해요.') : null, u.missing.length ? h('p', {}, '다만 ' + GF.josa(u.missing.map(m => m.name).join(', '), '은', '는') + ' 안 돼요.') : null)); }
+      if (GF.noUses(A, kind)) { const q = qs.find(x => x.id === (kind === 'laptop' ? 'uses' : 'doing')); out.push(h('div', {}, h('p', { class: 'note' }, '용도를 고르지 않아 성능이 충분한지는 판단하지 않았어요.'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => edit(q.no) }, '용도 고르기')))); }
+      else if (!r.upgrade && !lack) out.push(h('section', { class: 'sec' }, r.enough ? [h('h2', {}, '더 쓰지 않아도 충분해요'), h('p', {}, '고른 일에는 이보다 비싼 제품을 사도 크게 낫지 않아요.')] : [h('h2', {}, '더 권할 만한 상위 제품이 없어요'), h('p', {}, '값을 더 들일 만큼 나은 제품을 비교한 제품 가운데서 찾지 못했어요. 아쉬운 점이 걸리면 예산을 올려서 다시 비교해 보세요.')]));
       const yes = { yes: '돼요', part: 'SKT·LG U+만 앱으로', setup: '첫 설정에서 지역 변경', beep: '신호음이 들려요', check: '확인 못 함' };
       const phoneRows = [['가격', x => h('a', { href: x.url, target: '_blank', rel: 'noopener' }, GF.won(x.price))], ['램·저장', x => x.ram + 'GB · ' + x.ssd], ['화면', x => x.inch + '인치' + (x.fold ? ' (접힘)' : '')], ['무게', x => x.g + 'g'], ['배터리', x => Math.round(x.hours) + '시간쯤'], ['게임', x => (x.perf >= 4 ? '3D 대작까지' : x.perf >= 3 ? '대전·축구까지 (3D 대작은 낮은 화질로)' : '캐주얼까지')], ['카메라 점수', x => (x.dxo ? [x.dxo + '점', x.same ? h('small', { style: 'display:block' }, GF.josa(x.same, '과', '와') + ' 같은 카메라') : null] : '시험 결과 없음')], ['당겨 찍기', x => (x.tele >= 130 ? '아주 좋음' : x.tele >= 115 ? '좋음' : x.tele >= 100 ? '보통' : '약함')], ['업데이트 기한', x => GF.phoneSupport(x)], ['안내음 없는 녹음', x => yes[x.rec]], ['교통카드', x => yes[x.transit]], ['물에 빠졌을 때', x => (x.water ? '견디는 방수' : '생활 방수')]];
       const penRow = (x) => (!x.pen ? '못 써요' : !x.penPrice ? '들어 있음' : '따로 사요 (' + GF.won(x.penPrice) + (x.penEst ? '쯤)' : ')'));
@@ -337,6 +375,12 @@
       rows.splice(1, 0, ...[['안 되는 것', 'missing'], ['느릴 수 있는 것', 'short']].filter(([, k]) => all.some(x => x[k].length)).map(([n, k]) => [n, (l, x) => x[k].map(m => m.name).join(', ') || '없음']));
       if (r.alts.length) out.push(h('section', { class: 'sec', 'data-toc': '비교' }, h('h2', {}, '다른 ' + GF.josa(K.name, '과', '와') + ' 비교'), ...slide(h('div', { class: 'scroll cmp', tabindex: 0, role: 'region', 'aria-label': '비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), all.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows.flatMap(([n, f]) => [h('tr', {}, h('th', { scope: 'row' }, n), all.map(x => h('td', {}, f(x.laptop, x)))), easyRow('cmp', n, all.length)].filter(Boolean)))))), phone ? h('p', { class: 'help' }, '카메라 점수는 전문 시험 사이트 DXOMARK의 종합 점수예요. 높을수록 좋아요. ', h('a', { class: 'tap', href: 'https://www.dxomark.com/smartphones/', target: '_blank', rel: 'noopener' }, 'DXOMARK에서 보기')) : null));
       out.push(pro(all));
+      const said = h('p', { class: 'help', role: 'status' });
+      out.push(h('section', { class: 'sec buy', 'data-toc': '확인표' }, h('h2', {}, '사기 전 확인표'), h('details', { class: 'guide' }, h('summary', {}, '판매 글과 맞춰 볼 항목 펼치기'), h('p', {}, '이름이 같아도 구성이 다른 제품이 많아요. 판매 글과 하나씩 맞춰 보세요.'),
+        h('ul', { class: 'checks' }, GF.buyList(kind, l).map(([n, t]) => h('li', {}, h('label', {}, h('input', { type: 'checkbox' }), h('b', {}, n), h('span', {}, t)))))),
+        h('div', { class: 'row' }, naver(),
+          h('button', { class: 'btn', onclick: () => copyText(GF.koName(kind, l), said, '제품 이름을 복사했어요. 쇼핑몰 검색창에 붙여 넣으세요.') }, '제품 이름 복사'),
+          GF.enName(kind, l) ? h('button', { class: 'btn', onclick: () => copyText(GF.enName(kind, l), said, '영어 이름을 복사했어요. 해외 사이트 검색창에 붙여 넣으세요.') }, '영어 이름 복사') : null), said, source()));
       out.push(near());
       if (A.age === 'sealed') out.push(sealed());
       if (A.age === 'used') out.push(refurb());
@@ -344,9 +388,9 @@
       const msg = h('p', { class: 'help', role: 'status' });
       const copy = () => copyText(link, msg, '링크를 복사했어요.' + (kind !== 'laptop' ? '' : ' 직접 적은 프로그램 이름은 넣지 않았어요.'));
       const text = () => copyText(GF.shareText(K.name, l, GF.won(l.price) + (tablet && p.extras.length ? '\n' + p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join('\n') + '\n모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) : l.body ? ' (정품 윈도우 값 포함)' : ''), p.reasons, bads, link), msg, '추천 결과를 글로 복사했어요. 메신저에 붙여 넣으세요.');
-      out.push(h('div', { class: 'row', style: 'margin-top:40px' }, h('button', { class: 'btn main', onclick: text }, '결과를 글로 복사'), h('button', { class: 'btn', onclick: copy }, '결과 링크 복사'), h('button', { class: 'btn', onclick: () => { if (guest) return go('#'); A = {}; saved = null; save(); put('gf-at-' + kind, 1); go('#'); } }, '처음부터 다시')), msg);
+      out.push(h('div', { class: 'row', style: 'margin-top:40px' }, h('button', { class: 'btn main', onclick: text }, '결과를 글로 복사'), h('button', { class: 'btn', onclick: copy }, '결과 링크 복사'), h('button', { class: 'btn', onclick: () => { if (guest) return go('#'); erase(() => { A = {}; saved = null; save(); put('gf-at-' + kind, 1); go('#'); }, K.name + ' 답을 지웠어요.'); } }, '처음부터 다시')), msg);
     }
-    out.push(why(r), h('section', { class: 'sec' }, h('p', { class: 'help' }, '고른 답은 이 브라우저에만 남아서 다음에 다시 볼 수 있어요. 여럿이 쓰는 PC라면 지워 주세요.'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { wipe(); go('#'); live.textContent = '이 브라우저에 남은 답을 지웠어요.'; } }, '내 답 지우기'))));
+    out.push(why(r), h('section', { class: 'sec' }, h('p', { class: 'help' }, '고른 답은 이 브라우저에만 남아서 다음에 다시 볼 수 있어요. 여럿이 쓰는 PC라면 지워 주세요.'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => erase(() => { wipe(); go('#'); }, '세 기기의 답을 모두 지웠어요.') }, '내 답 지우기'))));
     let open = !r.pick; try { open = open || !!sessionStorage.getItem('gf-card'); } catch (e) {}
     const sheet = h('div', { class: 'sheet' }, out), side = card(qs, open);
     if (!top) return h('main', { class: 'result' }, sheet, side);
@@ -382,8 +426,10 @@
     const k = location.hash;
     if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { single = 0; leave(); kind = d.kind; const mine = [from('sessionStorage', 'gf-' + kind), from('localStorage', 'gf-' + kind), mem['gf-' + kind]].find(t => parse(t).budget); if (mine) { guest = kind; for (const [n, v] of [['gf-guest', kind], ['gf-mine', JSON.stringify({ a: mine, at: String(at(kind) || 1) })]]) { mem[n] = v; try { sessionStorage.setItem(n, v); } catch { /* 저장이 막혀도 진행 */ } } } A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); put('gf-at-' + kind, 15); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
     clearTimeout(moving); if (k !== '#q' + again) again = 0;
+    while (ret && k !== '#q' + ret.at) ret = ret.prev;
+    if (changed && k !== '#result') changed = null;
     const was = (history.state || {}).k, moved = KINDS[was] && was !== kind && /^#(q\d+|result)$/.test(k); // 뒤로 가서 다른 기기의 화면으로 돌아왔는지
-    if (single && (moved || k !== '#q' + single)) { single = 0; A = JSON.parse(before); save(); } // 끝까지 바꾸지 않고 나오면(뒤로 가기 포함) 원래 답으로
+    if (single && (moved || k !== '#q' + single)) { single = began = 0; A = JSON.parse(before); save(); } // 끝까지 바꾸지 않고 나오면(뒤로 가기 포함) 원래 답으로
     if (moved) { leave(); kind = was; A = load(kind); saved = null; save(); }
     document.body.classList.remove('redraw');
     try { view(); } catch (e) { console.error(e); A = {}; saved = null; save(); history.replaceState(null, '', '#'); view(); } // 저장된 답이 망가졌으면 처음부터

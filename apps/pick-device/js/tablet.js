@@ -157,7 +157,7 @@
     add('keep', '저장 공간이 넉넉해요', '저장 공간이 ' + l.ssd + '라 자료를 가끔 정리해야 해요');
     if (x.tie) good.push([14, x.tie === 2 ? '지금 쓰는 기기와 잘 이어져요' : '지금 쓰는 기기 가운데 일부와 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
-    x.reasons = good.slice(0, 3).map(g => g[1]);
+    x.reasons = GF.noUses(a, 'tablet') ? GF.plain(good) : good.slice(0, 3).map(g => g[1]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]);
     x.downside = x.short.length ? GF.josa(x.short[0].name, '을', '를') + ' 하기에는 성능이 모자라요' : l.abroad ? '해외 직구라서 고장 나면 국내 센터에서 고치기 어려워요' : bad[0][0] > 0.5 ? bad[0][1] : '뚜렷하게 아쉬운 점은 없어요. 매장에서 크기와 무게를 직접 확인해 보세요';
     return x;
@@ -199,6 +199,7 @@
     }
     const room = 2 - alts.length;
     if (room > 0) for (const x of all.filter(x => x.out.length && !x.out.some(o => o.hard)).sort((m, n) => total(a, m.l) - total(a, n.l)).slice(0, room)) near.push({ ...ev(x.l), broken: x.out.map(o => o.text) });
+    if (!pick) for (const x of GF.closest(all, l => total(a, l), 2 - near.length, near)) near.push({ ...ev(x.l), broken: x.out.map(o => o.text), hard: true });
     return { status: !ranked.length ? 'none' : ranked.length < 3 ? 'few' : 'ok', pick, alts, near, ranked, all, w: ctx.w, upgrade, enough, blockers, conflict: [], priceAge: Math.max(...fresh.map(l => days(l.checked, today))) };
   };
 
