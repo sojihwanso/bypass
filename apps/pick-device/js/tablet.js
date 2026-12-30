@@ -166,7 +166,7 @@
 
   const lift = (l) => 2.5 * (l.tier - 1) + 8 * (0.35 * (l.perf - 1) / 4 + 0.3 * (l.panel - 1) / 4 + 0.15 * l.pen / 5 + 0.1 * clamp(l.gb / 256) + 0.1 * clamp(l.hours / 15));
   GF.recommendTablet = (a, { tablets, today }) => {
-    const fresh = GF.withCell(a, tablets.filter(l => days(l.checked, today) <= 45));
+    const fresh = GF.withCell(a, tablets.filter(l => days(l.checked, today) <= 45).map(l => (l.cell && l.cell.checked && days(l.cell.checked, today) > 45 ? { ...l, cell: null } : l)));
     const none = { pick: null, alts: [], near: [], ranked: [], upgrade: null, blockers: [], conflict: [] };
     if (!fresh.length) return { status: 'stale', ...none };
     const b = a.budget || {}, max = b.max == null ? null : b.max, cap = max == null ? Infinity : b.over10 ? Math.round(max * 1.1) : max;

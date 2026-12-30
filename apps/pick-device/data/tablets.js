@@ -54,10 +54,12 @@
     148392941: { ko: '중국 내수용이라 한글은 앱으로 따로 설정해야 할 수 있어요. 이 모델에서도 되는지는 확인하지 못했으니 판매 글에서 확인해 주세요.', hd: '넷플릭스 고화질 인증(와이드바인 L1)이 되어 있다는 사용자 글이 있어요.', net: '국내 유심으로 5G 데이터를 쓸 수 있다는 글이 있지만 전화는 안 될 수 있어요. eSIM은 어렵다고 해요. 쓰는 통신사에 먼저 물어보세요.' }
   };
   const gb = (n) => n + 'GB';
+  const PRICES = (root.GF && root.GF.PRICES) || {}; // data/prices.js를 먼저 읽었을 때만 덮어쓴다(검사는 기준 값으로)
+  const at = (no, price) => PRICES[no] || [price, '2026-12-29'];
   const tablets = rows.map(r => ({
-    id: 't' + r[21], brand: r[0], name: (['레노버', '올도큐브'].includes(r[0]) ? r[0] + ' ' : '') + r[1], price: r[2], tier: r[3], os: r[0] === '애플' ? 'ios' : 'android', inch: r[4], g: r[5], perf: r[6], panel: r[7], screen: r[8], hours: Math.abs(r[9]), hoursEst: r[9] < 0,
+    id: 't' + r[21], brand: r[0], name: (['레노버', '올도큐브'].includes(r[0]) ? r[0] + ' ' : '') + r[1], price: at(r[21], r[2])[0], tier: r[3], os: r[0] === '애플' ? 'ios' : 'android', inch: r[4], g: r[5], perf: r[6], panel: r[7], screen: r[8], hours: Math.abs(r[9]), hoursEst: r[9] < 0,
     pen: r[10], penPrice: r[11] ? r[11][0] : 0, penEst: !!(r[11] && r[11][1]), kb: { price: r[12][0], own: !!r[12][1], est: !!r[12][2] }, until: r[13][0], untilMax: r[13][1], est: !!r[13][2], vow: r[13][3], year: r[14],
-    ram: r[15], gb: r[16], ssd: gb(r[16]), sd: !!r[17], cell: Array.isArray(r[18]) ? { price: r[18][0], url: E + r[18][1], id: r[18][1], gb: r[18][2] } : r[18] || null, rom: r[19], abroad: !!r[19], info: INFO[r[21]] || null, as: !!r[20], shop: '에누리', url: E + r[21], checked: '2026-12-29'
+    ram: r[15], gb: r[16], ssd: gb(r[16]), sd: !!r[17], cell: Array.isArray(r[18]) ? { price: at(r[18][1], r[18][0])[0], url: E + r[18][1], id: r[18][1], gb: r[18][2], checked: at(r[18][1], r[18][0])[1] } : r[18] || null, rom: r[19], abroad: !!r[19], info: INFO[r[21]] || null, as: !!r[20], shop: '에누리', url: E + r[21], checked: at(r[21], r[2])[1]
   }));
   root.GF = Object.assign(root.GF || {}, { tablets });
   if (typeof module !== 'undefined') module.exports = root.GF;

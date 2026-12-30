@@ -15,7 +15,9 @@
   const S = '윈도우 11 S 모드로 와서 처음에는 마이크로소프트 스토어 앱만 깔려요. 한글이나 학교 보안 프로그램을 깔려면 설정에서 S 모드를 꺼야 해요. 무료지만 한 번 끄면 되돌릴 수 없어요.';
   const NOTE = { '83L7004MKR': S, 'E1504FA-BQ4883W': S, '15-fd0654TU': S };
   const NOWIN = ['82X700HWKR', 'V15 G6 ARP R5', '16-bu0022TU', '83UQ005LKR', '15-fb3420AX 8GB', 'B2RWFKG-C5', 'B13WEKG-i5'];
-  const WINDOWS = { price: 158990, url: E + '84620661', checked: '2026-12-29' }; // 윈도우 11 홈 처음 사용자용
+  const PRICES = (root.GF && root.GF.PRICES) || {}; // data/prices.js를 먼저 읽었을 때만 덮어쓴다(검사는 기준 값으로)
+  const at = (no, price) => PRICES[no] || [price, '2026-12-29'];
+  const WINDOWS = { price: at('84620661', 158990)[0], url: E + '84620661', checked: at('84620661', 158990)[1] }; // 윈도우 11 홈 처음 사용자용
   const MAC = { 'M5 15인치, GPU 10코어': 'mac-air-15', 'M5 13인치, GPU 10코어': 'mac-air-24', 'M5 14인치, GPU 10코어': 'mac-pro-m5' }; // 나중에 넣은 맥의 번호
   const rows = [
     // 브랜드, 이름, 모델번호, 가격, 단계, 칩, c, g, 인치, kg, Wh, 전력, 화면, 조용함, 지원, 등록, 전국AS, 램, 저장, 에누리 번호, [판매처, 주소]
@@ -85,10 +87,10 @@
   ];
   const laptops = rows.map(r => ({
     id: MAC[r[2]] || (r[0] === '애플' ? 'mac-' + ({ 1: 'neo', 2: 'air', 3: 'pro' })[r[4]] : String(r[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-')),
-    brand: r[0], name: r[0] + ' ' + r[1], model: r[2], price: r[3], tier: r[4], arch: r[5], os: r[5] === 'mac' ? 'mac' : 'win',
+    brand: r[0], name: r[0] + ' ' + r[1], model: r[2], price: at(r[19], r[3])[0], tier: r[4], arch: r[5], os: r[5] === 'mac' ? 'mac' : 'win',
     c: r[6], g: r[7], inch: r[8], kg: r[9], hours: Math.round(r[10] / DRAW[r[11]]), display: r[12], quiet: r[13],
     support: r[14], year: r[15], as: !!r[16], ram: r[17], ssd: r[18] === 1024 ? '1TB' : r[18] + 'GB',
-    note: NOTE[r[2]] || '', nowin: NOWIN.includes(r[2]), shop: r[20] ? r[20][0] : '에누리', url: r[20] ? r[20][1] : E + r[19], checked: '2026-12-29'
+    note: NOTE[r[2]] || '', nowin: NOWIN.includes(r[2]), shop: r[20] ? r[20][0] : '에누리', url: r[20] ? r[20][1] : E + r[19], checked: at(r[19], r[3])[1]
   }));
   // 리퍼 제품. 1순위로 올리지 않고 별도 칸에만 보여 준다. 새 제품이 없는 주연테크·한성컴퓨터만 넣었다.
   // 값과 구성은 2026-12-29 에누리 검색에 나온 상품 이름에서 읽었다. 윈도우 11이 공식 지원하는 세대만 넣었다(인텔 8세대, 라이젠 3세대부터).

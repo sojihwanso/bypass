@@ -40,10 +40,12 @@
     ['삼성', '갤럭시 Z 폴드7', 1968990, 3, 8, 215, 11.7, 4, 89, 147, 123, 141, 2032, 0, 2025, 12, 256, 'yes', 'yes', 'yes', 1, 1, 'fold', 135801637, 145],
     ['애플', '아이폰 듀오', 3190000, 3, 7.6, 254, 14, 5, 100, 155, 100, 165, 2035, 1, 2026, 12, 256, 'part', 'yes', 'yes', 1, 1, 'fold', 148490632, 0]
   ];
+  const PRICES = (root.GF && root.GF.PRICES) || {}; // data/prices.js를 먼저 읽었을 때만 덮어쓴다(검사는 기준 값으로)
+  const at = (no, price) => PRICES[no] || [price, '2026-12-29'];
   const phones = rows.map(r => ({
-    id: 'p' + r[23], brand: r[0], name: r[1], price: r[2], tier: r[3], os: r[0] === '애플' ? 'ios' : 'android', inch: r[4], g: r[5], hours: r[6], perf: r[7], game: r[8],
+    id: 'p' + r[23], brand: r[0], name: r[1], price: at(r[23], r[2])[0], tier: r[3], os: r[0] === '애플' ? 'ios' : 'android', inch: r[4], g: r[5], hours: r[6], perf: r[7], game: r[8],
     photo: r[9], tele: r[10], video: r[11], dxo: typeof r[24] === 'number' ? r[24] : 0, same: typeof r[24] === 'string' ? r[24] : '', until: r[12], untilMax: r[0] === '애플' ? r[12] + 1 : r[12], est: !!r[13], vow: r[0] === '삼성' ? r[12] - r[14] : 0, year: r[14], ram: r[15], gb: r[16], ssd: r[16] + 'GB', rec: r[17], transit: r[18], pay: r[19], water: !!r[20], as: !!r[21], fold: r[22],
-    shop: '에누리', url: E + r[23], checked: '2026-12-29'
+    shop: '에누리', url: E + r[23], checked: at(r[23], r[2])[1]
   }));
   const by = (n) => phones.find(p => p.name === n);
   for (const p of phones) if (p.same) p.dxo = by(p.same).dxo;
