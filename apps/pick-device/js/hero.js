@@ -22,10 +22,10 @@
     const o = fig.style.getPropertyValue('--o');
     fig.style.position = 'fixed'; // 휴대폰에서 큰 그림이 페이지를 옆으로 넓히지 않게
     fig.style.transition = 'none'; fig.style.setProperty('--o', from.o); // 덜 펴진 채로 눌렀으면 그 모습에서 이어 간다
-    const to = spot(fig), r = fig.getBoundingClientRect(), t = { duration: 450, easing: 'cubic-bezier(.3,.7,.2,1)' };
-    fig.style.transition = '--o .45s cubic-bezier(.3,.7,.2,1)'; fig.style.setProperty('--o', o);
+    const to = spot(fig), r = fig.getBoundingClientRect(), t = { duration: 850, easing: 'cubic-bezier(.45,0,.2,1)' };
+    fig.style.transition = '--o .85s cubic-bezier(.45,0,.2,1)'; fig.style.setProperty('--o', o);
     move = fig.animate([{ transformOrigin: `${to.x - r.left}px ${to.y - r.top}px`, transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${from.k / to.k})` }, { transformOrigin: `${to.x - r.left}px ${to.y - r.top}px`, transform: 'none' }], t);
-    tidy = setTimeout(halt, 500);
+    tidy = setTimeout(halt, 900);
   }
 
   GF.hero = ({ h, first, name, label, begin }) => {

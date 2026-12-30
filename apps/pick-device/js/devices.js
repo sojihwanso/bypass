@@ -45,8 +45,11 @@ const rays = (w, h, top) => show(.95, 1, `<path class="rays" fill="none" stroke-
 const keys = Array.from({ length: 52 }, (_, i) => rect(11 + i % 13 * 19, 10 + Math.floor(i / 13) * 17, 15, 12, 2, navy)).join('');
 const lid = (k, s) => leaf([1, -.22], [.667, .47], [0, -1], [12, 226], [0, -8], [-6, -4], k, s);
 const lidBoard = board('lid', p => 3 + 94 * p, [1, -.22], [.667, .47], [0, -1], [12, 226], [0, -8], [-6, -4], 266, 153, 12);
+// 하판도 덮개처럼 두께가 똑바로 아래로 떨어지는 판이다. 움직이지는 않는다
+const baseBoard = board('base', () => 0, [1, -.22], [.85, .6], [0, -1], [12, 226], [0, 13], [0, 13], 266, 120, 10);
 const laptop = svg('-14 0 408 318',
-  group('matrix(1 -.22 .85 .6 12 226)', rect(0, 12, 266, 120, 10, steel) + rect(0, 0, 266, 120, 10) + `<g stroke-width="2">${keys}${rect(97, 82, 74, 31, 4, '#d7ecff')}</g>`) +
+  baseBoard.body(steel) + baseBoard.face(0, '#fff') +
+  group('matrix(1 -.22 .85 .6 12 226)', `<g stroke-width="2">${keys}${rect(97, 82, 74, 31, 4, '#d7ecff')}</g>`) +
   hinge(`calc(3deg + 94deg*${P})`, lidBoard.body(steel) +
     when(31.66, -1, lidBoard.face(1, '#fff') + lid(1, sleep(133, 76, 1.7, 2.1)) + snore(206, 176)) +
     when(31.66, 1, lidBoard.face(0, '#fff') + lid(0, flip(153, rays(266, 153, -20) + rect(10, 10, 246, 132, 6, blue) + shine + face(133, 78, 1.12) + dot(133, 5, 1))))));

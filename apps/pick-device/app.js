@@ -46,7 +46,7 @@
 
   function summary(q) {
     const v = A[q.id];
-    if (q.id === 'budget') return v ? (v.max == null ? '아직 모름' : GF.won(v.max) + (v.over10 ? ' (+10%)' : '')) : '';
+    if (q.id === 'budget') return v ? (v.max == null ? '아직 모름' : GF.won(v.max) + (v.over10 ? ' (+10%)' : '')) + (v.want && q.want ? ', ' + { best: '더 좋은 제품 먼저', save: '더 싼 제품 먼저' }[v.want] : '') : '';
     if (q.id === 'uses') { const n = GF.picked(A).length + ((A.uses || {}).groups || []).length + ((A.uses || {}).custom || []).length; return A.uses ? (n ? n + '개 고름' : '고르지 않음') : ''; }
     if (q.id === 'giveup') { const n = q.items.length, done = q.items.filter(i => A.giveup && A.giveup[i.id]).length; return !A.giveup ? '' : !n ? '물을 것 없음' : done === n ? n + '개 답함' : n + '개 중 ' + done + '개 답함'; }
     if (q.type === 'many') return v ? (v.length ? v.map(x => q.options.find(o => o.v === x)?.label).filter(Boolean).join(', ') : '없음') : '';
@@ -146,7 +146,8 @@
       return [h('div', { class: 'opts money' }, q.options.map(o => h('button', { 'data-max': o.v == null ? 'none' : o.v, class: 'opt' + ('max' in b && b.max === o.v ? ' on' : ''), 'aria-pressed': String('max' in b && b.max === o.v), onclick: () => { b.max = o.v; save(); draw(); } }, mark(), o.label))),
         h('div', { class: 'row' }, h('label', { for: 'won' }, '직접 적기'), input, '만 원'), msg,
         h('button', { class: 'opt' + (b.over10 ? ' on' : ''), style: 'margin-top:12px', 'aria-pressed': String(!!b.over10), onclick: () => { b.over10 = !b.over10; save(); draw(); } }, mark('sq'), '10%까지는 넘어도 괜찮아요'),
-        ...(q.toggles || []).map(t => { const on = b[t.k] !== false; return h('button', { class: 'opt' + (on ? ' on' : ''), style: 'margin-top:12px', 'data-t': t.k, 'aria-pressed': String(on), onclick: () => { b[t.k] = !on; save(); draw('[data-t="' + t.k + '"]'); } }, mark('sq'), t.label); })];
+        ...(q.toggles || []).map(t => { const on = b[t.k] !== false; return h('button', { class: 'opt' + (on ? ' on' : ''), style: 'margin-top:12px', 'data-t': t.k, 'aria-pressed': String(on), onclick: () => { b[t.k] = !on; save(); draw('[data-t="' + t.k + '"]'); } }, mark('sq'), t.label); }),
+        q.want && h('section', { class: 'set' }, h('h2', {}, q.want.title), h('p', { class: 'help' }, q.want.help), h('div', { class: 'opts' }, q.want.options.map(o => h('button', { class: 'opt' + (b.want === o.v ? ' on' : ''), 'data-w': o.v, 'aria-pressed': String(b.want === o.v), onclick: () => { b.want = b.want === o.v ? undefined : o.v; save(); draw('[data-w="' + o.v + '"]'); } }, mark(), o.label))))];
     },
     programs() {
       const u = uses(), cyc = (id) => { const s = u.items[id]; if (!s) u.items[id] = 'now'; else if (s === 'now') u.items[id] = 'plan'; else delete u.items[id]; save(); live.textContent = GF.programs.find(p => p.id === id).name + ' ' + ({ now: '지금 써요', plan: '할 계획' }[u.items[id]] || '해제'); draw('[data-id="' + id + '"]'); };

@@ -169,6 +169,21 @@
   }
 
   GF.order = order;
+  // 예산 안에서 더 좋은 제품을 먼저 보고 싶을 때. 점수에 제품의 급(lift)을 더해 견주고, 3점 안이면 포기 못 하는 항목 → 더 좋은 쪽
+  // 노트북·태블릿은 첫 질문에서 물어보고(budget.want), 스마트폰은 묻지 않고 js/phone.js의 규칙을 쓴다(사용자 결정, 0.3.4)
+  // 포기 못 하는 항목이 원래 1위보다 나빠지는 제품은 급이 높아도 앞세우지 않는다
+  GF.bestOrder = (list, a, lift, ctx) => {
+    const first = order(list, a, ctx)[0], keeps = (x) => (x.parts[a.top] == null || x.parts[a.top] >= first.parts[a.top] - 0.1) && (a.top !== 'battery' || x.laptop.hours >= first.laptop.hours - 1);
+    const rank = new Map(list.map(x => [x, x.score + (keeps(x) ? lift(x.laptop) : 0)])), rest = [...list].sort((m, n) => rank.get(n) - rank.get(m)), out = [];
+    const key = (x) => (x.parts[a.top] != null ? Math.round(x.parts[a.top] * 10) : 0);
+    while (rest.length) {
+      const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => key(n) - key(m) || rank.get(n) - rank.get(m));
+      out.push(near[0]); rest.splice(rest.indexOf(near[0]), 1);
+    }
+    return out;
+  };
+  GF.WANT = { title: '예산 안에서 어느 쪽을 먼저 볼까요?', help: '고르지 않으면 조건에 비슷하게 맞는 것 중 더 싼 제품을 먼저 보여 드려요.', options: [{ v: 'best', label: '성능과 기능이 더 좋은 제품' }, { v: 'save', label: '할 일에 맞으면 더 싼 제품' }] };
+  const lift = (l) => 2.5 * (l.tier - 1) + 8 * (0.35 * (l.c - 1) / 3 + 0.25 * (l.display - 1) / 4 + 0.2 * clamp(l.ram / 32) + 0.2 * clamp(l.hours / 15));
 
   // 윈도우가 없는 노트북은 직접 설치할 수 있는 사람에게만 보여 주고, 정품이 없으면 윈도우 값을 더해 비교한다
   GF.withWindows = (a, laptops, win) => laptops.filter(l => !l.nowin || a.skill === 'install' || a.skill === 'fix')
@@ -186,7 +201,7 @@
     const all = fresh.map(l => ({ l, out: exclusions(a, l, chosen, cap) }));
     const ev = (l) => explain(evaluate(a, l, chosen, ctx), a, ctx);
     const ok = all.filter(x => !x.out.length).map(x => ev(x.l));
-    const ranked = [...order(ok.filter(x => !x.over), a, ctx), ...order(ok.filter(x => x.over), a, ctx)];
+    const ranked = [...(b.want === 'best' ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx) : order(ok.filter(x => !x.over), a, ctx)), ...order(ok.filter(x => x.over), a, ctx)];
 
     const must = chosen.filter(p => giveOf(a, p) === 'must');
     const winOnly = must.filter(p => p.mac === 'no'), macOnly = must.filter(p => p.win === 'no');
@@ -267,7 +282,7 @@
       const items = {}; for (const p of GF.programs) if (['now', 'plan'].includes((u.items || {})[p.id])) items[p.id] = u.items[p.id];
       const arr = (x) => (Array.isArray(x) ? x.filter(v => typeof v === 'string') : []);
       const bud = o.a.budget || {};
-      return { kind: ['phone', 'tablet'].includes(o.k) ? o.k : 'laptop', pickId: String(o.p || ''), date: o.d, answers: { ...o.a, doing: arr(o.a.doing), must: arr(o.a.must), devices: arr(o.a.devices), wear: arr(o.a.wear), budget: { max: Number.isFinite(bud.max) ? bud.max : null, over10: !!bud.over10, ...(o.k === 'tablet' ? { pen: bud.pen !== false, kb: bud.kb !== false } : {}) }, uses: { items, groups: arr(u.groups), custom: [] } } };
+      return { kind: ['phone', 'tablet'].includes(o.k) ? o.k : 'laptop', pickId: String(o.p || ''), date: o.d, answers: { ...o.a, doing: arr(o.a.doing), must: arr(o.a.must), devices: arr(o.a.devices), wear: arr(o.a.wear), budget: { max: Number.isFinite(bud.max) ? bud.max : null, over10: !!bud.over10, ...(['best', 'save'].includes(bud.want) && o.k !== 'phone' ? { want: bud.want } : {}), ...(o.k === 'tablet' ? { pen: bud.pen !== false, kb: bud.kb !== false } : {}) }, uses: { items, groups: arr(u.groups), custom: [] } } };
     } catch { return null; }
   };
   if (typeof module !== 'undefined') module.exports = GF;

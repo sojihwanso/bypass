@@ -19,7 +19,7 @@
     const o = (v, label) => ({ v, label }), NOT_SURE = o('unsure', '잘 모르겠어요');
     const single = (id, short, title, options, help, more) => ({ id, short, type: 'single', title, help, options: [...options, NOT_SURE], ...more });
     return [
-      { id: 'budget', short: '예산', type: 'budget', title: '최대 얼마까지 쓸 수 있으세요?', help: '펜이나 키보드를 살 생각이면 아래에서 함께 넣을지 골라 주세요.', toggles: [{ k: 'pen', label: '펜을 사면 그 값도 예산에 넣기' }, { k: 'kb', label: '키보드를 사면 그 값도 예산에 넣기' }],
+      { id: 'budget', short: '예산', type: 'budget', title: '최대 얼마까지 쓸 수 있으세요?', help: '펜이나 키보드를 살 생각이면 아래에서 함께 넣을지 골라 주세요.', want: GF.WANT, toggles: [{ k: 'pen', label: '펜을 사면 그 값도 예산에 넣기' }, { k: 'kb', label: '키보드를 사면 그 값도 예산에 넣기' }],
         options: [o(200000, '20만 원'), o(300000, '30만 원'), o(500000, '50만 원'), o(700000, '70만 원'), o(1000000, '100만 원'), o(1500000, '150만 원'), o(2000000, '200만 원'), o(2800000, '280만 원'), o(null, '아직 모르겠어요')] },
       { id: 'doing', short: '많이 할 일', type: 'many', max: 2, skip: '고르지 않고 다음', title: '태블릿으로 가장 많이 할 일은?', help: '2개까지 고를 수 있어요.',
         options: [o('note', '강의 필기'), o('watch', '영상·인강 보기'), o('draw', '그림'), o('doc', '문서 작성'), o('read', '전자책·PDF 읽기'), o('edit', '영상 편집'), o('game', '게임')] },
@@ -159,6 +159,7 @@
     return x;
   }
 
+  const lift = (l) => 2.5 * (l.tier - 1) + 8 * (0.35 * (l.perf - 1) / 4 + 0.3 * (l.panel - 1) / 4 + 0.15 * l.pen / 5 + 0.1 * clamp(l.gb / 256) + 0.1 * clamp(l.hours / 15));
   GF.recommendTablet = (a, { tablets, today }) => {
     const fresh = GF.withCell(a, tablets.filter(l => days(l.checked, today) <= 45));
     const none = { pick: null, alts: [], near: [], ranked: [], upgrade: null, blockers: [], conflict: [] };
@@ -167,7 +168,7 @@
     const all = fresh.map(l => ({ l, out: exclusions(a, l, cap) })), may = all.filter(x => !x.out.length);
     const ctx = { max, w: weights(a), year: +today.slice(0, 4), cheapest: Math.min(...(may.length ? may : all).map(x => total(a, x.l))) };
     const ev = (l) => explain(evaluate(a, l, ctx), a, ctx), ok = may.map(x => ev(x.l));
-    const ranked = [...GF.order(ok.filter(x => !x.over), a, ctx), ...GF.order(ok.filter(x => x.over), a, ctx)];
+    const inside = ok.filter(x => !x.over), ranked = [...(b.want === 'best' ? GF.bestOrder(inside, a, lift, ctx) : GF.order(inside, a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)];
     const count = {};
     for (const x of all) for (const o of x.out) { const c = count[o.key] = count[o.key] || { key: o.key, frees: 0, hits: 0 }; c.hits++; if (x.out.length === 1) c.frees++; }
     const blockers = Object.values(count).map(c => ({ ...c, text: c.key === 'budget' ? '예산 ' + won(max) : c.key === 'os' ? (a.os === 'ios!' ? '꼭 아이패드' : '꼭 안드로이드') : NAME[c.key] || MUST[c.key].name })).sort((m, n) => n.frees - m.frees || n.hits - m.hits);

@@ -49,6 +49,9 @@
   for (const p of phones) if (p.same) p.dxo = by(p.same).dxo;
   // 한 세대 전 제품과 그 뒤를 이은 새 제품
   for (const [old, next] of [['갤럭시 S25', '갤럭시 S26'], ['갤럭시 S25 울트라', '갤럭시 S26 울트라'], ['갤럭시 Z 플립7', '갤럭시 Z 플립8'], ['갤럭시 Z 폴드7', '갤럭시 Z 폴드8'], ['아이폰 17 프로', '아이폰 18 프로'], ['아이폰 17 프로 맥스', '아이폰 18 프로 맥스']]) by(old).next = by(next);
+  // 플래그십: 제조사의 대표 제품군. 보급형과 값을 낮춘 파생 제품(e, FE, A, 포코, 모토 G)은 아니다. 새 제품을 넣을 때 확인한다
+  const BASIC = ['모토 G57 파워', '포코 M8', '갤럭시 A37', '포코 X8 프로', '갤럭시 S26 FE', '아이폰 17e'];
+  for (const p of phones) p.flag = !BASIC.includes(p.name);
   for (const n of ['모토 G57 파워', '샤오미 17', '아이폰 듀오']) by(n).hoursEst = true;
   root.GF = Object.assign(root.GF || {}, { phones });
   if (typeof module !== 'undefined') module.exports = root.GF;

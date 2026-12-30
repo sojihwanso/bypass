@@ -29,7 +29,7 @@
       single('keep', '저장 공간', '사진과 영상을 폰에 쌓아 두나요?', [o('much', '많이 쌓아 둬요'), o('mid', '보통이에요'), o('little', '자주 지워요')]),
       single('age', '출시 시기', '새로 나온 제품이어야 하나요?', [o('new', '최신 제품이 좋아요'), o('ok', '나온 지 1~2년 된 것도 괜찮아요'), o('sealed', '단종된 미개봉 제품도 괜찮아요')]),
       single('years', '쓸 기간', '사서 몇 년 쓸 생각이세요?', [o(2, '2년'), o(4, '3~4년'), o(5, '5년 이상')]),
-      single('top', '최우선', '끝까지 포기할 수 없는 하나는?', [o('cam', '카메라'), o('battery', '배터리'), o('perf', '성능'), o('size', '크기·무게'), o('price', '가격')])
+      single('top', '최우선', '끝까지 포기할 수 없는 하나는?', [o('cam', '카메라'), o('battery', '배터리'), o('perf', '성능'), o('size', '크기·무게'), o('price', '가격')], '“가격”을 고르지 않으면 예산 안에서 성능과 기능이 좋은 플래그십을 먼저 추천해요.')
     ].map((q, i) => ({ no: i + 1, ...q }));
   };
 
@@ -119,6 +119,13 @@
     : l.os === 'ios' ? '소프트웨어 업데이트를 출시 뒤 9~10년, ' + until(l) + '쯤까지 받을 것으로 보여요'
     : until(l) + (l.est ? '쯤' : '') + '까지 보안 업데이트를 받을 ' + (l.est ? '것으로 보여요' : '수 있어요');
 
+  // 국내에서는 예산 안이면 당장 필요하지 않아도 플래그십을 고르는 사람이 많다(사용자 결정, 0.3.4). 가격이 최우선이거나 예산을 모르면 쓰지 않는다
+  const wantsFlag = (a, ctx) => ctx.max != null && a.top !== 'price';
+  function lift(l) {
+    const c = cam(l), rec = { yes: 1, part: 0.5, setup: 0.5 }[l.rec] || 0;
+    const power = clamp((l.game - 10) / 90), camera = (c.photo + c.video + c.tele) / 15, use = ((l.pay === 'yes') + (l.transit === 'yes') + !!l.water + rec) / 4;
+    return (l.flag ? 5 : 0) + 8 * (0.35 * power + 0.4 * camera + 0.25 * use);
+  }
   function explain(x, a, ctx) {
     const l = x.laptop, p = x.parts, good = [], lf = left(l, ctx.year);
     let bad = [];
@@ -148,7 +155,7 @@
     const ctx = { max, w: weights(a), year: +today.slice(0, 4), cheapest: Math.min(...fresh.map(l => l.price)) };
     const all = fresh.map(l => ({ l, out: exclusions(a, l, cap) })), ev = (l) => explain(evaluate(a, l, ctx), a, ctx);
     const ok = all.filter(x => !x.out.length).map(x => ev(x.l));
-    const ranked = [...GF.order(ok.filter(x => !x.over), a, ctx), ...GF.order(ok.filter(x => x.over), a, ctx)];
+    const ranked = [...(wantsFlag(a, ctx) ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx) : GF.order(ok.filter(x => !x.over), a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)];
     const count = {};
     for (const x of all) for (const o of x.out) { const c = count[o.key] = count[o.key] || { key: o.key, frees: 0, hits: 0 }; c.hits++; if (x.out.length === 1) c.frees++; }
     const blockers = Object.values(count).map(c => ({ ...c, text: c.key === 'budget' ? '예산 ' + won(max) : c.key === 'os' ? (a.os === 'ios!' ? '꼭 아이폰' : '꼭 안드로이드') : MUST[c.key].name })).sort((m, n) => n.frees - m.frees || n.hits - m.hits);
