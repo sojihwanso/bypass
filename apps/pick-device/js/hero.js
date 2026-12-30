@@ -14,12 +14,13 @@
   const spot = (box) => { const s = box.querySelector('svg.art'), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, e = s.querySelector('.eye').getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2, k: Math.min(r.width / v.width, r.height / v.height), o: getComputedStyle(s).getPropertyValue('--o') }; };
   // 고른 기기가 질문 화면의 제자리로 옮겨 가며 접힌다
   let move = null, tidy = 0;
-  const halt = () => { if (move) move.cancel(); move = null; clearTimeout(tidy); document.getElementById('fig').style.transition = ''; };
+  const halt = () => { if (move) move.cancel(); move = null; clearTimeout(tidy); const f = document.getElementById('fig').style; f.transition = f.position = ''; };
   addEventListener('resize', halt); // 옮겨 가는 중에 화면 크기가 바뀌면 바로 제자리로
   function land(from) {
     halt();
     const fig = document.getElementById('fig'); if (document.body.dataset.view !== 'quiz' || !fig.firstChild) return;
     const o = fig.style.getPropertyValue('--o');
+    fig.style.position = 'fixed'; // 휴대폰에서 큰 그림이 페이지를 옆으로 넓히지 않게
     fig.style.transition = 'none'; fig.style.setProperty('--o', from.o); // 덜 펴진 채로 눌렀으면 그 모습에서 이어 간다
     const to = spot(fig), r = fig.getBoundingClientRect(), t = { duration: 450, easing: 'cubic-bezier(.3,.7,.2,1)' };
     fig.style.transition = '--o .45s cubic-bezier(.3,.7,.2,1)'; fig.style.setProperty('--o', o);
