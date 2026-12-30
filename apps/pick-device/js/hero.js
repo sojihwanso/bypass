@@ -5,7 +5,7 @@
   const node = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
   GF.picture = (kind) => GF.artSync(GF.artFix(node(GF.art[kind]))); // 우리가 만든 고정 그림만 넣는다
   GF.lookOf = (kind, item) => { const v = GF.lineup(kind, item); return { tag: v.tag, art: node(v.art) }; }; // 결과 화면은 제품 종류에 맞는 그림
-  const HAND = '<svg class="hand" viewBox="-4 -92 76 92" aria-hidden="true"><path d="M5-10Q60-10 55-83M32-59L55-86 76-61"/></svg>';
+  const HAND = '<svg class="hand" viewBox="-14 -92 96 92" aria-hidden="true"><path d="M63-83Q8-83 13-10M36-34L13-7-8-32"/></svg>';
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ii" d="M8 5v14M16 5v14"/><path class="go" d="M8 5l11 7-11 7Z"/></svg>';
   let timer = 0;
   GF.heroStop = () => { clearInterval(timer); timer = 0; };
