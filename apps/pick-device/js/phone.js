@@ -136,7 +136,7 @@
   function explain(x, a, ctx) {
     const l = x.laptop, p = x.parts, good = [], lf = left(l, ctx.year);
     let bad = [];
-    const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75)]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
+    const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75), k]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
     add('cam', a.photo === 'far' ? '멀리 있는 것도 당겨 찍기 좋아요' : a.photo === 'none' ? '가끔 찍기에 카메라가 충분해요' : '고른 사진과 영상을 찍기에 카메라가 좋아요', a.photo === 'far' ? '멀리 있는 것을 당겨 찍으면 흐려요' : '카메라는 더 비싼 폰보다 아쉬워요');
     if (a.photo === 'far' && !l.zoom) good.pop(); // 망원이 없으면 당겨 찍기를 좋은 점으로 적지 않는다
     add('battery', '계속 켜고 써도 배터리가 ' + Math.round(l.hours) + '시간쯤 가요', '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 충전기를 챙겨야 해요');
@@ -151,6 +151,7 @@
     if (x.tie) good.push([14, x.tie === 2 ? '지금 쓰는 기기와 잘 이어져요' : '지금 쓰는 기기 가운데 일부와 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0])); 
     x.reasons = GF.noUses(a, 'phone') ? GF.plain(good) : good.slice(0, 3).map(g => g[1]);
+    x.unmet = good.filter(g => !g[2] && g[3] === a.top && g[3] !== 'price').map(g => g[1]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
     x.downside = x.missing.length ? GF.josa(x.missing.map(m => m.name).join(', '), '은', '는') + ' 이 폰에 연결할 수 없어요'
       : x.short.length ? GF.josa(x.short[0].name, '을', '를') + ' 하기에는 성능이 모자라요' : x.weak.length ? x.weak[0] : bad[0][0] > 0.5 ? bad[0][1] : '뚜렷하게 아쉬운 점은 없어요. 매장에서 크기와 무게를 직접 확인해 보세요';

@@ -39,7 +39,8 @@
       undoBar.remove(); undoBar = null; go(was.hash || '#'); live.textContent = '지운 답을 되돌렸어요.';
     };
     undoBar = h('div', { class: 'undo', role: 'status' }, h('span', {}, message), h('button', { onclick: back }, '되돌리기'), h('button', { onclick: () => { undoBar.remove(); undoBar = null; } }, '닫기'));
-    document.body.append(undoBar);
+    document.body.prepend(undoBar); // Tab을 누르면 가장 먼저 닿게
+    const first = undoBar.querySelector('button'); setTimeout(() => first.focus({ preventScroll: true }), 60);
   };
   const parse = (t) => { try { const a = JSON.parse(t); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; } catch { return {}; } };
   const load = (k) => parse(get('gf-' + k)), at = (k) => { const n = +get('gf-at-' + k); return Number.isInteger(n) && n >= 1 && n <= 15 ? n : 0; };
@@ -121,7 +122,7 @@
     const done = (k) => at(k) === 15 && load(k).top != null;
     const begin = (k) => { if (k !== kind) saved = null; kind = k; A = load(k); save(); go(done(k) ? '#result' : '#q' + (A.budget && at(k) || 1)); };
     return GF.hero({ h, first: kind, name: k => KINDS[k].name, label: k => (done(k) ? '지난 추천 보기' : load(k).budget ? '이어서 답하기' : '추천 시작하기'), begin,
-      wipe: Object.keys(KINDS).some(k => load(k).budget) ? () => erase(() => { wipe(); view(); }, '세 기기의 답을 모두 지웠어요.') : null });
+      wipe: Object.keys(KINDS).some(k => load(k).budget) ? () => erase(() => { wipe(); view(); }, '답을 모두 지웠어요.') : null });
   }
 
   // 전문 사양. 양이 많아서 펼칠 때 data/specs.js를 불러온다. 추천한 제품과 비교 제품을 나란히 놓는다
@@ -184,10 +185,23 @@
         // 여기서 화면을 다시 그리면 방금 누르던 버튼이 사라져 클릭이 무시된다. 표시만 고친다
         input.closest('main').querySelectorAll('.opt[data-max]').forEach(e => { const on = +e.dataset.max === b.max; e.classList.toggle('on', on); e.setAttribute('aria-pressed', String(on)); });
         input.closest('main').querySelector('.nav .main').hidden = !('max' in b); };
-      return [h('div', { class: 'opts money' }, q.options.map(o => h('button', { 'data-max': o.v == null ? 'none' : o.v, class: 'opt' + ('max' in b && b.max === o.v ? ' on' : ''), 'aria-pressed': String('max' in b && b.max === o.v), onclick: () => { b.max = o.v; save(); draw(); } }, mark(), o.label))),
+      // 그 금액으로 되는 제품이 있는지 미리 적는다. 태블릿은 펜·키보드까지 살 때도 본다
+      const probe = (max, more) => KINDS[kind].recommend({ budget: { ...b, max }, ...more });
+      // 직구·펜·키보드는 이미 답했으면 그대로, 아직이면 살 수도 있다고 보고 견준다
+      const cant = (max) => {
+        if (max == null) return '';
+        const ab = kind === 'tablet' ? { abroad: A.abroad || 'try' } : {}, base = probe(max, ab);
+        if (base.status === 'stale') return '';
+        if (!base.pick) return '맞는 제품 없음';
+        if (kind !== 'tablet') return '';
+        const pen = b.pen !== false && A.pen !== 'none', kb = b.kb !== false && (!A.kbd || A.kbd === 'often');
+        if ((pen || kb) && !probe(max, { ...ab, ...(pen ? { pen: A.pen || 'memo' } : {}), ...(kb ? { kbd: 'often' } : {}) }).pick) return pen && kb ? '펜·키보드까지는 부족' : pen ? '펜까지는 부족' : '키보드까지는 부족';
+        return !A.abroad && !probe(max, { abroad: 'no' }).pick ? '해외 직구로만 가능' : '';
+      };
+      const toggles = (q.toggles || []).map(t => { const on = b[t.k] !== false; return h('button', { class: 'opt' + (on ? ' on' : ''), style: 'margin-top:12px', 'data-t': t.k, 'aria-pressed': String(on), onclick: () => { b[t.k] = !on; save(); draw('[data-t="' + t.k + '"]'); } }, mark('sq'), t.label); });
+      return [...toggles, h('div', { class: 'opts money' }, q.options.map(o => h('button', { 'data-max': o.v == null ? 'none' : o.v, class: 'opt' + ('max' in b && b.max === o.v ? ' on' : ''), 'aria-pressed': String('max' in b && b.max === o.v), onclick: () => { b.max = o.v; save(); draw(); } }, mark(), h('span', {}, o.label, cant(o.v) ? h('small', { class: 'cant' }, cant(o.v)) : null)))),
         h('div', { class: 'row' }, h('label', { for: 'won' }, '직접 적기'), input, '만 원'), msg,
         h('button', { class: 'opt' + (b.over10 ? ' on' : ''), style: 'margin-top:12px', 'aria-pressed': String(!!b.over10), onclick: () => { b.over10 = !b.over10; save(); draw(); } }, mark('sq'), '10%까지는 넘어도 괜찮아요'),
-        ...(q.toggles || []).map(t => { const on = b[t.k] !== false; return h('button', { class: 'opt' + (on ? ' on' : ''), style: 'margin-top:12px', 'data-t': t.k, 'aria-pressed': String(on), onclick: () => { b[t.k] = !on; save(); draw('[data-t="' + t.k + '"]'); } }, mark('sq'), t.label); }),
         q.want && h('section', { class: 'set' }, h('h2', {}, q.want.title), h('p', { class: 'help' }, q.want.help), h('div', { class: 'opts' }, q.want.options.map(o => h('button', { class: 'opt' + (b.want === o.v ? ' on' : ''), 'data-w': o.v, 'aria-pressed': String(b.want === o.v), onclick: () => { b.want = b.want === o.v ? undefined : o.v; save(); draw('[data-w="' + o.v + '"]'); } }, mark(), o.label))))];
     },
     programs() {
@@ -246,10 +260,16 @@
     for (const w of want) { const q = qs.find(x => x.id === w || (x.sets || []).some(s => s.id === w) || (x.extra || {}).id === w); if (q) return q.no; }
     return 0;
   };
+  const nameOf = (no, qs) => { const q = qs[no - 1]; return q.short || topic[q.id] || no + '번 답'; };
+  const warned = {}; // 경고를 처음 띄운 질문 번호
   const edit = (no) => { single = no; before = JSON.stringify(A); go('#q' + no); };
   // 지금까지 고른 답으로 벌써 맞는 제품이 없으면 끝까지 가기 전에 알린다
   function warnNow(q) {
-    const jump = (no) => h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { ret = { at: no, back: q.no, prev: ret }; go('#q' + no); } }, no + '번 답 바꾸기'));
+    const jump = (no, name) => h('button', { class: 'btn small', onclick: () => { ret = { at: no, back: q.no, prev: ret }; go('#q' + no); } }, name + ' 바꾸기 (' + no + '번)');
+    // 같은 조건을 앞 질문에서 이미 알렸으면 짧게 적는다
+    const again = (sig) => { const k = kind + '|' + sig; if (!(k in warned) || warned[k] > q.no) warned[k] = q.no; return warned[k] < q.no; };
+    const forget = () => { for (const k in warned) if (k.startsWith(kind + '|')) delete warned[k]; };
+    if (q.no === 1) forget(); // 처음부터 다시 답하면 경고도 처음부터
     if (q.no === 1 || q.warn) return null;
     const K = KINDS[kind], say = (...t) => h('p', { class: 'note', role: 'status', id: 'stuck' }, ...t);
     if (kind === 'laptop' && q.id === 'uses') {
@@ -258,10 +278,14 @@
     }
     if (q.id === 'giveup' && GF.split(GF.picked(A).filter(p => (A.giveup || {})[p.id] === 'must'))) return null; // 이 질문 안에서 이미 알린다
     const s = GF.stuck(K.recommend, A);
-    if (!s) return null;
+    if (!s) { forget(); return null; }
+    if (s.budget && again('budget' + s.budget)) return h('div', { class: 'note slim', id: 'stuck' }, '예산이 ' + GF.won(s.budget) + '은 돼야 맞는 제품이 있어요.', h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => { A.budget.max = s.budget; save(); live.textContent = '예산을 ' + GF.won(s.budget) + '으로 바꿨어요.'; draw(); } }, '예산 바꾸기')));
     if (s.budget) return say('고른 예산으로는 지금까지의 답에 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 적어도 ' + GF.won(s.budget) + '이 필요해요.', h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { A.budget.max = s.budget; save(); live.textContent = '예산을 ' + GF.won(s.budget) + '으로 바꿨어요.'; draw(); } }, '예산을 ' + GF.won(s.budget) + '으로 바꾸기')));
-    const qs = K.questions(A), at = single ? 0 : s.blockers.map(b => askOf(b.key, qs)).find(n => n && n < q.no);
-    return say('지금까지 고른 답에 모두 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 부딪친 조건: ' + s.blockers.slice(0, 3).map(b => b.text).join(', ') + '.', at ? jump(at) : null);
+    const qs = K.questions(A), why = s.blockers.slice(0, 3).map(b => b.text).join(', ');
+    const fixes = single ? [] : s.blockers.map(b => askOf(b.key, qs)).filter((n, i, all) => n && n < q.no && all.indexOf(n) === i).slice(0, 3).map(n => jump(n, nameOf(n, qs)));
+    const row = fixes.length ? h('div', { class: 'row' }, fixes) : null;
+    if (again(why)) return h('div', { class: 'note slim', id: 'stuck' }, '아직 맞는 제품이 없어요. 부딪친 조건: ' + why + '.', row);
+    return say('지금까지 고른 답에 모두 맞는 ' + GF.josa(K.name, '이', '가') + ' 없어요. 부딪친 조건: ' + why + '.', row);
   }
 
   const old = () => K45(KINDS[kind].items());
@@ -292,6 +316,7 @@
   const copyText = async (t, at, done) => { try { await navigator.clipboard.writeText(t); at.replaceChildren(words(done)); } catch { const raw = h('span', { class: 'raw' }); raw.textContent = t; at.replaceChildren(words('복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.'), raw); } };
   // 결과 화면 목차. 주소가 질문 이동에 쓰여서 링크 대신 버튼으로 옮겨 간다
   const toc = (parts) => h('nav', { class: 'toc', 'aria-label': '결과 목차' }, parts.map(e => h('button', { 'data-go': e.dataset.toc, onclick: () => {
+    const f = e.querySelector('.fold[aria-expanded=false]'); if (f) f.click(); // 접어 둔 답 목록은 펴서 보여 준다
     e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     const t = e.querySelector('h1,h2,summary'); if (t) { if (t.tagName !== 'SUMMARY') t.tabIndex = -1; t.focus({ preventScroll: true }); }
   } }, e.dataset.toc)));
@@ -307,7 +332,7 @@
   function result() {
     const K = KINDS[kind], phone = kind === 'phone', tablet = kind === 'tablet', r = K.recommend(A), qs = K.questions(A), out = [];
     let top = null;
-    const near = () => r.near.length ? h('section', { class: 'sec' }, h('h2', {}, r.near.some(n => n.hard) ? '조건을 바꾸면 살 수 있는 제품' : '조건에 조금 어긋나는 비슷한 제품'), h('ul', { class: 'lines' }, r.near.map(n => h('li', {}, h('strong', {}, nm(n.laptop) + ' ' + GF.won(n.laptop.price)), h('br'), spec(n.laptop), h('br'), n.broken.join(', '), h('br'), h('a', { class: 'tap', href: n.laptop.url, target: '_blank', rel: 'noopener' }, n.laptop.shop + '에서 가격 보기'))))) : null;
+    const near = () => r.near.length ? h('section', { class: 'sec' }, h('h2', {}, r.near.some(n => n.hard) ? '조건을 바꾸면 살 수 있는 제품' : r.near.some(n => (n.sum || n.laptop.price) > (A.budget.max || Infinity) * 1.2) ? '예산을 올리면 살 수 있는 제품' : '조건에 조금 어긋나는 비슷한 제품'), h('ul', { class: 'lines' }, r.near.map(n => h('li', {}, h('strong', { class: 'broke' }, n.broken.join(', ')), h('br'), h('strong', {}, nm(n.laptop) + ' ' + GF.won(n.laptop.price)), h('br'), spec(n.laptop), h('br'), h('a', { class: 'tap', href: n.laptop.url, target: '_blank', rel: 'noopener' }, n.laptop.shop + '에서 가격 보기'))))) : null;
     const refurb = () => {
       const list = GF.refurb(A, { refurbs: GF.refurbs, programs: GF.programs, today: TODAY });
       return h('section', { class: 'sec', 'data-toc': '리퍼' }, h('h2', {}, '리퍼 제품'), list.length ? [h('p', {}, '돌려받거나 고친 제품을 다시 파는 거예요. 배터리 상태와 보증 기간을 판매처에 꼭 확인해 주세요.'),
@@ -336,7 +361,7 @@
       const s = GF.stuck(K.recommend, A);
       if (s && s.budget) out.push(h('section', { class: 'up' }, h('strong', {}, '적어도 ' + GF.won(s.budget) + '이 필요해요'), h('p', {}, '다른 답을 그대로 두면 ' + s.name + ' ' + GF.won(s.cost) + (s.extra ? '(함께 살 것 포함)' : '') + '부터 있어요. 예산을 ' + GF.won(s.more) + ' 올리면 돼요.' + (A.budget.over10 ? ' 10%까지 넘어도 되는 것으로 계산했어요.' : '')), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: lift(s.budget) }, '예산을 ' + GF.won(s.budget) + '으로 바꿔 보기'))));
       else if (s) out.push(h('p', { class: 'note' }, '예산을 올려도 맞는 제품이 없어요. 아래 조건 가운데 하나를 바꿔 주세요.'));
-      out.push(h('section', { class: 'sec' }, h('h2', {}, '부딪친 조건'), h('ul', { class: 'lines' }, r.blockers.slice(0, 4).map(b => { const no = askOf(b.key, qs); return h('li', {}, b.text + (b.frees ? ': 이것만 바꾸면 ' + b.frees + '개가 나와요' : ''), no ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => edit(no) }, no + '번 바꾸기')) : null); }))), near(), A.age === 'used' ? refurb() : A.age === 'sealed' ? sealed() : null, h('p', { class: 'help', style: 'margin-top:20px' }, '‘답 하나만 바꾸기’에서 바꿀 답을 눌러 주세요.'));
+      out.push(h('section', { class: 'sec' }, h('h2', {}, '부딪친 조건'), h('ul', { class: 'lines' }, r.blockers.filter(b => !(s && !s.budget && b.key === 'budget')).slice(0, 4).map(b => { const no = askOf(b.key, qs); return h('li', {}, b.text + (b.frees ? ': 이것만 바꾸면 ' + b.frees + '개가 나와요' : ''), no ? h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: () => edit(no) }, nameOf(no, qs) + ' 바꾸기 (' + no + '번)')) : null); }))), near(), A.age === 'used' ? refurb() : A.age === 'sealed' ? sealed() : null, h('p', { class: 'help', style: 'margin-top:20px' }, '‘답 하나만 바꾸기’에서 바꿀 답을 눌러 주세요.'));
     } else {
       const p = r.pick, l = p.laptop, bads = GF.cons(kind, p, A, +TODAY.slice(0, 4));
       // 사는 곳은 네이버 검색으로 보내고, 적어 둔 가격의 출처는 작은 링크로 남긴다
@@ -347,7 +372,13 @@
       const lack = GF.lack(K.recommend, A, r);
       if (lack) out.push(h('section', { class: 'up lack' }, h('strong', {}, (lack.budget ? '이 예산으로는 ' : '') + GF.josa(lack.names.join(', '), '을', '를') + (kind === 'laptop' ? ' 돌리기 어려워요' : ' 하기 어려워요')), h('p', {}, (lack.budget ? '예산이 ' + GF.won(lack.budget) + '은 돼야 ' + lack.name + (lack.low ? '처럼 화질을 낮춰서 할 수 있는 제품이 나와요. ' : '처럼 할 수 있는 제품이 나와요. ') : '') + '아래는 지금 답에 가장 가까운 제품이에요.'), lack.budget ? h('div', { class: 'row' }, h('button', { class: 'btn', onclick: lift(lack.budget) }, '예산을 ' + GF.won(lack.budget) + '으로 바꿔 보기')) : null));
       out.push(h('p', { class: 'lead' }, lack ? '지금 답에 가장 가까운 ' + K.name : '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, naver()), source(),
-        h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', { class: 'bad' }, '아쉬운 점'), bads.map(t => h('li', {}, mark(), t))));
+        h('ul', { class: 'why' }, p.reasons.map(t => ((p.unmet || []).includes(t) ? h('li', { class: 'part' }, mark(), h('span', {}, t, h('small', {}, '고른 만큼은 아니에요'))) : h('li', {}, mark('on'), t))), h('li', { class: 'bad' }, '아쉬운 점'), bads.map(t => h('li', {}, mark(), t))));
+      // 가장 중요하게 고른 것을 다 맞추지 못했으면 그렇게 말한다
+      const BEST = { perf: '성능', carry: '휴대성', battery: '배터리', screen: '화면', cam: '카메라', size: '크기', pen: '펜', quiet: '조용함', life: '오래 쓰기' };
+      if (BEST[A.top] && p.parts[A.top] != null && p.parts[A.top] < (A.top === 'perf' ? 1 : 0.75)) {
+        const better = r.ranked.find(x => x.laptop.id !== l.id && x.parts[A.top] >= p.parts[A.top] + 0.2);
+        out.push(h('p', { class: 'note' }, '가장 중요하게 고른 ‘' + BEST[A.top] + '’은 다 맞추지 못했어요. 다른 답까지 함께 견주면 이 제품이 가장 가까웠어요.' + (better ? ' 그것만 보면 ' + better.laptop.name + ' ' + GF.won(better.laptop.price) + '이 더 나아요.' : '')));
+      }
       // 성능을 가장 중요하게 골랐는데 더 싸고 사양이 높은 제품이 아래에 있으면, 왜 이것이 앞인지 적는다
       const over = A.top === 'perf' && r.alts.find(x => GF.power(x.laptop) > GF.power(l) && x.laptop.price < l.price);
       if (over) out.push(h('p', { class: 'note' }, over.laptop.name + '의 사양이 더 높고 값도 낮아요. ' + (GF.why(kind, r, A, over.laptop).lines.find(t => t.startsWith('고른 답과 견주면')) || '전체로는 추천 제품이 고른 답에 더 잘 맞아요.')));
@@ -378,9 +409,8 @@
       const said = h('p', { class: 'help', role: 'status' });
       out.push(h('section', { class: 'sec buy', 'data-toc': '확인표' }, h('h2', {}, '사기 전 확인표'), h('details', { class: 'guide' }, h('summary', {}, '판매 글과 맞춰 볼 항목 펼치기'), h('p', {}, '이름이 같아도 구성이 다른 제품이 많아요. 판매 글과 하나씩 맞춰 보세요.'),
         h('ul', { class: 'checks' }, GF.buyList(kind, l).map(([n, t]) => h('li', {}, h('label', {}, h('input', { type: 'checkbox' }), h('b', {}, n), h('span', {}, t)))))),
-        h('div', { class: 'row' }, naver(),
-          h('button', { class: 'btn', onclick: () => copyText(GF.koName(kind, l), said, '제품 이름을 복사했어요. 쇼핑몰 검색창에 붙여 넣으세요.') }, '제품 이름 복사'),
-          GF.enName(kind, l) ? h('button', { class: 'btn', onclick: () => copyText(GF.enName(kind, l), said, '영어 이름을 복사했어요. 해외 사이트 검색창에 붙여 넣으세요.') }, '영어 이름 복사') : null), said, source()));
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => copyText(GF.koName(kind, l), said, '제품 이름을 복사했어요. 쇼핑몰 검색창에 붙여 넣으세요.') }, '제품 이름 복사'),
+          GF.enName(kind, l) ? h('button', { class: 'btn', onclick: () => copyText(GF.enName(kind, l), said, '영어 이름을 복사했어요. 해외 사이트 검색창에 붙여 넣으세요.') }, '영어 이름 복사') : null), said));
       out.push(near());
       if (A.age === 'sealed') out.push(sealed());
       if (A.age === 'used') out.push(refurb());
@@ -390,7 +420,7 @@
       const text = () => copyText(GF.shareText(K.name, l, GF.won(l.price) + (tablet && p.extras.length ? '\n' + p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join('\n') + '\n모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) : l.body ? ' (정품 윈도우 값 포함)' : ''), p.reasons, bads, link), msg, '추천 결과를 글로 복사했어요. 메신저에 붙여 넣으세요.');
       out.push(h('div', { class: 'row', style: 'margin-top:40px' }, h('button', { class: 'btn main', onclick: text }, '결과를 글로 복사'), h('button', { class: 'btn', onclick: copy }, '결과 링크 복사'), h('button', { class: 'btn', onclick: () => { if (guest) return go('#'); erase(() => { A = {}; saved = null; save(); put('gf-at-' + kind, 1); go('#'); }, K.name + ' 답을 지웠어요.'); } }, '처음부터 다시')), msg);
     }
-    out.push(why(r), h('section', { class: 'sec' }, h('p', { class: 'help' }, '고른 답은 이 브라우저에만 남아서 다음에 다시 볼 수 있어요. 여럿이 쓰는 PC라면 지워 주세요.'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => erase(() => { wipe(); go('#'); }, '세 기기의 답을 모두 지웠어요.') }, '내 답 지우기'))));
+    out.push(why(r), h('section', { class: 'sec' }, h('p', { class: 'help' }, '고른 답은 이 브라우저에만 남아서 다음에 다시 볼 수 있어요. 여럿이 쓰는 PC라면 지워 주세요.'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => erase(() => { wipe(); go('#'); }, '답을 모두 지웠어요.') }, '세 기기 답 모두 지우기'))));
     let open = !r.pick; try { open = open || !!sessionStorage.getItem('gf-card'); } catch (e) {}
     const sheet = h('div', { class: 'sheet' }, out), side = card(qs, open);
     if (!top) return h('main', { class: 'result' }, sheet, side);

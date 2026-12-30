@@ -66,7 +66,7 @@
     }
     const pause = h('button', { class: 'pause', 'aria-label': '그림 멈추기', title: '그림 멈추기', onclick: () => { paused = !paused; pause.classList.toggle('off', paused); pause.setAttribute('aria-label', pause.title = paused ? '그림 다시 움직이기' : '그림 멈추기'); main.classList.toggle('paused', paused); } }, node(ICON));
     const main = h('main', { class: 'start' },
-      h('div', { class: 'intro' }, h('h1', { tabindex: -1 }, h('span', {}, '어떤 기기를'), ' ', h('span', {}, '찾고'), ' ', h('span', {}, '있나요?')), h('p', {}, '15개 질문에 답하면 내게 맞는 기기를 추천해 드려요.'), pause, wipe ? h('button', { class: 'wipe', onclick: wipe }, '내 답 지우기') : null),
+      h('div', { class: 'intro' }, h('h1', { tabindex: -1 }, h('span', {}, '어떤 기기를'), ' ', h('span', {}, '찾고'), ' ', h('span', {}, '있나요?')), h('p', {}, '15개 질문에 답하면 내게 맞는 기기를 추천해 드려요.'), h('p', { class: 'promise' }, '약 5분 · 로그인 없음 · 광고와 수수료 링크 없음'), pause, wipe ? h('button', { class: 'wipe', onclick: wipe }, '세 기기 답 모두 지우기') : null),
       devs, h('div', { class: 'kinds' }, tabs));
     // 마우스를 올려 두거나 키보드로 고르는 중에는 돌리지 않는다
     const held = () => { const on = (matchMedia('(hover:hover)').matches && main.querySelector('.kinds:hover')) || main.querySelector('.kind:focus-visible'); if (on) touched = Date.now(); return on; };

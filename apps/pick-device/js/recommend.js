@@ -156,7 +156,7 @@
   function explain(x, a, ctx) {
     const l = x.laptop, p = x.parts, good = [], full = p.perf >= 1 && ample(a, l);
     let bad = [];
-    const add = (k, okText, badText) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), okText, k === 'perf' ? full : p[k] >= 0.75]); bad.push([(1 - p[k]) * ctx.w[k], badText, okText]); };
+    const add = (k, okText, badText) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), okText, k === 'perf' ? full : p[k] >= 0.75, k]); bad.push([(1 - p[k]) * ctx.w[k], badText, okText]); };
     const names = GF.picked(a).filter(g => g[place(l)] === 'yes' && !weak(l, g)).map(g => g.name).slice(0, 3).join(', ');
     add('perf', full ? (x.missing.length ? '되는 프로그램을 쓰기에는 성능이 충분해요' : '고른 일을 하기에 성능이 충분해요') : p.perf >= 1 ? '고른 일을 할 수 있는 성능이에요' : '고른 일 대부분을 할 수 있는 성능이에요', '고른 일 중 무거운 것은 느릴 수 있어요');
     const stay = a.carry === 'home';
@@ -172,6 +172,8 @@
     if (x.tie) good.push([12, x.tie === 2 ? '지금 쓰는 기기와 잘 맞아요' : '지금 쓰는 기기 가운데 일부와 잘 맞아요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
     x.reasons = good.slice(0, 3).map(g => g[1]);
+    const asked = { carry: a.carry === 'daily', battery: a.battery === 'all', quiet: a.quiet === 'often', screen: ['s', 'm', 'l'].includes(a.screen) };
+    x.unmet = good.filter(g => !g[2] && g[3] && g[3] !== 'price' && (a.top === g[3] || asked[g[3]])).map(g => g[1]);
     if (GF.noUses(a, 'laptop')) x.reasons = GF.plain(good);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
     x.downside = x.missing.length ? josa(x.missing.map(m => m.name).join(', '), '은', '는') + ' 이 노트북에서 안 돼요'
