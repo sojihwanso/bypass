@@ -60,9 +60,10 @@
       const ws = own.filter(d => LINK[k][d]).map(d => LINK[k][d]).sort((x, y) => y - x);
       if (ws.length) add(ws[0] + Math.min(4, (ws.length - 1) * 2), fits[k]);
     }
+    const tie = !got ? 0 : got === weight ? 2 : 1; // 지금 쓰는 기기와 이어지는지. 2 모두, 1 일부
     if (a.os === 'ios' || a.os === 'android') add(8, l.os === a.os);
     if (weight > 25) { got = got / weight * 25; weight = 25; }
-    return { got, weight };
+    return { got, weight, tie };
   }
   // 추천한 폰에서 못 쓰게 되는 기기. 반드시 보여 준다
   const lost = (a, l) => [has(a.wear, 'awatch') && l.os !== 'ios' ? { id: 'awatch', name: '애플워치' } : null, has(a.wear, 'gwatch') && l.os === 'ios' ? { id: 'gwatch', name: '갤럭시워치' } : null].filter(Boolean);
@@ -114,7 +115,7 @@
     const weak = [hot ? '3D 대작 게임을 오래 하면 뜨거워지고 느려질 수 있어요' : '', far ? '망원 카메라가 없어서 멀리 있는 것을 당겨 찍으면 흐려져요' : ''].filter(Boolean);
     base -= weak.length * 15;
     const k = link(a, l);
-    return { weak, laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, missing: lost(a, l), unsure: [], short, linked: k.got > 0, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
+    return { weak, laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, missing: lost(a, l), unsure: [], short, linked: k.got > 0, tie: k.tie, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
   }
 
   // 업데이트가 끝나는 해를 화면에 적는 말
@@ -147,7 +148,7 @@
     add('price', ctx.max == null ? '필요한 일을 하는 폰 중 값이 낮은 편이에요' : '예산에서 ' + won(Math.max(0, ctx.max - l.price)) + ' 남아요', '값이 높은 편이에요');
     if (x.over) good.pop();
     add('keep', '저장 공간이 ' + l.ssd + '라 넉넉해요', '저장 공간이 ' + l.ssd + '라 사진을 가끔 옮겨야 해요');
-    if (x.linked) good.push([14, '지금 쓰는 기기나 고른 쪽과 잘 이어져요', true]);
+    if (x.tie) good.push([14, x.tie === 2 ? '지금 쓰는 기기와 잘 이어져요' : '지금 쓰는 기기 가운데 일부와 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0])); 
     x.reasons = good.slice(0, 3).map(g => g[1]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
@@ -176,7 +177,7 @@
       if (cheaper) alts.push({ ...cheaper, label: '더 아끼면' });
       for (const x of [...able.filter(x => x.laptop.brand !== pick.laptop.brand), ...able, ...rest]) // 고른 일에 맞는 것부터 채운다
         if (alts.length < 2 && !alts.some(y => y.laptop.id === x.laptop.id)) alts.push({ ...x, label: '다른 선택' });
-      const P = pick.laptop; enough = pick.parts.perf >= 1 && pick.parts.cam >= 0.9 && !pick.short.length && !pick.weak.length;
+      const P = pick.laptop; enough = pick.parts.perf >= 1 && pick.parts.cam >= 0.9 && !pick.short.length && !pick.weak.length && !pick.missing.length;
       // 두 가지 이상 나아지고, 50만 원 넘게 비싸지 않고, 쓰던 기기와 이어지는 것만 권한다
       const up = all.filter(x => !x.out.some(o => o.hard) && x.l.tier > P.tier && x.l.price > P.price && x.l.price - P.price <= 500000 && !x.l.fold).map(x => ev(x.l)).filter(x => !x.missing.length && x.weak.length <= pick.weak.length && (!pick.linked || x.linked)).map(x => {
         const u = x.laptop, gains = [];
@@ -198,7 +199,7 @@
     l.next ? '한 세대 전 제품이에요. 새로 나온 ' + GF.josa(l.next.name, '은', '는') + ' ' + won(Math.abs(l.next.price - l.price)) + (l.next.price >= l.price ? ' 더 비싸요.' : ' 더 싸요. 새 제품을 먼저 살펴보세요.') : '',
     l.rec === 'part' ? '아이폰 기본 통화 녹음은 상대에게 안내음이 나가요. ' + ({
       skt: 'SK텔레콤에서는 에이닷올 앱으로 걸고 받으면 안내음 없이 녹음돼요.', lgu: 'LG유플러스에서는 익시오 앱으로 걸고 받으면 안내음 없이 녹음돼요.',
-      kt: 'KT에는 안내음 없이 녹음하는 앱이 아직 없어요.', mvno: '알뜰폰은 대부분 안내음 없이 녹음하는 앱을 쓸 수 없어요.' }[a.carrier] || 'SK텔레콤은 에이닷올, LG유플러스는 익시오 앱으로 안내음 없이 녹음할 수 있고, KT와 대부분의 알뜰폰은 안 돼요.')
+      kt: 'KT에는 안내음 없이 녹음하는 앱이 아직 없어요.', mvno: '알뜰폰은 대부분 안내음 없이 녹음하는 앱을 쓸 수 없어요.' }[has(a.must, 'rec') ? a.carrier : ''] || 'SK텔레콤은 에이닷올, LG유플러스는 익시오 앱으로 안내음 없이 녹음할 수 있고, KT와 대부분의 알뜰폰은 안 돼요.')
       : l.rec === 'setup' ? '통화를 안내음 없이 녹음하려면 폰을 처음 켤 때 지역을 홍콩으로 골라야 해요. 나중에 바꾸면 안 될 수 있어요. 샤오미의 다른 폰에서 확인된 방법이라, 사기 전에 이 폰도 되는지 알아보세요.'
       : l.rec === 'beep' ? '통화를 녹음하면 상대에게 짧은 신호음이 들려요.' : '',
     l.os === 'ios' ? '애플페이는 쓸 수 있는 카드가 적고, 교통카드는 미리 충전해서 써요. 내 카드가 되는지 먼저 확인해 보세요.' : l.transit === 'check' ? '교통카드와 폰 결제가 되는지는 확인하지 못했어요. 판매처에 물어보세요.' : l.pay === 'check' ? '교통카드는 모바일티머니 앱으로 써요. 가게에서 폰으로 결제할 수 있는지는 확인하지 못했어요.' : '',

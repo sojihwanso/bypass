@@ -76,9 +76,10 @@
       const ws = has.filter(d => LINK[k][d]).map(d => LINK[k][d]).sort((x, y) => y - x);
       if (ws.length) add(ws[0] + Math.min(4, (ws.length - 1) * 2), fits[k]);
     }
+    const tie = !got ? 0 : got === weight ? 2 : 1; // 지금 쓰는 기기와 이어지는지. 2 모두, 1 일부
     if (a.os === 'win' || a.os === 'mac') add(8, l.os === a.os);
     if (weight > 25) { got = got / weight * 25; weight = 25; }
-    return { got, weight };
+    return { got, weight, tie };
   }
 
   function weights(a, progs) {
@@ -131,7 +132,7 @@
     if (a.uses && ((a.uses.custom || []).length || (a.uses.extra || []).some(g => (a.uses.groups || []).includes(g))) && at !== 'win') base -= 5; // 모르는 프로그램이면 일반 윈도우를 앞에
     if (!l.as && a.skill !== 'fix') base -= 4;                             // 직접 고치지 못하면 서비스센터가 적은 브랜드를 뒤로
     const k = link(a, l);
-    return { laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, need: n, missing, unsure, short, linked: k.got > 0, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
+    return { laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, need: n, missing, unsure, short, linked: k.got > 0, tie: k.tie, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
   }
 
   function explain(x, a, ctx) {
@@ -150,7 +151,7 @@
     add('price', ctx.max == null ? '필요한 일을 하는 제품 중 값이 낮은 편이에요' : '예산에서 ' + won(Math.max(0, ctx.max - l.price)) + ' 남아요', '값이 높은 편이에요');
     if (x.over) good.pop();
     if (names) good.push([p.compat * ctx.w.compat + 6, josa(names, '을', '를') + ' 쓸 수 있어요', p.compat >= 0.5]);
-    if (x.linked) good.push([12, '지금 쓰는 기기나 고른 OS와 잘 맞아요', true]);
+    if (x.tie) good.push([12, x.tie === 2 ? '지금 쓰는 기기와 잘 맞아요' : '지금 쓰는 기기 가운데 일부와 잘 맞아요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
     x.reasons = good.slice(0, 3).map(g => g[1]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다

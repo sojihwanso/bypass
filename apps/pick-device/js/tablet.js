@@ -93,9 +93,10 @@
       const ws = own.filter(d => LINK[k][d]).map(d => LINK[k][d]).sort((x, y) => y - x);
       if (ws.length) add(ws[0] + Math.min(4, (ws.length - 1) * 2), fits[k]);
     }
+    const tie = !got ? 0 : got === weight ? 2 : 1; // 지금 쓰는 기기와 이어지는지. 2 모두, 1 일부
     if (a.os === 'ios' || a.os === 'android') add(8, l.os === a.os);
     if (weight > 25) { got = got / weight * 25; weight = 25; }
-    return { got, weight };
+    return { got, weight, tie };
   }
 
   function weights(a) {
@@ -133,7 +134,7 @@
     const short = needPerf(a) - l.perf >= 2 ? [has(a.doing, 'game') ? { id: 'game', name: '무거운 게임' } : has(a.doing, 'edit') ? { id: 'edit', name: '영상 편집' } : { id: 'split', name: a.pen === 'draw' || has(a.doing, 'draw') ? '큰 그림 작업' : '화면을 나눠 쓰는 일' }] : [];
     if (short.length) base -= 12;
     const k = link(a, l);
-    return { laptop: l, sum, extras: GF.tabletExtras(a, l), score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, missing: [], unsure: [], short, linked: k.got > 0, over: ctx.max != null && sum > ctx.max ? sum - ctx.max : 0 };
+    return { laptop: l, sum, extras: GF.tabletExtras(a, l), score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, missing: [], unsure: [], short, linked: k.got > 0, tie: k.tie, over: ctx.max != null && sum > ctx.max ? sum - ctx.max : 0 };
   }
 
   const until = (l) => (l.untilMax > l.until ? l.until + '~' + l.untilMax : l.until) + '년';
@@ -154,7 +155,7 @@
     if (l.brand === '올도큐브') good.pop(); // 업데이트 약속이 없다
     if (!x.over) add('price', ctx.max == null ? '비슷한 제품보다 값이 싼 편이에요' : '예산 안에서 살 수 있어요', '값이 싼 편은 아니에요');
     add('keep', '저장 공간이 넉넉해요', '저장 공간이 ' + l.ssd + '라 자료를 가끔 정리해야 해요');
-    if (x.linked) good.push([14, '지금 쓰는 기기나 고른 쪽과 잘 이어져요', true]);
+    if (x.tie) good.push([14, x.tie === 2 ? '지금 쓰는 기기와 잘 이어져요' : '지금 쓰는 기기 가운데 일부와 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0]));
     x.reasons = good.slice(0, 3).map(g => g[1]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]);
@@ -184,7 +185,7 @@
       // 직구 제품이 1순위면 국내에서 파는 것도 하나는 보여 준다
       const home = P.abroad ? others.filter(x => !x.laptop.abroad) : [];
       for (const x of [...home, ...others.filter(x => x.laptop.brand !== P.brand), ...others]) if (alts.length < 2 && !alts.some(y => y.laptop.id === x.laptop.id)) alts.push({ ...x, label: '다른 선택' });
-      enough = pick.parts.perf >= 1 && pick.parts.pen >= 1 && !pick.short.length;
+      enough = pick.parts.perf >= 1 && pick.parts.pen >= 1 && !pick.short.length && !pick.missing.length;
       const up = all.filter(x => !x.out.some(o => o.hard) && !x.l.abroad && x.l.tier > P.tier && x.l.price > P.price).map(x => ev(x.l)).filter(x => x.sum > pick.sum && x.sum - pick.sum <= 500000 && x.parts.screen >= pick.parts.screen - 0.1 && (!pick.linked || x.linked)).map(x => {
         const u = x.laptop, gains = [];
         if (a.pen !== 'none' && u.pen > P.pen) gains.push(needPen(a) >= 4 ? '펜으로 그리기 더 좋아요' : '펜 느낌이 더 좋아요');
@@ -193,7 +194,8 @@
         if (P.brand !== '올도큐브' && u.until >= P.until + 2) gains.push('업데이트를 ' + (u.until - P.until) + '년쯤 더 ' + (u.est || P.est ? '받을 것으로 보여요' : '받아요'));
         return { x, gains };
       }).filter(z => z.gains.length >= 2 && (pick.parts[a.top] == null || a.top === 'price' || z.x.parts[a.top] >= pick.parts[a.top])).sort((m, n) => m.x.sum - n.x.sum)[0];
-      if (up) upgrade = { laptop: up.x.laptop, diff: up.x.sum - pick.sum, tier: GF.TIER[up.x.laptop.tier], gains: up.gains.slice(0, 2), enough, missing: [] };
+      const kbOf = (l) => GF.tabletExtras(a, l).find(x => x.k === 'kb') || {}, swap = up && 'own' in kbOf(P) && !kbOf(up.x.laptop).own && up.x.laptop.kb.own && (a.budget || {}).kb !== false;
+      if (up) upgrade = { note: swap ? (kbOf(P).own ? '예산에 맞추려고 ' : '두 제품 모두 ') + '블루투스 키보드로 계산했어요. 이 제품에 전용 키보드를 사면 ' + won(up.x.sum - pick.sum + up.x.laptop.kb.price - BT) + ' 더 들어요.' : '', laptop: up.x.laptop, diff: up.x.sum - pick.sum, tier: GF.TIER[up.x.laptop.tier], gains: up.gains.slice(0, 2), enough, missing: [] };
     }
     const room = 2 - alts.length;
     if (room > 0) for (const x of all.filter(x => x.out.length && !x.out.some(o => o.hard)).sort((m, n) => total(a, m.l) - total(a, n.l)).slice(0, room)) near.push({ ...ev(x.l), broken: x.out.map(o => o.text) });

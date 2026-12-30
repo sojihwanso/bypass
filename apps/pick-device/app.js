@@ -156,9 +156,9 @@
       const msg = h('p', { class: 'help', id: 'wonmsg', role: 'status' });
       let typed = custom; // 직접 적은 값은 버튼과 같은 금액이어도 지우면 같이 지운다
       const useInput = (move) => {
-        const t = input.value.replace(/[\s,]/g, ''), ok = /^\d{1,4}$/.test(t) && +t > 0;
-        msg.replaceChildren(ok || !t ? '' : words('만 원 단위로 숫자만 적어 주세요. 예: 150'));
-        if (ok) { b.max = +t * 10000; typed = true; } else if (t || typed) { delete b.max; typed = false; }
+        const raw = input.value.replace(/\s/g, ''), t = raw.replace(',', ''), ok = /^(\d{1,4}|\d,\d{3})$/.test(raw) && +t > 0;
+        msg.replaceChildren(ok || !raw ? '' : words('만 원 단위로 숫자만 적어 주세요. 예: 150'));
+        if (ok) { b.max = +t * 10000; typed = true; } else if (raw || typed) { delete b.max; typed = false; }
         save(); if (move && ok) return next(1);
         // 여기서 화면을 다시 그리면 방금 누르던 버튼이 사라져 클릭이 무시된다. 표시만 고친다
         input.closest('main').querySelectorAll('.opt[data-max]').forEach(e => { const on = +e.dataset.max === b.max; e.classList.toggle('on', on); e.setAttribute('aria-pressed', String(on)); });
@@ -266,7 +266,7 @@
   } }, e.dataset.toc)));
   // 마음에 둔 제품이 추천에 없을 때 까닭을 찾아 준다
   function why(r) {
-    const say = h('div', { class: 'whybox', role: 'status' }), list = KINDS[kind].items().filter(l => !r.pick || l.id !== r.pick.laptop.id), brands = [...new Set(list.map(l => l.brand))].sort((m, n) => m.localeCompare(n, 'ko'));
+    const say = h('div', { class: 'whybox', role: 'status' }), list = KINDS[kind].items().map(l => (r.all.find(x => x.l.id === l.id) || { l }).l).filter(l => !r.pick || l.id !== r.pick.laptop.id), brands = [...new Set(list.map(l => l.brand))].sort((m, n) => m.localeCompare(n, 'ko'));
     const sel = h('select', { class: 'field', id: 'whysel', onchange: () => {
       const l = list.find(x => x.id === sel.value); if (!l) return say.replaceChildren();
       const w = GF.why(kind, r, A, l); say.replaceChildren(h('strong', {}, w.title), h('ul', { class: 'lines' }, w.lines.map(t => h('li', {}, t))));
@@ -327,7 +327,7 @@
       else if (!l.as) out.push(h('p', { class: 'note' }, l.brand + ' 서비스센터가 여러 지역에 있는지는 확인하지 못했어요. 가까운 곳에 센터가 있는지, 택배로 수리를 맡길 수 있는지 먼저 알아보세요.'));
       const extra = kind !== 'laptop' ? [] : [...((A.uses || {}).custom || []).map(c => c.name + ': 목록에 없어 되는지 확인이 필요해요.'), ...((A.uses || {}).groups || []).map(g => GF.groups.find(x => x.id === g)).filter(Boolean).map(g => g.name + ': 어떤 프로그램을 쓰는지 학과에 확인해 보세요.')];
       if (kind === 'laptop' && (p.missing.length || p.unsure.length || extra.length)) out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 확인할 프로그램'), h('ul', { class: 'lines' }, p.missing.map(m => h('li', {}, m.name + ': 안 돼요.' + (m.swap && m.give !== 'drop' ? ' 대신 쓸 것: ' + m.swap : ''))), p.unsure.map(m => h('li', {}, m.name + ': 되는지 확인이 필요해요.')), extra.map(s => h('li', {}, s)))));
-      if (r.upgrade) { const u = r.upgrade; out.push(h('section', { class: 'up' }, h('strong', {}, GF.won(u.diff) + ' 더 쓰면 ' + u.tier + '으로 올라가요'), h('p', {}, nm(u.laptop) + ' ' + GF.won(u.laptop.price) + '. ' + (u.gains.length ? u.gains.join('. ') + '.' : '')), u.enough ? h('p', {}, '지금 고른 일에는 추천 제품으로도 충분해요.') : null, u.missing.length ? h('p', {}, '다만 ' + GF.josa(u.missing.map(m => m.name).join(', '), '은', '는') + ' 안 돼요.') : null)); }
+      if (r.upgrade) { const u = r.upgrade; out.push(h('section', { class: 'up' }, h('strong', {}, GF.won(u.diff) + ' 더 쓰면 ' + u.tier + '으로 올라가요'), h('p', {}, nm(u.laptop) + ' ' + GF.won(u.laptop.price) + '. ' + (u.gains.length ? u.gains.join('. ') + '.' : '')), u.note ? h('p', {}, u.note) : null, u.enough ? h('p', {}, '지금 고른 일에는 추천 제품으로도 충분해요.') : null, u.missing.length ? h('p', {}, '다만 ' + GF.josa(u.missing.map(m => m.name).join(', '), '은', '는') + ' 안 돼요.') : null)); }
       else if (!lack) out.push(h('section', { class: 'sec' }, r.enough ? [h('h2', {}, '더 쓰지 않아도 충분해요'), h('p', {}, '고른 일에는 이보다 비싼 제품을 사도 크게 낫지 않아요.')] : [h('h2', {}, '더 권할 만한 상위 제품이 없어요'), h('p', {}, '값을 더 들일 만큼 나은 제품을 비교한 제품 가운데서 찾지 못했어요. 아쉬운 점이 걸리면 예산을 올려서 다시 비교해 보세요.')]));
       const yes = { yes: '돼요', part: 'SKT·LG U+만 앱으로', setup: '첫 설정에서 지역 변경', beep: '신호음이 들려요', check: '확인 못 함' };
       const phoneRows = [['가격', x => h('a', { href: x.url, target: '_blank', rel: 'noopener' }, GF.won(x.price))], ['램·저장', x => x.ram + 'GB · ' + x.ssd], ['화면', x => x.inch + '인치' + (x.fold ? ' (접힘)' : '')], ['무게', x => x.g + 'g'], ['배터리', x => Math.round(x.hours) + '시간쯤'], ['게임', x => (x.perf >= 4 ? '3D 대작까지' : x.perf >= 3 ? '대전·축구까지 (3D 대작은 낮은 화질로)' : '캐주얼까지')], ['카메라 점수', x => (x.dxo ? [x.dxo + '점', x.same ? h('small', { style: 'display:block' }, GF.josa(x.same, '과', '와') + ' 같은 카메라') : null] : '시험 결과 없음')], ['당겨 찍기', x => (x.tele >= 130 ? '아주 좋음' : x.tele >= 115 ? '좋음' : x.tele >= 100 ? '보통' : '약함')], ['업데이트 기한', x => GF.phoneSupport(x)], ['안내음 없는 녹음', x => yes[x.rec]], ['교통카드', x => yes[x.transit]], ['물에 빠졌을 때', x => (x.water ? '견디는 방수' : '생활 방수')]];
@@ -370,6 +370,9 @@
     fig.style.setProperty('--o', ((15.5 - no) / 14.5).toFixed(3)); if (fig.firstChild) GF.artSync(fig.firstChild);
   }
   function view() {
+    // 뒤로 가서 앞 답을 바꾼 뒤 결과로 오면, 이제 맞지 않는 답은 다시 묻는다
+    const lost = location.hash === '#result' && !guest && !single && A.budget && KINDS[kind].questions(A).find(gone);
+    if (lost) { single = again = lost.no; before = JSON.stringify({ ...A, [lost.id]: undefined }); history.replaceState({ ...history.state, k: kind }, '', '#q' + lost.no); }
     const k = location.hash, m = /^#q(\d+)$/.exec(k);
     if (m && +m[1] >= 1 && +m[1] <= 15) { stage('quiz', +m[1]); if (!single) put('gf-at-' + kind, m[1]); app.replaceChildren(question(+m[1])); }
     else if (k === '#result' && A.budget && A.budget.max !== undefined) { stage('result'); app.replaceChildren(result()); }
