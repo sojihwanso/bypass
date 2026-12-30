@@ -29,7 +29,7 @@
   }
 
   GF.hero = ({ h, first, name, label, begin, wipe }) => {
-    GF.heroStop();
+    GF.heroStop(); document.getElementById('flood').getAnimations().forEach(a => a.cancel());
     let k = Math.max(0, ORDER.indexOf(first)), busy = false, touched = 0, turned = -1e4, paused = false;
     const flood = document.getElementById('flood'), body = document.body;
     const devs = ORDER.map(x => h('div', { class: 'dev', 'aria-hidden': 'true' }, GF.picture(x)));
@@ -71,7 +71,7 @@
     // 마우스를 올려 두거나 키보드로 고르는 중에는 돌리지 않는다
     const held = () => { const on = (matchMedia('(hover:hover)').matches && main.querySelector('.kinds:hover')) || main.querySelector('.kind:focus-visible'); if (on) touched = Date.now(); return on; };
     place(); body.dataset.kind = ORDER[k];
-    if (!still()) timer = setInterval(() => { if (!document.hidden && !busy && !paused && !held() && Date.now() - touched > 6000) turn((k + 1) % 3); }, 3200);
+    if (!still()) timer = setInterval(() => { if (!still() && !document.hidden && !busy && !paused && !held() && Date.now() - touched > 6000) turn((k + 1) % 3); }, 3200);
     return main;
   };
 })();

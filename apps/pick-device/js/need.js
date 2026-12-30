@@ -16,7 +16,7 @@
     if (!a.budget || a.budget.max == null || r.ranked.some(fits)) return out;
     const fit = run({ ...a, budget: { ...a.budget, max: null } }).ranked.filter(fits);
     const up = fit.length && climb(run, a, fit, x => x.pick && fits(x.pick));
-    return up ? { names, budget: up.max, name: up.pick.laptop.name } : out;
+    return up ? { names, budget: up.max, name: up.pick.laptop.name, low: a.game === 'heavy' && up.pick.parts.perf < 1 } : out;
   };
 
   // 고른 제품이 왜 추천에 없는지. 조건에 걸렸으면 그 조건을, 아니면 추천 제품과 견줘 밀린 점을 적는다

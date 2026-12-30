@@ -38,11 +38,11 @@
       if (l.hot && a.game === 'heavy') add(9, '3D 대작 게임을 오래 하면 뜨거워지고 느려질 수 있어요', 'perf');
       if (!l.zoom && a.photo === 'far') add(9, '망원 카메라가 없어서 멀리 있는 것을 당겨 찍으면 흐려져요', 'tele'); else if (l.tele < 100) add(a.photo === 'none' ? 3 : 5, '멀리 있는 것을 당겨 찍으면 흐려져요', 'tele'); else if (l.tele < 115) add(a.photo === 'none' ? 2 : 3, '멀리 있는 것을 당겨 찍는 성능은 보통이에요', 'tele');
       if (l.g >= 210) add(5, l.g + 'g이라 오래 들고 있으면 무거워요', 'weight');
-      if (!l.fold && l.inch >= 6.7) add(3.5, '화면이 ' + l.inch + '인치라 한 손으로 쓰기엔 커요', 'screen');
+      if (!l.fold && l.inch >= 6.7 && a.size !== 'l') add(3.5, '화면이 ' + l.inch + '인치라 한 손으로 쓰기엔 커요', 'screen');
       if (l.hours < 14) add(4.5, '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 오래가는 편은 아니에요', 'battery');
       if (l.price >= 1000000) add(l.price >= 1500000 ? 4 : 3, '값이 ' + GF.won(l.price) + '으로 비싼 편이에요', 'cost');
       if (l.rec === 'setup') add(5, '안내음 없이 통화를 녹음하려면 폰을 처음 켤 때 지역을 홍콩으로 골라야 해요', 'rec');
-      if (!l.fold && l.inch <= 6.3) add(2.5, '화면이 ' + l.inch + '인치라 영상이나 문서를 보기엔 작은 편이에요', 'screen');
+      if (!l.fold && l.inch <= 6.3 && a.size !== 's') add(2.5, '화면이 ' + l.inch + '인치라 영상이나 문서를 보기엔 작은 편이에요', 'screen');
       if (l.hours < 18) add(2, '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 많이 쓰는 날엔 충전이 필요해요', 'battery');
       return out;
     },

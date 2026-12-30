@@ -137,10 +137,12 @@
     let bad = [];
     const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75)]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
     add('cam', a.photo === 'far' ? '멀리 있는 것도 당겨 찍기 좋아요' : a.photo === 'none' ? '가끔 찍기에 카메라가 충분해요' : '고른 사진과 영상을 찍기에 카메라가 좋아요', a.photo === 'far' ? '멀리 있는 것을 당겨 찍으면 흐려요' : '카메라는 더 비싼 폰보다 아쉬워요');
+    if (a.photo === 'far' && !l.zoom) good.pop(); // 망원이 없으면 당겨 찍기를 좋은 점으로 적지 않는다
     add('battery', '계속 켜고 써도 배터리가 ' + Math.round(l.hours) + '시간쯤 가요', '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 충전기를 챙겨야 해요');
     add('perf', a.game === 'heavy' || a.game === 'versus' ? (p.perf >= 1 ? '고른 게임을 하기에 성능이 충분해요' : '화질을 낮추면 고른 게임을 할 수 있어요') : p.perf >= 1 ? '고른 일을 하기에 성능이 충분해요' : '고른 일 대부분을 할 수 있는 성능이에요', '무거운 게임은 화질을 낮춰야 할 수 있어요');
+    if (x.short.length) good.pop();
     add('size', l.fold === 'flip' ? '반으로 접혀서 주머니에 쏙 들어가요' : l.fold ? '펼치면 태블릿처럼 넓게 볼 수 있어요' : l.inch + '인치, ' + l.g + 'g이라 고른 크기에 맞아요', (a.size === 'fold' || a.size === 'flip') && !l.fold ? '접히는 폰이 아니에요' : l.inch + '인치, ' + l.g + 'g이라 고른 크기와 조금 달라요');
-    if (['fold', 'flip'].includes(a.size) && l.fold !== a.size) good.pop(); // 접는 방식이 다르면 크기를 좋은 점으로 적지 않는다
+    if ((['fold', 'flip'].includes(a.size) && l.fold !== a.size) || (!l.fold && (a.size === 's' ? l.inch > 6.4 : a.size === 'l' && l.inch < 6.5))) good.pop(); // 접는 방식이나 크기가 다르면 좋은 점으로 적지 않는다
     add('life', support(l), p.life < 1 && lf >= (a.years || 4) ? '올해 나온 제품은 아니에요' : '보안 업데이트가 ' + l.until + '년쯤 끝나요');
     add('price', ctx.max == null ? '필요한 일을 하는 폰 중 값이 낮은 편이에요' : '예산에서 ' + won(Math.max(0, ctx.max - l.price)) + ' 남아요', '값이 높은 편이에요');
     if (x.over) good.pop();
@@ -162,7 +164,7 @@
     const ctx = { max, w: weights(a), year: +today.slice(0, 4), cheapest: Math.min(...fresh.map(l => l.price)) };
     const all = fresh.map(l => ({ l, out: exclusions(a, l, cap) })), ev = (l) => explain(evaluate(a, l, ctx), a, ctx);
     const ok = all.filter(x => !x.out.length).map(x => ev(x.l));
-    const ranked = [...(wantsFlag(a, ctx) ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, home) : GF.order(ok.filter(x => !x.over), a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)];
+    const ranked = GF.ableFirst([...(wantsFlag(a, ctx) ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, home) : GF.order(ok.filter(x => !x.over), a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)]);
     const count = {};
     for (const x of all) for (const o of x.out) { const c = count[o.key] = count[o.key] || { key: o.key, frees: 0, hits: 0 }; c.hits++; if (x.out.length === 1) c.frees++; }
     const blockers = Object.values(count).map(c => ({ ...c, text: c.key === 'budget' ? '예산 ' + won(max) : c.key === 'os' ? (a.os === 'ios!' ? '꼭 아이폰' : '꼭 안드로이드') : c.key === 'china' ? '보안 (중국 회사 제품 제외)' : MUST[c.key].name })).sort((m, n) => n.frees - m.frees || n.hits - m.hits);
@@ -200,7 +202,7 @@
       : l.rec === 'setup' ? '통화를 안내음 없이 녹음하려면 폰을 처음 켤 때 지역을 홍콩으로 골라야 해요. 나중에 바꾸면 안 될 수 있어요. 샤오미의 다른 폰에서 확인된 방법이라, 사기 전에 이 폰도 되는지 알아보세요.'
       : l.rec === 'beep' ? '통화를 녹음하면 상대에게 짧은 신호음이 들려요.' : '',
     l.os === 'ios' ? '애플페이는 쓸 수 있는 카드가 적고, 교통카드는 미리 충전해서 써요. 내 카드가 되는지 먼저 확인해 보세요.' : l.transit === 'check' ? '교통카드와 폰 결제가 되는지는 확인하지 못했어요. 판매처에 물어보세요.' : l.pay === 'check' ? '교통카드는 모바일티머니 앱으로 써요. 가게에서 폰으로 결제할 수 있는지는 확인하지 못했어요.' : '',
-    l.os === 'ios' ? '애플은 업데이트 기한을 약속하지 않아요. 2019년에 나온 아이폰 11이 2026년 iOS 27까지 지원받은 것을 보고, 새 아이폰은 9~10년쯤 받을 것으로 어림했어요. 더 짧을 수도 있어요.' : '',
+    l.os === 'ios' ? '애플은 업데이트 기한을 약속하지 않아요. 2019년에 나온 아이폰 11은 2026년에 나온 iOS 27까지 받았어요. 새 아이폰은 이보다 조금 긴 9~10년쯤 받을 것으로 어림했어요. 더 짧을 수도 있어요.' : '',
     !l.as ? l.brand + ' 서비스센터가 여러 지역에 있는지는 확인하지 못했어요. 가까운 곳이나 택배 수리가 되는지 먼저 알아보세요.' : '',
     l.fold ? '접는 화면은 일반 폰보다 수리비가 비싼 편이에요. 파손 보험을 함께 알아보세요.' : '',
     !l.dxo || l.hoursEst ? [!l.dxo && '카메라', l.hoursEst && '배터리'].filter(Boolean).join('와 ') + '는 시험 결과가 없어서 비슷한 폰을 보고 어림했어요.' : ''

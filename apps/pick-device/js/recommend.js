@@ -142,6 +142,7 @@
     add('perf', full ? (x.missing.length ? '되는 프로그램을 쓰기에는 성능이 충분해요' : '고른 일을 하기에 성능이 충분해요') : p.perf >= 1 ? '고른 일을 할 수 있는 성능이에요' : '고른 일 대부분을 할 수 있는 성능이에요', '고른 일 중 무거운 것은 느릴 수 있어요');
     const stay = a.carry === 'home';
     add('carry', l.kg + (stay ? 'kg이라 두고 쓰기에 괜찮아요' : 'kg이라 들고 다니기 좋아요'), l.kg + (stay ? 'kg이라 옮길 때 무거워요' : 'kg이라 들고 다니기엔 무거워요'));
+    if (a.carry === 'daily' && l.kg > 1.5) good.pop(); // 매일 들고 다니기에 무거운 것을 좋은 점으로 적지 않는다
     add('battery', '배터리가 ' + l.hours + '시간쯤 가요', '배터리가 ' + l.hours + '시간쯤이라 충전기를 챙겨야 해요');
     add('screen', l.inch + '인치 화면이 고른 답에 맞아요', '화면이 고른 답과 조금 달라요');
     add('quiet', '조용한 곳에서 쓰기 좋아요', '힘든 작업을 하면 소리가 커질 수 있어요');
@@ -176,6 +177,11 @@
   // 예산 안에서 더 좋은 제품을 먼저 보고 싶을 때. 점수에 제품의 급(lift)을 더해 견주고, 3점 안이면 포기 못 하는 항목 → 더 좋은 쪽
   // 노트북·태블릿은 첫 질문에서 물어보고(budget.want), 스마트폰은 묻지 않고 js/phone.js의 규칙을 쓴다(사용자 결정, 0.3.4)
   // 포기 못 하는 항목이 원래 1위보다 나빠지는 제품은 급이 높아도 앞세우지 않는다
+  // 고른 일을 못 하는 제품이 맨 앞인데 뒤에 할 수 있는 제품이 있으면 그것을 맨 앞으로 올린다
+  GF.ableFirst = (list) => {
+    const lacks = (x) => x.short.some(m => m.give !== 'drop'), y = list[0] && lacks(list[0]) ? list.find(x => !lacks(x) && !x.missing.some(m => !['drop', 'swap'].includes(m.give))) : null;
+    return y ? [y, ...list.filter(x => x !== y)] : list;
+  };
   GF.bestOrder = (list, a, lift, ctx, home = () => 1) => { // home: 점수가 비슷할 때 먼저 볼 제품
     const first = order(list, a, ctx)[0], keeps = (x) => (x.parts[a.top] == null || x.parts[a.top] >= first.parts[a.top] - 0.1) && (a.top !== 'battery' || x.laptop.hours >= first.laptop.hours - 1);
     const rank = new Map(list.map(x => [x, x.score + (keeps(x) ? lift(x.laptop) : 0)])), rest = [...list].sort((m, n) => rank.get(n) - rank.get(m)), out = [];
@@ -211,7 +217,7 @@
     const all = fresh.map(l => ({ l, out: exclusions(a, l, chosen, cap) }));
     const ev = (l) => explain(evaluate(a, l, chosen, ctx), a, ctx);
     const ok = all.filter(x => !x.out.length).map(x => ev(x.l));
-    const ranked = [...(b.want === 'best' ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, a.top === 'price' ? undefined : home) : order(ok.filter(x => !x.over), a, ctx)), ...order(ok.filter(x => x.over), a, ctx)];
+    const ranked = GF.ableFirst([...(b.want === 'best' ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, a.top === 'price' ? undefined : home) : order(ok.filter(x => !x.over), a, ctx)), ...order(ok.filter(x => x.over), a, ctx)]);
 
     const must = chosen.filter(p => giveOf(a, p) === 'must');
     const winOnly = must.filter(p => p.mac === 'no'), macOnly = must.filter(p => p.win === 'no');
