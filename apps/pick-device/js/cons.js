@@ -35,7 +35,8 @@
       if (l.perf <= 2) add(6, '무거운 3D 게임을 하기에는 성능이 낮아요', 'perf');
       if (l.perf === 3) add(2, '최신 3D 게임은 화질을 낮춰야 할 수 있어요', 'perf');
       if (l.gb <= 128) add(5, '저장 공간이 ' + l.ssd + '라 사진을 자주 옮겨야 해요', 'keep');
-      if (l.tele < 100) add(a.photo === 'none' ? 3 : 5, '멀리 있는 것을 당겨 찍으면 흐려져요', 'tele'); else if (l.tele < 115) add(a.photo === 'none' ? 2 : 3, '멀리 있는 것을 당겨 찍는 성능은 보통이에요', 'tele');
+      if (l.hot && a.game === 'heavy') add(9, '3D 대작 게임을 오래 하면 뜨거워지고 느려질 수 있어요', 'perf');
+      if (!l.zoom && a.photo === 'far') add(9, '망원 카메라가 없어서 멀리 있는 것을 당겨 찍으면 흐려져요', 'tele'); else if (l.tele < 100) add(a.photo === 'none' ? 3 : 5, '멀리 있는 것을 당겨 찍으면 흐려져요', 'tele'); else if (l.tele < 115) add(a.photo === 'none' ? 2 : 3, '멀리 있는 것을 당겨 찍는 성능은 보통이에요', 'tele');
       if (l.g >= 210) add(5, l.g + 'g이라 오래 들고 있으면 무거워요', 'weight');
       if (!l.fold && l.inch >= 6.7) add(3.5, '화면이 ' + l.inch + '인치라 한 손으로 쓰기엔 커요', 'screen');
       if (l.hours < 14) add(4.5, '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 오래가는 편은 아니에요', 'battery');
@@ -64,12 +65,12 @@
   };
   // lead: 답과 견주어 뽑은 아쉬운 점. 못 쓰는 것이 있으면 언제나 맨 앞이다
   GF.cons = (kind, x, a, year) => {
-    const lead = x.downside, none = /^뚜렷하게/.test(lead), hard = x.missing && x.missing.length || x.short && x.short.length;
+    const lead = x.downside, none = /^뚜렷하게/.test(lead), hard = x.missing && x.missing.length || x.short && x.short.length || x.weak && x.weak.includes(lead);
     const all = facts[kind](x.laptop, a, year);
-    if (!none) all.push([hard ? 10 : weak.test(lead) ? 1 : 5.5, lead, topic(lead)]);
+    if (!none) all.push([hard ? 10 : weak.test(lead) ? 1 : 5.5, lead, /^값이 높은/.test(lead) ? 'cost' : topic(lead)]);
     const used = new Set(x.reasons.map(topic)), out = [];
     if (x.reasons.some(t => /값이 싼/.test(t))) used.add('cost');
-    for (const [n, t, k] of all.sort((p, q) => q[0] - p[0])) { if (used.has(k) && n < 10 || n < 2 && out.length) continue; used.add(k); if (out.length < 2 || (out.length < 3 && n >= 4)) out.push(t); }
+    for (const [n, t, k] of all.sort((p, q) => q[0] - p[0])) { if (out.includes(t) || used.has(k) && n < 10 || n < 2 && out.length) continue; used.add(k); if (out.length < 2 || (out.length < 3 && n >= 4)) out.push(t); }
     return out.length ? out : [lead];
   };
 })();

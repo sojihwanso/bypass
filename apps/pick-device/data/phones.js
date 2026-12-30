@@ -52,6 +52,12 @@
   // 플래그십: 제조사의 대표 제품군. 보급형과 값을 낮춘 파생 제품(e, FE, A, 포코, 모토 G)은 아니다. 새 제품을 넣을 때 확인한다
   const BASIC = ['모토 G57 파워', '포코 M8', '갤럭시 A37', '포코 X8 프로', '갤럭시 S26 FE', '아이폰 17e'];
   for (const p of phones) p.flag = !BASIC.includes(p.name);
+  // 망원 카메라가 있는 제품. 없으면 본 카메라 화면을 잘라서 키운다. 근거는 docs/research/phones.md 3차 조사
+  const ZOOM = ['갤럭시 S26 FE', '갤럭시 S26', '샤오미 17', '갤럭시 S26 플러스', '갤럭시 S26 울트라', '아이폰 18 프로', '아이폰 18 프로 맥스', '갤럭시 S25', '갤럭시 S25 울트라', '아이폰 17 프로', '아이폰 17 프로 맥스', '갤럭시 Z 폴드7'];
+  // 얇거나 반으로 접혀서 열을 식히기 불리한 제품. 무거운 게임을 오래 하면 성능이 떨어지는 폭이 크다는 시험이 있다
+  const HOT = ['갤럭시 S25 엣지', '아이폰 에어', '갤럭시 Z 플립7', '갤럭시 Z 플립8'];
+  for (const p of phones) { p.zoom = ZOOM.includes(p.name); p.hot = HOT.includes(p.name); }
+  for (const n of [...ZOOM, ...HOT]) if (!by(n)) throw new Error('없는 제품: ' + n);
   for (const n of ['모토 G57 파워', '샤오미 17', '아이폰 듀오']) by(n).hoursEst = true;
   root.GF = Object.assign(root.GF || {}, { phones });
   if (typeof module !== 'undefined') module.exports = root.GF;

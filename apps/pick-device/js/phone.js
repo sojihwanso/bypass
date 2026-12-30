@@ -91,11 +91,13 @@
   function evaluate(a, l, ctx) {
     const s = {}, reach = (have, want) => clamp(have / want), c = cam(l);
     const light = a.photo === 'none' && (a.video === 'none' || a.video == null);
-    const still = a.photo === 'far' ? 0.3 * reach(c.photo, 4) + 0.7 * reach(c.tele, 5) : reach(c.photo, a.photo === 'none' ? 2 : has(a.doing, 'photo') || a.top === 'cam' ? 5 : 4);
+    const still = a.photo === 'far' ? 0.3 * reach(c.photo, 4) + 0.7 * reach(c.tele, 5) * (l.zoom ? 1 : 0.6) : reach(c.photo, a.photo === 'none' ? 2 : has(a.doing, 'photo') || a.top === 'cam' ? 5 : 4);
     const film = reach(c.video, { long: 5, short: 3, none: 1 }[a.video] || 3);
     s.cam = light ? reach(c.photo, 2) : a.video === 'long' ? 0.5 * still + 0.5 * film : 0.75 * still + 0.25 * film;
     s.battery = clamp(1 - (({ often: 17, no: 12 }[a.charge] || 15) - l.hours) / 8);
     s.perf = clamp(1 - 0.25 * Math.max(0, needPerf(a) - l.perf));
+    const hot = a.game === 'heavy' && l.hot, far = a.photo === 'far' && !l.zoom; // 고른 일에 맞는 부품이 없는 제품(사용자 지적, 0.3.7)
+    if (hot) s.perf = Math.min(s.perf, 0.6);
     // 크기: 플립은 접으면 작고 펴면 크다
     const cls = l.inch <= 6.3 ? 0 : l.inch < 6.8 ? 1 : 2, want = { s: 0, m: 1, l: 2 }[a.size];
     const fit = a.size === 'fold' || a.size === 'flip' ? (l.fold === a.size ? 1 : l.fold ? 0.4 : 0) : want == null ? 0.8 : l.fold === 'flip' ? (want === 1 ? 0.7 : 0.9) : 1 - Math.abs(cls - want) / 2;
@@ -109,8 +111,10 @@
     const heavy = needPerf(a) - l.perf;
     const short = heavy >= 2 ? [{ id: 'game', name: a.game === 'heavy' ? '3D 대작 게임' : '대전·축구 게임' }] : [];
     if (short.length) base -= 15;
+    const weak = [hot ? '3D 대작 게임을 오래 하면 뜨거워지고 느려질 수 있어요' : '', far ? '망원 카메라가 없어서 멀리 있는 것을 당겨 찍으면 흐려져요' : ''].filter(Boolean);
+    base -= weak.length * 15;
     const k = link(a, l);
-    return { laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, missing: lost(a, l), unsure: [], short, linked: k.got > 0, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
+    return { weak, laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, missing: lost(a, l), unsure: [], short, linked: k.got > 0, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
   }
 
   // 업데이트가 끝나는 해를 화면에 적는 말
@@ -145,7 +149,7 @@
     x.reasons = good.slice(0, 3).map(g => g[1]);
     bad = bad.filter(b => !x.reasons.includes(b[2])).sort((m, n) => n[0] - m[0]); // 좋은 점으로 적은 것을 아쉬운 점에 또 적지 않는다
     x.downside = x.missing.length ? GF.josa(x.missing.map(m => m.name).join(', '), '은', '는') + ' 이 폰에 연결할 수 없어요'
-      : x.short.length ? GF.josa(x.short[0].name, '을', '를') + ' 하기에는 성능이 모자라요' : bad[0][0] > 0.5 ? bad[0][1] : '뚜렷하게 아쉬운 점은 없어요. 매장에서 크기와 무게를 직접 확인해 보세요';
+      : x.short.length ? GF.josa(x.short[0].name, '을', '를') + ' 하기에는 성능이 모자라요' : x.weak.length ? x.weak[0] : bad[0][0] > 0.5 ? bad[0][1] : '뚜렷하게 아쉬운 점은 없어요. 매장에서 크기와 무게를 직접 확인해 보세요';
     return x;
   }
 
@@ -165,12 +169,13 @@
     const pick = ranked[0] || null, alts = [], near = [];
     let upgrade = null, enough = false;
     if (pick) {
-      const others = ranked.slice(1), cheaper = others.find(x => x.laptop.price < pick.laptop.price * 0.95 && x.score >= pick.score - 15);
+      const rest = ranked.slice(1), able = rest.filter(x => x.weak.length <= pick.weak.length), cheaper = able.find(x => x.laptop.price < pick.laptop.price * 0.95 && x.score >= pick.score - 15);
       if (cheaper) alts.push({ ...cheaper, label: '더 아끼면' });
-      for (const x of [...others.filter(x => x.laptop.brand !== pick.laptop.brand), ...others]) if (alts.length < 2 && !alts.some(y => y.laptop.id === x.laptop.id)) alts.push({ ...x, label: '다른 선택' });
-      const P = pick.laptop; enough = pick.parts.perf >= 1 && pick.parts.cam >= 0.9 && !pick.short.length;
+      for (const x of [...able.filter(x => x.laptop.brand !== pick.laptop.brand), ...able, ...rest]) // 고른 일에 맞는 것부터 채운다
+        if (alts.length < 2 && !alts.some(y => y.laptop.id === x.laptop.id)) alts.push({ ...x, label: '다른 선택' });
+      const P = pick.laptop; enough = pick.parts.perf >= 1 && pick.parts.cam >= 0.9 && !pick.short.length && !pick.weak.length;
       // 두 가지 이상 나아지고, 50만 원 넘게 비싸지 않고, 쓰던 기기와 이어지는 것만 권한다
-      const up = all.filter(x => !x.out.some(o => o.hard) && x.l.tier > P.tier && x.l.price > P.price && x.l.price - P.price <= 500000 && !x.l.fold).map(x => ev(x.l)).filter(x => !x.missing.length && (!pick.linked || x.linked)).map(x => {
+      const up = all.filter(x => !x.out.some(o => o.hard) && x.l.tier > P.tier && x.l.price > P.price && x.l.price - P.price <= 500000 && !x.l.fold).map(x => ev(x.l)).filter(x => !x.missing.length && x.weak.length <= pick.weak.length && (!pick.linked || x.linked)).map(x => {
         const u = x.laptop, gains = [];
         const cu = cam(u), cp = cam(P);
         if (cu.photo >= cp.photo + 0.4) gains.push('사진이 더 잘 나와요'); if (cu.tele >= cp.tele + 1.2) gains.push('멀리 있는 것을 더 또렷하게 찍어요');
