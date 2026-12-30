@@ -121,6 +121,7 @@
 
   // 국내에서는 예산 안이면 당장 필요하지 않아도 플래그십을 고르는 사람이 많다(사용자 결정, 0.3.4). 가격이 최우선이거나 예산을 모르면 쓰지 않는다
   const wantsFlag = (a, ctx) => ctx.max != null && a.top !== 'price';
+  const home = (l) => (l.brand === '샤오미' ? 0 : 1); // 점수가 비슷하면 국내에서 더 많이 찾는 갤럭시·아이폰을 샤오미보다 먼저(사용자 결정, 0.3.5)
   function lift(l) {
     const c = cam(l), rec = { yes: 1, part: 0.5, setup: 0.5 }[l.rec] || 0;
     const power = clamp((l.game - 10) / 90), camera = (c.photo + c.video + c.tele) / 15, use = ((l.pay === 'yes') + (l.transit === 'yes') + !!l.water + rec) / 4;
@@ -155,7 +156,7 @@
     const ctx = { max, w: weights(a), year: +today.slice(0, 4), cheapest: Math.min(...fresh.map(l => l.price)) };
     const all = fresh.map(l => ({ l, out: exclusions(a, l, cap) })), ev = (l) => explain(evaluate(a, l, ctx), a, ctx);
     const ok = all.filter(x => !x.out.length).map(x => ev(x.l));
-    const ranked = [...(wantsFlag(a, ctx) ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx) : GF.order(ok.filter(x => !x.over), a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)];
+    const ranked = [...(wantsFlag(a, ctx) ? GF.bestOrder(ok.filter(x => !x.over), a, lift, ctx, home) : GF.order(ok.filter(x => !x.over), a, ctx)), ...GF.order(ok.filter(x => x.over), a, ctx)];
     const count = {};
     for (const x of all) for (const o of x.out) { const c = count[o.key] = count[o.key] || { key: o.key, frees: 0, hits: 0 }; c.hits++; if (x.out.length === 1) c.frees++; }
     const blockers = Object.values(count).map(c => ({ ...c, text: c.key === 'budget' ? '예산 ' + won(max) : c.key === 'os' ? (a.os === 'ios!' ? '꼭 아이폰' : '꼭 안드로이드') : MUST[c.key].name })).sort((m, n) => n.frees - m.frees || n.hits - m.hits);

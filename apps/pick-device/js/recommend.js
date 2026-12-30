@@ -172,12 +172,12 @@
   // 예산 안에서 더 좋은 제품을 먼저 보고 싶을 때. 점수에 제품의 급(lift)을 더해 견주고, 3점 안이면 포기 못 하는 항목 → 더 좋은 쪽
   // 노트북·태블릿은 첫 질문에서 물어보고(budget.want), 스마트폰은 묻지 않고 js/phone.js의 규칙을 쓴다(사용자 결정, 0.3.4)
   // 포기 못 하는 항목이 원래 1위보다 나빠지는 제품은 급이 높아도 앞세우지 않는다
-  GF.bestOrder = (list, a, lift, ctx) => {
+  GF.bestOrder = (list, a, lift, ctx, home = () => 0) => { // home: 점수가 비슷할 때 먼저 볼 제품
     const first = order(list, a, ctx)[0], keeps = (x) => (x.parts[a.top] == null || x.parts[a.top] >= first.parts[a.top] - 0.1) && (a.top !== 'battery' || x.laptop.hours >= first.laptop.hours - 1);
     const rank = new Map(list.map(x => [x, x.score + (keeps(x) ? lift(x.laptop) : 0)])), rest = [...list].sort((m, n) => rank.get(n) - rank.get(m)), out = [];
     const key = (x) => (x.parts[a.top] != null ? Math.round(x.parts[a.top] * 10) : 0);
     while (rest.length) {
-      const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => key(n) - key(m) || rank.get(n) - rank.get(m));
+      const near = rest.filter(x => rank.get(rest[0]) - rank.get(x) <= 3).sort((m, n) => home(n.laptop) - home(m.laptop) || key(n) - key(m) || rank.get(n) - rank.get(m));
       out.push(near[0]); rest.splice(rest.indexOf(near[0]), 1);
     }
     return out;
