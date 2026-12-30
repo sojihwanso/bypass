@@ -33,7 +33,7 @@ body:not([data-view=result]) .foot span + span { display:none; }
 
 /* 시작 */
 .start { position:relative; flex:1; min-height:max(500px,calc(100svh - 130px)); overflow-x:clip; }
-.intro { position:absolute; z-index:4; left:4vw; top:calc(50% - 74px); translate:0 -50%; width:36vw; } .intro h1 { font-size:min(6.2vw,10.4svh); line-height:1.2; } .intro h1 span { display:block; }
+.intro { position:absolute; z-index:4; left:4vw; top:0; bottom:148px; display:flex; flex-direction:column; justify-content:safe center; padding-top:28px; width:36vw; } .intro h1 { font-size:min(6.2vw,10.4svh); line-height:1.2; } .intro h1 span { display:block; }
 .intro p { margin-top:18px; max-width:16em; font-size:clamp(19px,1.55vw,26px); line-height:1.45; font-weight:650; letter-spacing:-.02em; }
 .pause { width:48px; height:48px; margin-top:16px; padding:9px; border:3px solid; border-radius:50%; background:none; } .pause svg { display:block; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; } .pause .go,.pause.off .ii { display:none; } .pause.off .go { display:inline; }
 .dev { position:absolute; z-index:2; left:64vw; top:calc(50% - 62px); width:min(52vw,92svh); height:54svh; margin:-27svh 0 0 calc(min(52vw,92svh)/-2); --o:1; transition:transform .85s cubic-bezier(.22,.8,.3,1),--o .45s ease-in; }
@@ -114,7 +114,7 @@ td a { display:inline-flex; align-items:center; min-height:44px; margin:-10px 0;
 @media (max-width:900px) {
   .top { padding:8px 18px 0; } .brand { font-size:23px; } .brand::before { width:28px; height:28px; } .foot { padding:12px 18px 16px; line-height:1.45; }
   .start { min-height:max(520px,calc(100svh - 118px)); }
-  .intro { left:18px; right:18px; width:auto; top:4px; translate:none; } .intro h1 { font-size:min(10.2vw,62px); } .intro h1 span { display:inline; } .intro h1 span:last-child { display:block; } .intro p { font-size:17px; max-width:none; margin-top:6px; } .pause { position:absolute; right:0; top:min(11vw,70px); margin:0; width:44px; height:44px; padding:7px; }
+  .intro { left:18px; right:18px; width:auto; top:16px; bottom:auto; display:block; padding-top:0; } .intro h1 { font-size:min(10.2vw,62px); } .intro h1 span { display:inline; } .intro h1 span:last-child { display:block; } .intro p { font-size:17px; max-width:none; margin-top:6px; } .pause { position:absolute; right:0; top:min(11vw,70px); margin:0; width:44px; height:44px; padding:7px; }
   .dev { left:50%; top:calc(50% + 6px); width:80vw; height:34svh; margin:-17svh 0 0 -40vw; } .dev[data-p="1"] { transform:translate(48vw,15svh) rotate(16deg) scale(.3); } .dev[data-p="2"] { transform:translate(-48vw,15svh) rotate(-14deg) scale(.3); }
   .kinds { left:12px; right:12px; gap:8px; } .kind { min-height:96px; padding:6px 2px; } .kind b { font-size:23px; } .kind small { font-size:14px; } .hand { width:42px; height:48px; right:6px; }
   #fig { position:absolute; left:auto; right:118px; top:18px; width:124px; height:80px; } #fig .zz[style*="2"] { display:none; } #fig .art { stroke-width:5; }
