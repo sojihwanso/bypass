@@ -96,6 +96,18 @@
     scrollBy({ top: me.getBoundingClientRect().top - y, behavior: 'instant' }); // 위쪽 표가 길어져도 누른 버튼은 제자리에 둔다
   } }, easyText(isEasy()));
   const easyRow = (table, label, n) => { const t = GF.easyFor(table, label, kind); return t ? h('tr', { class: 'ez' }, h('td', { colspan: n + 1 }, h('span', {}, t))) : null; };
+  // 옆으로 이어지는 표: 쉬운 설명 버튼 옆에 안내를 두고, 더 볼 내용이 있는 쪽 가장자리를 흐리게 한다. 다 들어오면 둘 다 숨는다
+  function slide(scroll) {
+    const box = h('div', { class: 'slide' }, scroll), hint = h('span', { class: 'swipe' }), bar = h('div', { class: 'tbar' }, easyBtn(), hint);
+    hint.innerHTML = '<svg width="30" height="14" viewBox="0 0 30 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2 2 7l5 5M2 7h26M23 2l5 5-5 5"/></svg>옆으로 밀어 보기';
+    const see = () => {
+      const more = scroll.scrollWidth - scroll.clientWidth, x = scroll.scrollLeft, head = scroll.querySelector('thead td');
+      bar.classList.toggle('wide', more > 4); box.classList.toggle('to-l', x > 4); box.classList.toggle('to-r', more - x > 4);
+      if (head) box.style.setProperty('--stick', head.offsetWidth + 'px');
+    };
+    scroll.addEventListener('scroll', see, { passive: true }); const ro = new ResizeObserver(see); ro.observe(scroll); ro.observe(scroll.firstChild);
+    return [bar, box];
+  }
   function specTable(list) {
     const S = list.map(x => GF.specs[kind + ':' + x.laptop.id] || {}), rows = [];
     for (const [title, labels] of GF.specRows[kind]) {
@@ -106,7 +118,7 @@
   }
   function pro(list) {
     const box = h('div', { class: 'probody' }), label = h('span', {}, '전문 사양 더 보기');
-    const fill = () => { box.replaceChildren(h('p', { class: 'help', role: 'status' }, '사양을 불러오고 있어요.')); loadSpecs().then(() => box.replaceChildren(easyBtn(), specTable(list), h('p', { class: 'help' }, GF.specNote)), () => box.replaceChildren(h('p', { class: 'help', role: 'alert' }, '사양을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'), h('button', { class: 'btn', onclick: fill }, '다시 불러오기'))); };
+    const fill = () => { box.replaceChildren(h('p', { class: 'help', role: 'status' }, '사양을 불러오고 있어요.')); loadSpecs().then(() => box.replaceChildren(...slide(specTable(list)), h('p', { class: 'help' }, GF.specNote)), () => box.replaceChildren(h('p', { class: 'help', role: 'alert' }, '사양을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'), h('button', { class: 'btn', onclick: fill }, '다시 불러오기'))); };
     const d = h('details', { class: 'pro', 'data-toc': '사양' }, h('summary', {}, label, h('small', {}, { laptop: 'CPU, 전력, 메모리, 화면, 충전, 단자', phone: '칩, 화면, 카메라, 충전, 크기', tablet: '칩, 화면, 충전, 단자, 크기' }[kind])), box);
     d.addEventListener('toggle', () => { label.textContent = d.open ? '전문 사양 접기' : '전문 사양 더 보기'; if (d.open && !box.children.length) fill(); });
     return d;
@@ -258,19 +270,25 @@
       out.push(h('section', { class: 'sec' }, h('h2', {}, '부딪친 조건'), h('ul', { class: 'lines' }, r.blockers.slice(0, 4).map(b => h('li', {}, b.text + (b.frees ? ': 이것만 바꾸면 ' + b.frees + '개가 나와요' : ''))))), near(), A.age === 'used' ? refurb() : A.age === 'sealed' ? sealed() : null, h('p', { class: 'help', style: 'margin-top:20px' }, '‘답 하나만 바꾸기’에서 바꿀 답을 눌러 주세요.'));
     } else {
       const p = r.pick, l = p.laptop, bads = GF.cons(kind, p, A, +TODAY.slice(0, 4));
+      // 사는 곳은 네이버 검색으로 보내고, 적어 둔 가격의 출처는 작은 링크로 남긴다
+      const naver = () => h('a', { class: 'btn main', href: GF.naverUrl(kind, l), target: '_blank', rel: 'noopener' }, '네이버에서 찾아보기');
+      const source = () => h('p', { class: 'help' }, (l.body ? '노트북만의 가격은 ' : '표시한 가격은 ') + l.shop + (l.shop === '에누리' ? ' 최저가예요.' : ' 가격이에요.') + ' 네이버 가격은 다를 수 있어요.', h('br'), h('a', { class: 'tap', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 확인'));
       if (saved) out.push(h('div', { class: 'note', style: 'margin:0 0 20px' }, md(saved.date) + '에 받은 추천이에요.' + (saved.pickId !== l.id ? ' 그때 추천: ' + ((K.items().find(x => x.id === saved.pickId) || {}).name || '지금은 없는 제품') + '. 아래는 지금 기준이에요.' : ' 지금 기준으로도 같아요.')));
-      out.push(h('p', { class: 'lead' }, '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, h('a', { class: 'btn main', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 보기')),
+      out.push(h('p', { class: 'lead' }, '고른 답에 가장 잘 맞는 ' + K.name), h('h1', { class: 'pickname', tabindex: -1 }, l.name), h('p', { class: 'price' }, l.body ? h('small', {}, '윈도우까지 더한 예상 총비용') : null, GF.won(l.price)), tablet && p.extras.length ? h('p', {}, p.extras.map(e => '+ ' + e.name + ' ' + GF.won(e.price) + (e.est ? '쯤' : '')).join(' '), h('br'), '모두 합쳐 ' + GF.won(p.extras.reduce((t, e) => t + e.price, l.price)) + (p.extras.some(e => !e.counted) ? ' (' + p.extras.filter(e => !e.counted).map(e => e.name).join(', ') + ' 값은 예산에서 뺐어요)' : '')) : null, l.body ? h('p', {}, '노트북 ' + GF.won(l.body) + ' + 정품 윈도우 ' + GF.won(GF.WINDOWS.price)) : null, p.over ? h('p', {}, '예산보다 ' + GF.won(p.over) + ' 높아요') : null, h('p', { class: 'lead' }, spec(l)), h('p', { class: 'help' }, (l.body ? '노트북 값은 ' : '') + md(l.checked) + '에 확인한 ' + l.shop + (l.shop === '에누리' ? ' 최저가' : ' 판매가') + (r.priceAge > 14 ? '예요. 바뀌었을 수 있어요. ' : '예요. ') + '실제 최저가는 다를 수 있어요.'), l.nowin ? h('p', { class: 'note' }, '윈도우가 들어 있지 않은 제품이에요. 받은 뒤 윈도우와 드라이버를 직접 설치해야 해요.') : null, h('div', { class: 'row' }, naver()), source(),
         h('ul', { class: 'why' }, p.reasons.map(t => h('li', {}, mark('on'), t)), h('li', { class: 'bad' }, '아쉬운 점'), bads.map(t => h('li', {}, mark(), t))));
       const look = GF.lookOf(kind, l);
       top = h('section', { class: 'pick', 'data-toc': '추천' }, h('div', { class: 'look' }, h('div', { class: 'done', 'aria-hidden': 'true' }, look.art), h('p', { class: 'tag' }, look.tag), h('p', { class: 'hue' }, '그림 색은 실제 제품 색과 달라요.')), h('div', {}, out.splice(0)));
       const said = h('p', { class: 'help', role: 'status' });
       out.push(h('section', { class: 'sec buy', 'data-toc': '확인표' }, h('h2', {}, '사기 전 확인표'), h('p', {}, '이름이 같아도 구성이 다른 제품이 많아요. 판매 글과 하나씩 맞춰 보세요.'),
         h('ul', { class: 'checks' }, GF.buyList(kind, l).map(([n, t]) => h('li', {}, h('label', {}, h('input', { type: 'checkbox' }), h('b', {}, n), h('span', {}, t))))),
-        h('div', { class: 'row' }, h('a', { class: 'btn main', href: l.url, target: '_blank', rel: 'noopener' }, l.shop + '에서 가격 보기'), h('button', { class: 'btn', onclick: () => copyText(l.name + (l.model && l.os !== 'mac' ? ' ' + l.model : ''), said, '제품 이름을 복사했어요. 쇼핑몰 검색창에 붙여 넣으세요.') }, '제품 이름 복사')), said));
+        h('div', { class: 'row' }, naver(),
+          h('button', { class: 'btn', onclick: () => copyText(GF.koName(kind, l), said, '제품 이름을 복사했어요. 쇼핑몰 검색창에 붙여 넣으세요.') }, '제품 이름 복사'),
+          GF.enName(kind, l) ? h('button', { class: 'btn', onclick: () => copyText(GF.enName(kind, l), said, '영어 이름을 복사했어요. 해외 사이트 검색창에 붙여 넣으세요.') }, '영어 이름 복사') : null), said, source()));
       if (l.note) out.push(h('p', { class: 'note' }, l.note));
       if (phone) out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 알아 둘 것'), h('ul', { class: 'lines' }, [...p.missing.map(m => GF.josa(m.name, '은', '는') + ' 이 폰에 연결할 수 없어요.'), ...GF.phoneNotes(l, A), '자급제 기기 값이에요. 통신사 지원금을 받으면 더 쌀 수도 있으니 요금제까지 더해 비교해 보세요.'].map(t => h('li', {}, t)))));
       else if (tablet) {
-        out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 알아 둘 것'), h('ul', { class: 'lines' }, GF.tabletNotes(l, A).map(t => h('li', {}, t)))));
+        const notes = GF.tabletNotes(l, A);
+        if (notes.length) out.push(h('section', { class: 'sec' }, h('h2', {}, '사기 전에 알아 둘 것'), h('ul', { class: 'lines' }, notes.map(t => h('li', {}, t)))));
         if (l.abroad) out.push(h('section', { class: 'sec' }, h('h2', {}, '알리익스프레스에서 사는 순서'), steps(), h('p', { class: 'help' }, '2026년 12월에 확인한 내용이에요. 통관 규칙은 바뀔 수 있어요.')));
         else if (r.alts.some(x => x.laptop.abroad)) out.push(guide());
       }
@@ -286,7 +304,7 @@
       const all = [p, ...r.alts], rows = phone ? phoneRows : tablet ? tabletRows : [['가격', x => [h('a', { href: x.url, target: '_blank', rel: 'noopener' }, GF.won(x.price)), x.body ? h('small', { style: 'display:block' }, '윈도우 값 포함') : null]], ['모델', x => x.model], ['램·저장', x => x.ram + 'GB · ' + x.ssd], ['무게', x => x.kg + 'kg'], ['화면', x => x.inch + '인치'], ['배터리', x => x.hours + '시간쯤'], ['무거운 작업', x => heavy(x)], ['소리', x => (x.quiet >= 4 ? '조용한 편' : x.quiet === 3 ? '보통' : '힘든 작업에서 큼')], ['운영체제', x => (x.os === 'mac' ? '맥' : x.arch === 'arm' ? 'ARM 윈도우' : x.nowin ? '없음 (직접 설치)' : '윈도우')]];
       const cant = (x) => [...x.missing, ...x.short].map(m => m.name).join(', ');
       if (all.some(cant)) rows.splice(1, 0, ['못 쓰는 것', (l, x) => cant(x) || '없음']);
-      if (r.alts.length) out.push(h('section', { class: 'sec', 'data-toc': '비교' }, h('h2', {}, '다른 ' + GF.josa(K.name, '과', '와') + ' 비교'), h('p', { class: 'help swipe' }, '표를 옆으로 밀면 다른 제품도 볼 수 있어요.'), easyBtn(), h('div', { class: 'scroll cmp', tabindex: 0, role: 'region', 'aria-label': '비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), all.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows.flatMap(([n, f]) => [h('tr', {}, h('th', { scope: 'row' }, n), all.map(x => h('td', {}, f(x.laptop, x)))), easyRow('cmp', n, all.length)].filter(Boolean))))), phone ? h('p', { class: 'help' }, '카메라 점수는 전문 시험 사이트 DXOMARK의 종합 점수예요. 높을수록 좋아요. ', h('a', { class: 'tap', href: 'https://www.dxomark.com/smartphones/', target: '_blank', rel: 'noopener' }, 'DXOMARK에서 보기')) : null));
+      if (r.alts.length) out.push(h('section', { class: 'sec', 'data-toc': '비교' }, h('h2', {}, '다른 ' + GF.josa(K.name, '과', '와') + ' 비교'), ...slide(h('div', { class: 'scroll cmp', tabindex: 0, role: 'region', 'aria-label': '비교표' }, h('table', {}, h('thead', {}, h('tr', {}, h('td'), all.map((x, i) => h('th', { scope: 'col' }, h('small', {}, i ? x.label : '추천'), x.laptop.name)))), h('tbody', {}, rows.flatMap(([n, f]) => [h('tr', {}, h('th', { scope: 'row' }, n), all.map(x => h('td', {}, f(x.laptop, x)))), easyRow('cmp', n, all.length)].filter(Boolean)))))), phone ? h('p', { class: 'help' }, '카메라 점수는 전문 시험 사이트 DXOMARK의 종합 점수예요. 높을수록 좋아요. ', h('a', { class: 'tap', href: 'https://www.dxomark.com/smartphones/', target: '_blank', rel: 'noopener' }, 'DXOMARK에서 보기')) : null));
       out.push(pro(all));
       out.push(near());
       if (A.age === 'sealed') out.push(sealed());
