@@ -50,7 +50,7 @@
   const wantsPen = (a) => ['daily', 'memo', 'draw'].includes(a.pen), wantsKb = (a) => a.kbd === 'often';
   GF.tabletExtras = (a, l) => {
     const b = a.budget || {}, out = [];
-    if (l.abroad && l.price > TAX_FROM) out.push({ k: 'tax', name: '부가세', price: Math.round(l.price / 10000) * 1000, est: true, counted: true });
+    if (l.abroad && l.price > TAX_FROM) out.push({ k: 'tax', name: '부가세', price: Math.ceil(l.price / 10000) * 1000, est: true, counted: true });
     if (wantsPen(a) && l.pen && l.penPrice) out.push({ k: 'pen', name: '펜', price: l.penPrice, est: l.penEst, counted: b.pen !== false });
     if (wantsKb(a)) {
       // 전용 키보드까지 사면 예산을 넘을 때는 블루투스 키보드로 계산한다
@@ -75,7 +75,7 @@
   function exclusions(a, l, cap) {
     const out = [], sum = total(a, l);
     if (GF.china(a, l)) out.push(GF.china(a, l));
-    if (sum > cap) out.push({ key: 'budget', text: '예산을 ' + won(sum - cap) + ' 넘어요' });
+    if (sum > cap) out.push({ key: 'budget', text: '예산을 ' + won(sum - a.budget.max) + ' 넘어요' });
     for (const k in MUST) if (has(a.must, k) && !MUST[k].ok(l)) out.push({ key: k, hard: true, text: MUST[k].no(l) });
     if (l.abroad && a.abroad !== 'done' && a.abroad !== 'try') out.push({ key: 'abroad', hard: true, text: '해외 직구로 사야 해요' });
     if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '‘꼭 아이패드’를 골랐어요' });
@@ -145,11 +145,13 @@
     const add = (k, yes, no) => { good.push([p[k] * ctx.w[k] + (a.top === k ? 20 : 0), yes, p[k] >= (k === 'perf' ? 1 : 0.75)]); bad.push([(1 - p[k]) * ctx.w[k], no, yes]); };
     const free = l.pen && !l.penPrice;
     if (a.pen !== 'none') add('pen', needPen(a) >= 4 ? (free ? '그림을 그리기 좋은 펜이 들어 있어요' : '그림을 그리기에 펜이 좋아요') : (free ? '필기하기 좋은 펜이 들어 있어요' : '필기하기에 펜이 충분해요'), needPen(a) >= 4 ? '그림용으로는 펜이 더 좋은 제품이 있어요' : '펜으로 쓰는 느낌은 더 비싼 제품보다 아쉬워요');
+    if (a.pen !== 'none' && needPen(a) >= 4 && p.pen < 1) good.pop(); // 필기용 펜을 그림의 좋은 점으로 적지 않는다
     add('screen', l.inch + '인치 ' + l.screen + ' 화면이라 보기 좋아요', { s: 8.8, m: 11, l: 13 }[a.size] && Math.abs({ s: 8.8, m: 11, l: 13 }[a.size] - l.inch) > 1.6 ? '화면이 ' + l.inch + '인치라 고른 크기와 달라요' : '화면은 더 비싼 제품보다 아쉬워요');
     add('carry', l.g + 'g이라 들고 다니기 가벼워요', l.g + 'g이라 오래 들고 있으면 무거워요');
     add('perf', p.perf >= 1 ? '고른 일을 하기에 성능이 충분해요' : '고른 일 대부분을 할 수 있는 성능이에요', '앱을 여러 개 켜거나 무거운 일을 하면 느릴 수 있어요');
     add('battery', '계속 켜고 써도 배터리가 ' + Math.round(l.hours) + '시간쯤 가요', '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 충전기를 챙겨야 해요');
     add('life', until(l) + (l.est ? '쯤' : '') + '까지 업데이트를 받을 ' + (l.est ? '것으로 보여요' : '수 있어요'), l.brand === '올도큐브' ? '업데이트를 언제까지 해 줄지 알 수 없어요' : l.until - ctx.year >= (a.years || 4) ? '올해 나온 제품은 아니에요' : '업데이트가 ' + until(l) + '쯤 끝나요');
+    if (l.brand === '올도큐브') good.pop(); // 업데이트 약속이 없다
     if (!x.over) add('price', ctx.max == null ? '비슷한 제품보다 값이 싼 편이에요' : '예산 안에서 살 수 있어요', '값이 싼 편은 아니에요');
     add('keep', '저장 공간이 넉넉해요', '저장 공간이 ' + l.ssd + '라 자료를 가끔 정리해야 해요');
     if (x.linked) good.push([14, '지금 쓰는 기기나 고른 쪽과 잘 이어져요', true]);

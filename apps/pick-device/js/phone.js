@@ -34,7 +34,7 @@
   };
 
   const MUST = {
-    rec: { ok: (l, a) => l.rec === 'yes' || l.rec === 'setup' || (l.rec === 'part' && ['skt', 'lgu'].includes(a.carrier)), name: '안내음 없는 통화 녹음', no: (l, a) => (l.rec === 'beep' ? '녹음하면 상대에게 신호음이 들려요' : a.carrier === 'kt' ? 'KT에서는 아이폰으로 녹음하면 상대에게 안내음이 나가요' : a.carrier === 'mvno' ? '알뜰폰에서는 아이폰으로 녹음하면 상대에게 안내음이 나가요' : '아이폰은 SK텔레콤이나 LG유플러스를 써야 안내음 없이 녹음할 수 있어요') },
+    rec: { ok: (l, a) => l.rec === 'yes' || (l.rec === 'part' && ['skt', 'lgu'].includes(a.carrier)), name: '안내음 없는 통화 녹음', no: (l, a) => (l.rec === 'setup' ? '이 폰에서 안내음 없이 녹음되는지 확인하지 못했어요' : l.rec === 'beep' ? '녹음하면 상대에게 신호음이 들려요' : a.carrier === 'kt' ? 'KT에서는 아이폰으로 녹음하면 상대에게 안내음이 나가요' : a.carrier === 'mvno' ? '알뜰폰에서는 아이폰으로 녹음하면 상대에게 안내음이 나가요' : '아이폰은 SK텔레콤이나 LG유플러스를 써야 안내음 없이 녹음할 수 있어요') },
     transit: { ok: l => l.transit === 'yes', name: '교통카드', no: () => '교통카드가 되는지 확인하지 못했어요' },
     pay: { ok: l => l.pay === 'yes', name: '폰으로 결제', no: () => '폰 결제가 되는지 확인하지 못했어요' },
     water: { ok: l => l.water, name: '물에 빠져도 되는 방수', no: () => '물에 빠져도 되는 방수 등급이 아니에요' },
@@ -43,7 +43,7 @@
   function exclusions(a, l, cap) {
     const out = [];
     if (GF.china(a, l)) out.push(GF.china(a, l));
-    if (l.price > cap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - cap) + ' 넘어요' });
+    if (l.price > cap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - a.budget.max) + ' 넘어요' });
     for (const k in MUST) if (has(a.must, k) && !MUST[k].ok(l, a)) out.push({ key: k, hard: true, text: MUST[k].no(l, a) });
     if (a.os === 'ios!' && l.os !== 'ios') out.push({ key: 'os', hard: true, text: '‘꼭 아이폰’을 골랐어요' });
     if (a.os === 'android!' && l.os !== 'android') out.push({ key: 'os', hard: true, text: '‘꼭 안드로이드’를 골랐어요' });
@@ -81,7 +81,7 @@
     for (const k in w) w[k] = w[k] / t * 100;
     return w;
   }
-  const needPerf = (a) => ({ heavy: 4, versus: 3 }[a.game] || (has(a.doing, 'game') ? 3 : 1));
+  const needPerf = (a) => ({ heavy: 4, versus: 3, casual: 1, none: 1 }[a.game] || (has(a.doing, 'game') ? 3 : 1));
   const left = (l, year) => l.until - year;
 
   // DXOMARK 점수를 1~5로 바꾼다. 사진 170·영상 175·당겨 찍기 135쯤이 5
@@ -140,9 +140,10 @@
     add('battery', '계속 켜고 써도 배터리가 ' + Math.round(l.hours) + '시간쯤 가요', '계속 켜고 쓰면 배터리가 ' + Math.round(l.hours) + '시간쯤이라 충전기를 챙겨야 해요');
     add('perf', a.game === 'heavy' || a.game === 'versus' ? (p.perf >= 1 ? '고른 게임을 하기에 성능이 충분해요' : '화질을 낮추면 고른 게임을 할 수 있어요') : p.perf >= 1 ? '고른 일을 하기에 성능이 충분해요' : '고른 일 대부분을 할 수 있는 성능이에요', '무거운 게임은 화질을 낮춰야 할 수 있어요');
     add('size', l.fold === 'flip' ? '반으로 접혀서 주머니에 쏙 들어가요' : l.fold ? '펼치면 태블릿처럼 넓게 볼 수 있어요' : l.inch + '인치, ' + l.g + 'g이라 고른 크기에 맞아요', (a.size === 'fold' || a.size === 'flip') && !l.fold ? '접히는 폰이 아니에요' : l.inch + '인치, ' + l.g + 'g이라 고른 크기와 조금 달라요');
+    if (['fold', 'flip'].includes(a.size) && l.fold !== a.size) good.pop(); // 접는 방식이 다르면 크기를 좋은 점으로 적지 않는다
     add('life', support(l), p.life < 1 && lf >= (a.years || 4) ? '올해 나온 제품은 아니에요' : '보안 업데이트가 ' + l.until + '년쯤 끝나요');
     add('price', ctx.max == null ? '필요한 일을 하는 폰 중 값이 낮은 편이에요' : '예산에서 ' + won(Math.max(0, ctx.max - l.price)) + ' 남아요', '값이 높은 편이에요');
-    if (x.over) good.splice(5, 1);
+    if (x.over) good.pop();
     add('keep', '저장 공간이 ' + l.ssd + '라 넉넉해요', '저장 공간이 ' + l.ssd + '라 사진을 가끔 옮겨야 해요');
     if (x.linked) good.push([14, '지금 쓰는 기기나 고른 쪽과 잘 이어져요', true]);
     good.sort((m, n) => (n[2] - m[2]) || (n[0] - m[0])); 

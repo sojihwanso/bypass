@@ -49,7 +49,7 @@
   function exclusions(a, l, progs, budgetCap) {
     const out = [];
     if (GF.china(a, l)) out.push(GF.china(a, l));
-    if (l.price > budgetCap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - budgetCap) + ' 넘어요' });
+    if (l.price > budgetCap) out.push({ key: 'budget', text: '예산을 ' + won(l.price - a.budget.max) + ' 넘어요' });
     for (const p of progs) {
       const give = giveOf(a, p); // null이면 어디서나 되는 프로그램이라 3번에서 묻지 않았다
       if (give !== 'must' && !(give === null && p.when === 'now')) continue;
@@ -128,7 +128,7 @@
     let base = sum(Object.keys(s).map(k => s[k] * ctx.w[k]));
     base -= Math.min(30, lost);
     if (checkMust) base -= 8;                                              // 확인 전이면 뒤로 보낸다
-    if ((a.uses && (a.uses.custom || []).length) && at !== 'win') base -= 5; // 모르는 프로그램이면 일반 윈도우를 앞에
+    if (a.uses && ((a.uses.custom || []).length || (a.uses.extra || []).some(g => (a.uses.groups || []).includes(g))) && at !== 'win') base -= 5; // 모르는 프로그램이면 일반 윈도우를 앞에
     if (!l.as && a.skill !== 'fix') base -= 4;                             // 직접 고치지 못하면 서비스센터가 적은 브랜드를 뒤로
     const k = link(a, l);
     return { laptop: l, score: clamp(GF.linkScore(clamp(base, 0, 100), k.got, k.weight), 0, 100), parts: s, need: n, missing, unsure, short, linked: k.got > 0, over: ctx.max != null && l.price > ctx.max ? l.price - ctx.max : 0 };
@@ -272,7 +272,7 @@
     const progs = GF.picked(a).filter(p => programs.some(q => q.id === p.id)), b = a.budget || {};
     const cap = b.max == null ? Infinity : b.over10 ? Math.round(b.max * 1.1) : b.max;
     return refurbs.filter(l => days(l.checked, today) <= 45 && !exclusions(a, l, progs, cap).length)
-      .map(l => { const n = need(a, l, progs); return { laptop: l, enough: l.c >= n.c && l.g >= n.g }; })
+      .map(l => { const n = need(a, l, progs); return { laptop: l, enough: l.c >= n.c && l.g >= n.g && !progs.some(p => p[place(l)] === 'no' && giveOf(a, p) !== 'drop') }; })
       .sort((m, n) => n.enough - m.enough || m.laptop.price - n.laptop.price).slice(0, 3);
   };
 
@@ -281,7 +281,7 @@
   const unb64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   GF.encode = (a, pickId, date, kind = 'laptop') => {
     const u = a.uses || {};
-    const safe = { ...a, uses: { items: u.items || {}, groups: [...new Set([...(u.groups || []), ...(u.custom || []).map(x => x.group)])], custom: [] } };
+    const safe = { ...a, uses: { items: u.items || {}, groups: [...new Set([...(u.groups || []), ...(u.custom || []).map(x => x.group)])], custom: [], extra: [...new Set([...(u.extra || []), ...(u.custom || []).map(x => x.group)])] } }; // extra: 직접 적은 것이 있던 묶음만 남긴다
     return b64(JSON.stringify({ v: 1, k: kind, a: safe, p: pickId, d: date }));
   };
   GF.decode = (s) => {
@@ -292,7 +292,7 @@
       const items = {}; for (const p of GF.programs) if (['now', 'plan'].includes((u.items || {})[p.id])) items[p.id] = u.items[p.id];
       const arr = (x) => (Array.isArray(x) ? x.filter(v => typeof v === 'string') : []);
       const bud = o.a.budget || {};
-      return { kind: ['phone', 'tablet'].includes(o.k) ? o.k : 'laptop', pickId: String(o.p || ''), date: o.d, answers: { ...o.a, doing: arr(o.a.doing), must: arr(o.a.must), devices: arr(o.a.devices), wear: arr(o.a.wear), budget: { max: Number.isFinite(bud.max) ? bud.max : null, over10: !!bud.over10, ...(['best', 'save'].includes(bud.want) && o.k !== 'phone' ? { want: bud.want } : {}), ...(o.k === 'tablet' ? { pen: bud.pen !== false, kb: bud.kb !== false } : {}) }, uses: { items, groups: arr(u.groups), custom: [] } } };
+      return { kind: ['phone', 'tablet'].includes(o.k) ? o.k : 'laptop', pickId: String(o.p || ''), date: o.d, answers: { ...o.a, doing: arr(o.a.doing), must: arr(o.a.must), devices: arr(o.a.devices), wear: arr(o.a.wear), budget: { max: Number.isFinite(bud.max) ? bud.max : null, over10: !!bud.over10, ...(['best', 'save'].includes(bud.want) && o.k !== 'phone' ? { want: bud.want } : {}), ...(o.k === 'tablet' ? { pen: bud.pen !== false, kb: bud.kb !== false } : {}) }, uses: { items, groups: arr(u.groups), custom: [], extra: arr(u.extra) } } };
     } catch { return null; }
   };
   if (typeof module !== 'undefined') module.exports = GF;

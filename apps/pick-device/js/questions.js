@@ -11,7 +11,7 @@
   };
   GF.hasGame = (a) => {
     const gameGroups = GF.groups.filter(g => g.game).map(g => g.id);
-    return GF.picked(a).some(p => gameGroups.includes(p.group)) || (usesOf(a).groups || []).some(g => gameGroups.includes(g));
+    return GF.picked(a).some(p => gameGroups.includes(p.group)) || [...(usesOf(a).groups || []), ...(usesOf(a).custom || []).map(x => x.group)].some(g => gameGroups.includes(g));
   };
   // 안 되는 곳을 쉬운 말로
   GF.blockedOn = (p) => {

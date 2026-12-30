@@ -16,13 +16,20 @@
   const drop = (keys, stores) => { for (const k of keys) { delete mem[k]; for (const s of stores) try { window[s].removeItem(k); } catch { /* 막혀 있으면 남은 것도 없다 */ } } };
   // guest: 받은 링크를 보는 중인 종류. 내가 남긴 답이 있으면 받은 답은 이 탭에만 두고, 시작 화면으로 가면 내 답으로 돌아온다
   let guest = from('sessionStorage', 'gf-guest') || '';
-  const leave = () => { if (!guest) return; drop(['gf-' + guest, 'gf-at-' + guest, 'gf-guest'], ['sessionStorage']); guest = ''; saved = null; A = load(kind); };
-  const wipe = () => { drop(['gf-kind', 'gf-guest', ...Object.keys(KINDS).flatMap(k => ['gf-' + k, 'gf-at-' + k])], ['sessionStorage', 'localStorage']); guest = ''; A = {}; saved = null; };
-  const load = (k) => { try { return JSON.parse(get('gf-' + k)) || {}; } catch { return {}; } };
+  const leave = () => {
+    if (!guest) return;
+    const k = guest, mine = parse(get('gf-mine')); drop(['gf-' + k, 'gf-at-' + k, 'gf-guest', 'gf-mine'], ['sessionStorage']); guest = ''; saved = null;
+    if (mine.a) for (const [n, v] of [['gf-' + k, mine.a], ['gf-at-' + k, mine.at]]) { mem[n] = v; try { sessionStorage.setItem(n, v); } catch { /* 저장이 막혀도 진행 */ } }
+    A = load(kind);
+  };
+  const wipe = () => { drop(['gf-kind', 'gf-guest', 'gf-mine', ...Object.keys(KINDS).flatMap(k => ['gf-' + k, 'gf-at-' + k])], ['sessionStorage', 'localStorage']); guest = ''; A = {}; saved = null; };
+  const parse = (t) => { try { const a = JSON.parse(t); return a && typeof a === 'object' && !Array.isArray(a) ? a : {}; } catch { return {}; } };
+  const load = (k) => parse(get('gf-' + k)), at = (k) => { const n = +get('gf-at-' + k); return Number.isInteger(n) && n >= 1 && n <= 15 ? n : 0; };
   // single: 결과에서 하나만 바꾸는 중인 문항 번호, before: 바꾸기 전 답, moving: 답을 누른 뒤 넘어가는 타이머
   let A = {}, single = 0, before = '', moving = 0, openGroup = null, query = '', saved = null, again = 0;
   A = load(kind);
-  const save = () => { put('gf-kind', kind); put('gf-' + kind, JSON.stringify(A)); };
+  // 하나만 바꾸는 중에는 끝낼 때 저장한다. 도중에 새로 고치면 원래 답이 남는다
+  const save = () => { if (single) return; put('gf-kind', kind); put('gf-' + kind, JSON.stringify(A)); };
 
   // 다른 탭에서 답을 지우면 이 탭에 남은 답도 지운다
   addEventListener('storage', e => { if (e.key === 'gf-kind' && e.newValue == null) { wipe(); if (location.hash.length > 1) go('#'); else view(); } });
@@ -82,7 +89,7 @@
     const q = single || no >= 15 ? KINDS[kind].questions(A).find(gone) : null;
     if (q) { if (single) single = q.no; again = q.no; return go('#q' + q.no); }
     if (single && JSON.stringify(A) !== before) saved = null; // 바꾸기가 끝나면 받은 추천과 비교하는 안내를 지운다
-    if (single || no >= 15) { single = 0; return go('#result'); }
+    if (single || no >= 15) { single = 0; save(); return go('#result'); }
     go('#q' + (no + 1));
   }
 
@@ -90,8 +97,8 @@
 
   function start() {
     leave();
-    const done = (k) => +get('gf-at-' + k) === 15 && load(k).top != null;
-    const begin = (k) => { if (k !== kind) saved = null; kind = k; A = load(k); save(); go(done(k) ? '#result' : '#q' + (A.budget && +get('gf-at-' + k) || 1)); };
+    const done = (k) => at(k) === 15 && load(k).top != null;
+    const begin = (k) => { if (k !== kind) saved = null; kind = k; A = load(k); save(); go(done(k) ? '#result' : '#q' + (A.budget && at(k) || 1)); };
     return GF.hero({ h, first: kind, name: k => KINDS[k].name, label: k => (done(k) ? '지난 추천 보기' : load(k).budget ? '이어서 답하기' : '추천 시작하기'), begin,
       wipe: Object.keys(KINDS).some(k => load(k).budget) ? () => { wipe(); view(); live.textContent = '이 브라우저에 남은 답을 지웠어요.'; } : null });
   }
@@ -163,7 +170,7 @@
         q.want && h('section', { class: 'set' }, h('h2', {}, q.want.title), h('p', { class: 'help' }, q.want.help), h('div', { class: 'opts' }, q.want.options.map(o => h('button', { class: 'opt' + (b.want === o.v ? ' on' : ''), 'data-w': o.v, 'aria-pressed': String(b.want === o.v), onclick: () => { b.want = b.want === o.v ? undefined : o.v; save(); draw('[data-w="' + o.v + '"]'); } }, mark(), o.label))))];
     },
     programs() {
-      const u = uses(), cyc = (id) => { const s = u.items[id]; if (!s) u.items[id] = 'now'; else if (s === 'now') u.items[id] = 'plan'; else delete u.items[id]; save(); live.textContent = GF.programs.find(p => p.id === id).name + ' ' + ({ now: '지금 써요', plan: '할 계획' }[u.items[id]] || '해제'); draw('[data-id="' + id + '"]'); };
+      const u = uses(), cyc = (id) => { const s = u.items[id]; if (!s) u.items[id] = 'now'; else if (s === 'now') u.items[id] = 'plan'; else delete u.items[id]; save(); live.textContent = GF.programs.find(p => p.id === id).name + ' ' + ({ now: '지금 써요', plan: '할 계획' }[u.items[id]] || '해제'); const all = () => [...app.querySelectorAll('[data-id="' + id + '"]')], i = all().indexOf(document.activeElement); draw('[data-id="' + id + '"]'); if (i > 0 && all()[i]) all()[i].focus({ preventScroll: true }); }; // 찾은 목록과 묶음에 같은 것이 있으면 누른 쪽에 머문다
       const item = (p) => { const s = u.items[p.id]; return h('button', { class: 'item' + (s === 'now' ? ' on' : s === 'plan' ? ' plan' : ''), 'data-id': p.id, 'aria-pressed': String(!!s), onclick: () => cyc(p.id) }, mark('sq'), h('span', {}, p.name), s ? h('b', {}, s === 'now' ? '지금 써요' : '할 계획') : null); };
       const hits = h('div', { class: 'items', style: 'margin-top:12px' });
       const find = () => { const k = query.trim().toLowerCase().replace(/\s/g, ''); hits.replaceChildren(...(k ? (GF.programs.filter(p => p.name.toLowerCase().replace(/\s/g, '').includes(k)).map(item)) : [])); if (k && !hits.children.length) hits.append(h('p', { class: 'help' }, '목록에 없어요. 맨 아래에서 직접 적어 주세요.')); };
@@ -365,19 +372,24 @@
   function view() {
     const k = location.hash, m = /^#q(\d+)$/.exec(k);
     if (m && +m[1] >= 1 && +m[1] <= 15) { stage('quiz', +m[1]); if (!single) put('gf-at-' + kind, m[1]); app.replaceChildren(question(+m[1])); }
-    else if (k === '#result' && A.budget) { stage('result'); app.replaceChildren(result()); }
+    else if (k === '#result' && A.budget && A.budget.max !== undefined) { stage('result'); app.replaceChildren(result()); }
     else { stage('start'); app.replaceChildren(start()); }
   }
   function render() {
     const k = location.hash;
-    if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { single = 0; leave(); kind = d.kind; const own = (s) => { try { return !!JSON.parse(from(s, 'gf-' + kind)).budget; } catch { return false; } }; if (own('sessionStorage') || own('localStorage')) { guest = kind; try { sessionStorage.setItem('gf-guest', kind); } catch { /* 저장이 막혀도 진행 */ } } A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); put('gf-at-' + kind, 15); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
+    if (k.startsWith('#r=')) { const d = GF.decode(k.slice(3)); if (d) { single = 0; leave(); kind = d.kind; const mine = [from('sessionStorage', 'gf-' + kind), from('localStorage', 'gf-' + kind), mem['gf-' + kind]].find(t => parse(t).budget); if (mine) { guest = kind; for (const [n, v] of [['gf-guest', kind], ['gf-mine', JSON.stringify({ a: mine, at: String(at(kind) || 1) })]]) { mem[n] = v; try { sessionStorage.setItem(n, v); } catch { /* 저장이 막혀도 진행 */ } } } A = d.answers; A.giveup = A.giveup || {}; saved = d; save(); put('gf-at-' + kind, 15); history.replaceState(null, '', '#result'); } else history.replaceState(null, '', '#'); }
     clearTimeout(moving); if (k !== '#q' + again) again = 0;
-    if (single && k !== '#q' + single) { single = 0; A = JSON.parse(before); save(); } // 끝까지 바꾸지 않고 나오면(뒤로 가기 포함) 원래 답으로
+    const was = (history.state || {}).k, moved = KINDS[was] && was !== kind && /^#(q\d+|result)$/.test(k); // 뒤로 가서 다른 기기의 화면으로 돌아왔는지
+    if (single && (moved || k !== '#q' + single)) { single = 0; A = JSON.parse(before); save(); } // 끝까지 바꾸지 않고 나오면(뒤로 가기 포함) 원래 답으로
+    if (moved) { leave(); kind = was; A = load(kind); saved = null; save(); }
     document.body.classList.remove('redraw');
     try { view(); } catch (e) { console.error(e); A = {}; saved = null; save(); history.replaceState(null, '', '#'); view(); } // 저장된 답이 망가졌으면 처음부터
+    history.replaceState({ k: kind }, '');
     scrollTo(0, 0);
     const t = app.querySelector('h1'); if (t) t.focus({ preventScroll: true });
   }
+  // 답 하나를 바꾸다가 새로 고쳤으면 이어서 바꾼다
+  { const m = /^#q(\d+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] < 15 && at(kind) === 15 && A.top != null) { single = +m[1]; before = JSON.stringify(A); } }
   addEventListener('hashchange', render);
   render();
 })();
